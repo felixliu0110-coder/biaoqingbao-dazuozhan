@@ -11,10 +11,10 @@
 - **当前开发分支**：`reconstructed/prototype-4.1-r-phase7-k`
 - **当前原型名称**：Prototype 4.1-R（重建版，不是原始 4.1 源码恢复）
 - **当前优先阶段**：Phase 4 — Player Experience Verification
-- **Phase 1–3 历史交接记录**：56/56 自动化测试通过（非本次重跑）
+- **Phase 1–3 自动化回归**：从交接档提取源码后重新运行，56/56 PASS；修复两项回归问题并新增测试后，临时工作副本 58/58 PASS
 - **前序会话曾报告**：93/93；本次尚未取得对应源码与测试日志复核
 - **当前 GitHub 分支内容**：v1.0 项目总纲、GDD、世界观、角色、玩法、MVP、Phase 4 测试方案及阿笑行为规格
-- **Prototype 源码**：本次检查未在该分支发现 `prototype/` 目录；不以交接档内嵌旧代码覆盖前序会话声称的更新源码
+- **Prototype 源码**：已从 2026-12-01 全量交接档提取并在临时工作副本验证；GitHub 分支尚未包含 `prototype/` 目录，源码同步是当前待完成交付项
 - **main**：保留原始 Design Baseline v0.1，不在本次工作中修改
 
 ## 当前最高优先级文档
@@ -22,6 +22,7 @@
 1. [项目总纲与开发路线图 v1.0](docs/PROJECT-MASTER-PLAN-v1.0.md)
 2. [Phase 4 玩家体验验证方案](docs/PHASE-4-PLAYER-EXPERIENCE-VERIFICATION-v1.0.md)
 3. [阿笑正式行为规格 v0.1](docs/CHARACTER-A-XIAO-BEHAVIOR-SPEC-v0.1.md)
+4. [Phase 4 静态代码审查记录](docs/PHASE-4-STATIC-AUDIT-2026-12-01.md)
 
 以上 v1.0 文档用于统一当前产品方向与阶段状态。原始 Design Baseline v0.1 仍完整保留在 `main` 的基线 commit `44f360a8e2e211970bf777a814374afc1805c7e2` 中；本 feature 分支上的 GDD、WORLD、CHARACTERS、GAMEPLAY、MVP 已更新为当前 v1.0 方向。
 
