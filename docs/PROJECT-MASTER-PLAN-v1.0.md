@@ -444,7 +444,7 @@ Session-local 内容：
 - 本次检查时分支 HEAD：`2ca3e2b0b724eb536836a7e23c17d44e28cedba6`。
 - 已有提交：`docs/CHARACTER-A-XIAO-BEHAVIOR-SPEC-v0.1.md`。
 - 该分支目前包含原始 v0.1 设计文档及阿笑行为规格；本次检查未发现已上传的 `prototype/` 源码目录。
-- `main` 的原始设计基线 commit：`44f360a8e2e211970bf777a814374afc1805c7e2`，本路线图工作不修改 main。
+- `main` 的原始设计基线 commit：`44f360a8e2e211970bf777a814374afc1805c7e2`，本路线图工作不修改 main。早期 v0.1 原始文档仍可从该 main commit 查阅；本 feature 分支将当前产品文档更新为 v1.0。
 - 当前交接档包含的 56/56 是历史记录；前序会话提及的 93/93 本次未能访问原始测试日志和运行源码复核。
 - 4.1-R 最新源码曾被前序会话描述为位于 `project/prototype/`，但本次会话无法直接访问该目录，因此不上传旧交接档中嵌入的 56 测试旧版代码来冒充最新源码。
 
