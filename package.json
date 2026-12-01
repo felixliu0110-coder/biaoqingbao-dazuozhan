@@ -1,8 +1,0 @@
-{
-  "name": "biaoqingbao-dazuozhan",
-  "version": "4.1.0-reconstructed",
-  "private": true,
-  "scripts": {
-    "test": "node prototype/test-engine.js"
-  }
-}
