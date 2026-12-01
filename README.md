@@ -13,7 +13,7 @@
 - **当前优先阶段**：Phase 4 — Player Experience Verification
 - **Phase 1–3 历史交接记录**：56/56 自动化测试通过（非本次重跑）
 - **前序会话曾报告**：93/93；本次尚未取得对应源码与测试日志复核
-- **当前 GitHub 分支内容**：原始 v0.1 设计文档、阿笑行为规格，以及本次更新的项目总纲和 Phase 4 测试设计
+- **当前 GitHub 分支内容**：v1.0 项目总纲、GDD、世界观、角色、玩法、MVP、Phase 4 测试方案及阿笑行为规格
 - **Prototype 源码**：本次检查未在该分支发现 `prototype/` 目录；不以交接档内嵌旧代码覆盖前序会话声称的更新源码
 - **main**：保留原始 Design Baseline v0.1，不在本次工作中修改
 
@@ -23,7 +23,7 @@
 2. [Phase 4 玩家体验验证方案](docs/PHASE-4-PLAYER-EXPERIENCE-VERIFICATION-v1.0.md)
 3. [阿笑正式行为规格 v0.1](docs/CHARACTER-A-XIAO-BEHAVIOR-SPEC-v0.1.md)
 
-以上总纲用于统一当前产品方向与阶段状态。原有 `GDD.md`、`WORLD.md`、`CHARACTERS.md`、`GAMEPLAY.md`、`MVP.md` 等 v0.1 文档保留为早期设计基线和历史依据；与新总纲不一致的当前开发状态，以项目总纲为准，原始世界观和产品立意不因此被删除。
+以上 v1.0 文档用于统一当前产品方向与阶段状态。原始 Design Baseline v0.1 仍完整保留在 `main` 的基线 commit `44f360a8e2e211970bf777a814374afc1805c7e2` 中；本 feature 分支上的 GDD、WORLD、CHARACTERS、GAMEPLAY、MVP 已更新为当前 v1.0 方向。
 
 ## 核心法则
 
