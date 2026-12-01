@@ -23,6 +23,7 @@
 2. [Phase 4 玩家体验验证方案](docs/PHASE-4-PLAYER-EXPERIENCE-VERIFICATION-v1.0.md)
 3. [阿笑正式行为规格 v0.1](docs/CHARACTER-A-XIAO-BEHAVIOR-SPEC-v0.1.md)
 4. [Phase 4 静态代码审查记录](docs/PHASE-4-STATIC-AUDIT-2026-12-01.md)
+5. [Phase 4.1 界面与交互回归记录](docs/PHASE-4-1-UI-AND-INTERACTION-REGRESSION-2026-12-01.md)
 
 以上 v1.0 文档用于统一当前产品方向与阶段状态。原始 Design Baseline v0.1 仍完整保留在 `main` 的基线 commit `44f360a8e2e211970bf777a814374afc1805c7e2` 中；本 feature 分支上的 GDD、WORLD、CHARACTERS、GAMEPLAY、MVP 已更新为当前 v1.0 方向。
 
