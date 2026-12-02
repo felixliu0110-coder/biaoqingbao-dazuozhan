@@ -1,8 +1,8 @@
 # Phase 4.1 — 体验界面与交互回归实施记录
 
-日期：2026-12-01
-目标版本：Prototype 4.1-R Phase 3 → Phase 4.1
-状态：本地工作副本已修改并通过自动化回归；GitHub 原型源码同步待完成。
+初始实施日期：2026-12-01；后续更新：2026-12-02
+目标版本：Prototype 4.1-R Phase 3 → Phase 4.3
+状态：源码已同步 GitHub feature 分支；最新自动化回归 61/61 PASS，GitHub Actions 成功。
 
 ## 本轮实际修改
 
@@ -53,17 +53,23 @@ node prototype/test-engine.js
 
 结果：
 - JavaScript 语法检查：通过。
-- 原 Phase 1–3 测试：56/56 PASS。
-- 新增 Phase 4 回归：2/2 PASS。
-- 合计：**58/58 PASS**。
+- 初始回归：56/56 PASS。
+- Combo Feint、Discovery 修复后：58/58 PASS。
+- 文案与玩家自由结束回合修复后：**61/61 PASS**；最新结果由 GitHub Actions 复核。
 
 新增测试：
 1. feint 成功后立即使用其他表达，不得重复触发同一 feint。
 2. NPC 重新建立两次部分防守后，允许再次触发 feint。
 
+## 2026-12-02 Phase 4.3 补充修复
+
+发现原型强制至少完成 4 次表达才允许结束一局，这与自由离开原则冲突。现已移除最低回合数门槛：玩家可在第 0、1、2、3 回合或之后任意结束；0 回合结束时显示非惩罚性文案。新增静态 UI 回归测试，验证旧门槛不存在，且结束操作可直接进入结束态。
+
+- GitHub Actions：`https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/46836632695`
+- 61/61 测试通过，日志中包含 `PASS 61: player can end a session before four expressions`。
+
 ## 尚未完成 / 不得宣称通过
 
-- 本轮代码修改目前在本地临时工作副本；尚未同步到 GitHub 的 `prototype/` 目录。
 - 尚未在真实浏览器进行完整交互验收。
 - 尚未完成 iOS/Android 真机、刘海屏、系统字体放大、单手可达性验收。
 - 尚未进行 5–8 名独立玩家的体验测试。
