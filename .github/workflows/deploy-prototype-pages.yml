@@ -1,11 +1,11 @@
-name: Deploy Prototype 4.1-R to GitHub Pages
+name: Publish 3D Redesign Status Page
 
 on:
   push:
     branches:
       - reconstructed/prototype-4.1-r-phase7-k
     paths:
-      - "prototype/**"
+      - "prototype/index.html"
       - ".github/workflows/deploy-prototype-pages.yml"
   workflow_dispatch:
 
@@ -28,7 +28,7 @@ jobs:
           ref: reconstructed/prototype-4.1-r-phase7-k
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload Prototype 4.1-R
+      - name: Upload redesign status page
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./prototype
@@ -40,6 +40,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy redesign status page
         id: deployment
         uses: actions/deploy-pages@v4
