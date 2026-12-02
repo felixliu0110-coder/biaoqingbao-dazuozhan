@@ -30,5 +30,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check prototype/engine.js
+          node --check prototype/app.js
+          node --check prototype/test-engine.js
       - name: Run prototype regression tests
         run: npm test
