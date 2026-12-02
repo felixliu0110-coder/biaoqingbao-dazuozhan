@@ -154,7 +154,8 @@ Unity 6 + URP 与 Godot 4.x 均为候选，当前不冻结引擎。需结合真�
 - [玩家角色与动作系统规格 v0.1](PLAYER-CHARACTER-AND-ANIMATION-v0.1.md)：定义旅者、移动动作、四种表达动作、伙伴行为、玩家状态机和触屏操作。
 - [核心玩法规格](GAMEPLAY.md)：引用表达行动规格，首章四能力优先于泛化候选清单。
 - [第一章可玩流程](../design/flows/chapter-01-flow.md)：按能力解锁顺序组织关卡。
-- [3D 技术方案评估](3D-TECHNICAL-PLAN.md)：补充 Unity 与 Godot 当前官方工作流、费用与 Android 编辑器限制；引擎仍未冻结。\n- [3D 核心架构与最小可玩闭环规格 v0.1](3D-CORE-ARCHITECTURE-v0.1.md)：定义引擎无关模块边界、玩家状态机、表达组件接口、世界交互契约、触控/摄像机、存档边界、Android 性能目标，以及“欢笑脉冲弹起种子”的首个闭环。
+- [3D 技术方案评估](3D-TECHNICAL-PLAN.md)：补充 Unity 与 Godot 当前官方工作流、费用与 Android 编辑器限制；引擎仍未冻结。
+- [3D 核心架构与最小可玩闭环规格 v0.1](3D-CORE-ARCHITECTURE-v0.1.md)：定义引擎无关模块边界、玩家状态机、表达组件接口、世界交互契约、触控/摄像机、存档边界、Android 性能目标，以及“欢笑脉冲弹起种子”的首个闭环。
 
 ## 12. 下一步工作
 
