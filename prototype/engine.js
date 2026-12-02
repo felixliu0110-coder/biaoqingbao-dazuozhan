@@ -258,7 +258,7 @@
       key: `${session.npcId}:${trapKeys.join('+')}`,
       npcId: session.npcId,
       trapKeys,
-      text: '你开始发现：它不是只会被一种套路骗到，而是会把你前后的变化一起当成线索。',
+      text: '你发现：它不只记得你做过什么，还会把前后的变化连起来看。',
       learnedAt: session.turn
     };
     session.combinedDiscoveries.push(discovery);
