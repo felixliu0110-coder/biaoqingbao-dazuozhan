@@ -13,8 +13,8 @@
 - **当前优先阶段**：Phase 4 — Player Experience Verification
 - **Phase 1–3 自动化回归**：从交接档提取源码后重新运行，56/56 PASS；修复两项回归问题并新增测试后，临时工作副本 60/60 PASS
 - **前序会话曾报告**：93/93；本次已从交接总档重新提取源码，修订后本地 60/60 PASS
-- **当前 GitHub 分支内容**：v1.0 项目总纲、GDD、世界观、角色、玩法、MVP、Phase 4 测试方案及阿笑行为规格
-- **Prototype 源码**：已从 2026-12-01 全量交接档提取并在临时工作副本验证；GitHub 分支尚未包含 `prototype/` 目录，源码同步是当前待完成交付项
+- **当前 GitHub 分支内容**：v1.0 项目总纲、GDD、世界观、角色、玩法、MVP、Phase 4 测试方案、阿笑行为规格，以及 Prototype 4.1-R 源码与测试
+- **Prototype 源码**：已从 2026-12-01 全量交接档提取并同步到当前 GitHub feature 分支；`package.json`、重建说明、`prototype/` 五个源码/测试文件均已逐文件回读核验
 - **main**：保留原始 Design Baseline v0.1，不在本次工作中修改
 
 ## 当前最高优先级文档
