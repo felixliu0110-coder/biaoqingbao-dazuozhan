@@ -52,7 +52,7 @@
   document.querySelectorAll('.expressions button').forEach(btn=>btn.addEventListener('click',()=>choose(btn.dataset.id)));
   document.querySelectorAll('.npc-tab').forEach(btn=>btn.addEventListener('click',()=>reset(btn.dataset.npc)));
   els.reset.addEventListener('click',()=>reset());
-  els.end.addEventListener('click',()=>{if(session.turn<4){els.status.textContent='再试一个表达吧。至少让这一局留下一个变化。';return;}els.expressions.classList.add('hidden');els.end.classList.add('hidden');els.again.classList.remove('hidden');els.status.textContent=session.hypothesis?'它已经对你有了点印象。':'它至少记住了你刚才的反应。';});
+  els.end.addEventListener('click',()=>{els.expressions.classList.add('hidden');els.end.classList.add('hidden');els.again.classList.remove('hidden');els.status.textContent=session.turn===0?'这次先到这里也没关系。下次想试的时候，再来找它。':session.hypothesis?'它已经对你有了点印象。':'它至少记住了你刚才的反应。';});
   els.again.addEventListener('click',()=>reset());
   reset();
 })();
