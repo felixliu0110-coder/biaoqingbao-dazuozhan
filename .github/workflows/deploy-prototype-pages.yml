@@ -1,4 +1,5 @@
 name: Deploy Prototype 4.1-R to GitHub Pages
+# Re-trigger after GitHub Pages source was configured as GitHub Actions.
 
 on:
   push:
