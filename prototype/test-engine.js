@@ -1,6 +1,7 @@
 'use strict';
 // Phase 4.2: regression coverage for player-facing feedback and combo feints.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const Engine = require('./engine.js');
 function seq(npc, ids) { const s=Engine.createSession(npc); const results=ids.map(id=>Engine.choose(s,id)); return {s,results}; }
 let passed=0;
@@ -121,4 +122,10 @@ test('player-facing combo feedback describes the character reaction, not the mec
   assert.match(results.at(-1).status,/前后两次变化/);
   assert.doesNotMatch(results.at(-1).status,/判断漏洞|hypothesis|trapKey/);
 });
-console.log(`\nPASS: 60 Phase 1 + Phase 2 + Phase 3 + Phase 4 regression tests`);
+test('player can end a session before four expressions',()=>{
+  const app=fs.readFileSync(require.resolve('./app.js'),'utf8');
+  assert.match(app,/els\.end\.addEventListener\('click',\(\)=>\{els\.expressions\.classList\.add\('hidden'\)/);
+  assert.doesNotMatch(app,/session\.turn\s*<\s*4/);
+  assert.match(app,/session\.turn===0\?/);
+});
+console.log(`\nPASS: 61 Phase 1 + Phase 2 + Phase 3 + Phase 4 regression tests`);
