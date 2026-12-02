@@ -1,5 +1,4 @@
 name: Deploy Prototype 4.1-R to GitHub Pages
-# Re-trigger after GitHub Pages source was configured as GitHub Actions.
 
 on:
   push:
@@ -8,6 +7,7 @@ on:
     paths:
       - "prototype/**"
       - ".github/workflows/deploy-prototype-pages.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,22 +19,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: reconstructed/prototype-4.1-r-phase7-k
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Prototype 4.1-R
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./prototype
+
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    needs: build
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Upload prototype site
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: prototype
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
