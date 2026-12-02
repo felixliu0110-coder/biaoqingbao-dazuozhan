@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>表情包大作战 · Prototype 4.1-R</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">表情包大作战 · Prototype 4.1-R</div>
+        <h1>表情森林 · 初遇</h1>
+      </div>
+      <button id="resetBtn" class="ghost" type="button">重来</button>
+    </header>
+
+    <details class="dev-tools">
+      <summary>开发测试：切换角色</summary>
+      <section class="npc-picker" aria-label="NPC选择">
+        <button class="npc-tab active" data-npc="hothead" type="button">暴脾气</button>
+        <button class="npc-tab" data-npc="bystander" type="button">冷脸旁观者</button>
+      </section>
+    </details>
+
+    <section class="scene" aria-live="polite">
+      <div class="scene-head">
+        <span id="stateBadge" class="badge">平静</span>
+        <span id="turnLabel" class="turn">第 0 次</span>
+      </div>
+
+      <div id="npcFace" class="face">😐</div>
+      <h2 id="npcName">暴脾气</h2>
+      <p id="npcIntro" class="intro">它很在意态度，尤其记仇。</p>
+      <div id="npcLine" class="npc-line">“你瞅啥？”</div>
+
+      <div class="now-card">
+        <div class="now-kicker">这一刻</div>
+        <div id="statusLine" class="status">点下面任意一个表达，看看它会怎么理解你。</div>
+      </div>
+
+      <div class="expressions" role="group" aria-label="表达选择">
+        <button data-id="laugh" type="button">😂</button>
+        <button data-id="skeptic" type="button">🤨</button>
+        <button data-id="neutral" type="button">😐</button>
+        <button data-id="love" type="button">❤️</button>
+        <button data-id="clown" type="button">🤡</button>
+        <button data-id="not_bro" type="button">不是哥们</button>
+        <button data-id="continue" type="button">你继续</button>
+      </div>
+
+      <details class="understanding-panel">
+        <summary>它好像对你有了点看法</summary>
+        <section class="now-grid" aria-label="当前理解">
+          <div class="info-card">
+            <span>它现在怎么理解你</span>
+            <strong id="interpretation">还没有形成明确判断。</strong>
+          </div>
+          <div class="info-card">
+            <span>它正在怎么想</span>
+            <strong id="belief">它还没有形成明确判断。</strong>
+          </div>
+        </section>
+      </details>
+
+      <div id="discovery" class="discovery hidden"></div>
+
+      <details class="history-panel">
+        <summary>刚才发生的事</summary>
+        <div class="history-meta">          <div><span>最近表达</span><strong id="chain">还没有</strong></div>
+          <div><span>它觉得你常用</span><strong id="preference">正在观察</strong></div>
+        </div>
+        <div id="history" class="history" aria-label="最近反应"></div>
+      </details>
+
+      <div class="actions">
+        <button id="endBtn" class="secondary" type="button">这一局先这样</button>
+        <button id="againBtn" class="primary hidden" type="button">再试一次</button>
+      </div>
+    </section>
+  </main>
+  <script src="engine.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
