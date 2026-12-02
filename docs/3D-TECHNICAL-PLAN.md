@@ -1,6 +1,6 @@
 # 《表情包大作战》3D 技术方案评估 v0.1
 
-> 状态：技术评估计划。Unity 是当前首选候选，不是已经冻结的最终决策；尚未创建 Unity 工程或完成设备性能测试。
+> 状态：技术评估计划。Unity 与 Godot 均未冻结；尚未创建正式 3D 工程或完成设备性能测试。
 
 ## 1. 技术目标
 
@@ -21,11 +21,37 @@
 优势方向：开源、轻量、可自主掌控。
 需要验证：目标移动设备的 3D 性能、插件和资源生态、动画与资源生产流程、长期维护成本。
 
-## 3. 初步技术倾向
+## 3. 当前技术判断（2026-12-02）
 
-- 引擎：优先验证 Unity。
-- 渲染：优先评估 URP 和移动端友好的风格化渲染。
-- 逻辑：C#。
+目前不应只凭“行业常见”就冻结 Unity。需要把项目成本、真实开发设备、移动端效果和长期维护放在一起判断。
+
+| 维度 | Unity 6 + URP | Godot 4.x |
+|---|---|---|
+| 3D 移动游戏生态 | 更成熟，商业项目与移动端工具链广 | 能力完整，生态规模较小 |
+| 费用 | Unity Personal 当前免费；官方列出的资格门槛为年收入/融资不超过 20 万美元 | MIT 开源许可，无引擎订阅费 |
+| 语言 | C# | GDScript；也可用 C#，但 Android 编辑器不支持 C#/Mono |
+| Android 编辑器 | 无适合手机完整制作的官方编辑器工作流 | 有 Android Editor，但仍属 Early Access，手机 UX 不理想 |
+| 移动渲染 | URP 是成熟移动端路线，仍需目标机测试 | Mobile renderer 可用于移动端；Forward+ 不适合作为低端手机默认路线 |
+| 资源/插件 | 商业资产、插件和教程资源丰富 | 开源生态灵活，部分插件需自行验证 Android 支持 |
+| 本项目风险 | 需要桌面开发/构建环境，项目设置和资源管线相对复杂 | 手机端工作流有早期访问限制；商业资源和部分插件需筛选 |
+
+官方资料：
+- Unity 价格与 Personal 资格：[Unity Plans & Pricing](https://unity.com/products)
+- Unity Runtime Fee 已取消：[Unity Pricing Changes](https://unity.com/products/pricing-updates)
+- Godot Android Editor 仍为 Early Access，且不支持 C#/Mono、手机 UX 有限制：[Godot Android Editor](https://docs.godotengine.org/en/4.7/tutorials/editor/using_the_android_editor.html)
+- Godot 编辑器及导出项目的设备要求：[Godot System Requirements](https://docs.godotengine.org/en/stable/about/system_requirements.html)
+
+### 当前建议
+
+- **产品目标优先：** Unity 6 + URP 仍是首选候选，因为第三人称 3D 动作、动画、移动端商业化和后续资产生产的生态更成熟；Unity Personal 对符合资格的小型独立项目免费。
+- **设备现实约束：** 如果开发必须完全依赖 Android 手机，Godot Android Editor 是可研究的路径，但其 Early Access 状态、无 C# 支持和手机操作体验限制，不能简单视为完整桌面开发环境的替代品。
+- **当前决策：** 暂不冻结引擎。先明确实际可用的开发/构建环境，再用同一灰盒场景对照第三人称移动、摄像机、表达特效和 Android 构建。没有真实构建与设备记录，不做最终引擎结论。
+
+## 4. 初步工程结构方向
+
+- 引擎：Unity 6 + URP（首选候选）；Godot 4.x（备选）。
+- 渲染：风格化、低成本光照；避免首版依赖重型后处理。
+- 逻辑：Unity 侧 C#；Godot 侧优先 GDScript，避免 Android Editor 的 C# 限制。
 - 摄像机：第三人称跟随，支持触屏拖动和情境调整。
 - 控制：成熟角色控制器或经验证的自定义控制器。
 - 资源：灰盒优先，正式模型和场景后置。
