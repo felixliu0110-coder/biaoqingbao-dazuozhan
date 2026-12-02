@@ -2,5 +2,7 @@
   "name": "biaoqingbao-dazuozhan",
   "version": "4.1.1-reconstructed",
   "private": true,
-  "scripts": {"test":"node prototype/test-engine.js"}
+  "scripts": {
+    "test": "node prototype/test-engine.js"
+  }
 }
