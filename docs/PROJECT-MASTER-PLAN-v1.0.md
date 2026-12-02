@@ -210,10 +210,10 @@ Personal Discovery、Combined Discovery 是玩家实验和理解的记录，不�
 - Phase 2 Player Discovery：完成；
 - Phase 3 Discovery Relationships：完成；
 - 交接档所载测试：56/56 PASS。
-- 2026-12-02 从全量交接档提取并修订源码后：60/60 PASS。
+- 2026-12-02 从全量交接档提取并修订源码后，初始回归为 60/60 PASS；Phase 4.3 加入自由结束回合 UI 回归后，最新总计 **61/61 PASS**。
 - 本轮修复 Combo Feint 重复触发、Discovery 提示重复弹出，并完成玩家可见文案修订；新增 4 项回归测试。Phase 4.3 移除结束一局的最低 4 回合门槛，新增 1 项 UI 静态回归检查；当前总计 61/61 PASS，GitHub Actions 运行成功。
 - `prototype/` 五个源码/测试文件及 `package.json`、重建说明已同步到 GitHub feature 分支；逐文件回读 SHA 与本地工作副本一致。
-- GitHub Actions 在 Node.js 22 下完成 JavaScript 语法检查和 `npm test`，运行结果 success（run `46835901076`）；本地再次复跑 60/60 PASS。
+- GitHub Actions 在 Node.js 22 下完成 JavaScript 语法检查和 `npm test`，最新包含第 61 项测试的运行结果 success（run `46836632695`）；日志明确记录 `PASS 61`。
 
 前序会话另曾报告 93/93，但对应运行环境、源码和测试日志当前未能复核，因此不把 93/93 写成已验证事实。
 
