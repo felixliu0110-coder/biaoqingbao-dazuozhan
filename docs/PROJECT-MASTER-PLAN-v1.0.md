@@ -203,16 +203,17 @@ Personal Discovery、Combined Discovery 是玩家实验和理解的记录，不�
 
 ## 5. 当前原型机制状态与后续机制规格
 
-### 5.1 4.1-R Phase 1–3（交接档记录的状态）
+### 5.1 4.1-R Phase 1–3（2026-12-02 当前核验状态）
 
 交接档记录：
 - Phase 1 Core Foundation：完成；
 - Phase 2 Player Discovery：完成；
 - Phase 3 Discovery Relationships：完成；
 - 交接档所载测试：56/56 PASS。
-- 2026-12-01 本次从交接档内嵌源码提取后重新运行：56/56 PASS。
-- 本次静态审查复现并在临时工作副本修复两项问题（Combo Feint 重复触发、Discovery 提示重复弹出），新增两项回归测试后：58/58 PASS。
-- 这 58/58 是当前临时工作副本的真实测试结果；修复后的源码尚未同步进 GitHub 仓库，不能将其表述为远端代码已通过 58/58。
+- 2026-12-02 从全量交接档提取并修订源码后：60/60 PASS。
+- 本轮修复 Combo Feint 重复触发、Discovery 提示重复弹出，并完成玩家可见文案修订；新增 4 项回归测试。
+- `prototype/` 五个源码/测试文件及 `package.json`、重建说明已同步到 GitHub feature 分支；逐文件回读 SHA 与本地工作副本一致。
+- GitHub Actions 在 Node.js 22 下完成 JavaScript 语法检查和 `npm test`，运行结果 success（run `46835901076`）；本地再次复跑 60/60 PASS。
 
 前序会话另曾报告 93/93，但对应运行环境、源码和测试日志当前未能复核，因此不把 93/93 写成已验证事实。
 
@@ -440,16 +441,15 @@ Session-local 内容：
 
 ## 9. 当前真实状态与 GitHub 交付规则
 
-### 9.1 当前可核验状态（2026-12-01）
+### 9.1 当前可核验状态（2026-12-02）
 
 - GitHub 仓库：`felixliu0110-coder/biaoqingbao-dazuozhan`。
 - 本次目标分支：`reconstructed/prototype-4.1-r-phase7-k`。
-- 本次检查时分支 HEAD：`2ca3e2b0b724eb536836a7e23c17d44e28cedba6`。
-- 已有提交：`docs/CHARACTER-A-XIAO-BEHAVIOR-SPEC-v0.1.md`。
-- 该分支目前包含原始 v0.1 设计文档及阿笑行为规格；本次检查未发现已上传的 `prototype/` 源码目录。
+- 当前 feature 分支已包含 v1.0 项目文档、Phase 4 验证资料、阿笑行为规格，以及 Prototype 4.1-R 的完整源码和自动化测试。
+- Prototype 源码已从 2026-12-01 全量交接档提取，作为 4.1-R 重建版同步；不是原始 4.1 源码恢复。
 - `main` 的原始设计基线 commit：`44f360a8e2e211970bf777a814374afc1805c7e2`，本路线图工作不修改 main。早期 v0.1 原始文档仍可从该 main commit 查阅；本 feature 分支将当前产品文档更新为 v1.0。
 - 当前交接档包含的 56/56 是历史记录；前序会话提及的 93/93 本次未能访问原始测试日志和运行源码复核。
-- 4.1-R 最新源码曾被前序会话描述为位于 `project/prototype/`，但本次会话无法直接访问该目录，因此不上传旧交接档中嵌入的 56 测试旧版代码来冒充最新源码。
+- 源码文件包括 `prototype/engine.js`、`prototype/app.js`、`prototype/index.html`、`prototype/styles.css`、`prototype/test-engine.js`；文件 SHA 已与本地工作副本逐项核对。
 
 ### 9.2 Git 工作规则
 
@@ -490,15 +490,15 @@ Session-local 内容：
 
 当前唯一优先工作是 **Phase 4：Player Experience Verification**：
 
-1. 将已提取并修复的 Prototype 4.1-R 源码与 58 项测试同步到 GitHub feature 分支，远端回读核验；
-2. 根据静态审查继续处理玩家文案与移动端安全区问题；
+1. 使用浏览器完成首次进入、表达、推翻判断、发现组合、反制/防错、重复游玩等完整流程验收；
+2. 用真实 iOS/Android 手机检查刘海屏、安全区、系统字体放大、单手可达性和滚动/固定操作区；
 3. 使用 `docs/PHASE-4-PLAYER-OBSERVATION-TEMPLATE.md` 进行 5–8 名独立玩家测试；
-4. 用真实手机完成首次进入、推翻判断、发现组合、反制/防错、重复游玩等任务；
+4. 观察玩家能否自然理解“角色记住了我”“我推翻了它的判断”“它只猜对了一半”，以及是否愿意继续实验；
 5. 修复玩家测试暴露的 P0/P1 问题；
-6. 重跑自动化回归并完成 iOS/Android 真机验收；
+6. 重跑自动化回归并完成真机验收；
 7. 所有门槛通过后才进入 Phase 5 的长期记忆实现。
 
-在最新源码无法访问前，不把交接档中的旧代码重推到 GitHub，也不声称完成了 Phase 4。
+自动化测试与源码交付已完成，但这不代表 Phase 4 玩家体验验收完成。
 
 ---
 
