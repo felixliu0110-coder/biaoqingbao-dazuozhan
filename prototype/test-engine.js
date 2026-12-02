@@ -1,4 +1,5 @@
 'use strict';
+// Phase 4.2: regression coverage for player-facing feedback and combo feints.
 const assert = require('node:assert/strict');
 const Engine = require('./engine.js');
 function seq(npc, ids) { const s=Engine.createSession(npc); const results=ids.map(id=>Engine.choose(s,id)); return {s,results}; }
