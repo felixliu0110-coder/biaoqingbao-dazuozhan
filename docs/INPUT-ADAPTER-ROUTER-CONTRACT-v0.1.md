@@ -333,26 +333,39 @@ GameRoot
 - 命中测试通过 Control.get_global_transform_with_canvas() 的逆变换将 Viewport 坐标转换为 Control 本地坐标；区域旋转/倾斜暂不作为首版支持目标。
 - 已捕获事件由 InputAdapter 标记为 handled，避免同一事件再进入 GUI 控件造成重复派发。游戏 HUD 的触控控件应作为视觉/命中区域，不再额外连接会触发玩法的 gui_input 回调。
 - Move 使用注册的 MoveZone 本地坐标计算摇杆向量；Look 使用 InputEventScreenDrag.screen_relative / InputEventMouseMotion.screen_relative，再按窗口尺寸归一化。
-- 屏幕触控与鼠标模拟触控需按 InputEvent.DEVICE_ID_EMULATION 去重；键盘和手柄不在本版 InputAdapter 内处理，后续由独立设备适配器转换为相同 InputIntent。
+- 屏幕触控与鼠标模拟触控按 InputEvent.DEVICE_ID_EMULATION 去重；键盘和手柄不在本版 InputAdapter 内处理，后续由独立设备适配器转换为相同 InputIntent。
 - 每种语义动作首版最多一个有效 owner；第二个同类触点会被捕获并阻止穿透，但不抢占现有 owner。
 - Interact 只在 BEGIN 发出一次请求，不在 END 重复派发；Jump 与 Expression 保留完整 BEGIN/END/CANCEL 生命周期。
+- Viewport 尺寸变化时取消所有活动触点；场景切换、模态 UI、暂停和显式禁用仍由上层调用 CancelAll。
 
 以上是代码实现选择，不代表已经通过 Godot 解析或设备验证。
 
-### 12.2 原未决项
+### 12.2 InputRouter 首轮分发决策
 
-- Viewport resize 时取消所有触点（本契约建议取消）。
-- 离散动作 TTL 的物理 tick 数（由实际帧率/体验测试决定）。
-- 键盘与手柄映射由 InputRouter 或独立设备适配器确定，不得让玩法模块读取设备事件。
+- InputRouter 只接收 InputIntent，不读取设备事件、触点 ID 或屏幕坐标。
+- Move 采用 latest-value：同一物理帧收到多个更新时保留最新方向，在下一个 physics tick 发出 move_intent_changed；END/CANCEL 必须将方向归零。
+- Look 采用 delta 累加：渲染帧内累加所有 LOOK UPDATE，在下一个 process 帧合并发出，不使用累计绝对坐标。
+- Jump、Interact、Expression 是有序离散事件，进入队列并在下一个 physics tick 按 sequence 顺序分发，避免快速点击被 bool 覆盖。
+- Interact 仅接受 BEGIN；Jump 与 Expression 保留 BEGIN/END/CANCEL。
+- CANCEL_ALL 立即清空待分发队列、Look 累积量，并安排 Move 归零，同时发出 cancel_all_requested。
+- 离散事件队列首版上限为 64；溢出会产生诊断并拒绝新事件。队列年龄 TTL 尚未冻结，必须通过低帧率与暂停恢复测试后再确定，不能臆造阈值。
+
+以上是首轮实现决策，不代表已接入 PlayerState、CameraController、InteractionSystem 或 ExpressionSystem。
+
+### 12.3 当前未决项
+
+- 离散动作队列的最大年龄/TTL，由低帧率与暂停恢复测试确定。
+- 键盘和手柄映射由后续独立设备适配器转换，不允许玩法模块直接读取设备事件。
+- Look 灵敏度的最终倍率由 Android 真机测试决定。
 
 ## 13. 实现顺序
 
-1. 实现 InputIntent/枚举与 InputAdapter 触点 owner 管理。
-2. 实现 MoveZone、LookZone、JumpButton 等输入控件。
-3. 实现 InputRouter 的语义分发。
-4. 接入 CameraController 与 PlayerState。
-5. 再接入 InteractionSystem、ExpressionSystem。
-6. 最后验证多指并行、失焦取消、低帧率边沿缓存。
+1. 实现 InputIntent、InputAdapter 与 InputRouter。
+2. 建立触控 HUD 区域并注册到 InputAdapter。
+3. 接入 CameraController 与 PlayerState。
+4. 再接入 InteractionSystem、ExpressionSystem。
+5. 验证多指并行、失焦取消、低帧率离散事件与暂停恢复。
+6. 完成 Godot 4.7.2 解析、桌面测试、Android 导出和目标手机测试。
 
 ### 状态声明
 
