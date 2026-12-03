@@ -58,6 +58,9 @@ InputIntent
 - pointer_id 对非触屏来源使用 -1。
 - timestamp_usec 仅用于诊断/输入排序，不作为游戏进度或存档时间。
 - CancelAll 必须说明原因；普通松手不能伪装为失焦取消。
+- 所有 CANCEL 阶段都必须携带合法 CancelReason；普通 END 的 cancel_reason 必须为 NONE。
+- Move / Look 的 END 与 CANCEL 必须输出 Vector2.ZERO，防止终止边沿携带残余方向或视角增量。
+- CANCEL_ALL 必须由 SYSTEM 来源发出，pointer_id 使用 INVALID_POINTER_ID。
 - 结构体可在 Godot 实现阶段使用 RefCounted、Resource 或 Dictionary；实现前统一选择一种，禁止模块各自发明不同字段。
 
 ### 2.2 枚举建议
