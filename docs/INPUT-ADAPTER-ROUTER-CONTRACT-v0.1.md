@@ -1,7 +1,7 @@
 # InputAdapter / InputRouter 接口契约 v0.1
 
 > 日期：2026-12-03
-> 状态：接口设计基线；InputIntent / InputAdapter / InputRouter 首轮 GDScript 已交付；Godot 4.7.2 headless 类扫描与 32 项逻辑回归已通过；桌面 GUI、Android 导出与真机多指验证仍待执行。
+> 状态：接口设计基线；InputIntent / InputAdapter / InputRouter 首轮 GDScript 已交付；Godot 4.7.2 headless 类扫描、Input Lab 场景实例化与 32 项逻辑回归已通过；桌面手动输入、Android 导出与真机多指验证仍待执行。
 > 适用引擎：Godot 4.7.2 Stable，GDScript，Android Mobile Renderer。
 > 上位文档：`UNIFIED-PLAYER-CONTROL-AND-INPUT-ARCHITECTURE-v0.1.md`。
 > 目标：定义设备输入如何安全、稳定地转换为平台无关语义动作。
@@ -372,4 +372,4 @@ GameRoot
 
 ### 状态声明
 
-本文件定义接口与验收规则。当前 InputIntent / InputAdapter / InputRouter 已交付首轮 GDScript；Godot 4.7.2 Stable 的 headless 导入/全局类注册已通过，输入回归测试 32/32 通过。桌面 GUI、Android 导出和目标手机多指触控尚未验证。正式输入系统必须完成这些设备阶段后，才可标记整体通过。
+本文件定义接口与验收规则。当前 InputIntent / InputAdapter / InputRouter 已交付首轮 GDScript；Godot 4.7.2 Stable 的 headless 导入/全局类注册、Input Lab 场景实例化（5 帧）已通过，输入回归测试 32/32 通过。桌面 GUI、Android 导出和目标手机多指触控尚未验证。正式输入系统必须完成这些设备阶段后，才可标记整体通过。
