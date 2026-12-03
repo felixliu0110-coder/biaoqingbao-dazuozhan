@@ -9,6 +9,7 @@ on:
       - "scripts/input/**"
       - "scripts/player/**"
       - "scripts/world/**"
+      - "scripts/ui/**"
       - "scenes/player_runtime_lab.tscn"
       - "tests/input/**"
       - "tests/player/**"
