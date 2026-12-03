@@ -59,6 +59,22 @@ Android Editor 导出 APK 时，官方说明无需另装 OpenJDK 或 Android SDK
 
 详细步骤、测试记录表与停止条件见 [Godot Android Editor 手机端验证手册 v0.1](GATE-0-ANDROID-EDITOR-TEST-RUNBOOK-v0.1.md)。
 
+
+## 2.2 已确认的目标设备：iQOO 13
+
+用户已确认当前测试设备为 **iQOO 13**。按 vivo 中国官网规格，该机型采用 Snapdragon 8 Elite、Adreno 830 GPU，提供 12GB/16GB 物理 RAM 配置，支持多点触控；官方出厂系统为 Android 15。具体 RAM/ROM 版本、当前 Android/OriginOS 版本和剩余存储仍需从用户设备读取，不能根据机型名称推断。
+
+设备判断：
+- CPU/GPU 与物理 RAM 档位明显高于 Godot Android Editor 官方最低/推荐参考门槛，值得直接进行手机端编辑器验证。
+- 第一轮使用 Mobile 渲染器；若编辑器无法启动、出现 Vulkan 初始化错误或场景不稳定，再单独切换 Compatibility 对照。
+- 不因手机是旗舰机就预先承诺编辑器操作体验、持续运行温度、APK 帧率或长期开发效率；这些仍需实测。
+- 测试前记录系统版本、物理 RAM 配置、可用存储、Godot 完整版本号；扩展 RAM 不计入物理 RAM。
+- 本项目已新增最小验证工程：[MemeBattle Gate 0 Godot starter](../prototype/godot-gate0/README.md)。工程只包含胶囊占位角色、地面、第三人称摄像机、左侧触控移动和右侧镜头拖动，未包含正式玩法。
+
+官方设备规格：
+- vivo 中国 iQOO 13 参数页：https://www.vivo.com.cn/vivo/param/iqoo13
+- iQOO Global iQOO 13 参数页：https://www.iqoo.com/en/products/param/iqoo-13
+
 ## 3. 当前候选评估
 
 | 评估维度 | Godot Android Editor | Unity 6 + URP |
