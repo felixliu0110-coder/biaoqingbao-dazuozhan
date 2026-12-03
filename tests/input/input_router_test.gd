@@ -1,0 +1,224 @@
+extends SceneTree
+
+var _passed: int = 0
+var _failed: int = 0
+var _expression_events: Array[InputIntent] = []
+var _jump_events: Array[InputIntent] = []
+var _interact_events: Array[InputIntent] = []
+var _move_events: Array[Vector2] = []
+var _look_events: Array[Vector2] = []
+
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
+	_test_active_expression_cancel_preserved()
+	_test_synthetic_cancel_on_global_reset()
+	_test_unstarted_expression_is_not_released()
+	_test_completed_expression_end_is_preserved()
+	_test_pending_interact_is_discarded_on_reset()
+	_test_move_is_zeroed_on_reset()
+	_test_look_delta_is_discarded_on_reset()
+
+	print("")
+	print("InputRouter tests: %d passed, %d failed" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+func _test_active_expression_cancel_preserved() -> void:
+	_reset_capture()
+	var router := _new_router()
+	router.expression_phase_received.connect(_on_expression)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 1, 11
+	))
+	router._physics_process(0.016)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.CANCEL, 2, 11
+	))
+	router._on_intent_emitted(_make_cancel_all(3, InputIntent.CancelReason.FOCUS_LOST))
+
+	_expect(_expression_events.size() == 2, "active expression receives BEGIN and CANCEL")
+	if _expression_events.size() == 2:
+		_expect(_expression_events[0].phase == InputIntent.Phase.BEGIN, "expression first phase is BEGIN")
+		_expect(_expression_events[1].phase == InputIntent.Phase.CANCEL, "global reset does not swallow expression CANCEL")
+	_expect(router._active_discrete.is_empty(), "cancelled expression owner is cleared")
+	router.free()
+
+
+func _test_synthetic_cancel_on_global_reset() -> void:
+	_reset_capture()
+	var router := _new_router()
+	router.expression_phase_received.connect(_on_expression)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 1, 12
+	))
+	router._physics_process(0.016)
+	router.reset_router(InputIntent.CancelReason.SCENE_CHANGED)
+
+	_expect(_expression_events.size() == 2, "router synthesizes CANCEL if active owner has no terminal event")
+	if _expression_events.size() == 2:
+		_expect(_expression_events[1].phase == InputIntent.Phase.CANCEL, "synthetic terminal phase is CANCEL")
+		_expect(
+			_expression_events[1].cancel_reason == InputIntent.CancelReason.SCENE_CHANGED,
+			"synthetic CANCEL preserves reset reason"
+		)
+	router.free()
+
+
+func _test_unstarted_expression_is_not_released() -> void:
+	_reset_capture()
+	var router := _new_router()
+	router.expression_phase_received.connect(_on_expression)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 1, 13
+	))
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.CANCEL, 2, 13
+	))
+	router._on_intent_emitted(_make_cancel_all(3, InputIntent.CancelReason.APP_PAUSED))
+
+	_expect(_expression_events.is_empty(), "unprocessed BEGIN/CANCEL pair has no world effect")
+	_expect(router._pending_discrete.is_empty(), "global reset clears unstarted discrete events")
+	router.free()
+
+
+func _test_completed_expression_end_is_preserved() -> void:
+	_reset_capture()
+	var router := _new_router()
+	router.expression_phase_received.connect(_on_expression)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 1, 14
+	))
+	router._physics_process(0.016)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.END, 2, 14
+	))
+	router._on_intent_emitted(_make_cancel_all(3, InputIntent.CancelReason.FOCUS_LOST))
+
+	_expect(_expression_events.size() == 2, "completed expression terminal is delivered before reset")
+	if _expression_events.size() == 2:
+		_expect(_expression_events[1].phase == InputIntent.Phase.END, "completed END is not rewritten as CANCEL")
+	router.free()
+
+
+func _test_pending_interact_is_discarded_on_reset() -> void:
+	_reset_capture()
+	var router := _new_router()
+	router.interact_requested.connect(_on_interact)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.INTERACT, InputIntent.Phase.BEGIN, 1, 15
+	))
+	router._on_intent_emitted(_make_cancel_all(2, InputIntent.CancelReason.UI_MODAL_OPENED))
+
+	_expect(_interact_events.is_empty(), "pending interaction is not executed during global reset")
+	router.free()
+
+
+func _test_move_is_zeroed_on_reset() -> void:
+	_reset_capture()
+	var router := _new_router()
+	router.move_intent_changed.connect(_on_move)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.MOVE, InputIntent.Phase.UPDATE, 1, 16, Vector2(0.8, -0.4)
+	))
+	router._physics_process(0.016)
+	router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
+	router._physics_process(0.016)
+
+	_expect(_move_events.size() == 2, "move update and reset are both emitted")
+	if _move_events.size() == 2:
+		_expect(_move_events[0].length() > 0.5, "move update preserves input vector")
+		_expect(_move_events[1].is_zero_approx(), "move is zeroed on reset")
+	router.free()
+
+
+func _test_look_delta_is_discarded_on_reset() -> void:
+	_reset_capture()
+	var router := _new_router()
+	router.look_delta_ready.connect(_on_look)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.LOOK, InputIntent.Phase.UPDATE, 1, 17, Vector2(0.1, 0.2)
+	))
+	router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
+	router._process(0.016)
+
+	_expect(_look_events.is_empty(), "look delta is discarded on reset")
+	router.free()
+
+
+func _new_router() -> InputRouter:
+	return InputRouter.new()
+
+
+func _make_intent(
+	action: int,
+	phase: int,
+	sequence: int,
+	pointer_id: int,
+	vector: Vector2 = Vector2.ZERO
+) -> InputIntent:
+	return InputIntent.new(
+		action,
+		phase,
+		vector,
+		sequence,
+		InputIntent.Source.TOUCH,
+		0,
+		pointer_id,
+		Time.get_ticks_usec(),
+		InputIntent.CancelReason.NONE
+	)
+
+
+func _make_cancel_all(sequence: int, reason: int) -> InputIntent:
+	return InputIntent.new(
+		InputIntent.Action.CANCEL_ALL,
+		InputIntent.Phase.CANCEL,
+		Vector2.ZERO,
+		sequence,
+		InputIntent.Source.SYSTEM,
+		0,
+		InputIntent.INVALID_POINTER_ID,
+		Time.get_ticks_usec(),
+		reason
+	)
+
+
+func _reset_capture() -> void:
+	_expression_events.clear()
+	_jump_events.clear()
+	_interact_events.clear()
+	_move_events.clear()
+	_look_events.clear()
+
+
+func _on_expression(intent: InputIntent) -> void:
+	_expression_events.append(intent)
+
+
+func _on_jump(intent: InputIntent) -> void:
+	_jump_events.append(intent)
+
+
+func _on_interact(intent: InputIntent) -> void:
+	_interact_events.append(intent)
+
+
+func _on_move(direction: Vector2, _sequence: int) -> void:
+	_move_events.append(direction)
+
+
+func _on_look(delta: Vector2) -> void:
+	_look_events.append(delta)
+
+
+func _expect(condition: bool, description: String) -> void:
+	if condition:
+		_passed += 1
+		print("PASS: " + description)
+	else:
+		_failed += 1
+		push_error("FAIL: " + description)
