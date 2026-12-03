@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -21,6 +21,7 @@
 [ext_resource type="Script" path="res://scripts/world/checkpoint.gd" id="19_checkpoint"]
 [ext_resource type="Script" path="res://scripts/world/completion_zone.gd" id="20_completion_zone"]
 [ext_resource type="Script" path="res://scripts/world/save_repository.gd" id="21_save_repository"]
+[ext_resource type="Script" path="res://scripts/characters/a_xiao_companion.gd" id="22_a_xiao"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -79,6 +80,22 @@ size = Vector3(2.0, 1.5, 2.0)
 
 [sub_resource type="BoxShape3D" id="BoxShape_completion_zone"]
 size = Vector3(2.4, 0.8, 2.4)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_a_xiao_body"]
+radius = 0.38
+height = 1.3
+
+[sub_resource type="StandardMaterial3D" id="Material_a_xiao_body"]
+albedo_color = Color(0.91, 0.57, 0.23, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_head"]
+radius = 0.42
+height = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Material_a_xiao_head"]
+albedo_color = Color(0.98, 0.76, 0.48, 1)
+roughness = 0.75
 
 [node name="FirstEncounterGraybox" type="Node3D"]
 
@@ -242,6 +259,40 @@ completion_zone_path = NodePath("../World/CompletionZone")
 character_motor_path = NodePath("../Player/CharacterMotor")
 checkpoint_path = NodePath("../Checkpoint")
 save_repository_path = NodePath("../SaveRepository")
+
+[node name="AXiao" type="Node3D" parent="."]
+position = Vector3(-3.5, 0, 2.5)
+script = ExtResource("22_a_xiao")
+player_path = NodePath("../Player")
+interaction_system_path = NodePath("../InteractionSystem")
+expression_system_path = NodePath("../ExpressionSystem")
+
+[node name="VisualRoot" type="Node3D" parent="AXiao"]
+
+[node name="Body" type="MeshInstance3D" parent="AXiao/VisualRoot"]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("CapsuleMesh_a_xiao_body")
+material_override = SubResource("Material_a_xiao_body")
+
+[node name="Head" type="MeshInstance3D" parent="AXiao/VisualRoot"]
+position = Vector3(0, 1.45, 0)
+mesh = SubResource("SphereMesh_a_xiao_head")
+material_override = SubResource("Material_a_xiao_head")
+
+[node name="NameLabel" type="Label3D" parent="AXiao"]
+position = Vector3(0, 2.05, 0)
+billboard = 1
+font_size = 42
+outline_size = 8
+text = "阿笑"
+
+[node name="SpeechBubble" type="Label3D" parent="AXiao"]
+position = Vector3(0, 2.65, 0)
+billboard = 1
+font_size = 30
+outline_size = 6
+modulate = Color(1, 0.96, 0.82, 1)
+visible = false
 
 [node name="PlayerInputBridge" type="Node" parent="."]
 script = ExtResource("6_bridge")
