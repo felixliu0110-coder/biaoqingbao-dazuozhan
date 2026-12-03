@@ -54,6 +54,30 @@ func _test_cancel_reason_validation() -> void:
 	)
 	_expect(not invalid_cancel.is_valid(), "CANCEL without a reason is rejected")
 	_expect(valid_cancel.is_valid(), "CANCEL with a valid reason is accepted")
+	var invalid_mouse_pointer := InputIntent.new(
+		InputIntent.Action.LOOK,
+		InputIntent.Phase.UPDATE,
+		Vector2.ZERO,
+		3,
+		InputIntent.Source.MOUSE,
+		0,
+		-2,
+		Time.get_ticks_usec(),
+		InputIntent.CancelReason.NONE
+	)
+	var valid_mouse_pointer := InputIntent.new(
+		InputIntent.Action.LOOK,
+		InputIntent.Phase.UPDATE,
+		Vector2.ZERO,
+		4,
+		InputIntent.Source.MOUSE,
+		0,
+		InputIntent.INVALID_POINTER_ID,
+		Time.get_ticks_usec(),
+		InputIntent.CancelReason.NONE
+	)
+	_expect(not invalid_mouse_pointer.is_valid(), "non-touch input rejects a physical pointer index")
+	_expect(valid_mouse_pointer.is_valid(), "non-touch input uses the invalid-pointer sentinel")
 
 
 func _test_active_expression_cancel_preserved() -> void:
