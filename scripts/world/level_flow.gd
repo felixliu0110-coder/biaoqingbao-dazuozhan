@@ -44,6 +44,8 @@ func _ready() -> void:
 		if loaded is ProgressSnapshot:
 			_snapshot = loaded.duplicate_snapshot()
 
+	if is_instance_valid(_motor):
+		_motor.out_of_bounds.connect(_on_player_out_of_bounds)
 	if is_instance_valid(_seed):
 		_seed.state_changed.connect(_on_seed_state_changed)
 		_seed.seed_landed_valid.connect(_on_seed_landed_valid)
@@ -139,6 +141,10 @@ func _on_seed_landed_valid(_activation_token: StringName) -> void:
 
 func _on_player_reached_high_platform(_player: CharacterBody3D) -> void:
 	confirm_milestone(MILESTONE_PLAYER_REACHED_HIGH_PLATFORM)
+
+
+func _on_player_out_of_bounds(_snapshot: MotorSnapshot) -> void:
+	respawn()
 
 
 func _is_known_milestone(milestone_id: StringName) -> bool:
