@@ -169,7 +169,7 @@ gate_id = &"resonance_seed_top"
 shape = SubResource("BoxShape_contact_gate")
 
 [node name="Player" type="CharacterBody3D" parent="."]
-position = Vector3(0, 0.95, 4)
+position = Vector3(-2, 0.95, 4)
 floor_snap_length = 0.2
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
@@ -228,7 +228,7 @@ actor_path = NodePath("../Player")
 camera_controller_path = NodePath("../Player/CameraRig/CameraController")
 
 [node name="Checkpoint" type="Node3D" parent="."]
-position = Vector3(0, 0.95, 4)
+position = Vector3(-2, 0.95, 4)
 script = ExtResource("19_checkpoint")
 checkpoint_id = &"start"
 
