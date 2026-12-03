@@ -1,4 +1,4 @@
-[gd_scene load_steps=44 format=3]
+[gd_scene load_steps=49 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -97,6 +97,30 @@ height = 0.84
 albedo_color = Color(0.98, 0.76, 0.48, 1)
 roughness = 0.75
 
+[sub_resource type="CylinderShape3D" id="CylinderShape_mushroom_stem"]
+radius = 0.38
+height = 0.76
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mushroom_stem"]
+top_radius = 0.38
+bottom_radius = 0.38
+height = 0.76
+radial_segments = 20
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_mushroom_cap"]
+radius = 1.05
+height = 0.35
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mushroom_cap"]
+top_radius = 0.92
+bottom_radius = 1.05
+height = 0.35
+radial_segments = 28
+
+[sub_resource type="StandardMaterial3D" id="Material_mushroom_cap"]
+albedo_color = Color(0.72, 0.25, 0.22, 1)
+roughness = 0.82
+
 [node name="FirstEncounterGraybox" type="Node3D"]
 
 [node name="World" type="Node3D" parent="."]
@@ -111,15 +135,25 @@ shape = SubResource("BoxShape_ground")
 mesh = SubResource("BoxMesh_ground")
 material_override = SubResource("Material_ground")
 
-[node name="Pedestal" type="StaticBody3D" parent="World"]
-position = Vector3(0, 0.4, 0)
+[node name="MushroomStem" type="StaticBody3D" parent="World"]
+position = Vector3(0, 0.38, 0)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Pedestal"]
-shape = SubResource("BoxShape_pedestal")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/MushroomStem"]
+shape = SubResource("CylinderShape_mushroom_stem")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Pedestal"]
-mesh = SubResource("BoxMesh_pedestal")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/MushroomStem"]
+mesh = SubResource("CylinderMesh_mushroom_stem")
 material_override = SubResource("Material_pedestal")
+
+[node name="MushroomCap" type="StaticBody3D" parent="World"]
+position = Vector3(0, 0.82, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/MushroomCap"]
+shape = SubResource("CylinderShape_mushroom_cap")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/MushroomCap"]
+mesh = SubResource("CylinderMesh_mushroom_cap")
+material_override = SubResource("Material_mushroom_cap")
 
 [node name="HighPlatform" type="StaticBody3D" parent="World" groups=["completion_platform"]]
 position = Vector3(0, 2.4, -3.8)
@@ -141,7 +175,7 @@ motor_path = NodePath("../../Player/CharacterMotor")
 shape = SubResource("BoxShape_completion_zone")
 
 [node name="SeedLandingZone" type="Area3D" parent="World"]
-position = Vector3(0, 1.55, 0)
+position = Vector3(0, 1.745, 0)
 collision_mask = 2
 script = ExtResource("12_landing_zone")
 
@@ -169,7 +203,7 @@ target_path = NodePath("..")
 stable_instance_id = &"resonance_seed_01"
 
 [node name="BounceSurface" type="Node3D" parent="World"]
-position = Vector3(0, 0.8, 0)
+position = Vector3(0, 0.995, 0)
 script = ExtResource("13_bounce_surface")
 seed_path = NodePath("../ResonanceSeed")
 motor_path = NodePath("../../Player/CharacterMotor")
