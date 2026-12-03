@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/player/player_input_bridge.gd" id="6_bridge"]
 [ext_resource type="Script" path="res://scripts/player/expression_system.gd" id="7_expression"]
 [ext_resource type="Script" path="res://scripts/player/interaction_system.gd" id="8_interaction"]
+[ext_resource type="Script" path="res://scripts/world/target_resolver.gd" id="9_resolver"]
+[ext_resource type="Script" path="res://scripts/world/world_interaction.gd" id="10_world_interaction"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_floor"]
 size = Vector3(40, 1, 40)
@@ -74,6 +76,16 @@ script = ExtResource("7_expression")
 
 [node name="InteractionSystem" type="Node" parent="."]
 script = ExtResource("8_interaction")
+actor_path = NodePath("../Player")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+
+[node name="TargetResolver" type="Node" parent="."]
+script = ExtResource("9_resolver")
+
+[node name="WorldInteraction" type="Node" parent="."]
+script = ExtResource("10_world_interaction")
+target_resolver_path = NodePath("../TargetResolver")
+expression_system_path = NodePath("../ExpressionSystem")
 actor_path = NodePath("../Player")
 camera_controller_path = NodePath("../Player/CameraRig/CameraController")
 
