@@ -103,8 +103,12 @@ func _run_tests() -> void:
 	if is_instance_valid(interaction_system) and is_instance_valid(a_xiao):
 		var focused := interaction_system.set_explicit_focus(a_xiao)
 		_expect(focused, "player can explicitly focus A-Xiao as an ordinary interaction target")
+		var a_xiao_lines: Array[String] = []
+		a_xiao.spoke.connect(func(line: String, _count: int): a_xiao_lines.append(line))
 		interaction_system.request_interaction(501)
 		_expect(a_xiao.get_interaction_count() == 1, "talk interaction advances A-Xiao's first-meeting response")
+		_expect(a_xiao_lines.size() == 1 and a_xiao_lines[0].contains("你为什么笑"), "first meeting opens with A-Xiao's defining question")
+		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO), "first meeting is stored as a persistent relationship milestone")
 
 	if is_instance_valid(motor) and is_instance_valid(level_flow):
 		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 3.3, -3.8)))
