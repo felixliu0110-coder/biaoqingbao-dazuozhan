@@ -90,10 +90,12 @@ func _run_tests() -> void:
 	bounce_surface.add_child(contact_gate)
 	contact_gate.contact_accepted.connect(_on_contact_accepted)
 
+	print("SEED TEST: fixture ready")
 	await _wait_frames(3)
 	motor.set_motion_locked(true)
 
 	_test_seed_activation(seed)
+	print("SEED TEST: waiting for BounceReady")
 	var reached_bounce_ready := await _wait_for_seed_state(
 		seed,
 		ResonanceSeed.State.BOUNCE_READY,
@@ -107,7 +109,9 @@ func _run_tests() -> void:
 		"seed exposes the authoritative BounceReady state"
 	)
 
+	print("SEED TEST: BounceReady wait complete state=%d" % seed.get_state())
 	motor.set_motion_locked(false)
+	print("SEED TEST: waiting for player bounce")
 	var bounced := await _wait_for_player_bounce(motor, 120)
 	_expect(bounced, "top contact produces a CharacterMotor vertical impulse")
 	_expect(_contact_tokens.size() == 1, "one continuous top contact produces one ContactToken")
@@ -121,6 +125,7 @@ func _run_tests() -> void:
 			"same contact token cannot consume the seed twice"
 		)
 
+	print("SEED TEST: player bounce wait complete velocity=%s seed_state=%d" % [str(motor.get_snapshot().velocity_snapshot), seed.get_state()])
 	var returned := await _wait_for_seed_state(seed, ResonanceSeed.State.DORMANT, 120)
 	_expect(returned, "seed returns from Cooldown to Dormant")
 	_expect(
@@ -137,9 +142,11 @@ func _run_tests() -> void:
 		seed.get_state() == ResonanceSeed.State.RETURNING,
 		"invalid/aborted flight enters Returning"
 	)
+	print("SEED TEST: first return wait complete state=%d" % seed.get_state())
 	var aborted_returned := await _wait_for_seed_state(seed, ResonanceSeed.State.DORMANT, 120)
 	_expect(aborted_returned, "Returning path completes without a soft lock")
 
+	print("SEED TEST: abort return wait complete state=%d" % seed.get_state())
 	print("")
 	print("Seed bounce integration tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -165,7 +172,9 @@ func _test_seed_activation(seed: ResonanceSeed) -> void:
 
 
 func _wait_for_seed_state(seed: ResonanceSeed, desired_state: int, max_frames: int) -> bool:
-	for _index in range(max_frames):
+	for index in range(max_frames):
+		if index % 30 == 0:
+			print("SEED TEST: state wait %d/%d current=%d desired=%d" % [index, max_frames, seed.get_state(), desired_state])
 		if seed.get_state() == desired_state:
 			return true
 		await physics_frame
