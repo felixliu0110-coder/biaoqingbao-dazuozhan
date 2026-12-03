@@ -8,6 +8,7 @@ on:
       - "project.godot"
       - "scripts/input/**"
       - "scripts/player/**"
+      - "scenes/player_runtime_lab.tscn"
       - "tests/input/**"
       - "tests/player/**"
       - "docs/INPUT-ADAPTER-ROUTER-CONTRACT-v0.1.md"
