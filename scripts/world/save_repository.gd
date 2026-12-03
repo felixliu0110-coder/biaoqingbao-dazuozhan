@@ -1,7 +1,8 @@
 extends Node
 class_name SaveRepository
-## 版本化 JSON 存档；先写临时文件，再通过备份/重命名替换正式档。
+## 版本化 JSON 存档：写入并校验临时档，再轮换上一份有效档为 .bak。
 
+signal save_succeeded(revision: int)
 signal save_failed(reason: StringName)
 signal load_failed(reason: StringName)
 signal backup_recovered
@@ -33,14 +34,25 @@ func save_snapshot(snapshot: ProgressSnapshot) -> bool:
 		save_failed.emit(&"temporary_write_failed")
 		return false
 
+	var verified := _read_snapshot(temporary_path)
+	if not is_instance_valid(verified) or verified.revision != snapshot.revision:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
+		save_failed.emit(&"temporary_verify_failed")
+		return false
+
 	var final_absolute := ProjectSettings.globalize_path(save_file_path)
 	var temporary_absolute := ProjectSettings.globalize_path(temporary_path)
 	var backup_absolute := ProjectSettings.globalize_path(backup_path)
 	var moved_existing := false
 
 	if FileAccess.file_exists(save_file_path):
+		# 先移除更旧的备份，再把当前有效主档移为备份。
 		if FileAccess.file_exists(backup_path):
-			DirAccess.remove_absolute(backup_absolute)
+			var remove_error := DirAccess.remove_absolute(backup_absolute)
+			if remove_error != OK:
+				DirAccess.remove_absolute(temporary_absolute)
+				save_failed.emit(&"old_backup_remove_failed")
+				return false
 		var backup_error := DirAccess.rename_absolute(final_absolute, backup_absolute)
 		if backup_error != OK:
 			DirAccess.remove_absolute(temporary_absolute)
@@ -56,8 +68,8 @@ func save_snapshot(snapshot: ProgressSnapshot) -> bool:
 		save_failed.emit(&"atomic_replace_failed")
 		return false
 
-	if FileAccess.file_exists(backup_path):
-		DirAccess.remove_absolute(backup_absolute)
+	# 成功后保留 .bak，作为下一次写入前的最后有效版本。
+	save_succeeded.emit(snapshot.revision)
 	return true
 
 
@@ -71,9 +83,9 @@ func load_snapshot() -> ProgressSnapshot:
 	if is_instance_valid(backup):
 		backup_recovered.emit()
 		return backup
-	if FileAccess.file_exists(save_file_path):
-		load_failed.emit(&"primary_and_backup_invalid")
 
+	if FileAccess.file_exists(save_file_path) or FileAccess.file_exists(backup_path):
+		load_failed.emit(&"primary_and_backup_invalid")
 	return ProgressSnapshot.new()
 
 
