@@ -202,6 +202,24 @@ func request_return(reason: StringName) -> void:
 	return_started.emit(reason)
 
 
+func restore_bounce_ready() -> bool:
+	if not is_instance_valid(_landing_zone):
+		return false
+	var previous_state := _state
+	global_transform = _landing_zone.get_seed_resting_transform()
+	force_update_transform()
+	velocity = Vector3.ZERO
+	_active_landing_zone = _landing_zone
+	_flight_elapsed = 0.0
+	_settling_elapsed = 0.0
+	_stable_landing_ticks = 0
+	_bounce_ready_elapsed = 0.0
+	_cooldown_elapsed = 0.0
+	_activation_token = &"restored_seed"
+	_set_state(State.BOUNCE_READY)
+	return previous_state != State.BOUNCE_READY or _state == State.BOUNCE_READY
+
+
 func force_reset() -> void:
 	velocity = Vector3.ZERO
 	global_transform = _home_transform
