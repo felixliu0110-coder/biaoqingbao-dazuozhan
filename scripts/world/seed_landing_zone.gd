@@ -9,6 +9,7 @@ signal seed_exited(seed: Node3D)
 @export_range(0.1, 5.0, 0.1) var maximum_horizontal_speed: float = 1.1
 @export_range(0.1, 4.0, 0.1) var maximum_vertical_speed: float = 1.4
 @export_range(1, 30, 1) var required_stable_ticks: int = 5
+@export var seed_resting_offset: Vector3 = Vector3(0.0, -0.53, 0.0)
 
 var _overlapping_seed_ids: Dictionary = {}
 
@@ -16,6 +17,10 @@ var _overlapping_seed_ids: Dictionary = {}
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+
+
+func get_seed_resting_transform() -> Transform3D:
+	return global_transform * Transform3D(Basis.IDENTITY, seed_resting_offset)
 
 
 func is_valid_landing_contact(seed: CharacterBody3D) -> bool:
