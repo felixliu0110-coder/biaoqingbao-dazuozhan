@@ -7,6 +7,7 @@ var _jump_events: Array[InputIntent] = []
 var _interact_events: Array[InputIntent] = []
 var _move_events: Array[Vector2] = []
 var _look_events: Array[Vector2] = []
+var _cancel_reasons: Array[int] = []
 
 
 func _initialize() -> void:
@@ -17,7 +18,7 @@ func _run_tests() -> void:
 	_test_cancel_reason_validation()
 	_test_active_expression_cancel_preserved()
 	_test_active_jump_cancel_preserved()
-	_test_synthetic_cancel_on_global_reset()
+	_test_global_reset_clears_active_without_fake_terminal()
 	_test_unstarted_expression_is_not_released()
 	_test_completed_expression_end_is_preserved()
 	_test_pending_interact_is_discarded_on_reset()
@@ -136,23 +137,23 @@ func _test_active_jump_cancel_preserved() -> void:
 	router.free()
 
 
-func _test_synthetic_cancel_on_global_reset() -> void:
+func _test_global_reset_clears_active_without_fake_terminal() -> void:
 	_reset_capture()
 	var router := _new_router()
 	router.expression_phase_received.connect(_on_expression)
+	router.cancel_all_requested.connect(_on_cancel_all)
 	router._on_intent_emitted(_make_intent(
 		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 1, 12
 	))
 	router._physics_process(0.016)
 	router.reset_router(InputIntent.CancelReason.SCENE_CHANGED)
 
-	_expect(_expression_events.size() == 2, "router synthesizes CANCEL if active owner has no terminal event")
-	if _expression_events.size() == 2:
-		_expect(_expression_events[1].phase == InputIntent.Phase.CANCEL, "synthetic terminal phase is CANCEL")
-		_expect(
-			_expression_events[1].cancel_reason == InputIntent.CancelReason.SCENE_CHANGED,
-			"synthetic CANCEL preserves reset reason"
-		)
+	_expect(_expression_events.size() == 1, "global reset does not invent an extra expression edge")
+	_expect(router._active_discrete.is_empty(), "global reset clears active gesture tracking")
+	_expect(
+		_cancel_reasons == [InputIntent.CancelReason.SCENE_CHANGED],
+		"global cancel signal carries the cancellation reason to all consumers"
+	)
 	router.free()
 
 
@@ -283,6 +284,7 @@ func _reset_capture() -> void:
 	_interact_events.clear()
 	_move_events.clear()
 	_look_events.clear()
+	_cancel_reasons.clear()
 
 
 func _on_expression(intent: InputIntent) -> void:
@@ -303,6 +305,10 @@ func _on_move(direction: Vector2, _sequence: int) -> void:
 
 func _on_look(delta: Vector2) -> void:
 	_look_events.append(delta)
+
+
+func _on_cancel_all(reason: int) -> void:
+	_cancel_reasons.append(reason)
 
 
 func _expect(condition: bool, description: String) -> void:
