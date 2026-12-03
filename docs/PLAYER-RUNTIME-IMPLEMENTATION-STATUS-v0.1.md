@@ -92,13 +92,13 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 
 GitHub Actions：
 
-- Run：`47216864296`
+- Run：`47217765598`
 - 结果：success
 - 引擎：Godot 4.7.2 Stable
 - 输入回归：36 passed / 0 failed
 - 玩家运行时：60 passed / 0 failed
 - 种子/弹跳集成：17 passed / 0 failed
-- 首关灰盒场景：40 passed / 0 failed
+- 首关灰盒场景：43 passed / 0 failed
 - 进度存档：10 passed / 0 failed
 
 玩家运行时测试覆盖：
@@ -124,7 +124,7 @@ GitHub Actions：
 - 种子有效落地、BounceReady、顶部新落地、ContactToken 去重、Motor 冲量、Cooldown 回家与 Returning 恢复；
 - 首关灰盒场景资源、玩家/相机/HUD、阿笑注册与交谈、首次笑声误读、首次相遇里程碑、蘑菇落地、表达释放后种子真实进入 Launched；
 - LevelFlow 消费种子激活/有效落地事实、重生后从里程碑重建 BounceReady 种子、越界自动重生、顶面有效区域完成判定与侧壁反例；
-- 完成后 HUD 显示明确反馈，且从存档恢复已完成状态时也会恢复完成提示；
+- 完成后 HUD 显示明确反馈；完整场景卸载/重载后，已完成里程碑、BounceReady 种子和完成提示均从存档恢复；
 - 首关核心路线已在合成物理场景中连续模拟：玩家从检查点自行移动到蘑菇、跳上蘑菇、触发唯一弹跳冲量、空中转向并抵达高台；不是通过直接设置玩家终点位置伪造完成。
 - 检查点 Transform、里程碑 JSON 往返、二次保存备份轮换、主档损坏后备份恢复，以及从备份恢复后再次保存仍保留最后有效备份；
 - InputAdapter 同一 Control 注销后重新注册不会重复连接 tree_exiting 回调。
