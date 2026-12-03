@@ -40,7 +40,7 @@ func _run_tests() -> void:
 	var corrupt := FileAccess.open(repository.save_file_path, FileAccess.WRITE)
 	_expect(is_instance_valid(corrupt), "test can open primary save for corruption probe")
 	if is_instance_valid(corrupt):
-		corrupt.store_string("{invalid json")
+		corrupt.store_string("{\"schema_version\":999}")
 		corrupt.close()
 
 	var recovered := repository.load_snapshot()
