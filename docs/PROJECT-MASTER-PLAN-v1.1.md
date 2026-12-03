@@ -180,6 +180,7 @@ Unity 6 + URP 与 Godot 4.x 均为候选，当前不冻结引擎。考虑到开�
 - [Gate 0 开发环境与引擎决策记录 v0.1](GATE-0-ENVIRONMENT-AND-ENGINE-DECISION-v0.1.md)：根据最新官方文档修正 Godot Android Editor 能力判断，定义手机端编辑、APK 导出、Git 恢复和引擎冻结的硬性验收门槛。
 - [Gate 0 最小 3D 工程验证协议 v0.1](GATE-0-MINIMAL-3D-VALIDATION-PROTOCOL-v0.1.md)：定义手机设备最低/推荐基线、Godot 最小工程结构、场景层级、触屏输入、APK 导出、Git 恢复和 G0-01 至 G0-06 验收记录。
 - [Gate 0 Godot Android Editor 手机端验证手册 v0.1](GATE-0-ANDROID-EDITOR-TEST-RUNBOOK-v0.1.md)：固定 Godot 4.7.2 stable 首轮版本、手机硬件参考值、3D 灰盒创建、非 Gradle APK 导出、安装运行、版本恢复和停止条件；它是执行手册，所有测试结果仍为未测。
+- [Gate 0 iQOO 13 实机验证记录表 v0.1](GATE-0-IQOO13-TEST-RECORD-v0.1.md)：记录已确认的 iQOO 13（16GB/512GB/Android 16）设备基线，并提供编辑器可用性、场景解析、触控、APK 导出安装和 Git 恢复的逐项验收表；当前测试结果全部保持未测。
 - [MemeBattle Gate 0 Godot 最小工程](../prototype/godot-gate0/README.md)：为 iQOO 13 首轮验证准备的最小 3D 灰盒源码，包含胶囊角色、第三人称摄像机、左侧触控移动和右侧镜头拖动；目前仅完成源码编写与静态审查，尚未由 Godot 引擎解析或真机运行。
 
 ## 12. 下一步工作
