@@ -8,6 +8,7 @@ var _interact_events: Array[InputIntent] = []
 var _move_events: Array[Vector2] = []
 var _look_events: Array[Vector2] = []
 var _cancel_reasons: Array[int] = []
+var _adapter_intents: Array[InputIntent] = []
 
 
 func _initialize() -> void:
@@ -24,6 +25,9 @@ func _run_tests() -> void:
 	_test_pending_interact_is_discarded_on_reset()
 	_test_move_is_zeroed_on_reset()
 	_test_look_delta_is_discarded_on_reset()
+	_test_adapter_owner_is_stable_across_regions()
+	_test_adapter_rejects_second_same_action_owner()
+	_test_adapter_region_removal_cancels_owner()
 
 	print("")
 	print("InputRouter tests: %d passed, %d failed" % [_passed, _failed])
@@ -238,6 +242,115 @@ func _test_look_delta_is_discarded_on_reset() -> void:
 	router.free()
 
 
+func _test_adapter_owner_is_stable_across_regions() -> void:
+	_adapter_intents.clear()
+	var adapter := _new_adapter()
+	adapter.intent_emitted.connect(_on_adapter_intent)
+
+	var move_zone := _new_control(Vector2.ZERO, Vector2(200.0, 200.0))
+	var look_zone := _new_control(Vector2(250.0, 0.0), Vector2(200.0, 200.0))
+	adapter.register_region(InputIntent.Action.MOVE, move_zone)
+	adapter.register_region(InputIntent.Action.LOOK, look_zone)
+
+	var move_key := adapter._make_pointer_key(InputIntent.Source.TOUCH, 0, 31)
+	adapter._begin_pointer(
+		move_key, 31, InputIntent.Source.TOUCH, 0, Vector2(150.0, 100.0)
+	)
+	var drag := InputEventScreenDrag.new()
+	drag.device = 0
+	drag.index = 31
+	drag.position = Vector2(300.0, 100.0)
+	drag.screen_relative = Vector2(20.0, 0.0)
+	adapter._handle_screen_drag(drag)
+
+	_expect(_adapter_intents.size() == 2, "captured pointer emits BEGIN and UPDATE")
+	if _adapter_intents.size() == 2:
+		_expect(
+			_adapter_intents[0].action == InputIntent.Action.MOVE
+			and _adapter_intents[1].action == InputIntent.Action.MOVE,
+			"pointer remains MOVE after crossing into LOOK region"
+		)
+
+	var look_key := adapter._make_pointer_key(InputIntent.Source.TOUCH, 0, 32)
+	adapter._begin_pointer(
+		look_key, 32, InputIntent.Source.TOUCH, 0, Vector2(300.0, 100.0)
+	)
+	_expect(
+		_adapter_intents.size() == 3
+		and _adapter_intents[2].action == InputIntent.Action.LOOK,
+		"second pointer can independently acquire LOOK"
+	)
+
+	adapter._finish_pointer(move_key, InputIntent.Phase.END)
+	adapter._finish_pointer(look_key, InputIntent.Phase.END)
+	adapter.free()
+	move_zone.free()
+	look_zone.free()
+
+
+func _test_adapter_rejects_second_same_action_owner() -> void:
+	_adapter_intents.clear()
+	var adapter := _new_adapter()
+	adapter.intent_emitted.connect(_on_adapter_intent)
+	var move_zone := _new_control(Vector2.ZERO, Vector2(200.0, 200.0))
+	adapter.register_region(InputIntent.Action.MOVE, move_zone)
+
+	var first_key := adapter._make_pointer_key(InputIntent.Source.TOUCH, 0, 41)
+	var second_key := adapter._make_pointer_key(InputIntent.Source.TOUCH, 0, 42)
+	adapter._begin_pointer(
+		first_key, 41, InputIntent.Source.TOUCH, 0, Vector2(100.0, 100.0)
+	)
+	adapter._begin_pointer(
+		second_key, 42, InputIntent.Source.TOUCH, 0, Vector2(100.0, 100.0)
+	)
+	adapter._finish_pointer(second_key, InputIntent.Phase.END)
+
+	_expect(_adapter_intents.size() == 1, "second same-action pointer does not steal the owner")
+	if _adapter_intents.size() == 1:
+		_expect(_adapter_intents[0].action == InputIntent.Action.MOVE, "only the original MOVE owner emits")
+	adapter._finish_pointer(first_key, InputIntent.Phase.END)
+	adapter.free()
+	move_zone.free()
+
+
+func _test_adapter_region_removal_cancels_owner() -> void:
+	_adapter_intents.clear()
+	var adapter := _new_adapter()
+	adapter.intent_emitted.connect(_on_adapter_intent)
+	var expression_zone := _new_control(Vector2.ZERO, Vector2(160.0, 160.0))
+	var region_id := adapter.register_region(InputIntent.Action.EXPRESSION, expression_zone)
+	var key := adapter._make_pointer_key(InputIntent.Source.TOUCH, 0, 51)
+	adapter._begin_pointer(
+		key, 51, InputIntent.Source.TOUCH, 0, Vector2(80.0, 80.0)
+	)
+	adapter.unregister_region(region_id)
+
+	_expect(_adapter_intents.size() == 2, "removing an input region terminates its active owner")
+	if _adapter_intents.size() == 2:
+		_expect(_adapter_intents[1].phase == InputIntent.Phase.CANCEL, "removed owner receives CANCEL")
+		_expect(
+			_adapter_intents[1].cancel_reason == InputIntent.CancelReason.OWNER_REMOVED,
+			"removed owner receives OWNER_REMOVED reason"
+		)
+	adapter.free()
+	expression_zone.free()
+
+
+func _new_adapter() -> InputAdapter:
+	var adapter := InputAdapter.new()
+	adapter.consume_captured_events = false
+	root.add_child(adapter)
+	return adapter
+
+
+func _new_control(position: Vector2, control_size: Vector2) -> Control:
+	var control := Control.new()
+	control.position = position
+	control.size = control_size
+	root.add_child(control)
+	return control
+
+
 func _new_router() -> InputRouter:
 	return InputRouter.new()
 
@@ -285,6 +398,7 @@ func _reset_capture() -> void:
 	_move_events.clear()
 	_look_events.clear()
 	_cancel_reasons.clear()
+	_adapter_intents.clear()
 
 
 func _on_expression(intent: InputIntent) -> void:
@@ -309,6 +423,10 @@ func _on_look(delta: Vector2) -> void:
 
 func _on_cancel_all(reason: int) -> void:
 	_cancel_reasons.append(reason)
+
+
+func _on_adapter_intent(intent: InputIntent) -> void:
+	_adapter_intents.append(intent)
 
 
 func _expect(condition: bool, description: String) -> void:
