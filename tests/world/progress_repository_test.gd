@@ -52,6 +52,22 @@ func _run_tests() -> void:
 		"corrupt primary recovers the last known-good backup"
 	)
 
+	var repaired := recovered.duplicate_snapshot()
+	repaired.confirm_milestone(&"post_recovery_save")
+	_expect(repository.save_snapshot(repaired), "saving after recovery does not rotate a corrupt primary over the valid backup")
+	var corrupt_again := FileAccess.open(repository.save_file_path, FileAccess.WRITE)
+	_expect(is_instance_valid(corrupt_again), "test can corrupt the repaired primary for a second recovery probe")
+	if is_instance_valid(corrupt_again):
+		corrupt_again.store_string("{\"schema_version\":999}")
+		corrupt_again.close()
+	var recovered_again := repository.load_snapshot()
+	_expect(
+		is_instance_valid(recovered_again)
+		and recovered_again.revision == first.revision
+		and not recovered_again.has_milestone(&"post_recovery_save"),
+		"valid backup remains recoverable after saving over a corrupt primary"
+	)
+
 	_expect(repository.delete_snapshot(), "test save artifacts can be cleaned up")
 	print("")
 	print("Progress repository tests: %d passed, %d failed" % [_passed, _failed])
