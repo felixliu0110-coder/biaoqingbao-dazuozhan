@@ -185,6 +185,7 @@ ENG-00 的统一测试任务、参数锁定、测试用例和性能门槛见 [�
 - [核心原型验收基线 v0.1](CORE-PROTOTYPE-ACCEPTANCE-BASELINE-v0.1.md)：统一种子权威状态、关卡事实、Gate 1–5 退出条件、ENG-00 当前证据与工作包验收格式；旧状态名以此为准映射。
 - [Gate 0 开发环境与引擎决策记录 v0.1](GATE-0-ENVIRONMENT-AND-ENGINE-DECISION-v0.1.md)：根据最新官方文档修正 Godot Android Editor 能力判断，定义手机端编辑、APK 导出、Git 恢复和引擎冻结的硬性验收门槛。
 - [ENG-00 引擎决策与退出条件 v0.1](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)：区分开发环境可行性与引擎适配性，规定 Unity/Godot 同条件灰盒对照、决策权重、硬性失败门槛、环境路径和 ENG-01 准入条件；当前 ENG-00 未通过，正式引擎未冻结。
+- [ENG-00A 电脑开发环境盘点 Runbook v0.1](ENG-00A-PC-ENVIRONMENT-INVENTORY-RUNBOOK-v0.1.md)：提供 Windows 电脑只读盘点步骤与脚本入口；当前仅准备好采集，尚未取得用户电脑的实际环境结果。
 
 - [Gate 0 最小 3D 工程验证协议 v0.1](GATE-0-MINIMAL-3D-VALIDATION-PROTOCOL-v0.1.md)：定义手机设备最低/推荐基线、Godot 最小工程结构、场景层级、触屏输入、APK 导出、Git 恢复和 G0-01 至 G0-06 验收记录。
 - [Gate 0 Godot Android Editor 手机端验证手册 v0.1](GATE-0-ANDROID-EDITOR-TEST-RUNBOOK-v0.1.md)：记录手机端测试步骤与当前已执行/待执行边界；当前实测版本为 Godot 4.8 RC1，Godot 4.7.2 Stable 手机对照因 Android 阻止降级安装而阻塞。
