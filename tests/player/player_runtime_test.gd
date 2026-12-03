@@ -412,8 +412,8 @@ func _test_formal_scene_wiring() -> void:
 			instance.add_child(expression_target)
 			var player_node := instance.get_node("Player") as CharacterBody3D
 			expression_target.global_position = player_node.global_position + Vector3(0.0, 1.2, -2.0)
-		var generation := resolver.register_expression_target(expression_target, &"test_seed")
-		_expect(generation > 0, "resolver registers an expression target with stable identity")
+			var generation := resolver.register_expression_target(expression_target, &"test_seed")
+			_expect(generation > 0, "resolver registers an expression target with stable identity")
 
 			_pulse_events.clear()
 			router._on_intent_emitted(InputIntent.new(
