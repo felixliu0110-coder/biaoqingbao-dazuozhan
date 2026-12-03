@@ -83,6 +83,21 @@ func _run_tests() -> void:
 			and _world_results[-1]["status"] == WorldInteraction.Status.ACCEPTED,
 			"assembled scene reports accepted expression-to-world settlement"
 		)
+		var seed_landed := false
+		for _index in range(120):
+			if seed.get_state() == ResonanceSeed.State.BOUNCE_READY:
+				seed_landed = true
+				break
+			await physics_frame
+		_expect(seed_landed, "seed reaches BounceReady on the mushroom cap in the assembled scene")
+		_expect(
+			level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SEED_LANDED_VALID),
+			"LevelFlow persists the confirmed seed landing fact"
+		)
+
+		level_flow.respawn()
+		_expect(seed.get_state() == ResonanceSeed.State.BOUNCE_READY, "respawn rebuilds the seed from the confirmed landing milestone")
+		_expect(player.global_position.is_equal_approx(checkpoint.global_position), "respawn returns the player to the confirmed checkpoint")
 
 
 	if is_instance_valid(interaction_system) and is_instance_valid(a_xiao):
