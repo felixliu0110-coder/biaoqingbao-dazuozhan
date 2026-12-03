@@ -1,0 +1,67 @@
+extends SceneTree
+
+var _passed: int = 0
+var _failed: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
+	var repository := SaveRepository.new()
+	repository.save_file_path = "user://progress_repository_validation.json"
+	root.add_child(repository)
+	repository.delete_snapshot()
+
+	var first := ProgressSnapshot.new()
+	first.checkpoint_id = &"start"
+	first.checkpoint_transform = Transform3D(Basis.IDENTITY, Vector3(1.0, 2.0, 3.0))
+	first.confirm_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED)
+
+	_expect(repository.save_snapshot(first), "first progress snapshot saves")
+	var first_loaded := repository.load_snapshot()
+	_expect(
+		is_instance_valid(first_loaded)
+		and first_loaded.revision == first.revision
+		and first_loaded.has_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED),
+		"saved snapshot round-trips with confirmed milestones"
+	)
+	_expect(
+		is_instance_valid(first_loaded)
+		and first_loaded.checkpoint_transform.origin.is_equal_approx(Vector3(1.0, 2.0, 3.0)),
+		"checkpoint transform round-trips"
+	)
+
+	var second := first.duplicate_snapshot()
+	second.confirm_milestone(LevelFlow.MILESTONE_SEED_LANDED_VALID)
+	_expect(repository.save_snapshot(second), "second save rotates previous primary to backup")
+
+	var corrupt := FileAccess.open(repository.save_file_path, FileAccess.WRITE)
+	_expect(is_instance_valid(corrupt), "test can open primary save for corruption probe")
+	if is_instance_valid(corrupt):
+		corrupt.store_string("{invalid json")
+		corrupt.close()
+
+	var recovered := repository.load_snapshot()
+	_expect(
+		is_instance_valid(recovered)
+		and recovered.revision == first.revision
+		and recovered.has_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED)
+		and not recovered.has_milestone(LevelFlow.MILESTONE_SEED_LANDED_VALID),
+		"corrupt primary recovers the last known-good backup"
+	)
+
+	_expect(repository.delete_snapshot(), "test save artifacts can be cleaned up")
+	print("")
+	print("Progress repository tests: %d passed, %d failed" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+func _expect(condition: bool, description: String) -> void:
+	if condition:
+		_passed += 1
+		print("PASS: " + description)
+	else:
+		_failed += 1
+		push_error("FAIL: " + description)
