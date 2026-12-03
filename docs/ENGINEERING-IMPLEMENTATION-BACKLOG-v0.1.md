@@ -265,6 +265,7 @@ Unity 6 + URP 与 Godot Stable 的对照必须执行 [ENG-00 共用灰盒对照�
 ## 9. 与既有规格的关系
 
 - 本文件负责工程任务顺序、目录基线、模块所有权和完成证据。
+- [CORE-LOOP-MODULE-INTERFACE-CONTRACT-v0.1.md](CORE-LOOP-MODULE-INTERFACE-CONTRACT-v0.1.md) 负责核心闭环模块端口、状态所有权、依赖方向、命令/结果/事实语义、token 幂等、时间边界及测试映射；实现时必须遵守该契约。
 - 3D-CORE-ARCHITECTURE-v0.1.md 负责模块职责、状态机和玩法数据流。
 - PLAYER-CONTROLLER-CAMERA-INPUT-SPEC-v0.1.md 负责运动/镜头参数和 PC-01 至 PC-14。
 - FOREST-PHYSICS-INTERACTION-SPEC-v0.1.md 负责蘑菇、种子、弹跳和 PHY 测试。
