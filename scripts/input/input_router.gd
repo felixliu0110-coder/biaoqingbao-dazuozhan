@@ -93,19 +93,9 @@ func _cancel_active_discrete(reason: int) -> void:
 			_route_discrete_intent(pending_terminals[key])
 			continue
 
-		var active_intent: InputIntent = _active_discrete[key]
-		var cancel_intent := InputIntent.new(
-			active_intent.action,
-			InputIntent.Phase.CANCEL,
-			Vector2.ZERO,
-			_last_received_sequence,
-			active_intent.source,
-			active_intent.device_id,
-			active_intent.pointer_id,
-			Time.get_ticks_usec(),
-			reason
-		)
-		_route_discrete_intent(cancel_intent)
+		# No terminal event was queued. The global cancel signal below is the
+		# authoritative cancellation path for consumers that still hold state.
+		_active_discrete.erase(key)
 
 
 func _on_intent_emitted(intent: InputIntent) -> void:
