@@ -9,15 +9,6 @@ signal input_diagnostic(code: StringName, details: Dictionary)
 
 const MOUSE_POINTER_ID: int = -2
 const CAPTURE_ONLY_ACTION: int = -1
-const LOOK_ACTIONS := [InputIntent.Action.LOOK]
-const MAX_POINTERS_PER_ACTION := {
-	InputIntent.Action.MOVE: 1,
-	InputIntent.Action.LOOK: 1,
-	InputIntent.Action.JUMP: 1,
-	InputIntent.Action.INTERACT: 1,
-	InputIntent.Action.EXPRESSION: 1,
-}
-
 @export_range(0.0, 0.5, 0.01) var move_deadzone: float = 0.12
 @export var consume_captured_events: bool = true
 @export var cancel_on_viewport_resize: bool = true
@@ -145,6 +136,7 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 		event.index
 	)
 
+	var was_captured := _pointers.has(pointer_key)
 	if event.pressed:
 		_begin_pointer(
 			pointer_key,
@@ -153,6 +145,7 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 			event.device,
 			event.position
 		)
+		was_captured = _pointers.has(pointer_key)
 	else:
 		var terminal_phase := (
 			InputIntent.Phase.CANCEL
@@ -161,9 +154,8 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 		)
 		_finish_pointer(pointer_key, terminal_phase)
 
-	if _pointers.has(pointer_key) or event.pressed:
-		if consume_captured_events:
-			get_viewport().set_input_as_handled()
+	if was_captured and consume_captured_events:
+		get_viewport().set_input_as_handled()
 
 
 func _handle_screen_drag(event: InputEventScreenDrag) -> void:
@@ -201,6 +193,8 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 
 
 func _handle_mouse_button(event: InputEventMouseButton) -> void:
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if event.button_index != MOUSE_BUTTON_LEFT:
 		return
 
@@ -210,6 +204,7 @@ func _handle_mouse_button(event: InputEventMouseButton) -> void:
 		MOUSE_POINTER_ID
 	)
 
+	var was_captured := _pointers.has(pointer_key)
 	if event.pressed:
 		_begin_pointer(
 			pointer_key,
@@ -218,15 +213,18 @@ func _handle_mouse_button(event: InputEventMouseButton) -> void:
 			event.device,
 			event.position
 		)
+		was_captured = _pointers.has(pointer_key)
 	else:
 		_finish_pointer(pointer_key, InputIntent.Phase.END)
 
-	if _pointers.has(pointer_key) or event.pressed:
-		if consume_captured_events:
-			get_viewport().set_input_as_handled()
+	if was_captured and consume_captured_events:
+		get_viewport().set_input_as_handled()
 
 
 func _handle_mouse_motion(event: InputEventMouseMotion) -> void:
+	if event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+
 	var pointer_key := _make_pointer_key(
 		InputIntent.Source.MOUSE,
 		event.device,
@@ -368,7 +366,8 @@ func _finish_pointer(pointer_key: String, phase: int) -> void:
 
 	if action != CAPTURE_ONLY_ACTION:
 		var vector := Vector2.ZERO
-		_emit_from_record(record, phase, vector)
+		if action != InputIntent.Action.INTERACT:
+			_emit_from_record(record, phase, vector)
 
 		if _action_owners.get(action, "") == pointer_key:
 			_action_owners.erase(action)
