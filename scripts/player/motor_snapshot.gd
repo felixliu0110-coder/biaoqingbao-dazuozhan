@@ -11,6 +11,7 @@ enum VerticalPhase {
 var grounded: bool = false
 var vertical_phase: int = VerticalPhase.FALLING
 var landed_event: bool = false
+var landed_event_id: int = 0
 var falling_out_of_bounds: bool = false
 var velocity_snapshot: Vector3 = Vector3.ZERO
 var floor_normal: Vector3 = Vector3.UP
@@ -26,11 +27,13 @@ func _init(
 	p_velocity_snapshot: Vector3 = Vector3.ZERO,
 	p_floor_normal: Vector3 = Vector3.UP,
 	p_motion_locked: bool = false,
-	p_physics_tick: int = 0
+	p_physics_tick: int = 0,
+	p_landed_event_id: int = 0
 ) -> void:
 	grounded = p_grounded
 	vertical_phase = p_vertical_phase
 	landed_event = p_landed_event
+	landed_event_id = p_landed_event_id
 	falling_out_of_bounds = p_falling_out_of_bounds
 	velocity_snapshot = p_velocity_snapshot
 	floor_normal = p_floor_normal
@@ -47,5 +50,6 @@ func duplicate_snapshot() -> MotorSnapshot:
 		velocity_snapshot,
 		floor_normal,
 		motion_locked,
-		physics_tick
+		physics_tick,
+		landed_event_id
 	)
