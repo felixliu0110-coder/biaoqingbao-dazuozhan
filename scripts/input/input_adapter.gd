@@ -87,7 +87,9 @@ func unregister_region(region_id: int) -> void:
 			continue
 		var entry: Dictionary = _regions[index]
 		var control_ref: WeakRef = entry.get("control_ref")
-		var control := control_ref.get_ref() if is_instance_valid(control_ref) else null
+		var control: Control = null
+		if is_instance_valid(control_ref):
+			control = control_ref.get_ref() as Control
 		var exit_callable: Callable = entry.get("exit_callable", Callable())
 		if is_instance_valid(control) and control.tree_exiting.is_connected(exit_callable):
 			control.tree_exiting.disconnect(exit_callable)
