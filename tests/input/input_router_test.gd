@@ -78,6 +78,18 @@ func _test_cancel_reason_validation() -> void:
 	)
 	_expect(not invalid_mouse_pointer.is_valid(), "non-touch input rejects a physical pointer index")
 	_expect(valid_mouse_pointer.is_valid(), "non-touch input uses the invalid-pointer sentinel")
+	var invalid_move_cancel := InputIntent.new(
+		InputIntent.Action.MOVE,
+		InputIntent.Phase.CANCEL,
+		Vector2(0.1, 0.0),
+		5,
+		InputIntent.Source.TOUCH,
+		0,
+		1,
+		Time.get_ticks_usec(),
+		InputIntent.CancelReason.TOUCH_CANCELLED
+	)
+	_expect(not invalid_move_cancel.is_valid(), "terminal movement intent must carry a zero vector")
 
 
 func _test_active_expression_cancel_preserved() -> void:
