@@ -12,6 +12,7 @@ signal impulse_rejected(source_token: StringName, reason: StringName)
 @export_range(0.1, 20.0, 0.1) var move_speed: float = 5.0
 @export_range(0.1, 100.0, 0.1) var ground_acceleration: float = 24.0
 @export_range(0.1, 100.0, 0.1) var ground_deceleration: float = 30.0
+@export_range(1.0, 30.0, 0.5) var turn_sharpness: float = 14.0
 @export_range(0.1, 40.0, 0.1) var jump_velocity: float = 7.0
 @export_range(0.1, 50.0, 0.1) var gravity: float = 20.0
 @export var world_fall_limit_y: float = -30.0
@@ -22,6 +23,7 @@ signal impulse_rejected(source_token: StringName, reason: StringName)
 
 var _body: CharacterBody3D
 var _move_direction: Vector3 = Vector3.ZERO
+var _facing_direction: Vector3 = Vector3.ZERO
 var _pending_jump_sequence: int = 0
 var _pending_jump_expiry_tick: int = -1
 var _pending_impulses: Array[Dictionary] = []
@@ -62,6 +64,7 @@ func _physics_process(delta: float) -> void:
 		_apply_pending_impulses()
 		_consume_jump_request()
 		_apply_horizontal_motion(delta)
+		_apply_facing_rotation(delta)
 		if not _body.is_on_floor():
 			_body.velocity.y -= gravity * delta
 		elif _body.velocity.y < 0.0:
@@ -95,6 +98,15 @@ func set_move_direction(direction: Vector3) -> void:
 
 func stop_horizontal_motion() -> void:
 	_move_direction = Vector3.ZERO
+
+
+## 接收玩家应朝向的世界空间方向；实际旋转仍由 Motor 在物理 tick 写入。
+func set_facing_direction(direction: Vector3) -> void:
+	if not _is_finite_vector(direction):
+		return
+	var horizontal := Vector3(direction.x, 0.0, direction.z)
+	if horizontal.length_squared() > 0.0001:
+		_facing_direction = horizontal.normalized()
 
 
 ## 跳跃请求是离散事件，sequence 用于去重，过期时间按物理 tick 计算。
@@ -161,6 +173,7 @@ func reset_motion(destination: Transform3D) -> void:
 
 	_body.velocity = Vector3.ZERO
 	_move_direction = Vector3.ZERO
+	_facing_direction = Vector3.ZERO
 	_pending_jump_sequence = 0
 	_pending_jump_expiry_tick = -1
 	_pending_impulses.clear()
@@ -196,6 +209,14 @@ func _consume_jump_request() -> void:
 		_body.velocity.y = jump_velocity
 		_pending_jump_sequence = 0
 		_pending_jump_expiry_tick = -1
+
+
+func _apply_facing_rotation(delta: float) -> void:
+	if _facing_direction.is_zero_approx():
+		return
+	var target_yaw := atan2(-_facing_direction.x, -_facing_direction.z)
+	var weight := 1.0 - exp(-turn_sharpness * delta)
+	_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, weight)
 
 
 func _apply_horizontal_motion(delta: float) -> void:
