@@ -66,12 +66,12 @@ func load_snapshot() -> ProgressSnapshot:
 	if is_instance_valid(primary):
 		return primary
 
+	var backup_path := save_file_path + ".bak"
+	var backup := _read_snapshot(backup_path)
+	if is_instance_valid(backup):
+		backup_recovered.emit()
+		return backup
 	if FileAccess.file_exists(save_file_path):
-		var backup_path := save_file_path + ".bak"
-		var backup := _read_snapshot(backup_path)
-		if is_instance_valid(backup):
-			backup_recovered.emit()
-			return backup
 		load_failed.emit(&"primary_and_backup_invalid")
 
 	return ProgressSnapshot.new()
