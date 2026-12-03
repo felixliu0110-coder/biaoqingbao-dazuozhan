@@ -121,7 +121,7 @@ func _run_tests() -> void:
 		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(1.65, 2.4, -3.8)))
 		for _index in range(20):
 			await physics_frame
-		_expect(completion_zone._active_player == player, "sidewall probe overlaps the completion sensor volume")
+		_expect(not completion_zone.is_player_center_over_top_surface(player), "sidewall probe remains outside the high-platform top footprint")
 		_expect(not level_flow.is_level_completed(), "high-platform sidewall contact does not complete the level")
 
 		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 3.3, -3.8)))
