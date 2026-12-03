@@ -6,7 +6,8 @@ signal milestone_confirmed(milestone_id: StringName, snapshot: ProgressSnapshot)
 signal level_completed(snapshot: ProgressSnapshot)
 signal progress_restored(snapshot: ProgressSnapshot)
 
-const MILESTONE_MET_A_XIAO: StringName = &"met_a_xiao"\nconst MILESTONE_SEED_ACTIVATED: StringName = &"seed_activated"
+const MILESTONE_MET_A_XIAO: StringName = &"met_a_xiao"
+const MILESTONE_SEED_ACTIVATED: StringName = &"seed_activated"
 const MILESTONE_SEED_LANDED_VALID: StringName = &"seed_landed_valid"
 const MILESTONE_PLAYER_REACHED_HIGH_PLATFORM: StringName = &"player_reached_high_platform"
 
