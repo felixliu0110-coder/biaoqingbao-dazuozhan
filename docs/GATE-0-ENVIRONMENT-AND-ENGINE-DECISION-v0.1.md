@@ -37,10 +37,23 @@ Unity 仍有成熟的移动 3D、动画、资产与插件生态优势，但它�
 
 ### 官方来源
 
-- Godot Android Editor（最新文档）：https://docs.godotengine.org/en/latest/tutorials/editor/using_the_android_editor.html
+- Godot Android Editor（stable 文档）：https://docs.godotengine.org/en/stable/tutorials/editor/using_the_android_editor.html
+- Godot Android Editor 下载页与当前稳定版本：https://godotengine.org/download/android/
+- Godot Android 导出：https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_android.html
+- Godot 系统要求：https://docs.godotengine.org/en/stable/about/system_requirements.html
 - Godot Android 导出：https://docs.godotengine.org/en/latest/tutorials/export/exporting_for_android.html
 - Godot Android Editor 下载与操作提示：https://godotengine.org/download/android/
 - Unity 6 系统要求：https://docs.unity.com/en-us/engine/6000.0/manual/get-started/install-and-upgrade/getting-started-installing-unity/system-requirements
+
+## 2.1 手机端验证基线（2026-12-03）
+
+Godot 官方 Android 下载页当前列出的稳定版为 **4.7.2（2026-08-18）**。首轮实测统一使用 stable 4.7.2，不使用 preview/dev 版本，避免版本差异干扰结果。
+
+官方系统要求给出的 Android 编辑器参考值：最低约 3 GB RAM，推荐约 6 GB；最低系统为 Android 7（Compatibility）或 Android 9（Mobile/Forward+），推荐 Android 11；导出模板另需约 1.3 GB 安装后空间。实际是否流畅仍取决于 SoC、GPU、内存与同时运行的应用。
+
+Android Editor 导出 APK 时，官方说明无需另装 OpenJDK 或 Android SDK；若使用 Gradle 导出，则需要额外配置。Godot Android Build Environment（GABE）仅在 Android/XR 编辑器采用 Gradle 导出时需要。首轮因此选择非 Gradle debug APK 导出，减少变量。
+
+详细步骤、测试记录表与停止条件见 [Godot Android Editor 手机端验证手册 v0.1](GATE-0-ANDROID-EDITOR-TEST-RUNBOOK-v0.1.md)。
 
 ## 3. 当前候选评估
 
@@ -55,6 +68,8 @@ Unity 仍有成熟的移动 3D、动画、资产与插件生态优势，但它�
 | 当前环境匹配度 | **优先做 Gate 0 实机验证** | 有桌面环境后再进行公平对照 |
 
 ## 4. Gate 0 实施方案
+
+执行顺序与逐项验收步骤已固化在 [Godot Android Editor 手机端验证手册 v0.1](GATE-0-ANDROID-EDITOR-TEST-RUNBOOK-v0.1.md)。本决策文件负责门槛与决策，验证手册负责实际操作与结果记录。
 
 ### G0-A：手机端编辑器可用性
 
