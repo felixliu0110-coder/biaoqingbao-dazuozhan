@@ -177,6 +177,7 @@ func _on_motor_jump_requested(sequence: int) -> void:
 	if is_instance_valid(_motor):
 		if not _motor.request_jump(sequence):
 			_active_jump_sequence = 0
+			_active_jump_owner_key = ""
 
 
 func _on_motor_jump_cancel_requested(sequence: int) -> void:
