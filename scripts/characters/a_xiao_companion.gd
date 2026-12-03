@@ -1,0 +1,135 @@
+extends Node3D
+class_name AXiaoCompanion
+## 首次相遇版阿笑：自主待机、观察旅者、回应欢笑、接受普通交谈。
+## 只改变自己的表现，不操作种子、不替玩家完成挑战。
+
+signal spoke(line: String, interaction_count: int)
+signal reacted_to_expression(expression_id: StringName)
+
+@export var player_path: NodePath
+@export var interaction_system_path: NodePath
+@export var expression_system_path: NodePath
+@export var visual_root_path: NodePath = NodePath("VisualRoot")
+@export var speech_label_path: NodePath = NodePath("SpeechBubble")
+@export_range(0.5, 8.0, 0.1) var interaction_range: float = 3.2
+@export_range(0.5, 5.0, 0.1) var speech_duration: float = 2.4
+
+var _player: Node3D
+var _interaction_system: InteractionSystem
+var _expression_system: ExpressionSystem
+var _visual_root: Node3D
+var _speech_label: Label3D
+var _idle_time: float = 0.0
+var _speech_time_left: float = 0.0
+var _reaction_time_left: float = 0.0
+var _interaction_count: int = 0
+var _base_visual_position: Vector3
+
+
+func _ready() -> void:
+	_player = get_node_or_null(player_path) as Node3D
+	_interaction_system = get_node_or_null(interaction_system_path) as InteractionSystem
+	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
+	_visual_root = get_node_or_null(visual_root_path) as Node3D
+	_speech_label = get_node_or_null(speech_label_path) as Label3D
+
+	if is_instance_valid(_visual_root):
+		_base_visual_position = _visual_root.position
+	if is_instance_valid(_speech_label):
+		_speech_label.visible = false
+
+	if is_instance_valid(_interaction_system):
+		_interaction_system.register_interactable(self, 20, &"交谈")
+	else:
+		push_error("AXiaoCompanion requires an InteractionSystem.")
+
+	if is_instance_valid(_expression_system):
+		_expression_system.pulse_released.connect(_on_player_expression)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_interaction_system):
+		_interaction_system.unregister_interactable(self)
+
+
+func _process(delta: float) -> void:
+	_idle_time += delta
+	_reaction_time_left = maxf(0.0, _reaction_time_left - delta)
+	_speech_time_left = maxf(0.0, _speech_time_left - delta)
+
+	if is_instance_valid(_visual_root):
+		var bob_amount := 0.075 if _reaction_time_left > 0.0 else 0.035
+		var bob_speed := 8.0 if _reaction_time_left > 0.0 else 2.1
+		_visual_root.position = _base_visual_position
+		_visual_root.position.y += sin(_idle_time * bob_speed) * bob_amount
+		_visual_root.rotation.z = sin(_idle_time * 1.4) * 0.035
+		if _reaction_time_left > 0.0:
+			_visual_root.rotation.x = sin(_idle_time * 13.0) * 0.08
+		else:
+			_visual_root.rotation.x = move_toward(_visual_root.rotation.x, 0.0, delta * 2.0)
+
+	if is_instance_valid(_player):
+		var to_player := _player.global_position - global_position
+		to_player.y = 0.0
+		if to_player.length_squared() > 0.01:
+			var target_yaw := atan2(-to_player.x, -to_player.z)
+			global_rotation.y = lerp_angle(global_rotation.y, target_yaw, 1.0 - exp(-5.0 * delta))
+
+	if is_instance_valid(_speech_label):
+		_speech_label.visible = _speech_time_left > 0.0
+
+
+func can_interact(actor: Node3D) -> bool:
+	return (
+		is_instance_valid(actor)
+		and actor.global_position.distance_to(get_interaction_point()) <= interaction_range
+	)
+
+
+func get_interaction_point() -> Vector3:
+	return global_position + Vector3.UP * 1.15
+
+
+func get_interaction_label() -> StringName:
+	return &"交谈"
+
+
+func request_interaction(actor: Node3D, _sequence: int) -> bool:
+	if not can_interact(actor):
+		return false
+
+	_interaction_count += 1
+	var line := ""
+	match _interaction_count:
+		1:
+			line = "嘿！你来了！\n你为什么笑？"
+		2:
+			line = "我刚才是不是接得太快了？"
+		3:
+			line = "等等……笑起来一定代表开心吗？"
+		_:
+			line = "这次我先不乱猜。"
+	_show_speech(line)
+	spoke.emit(line, _interaction_count)
+	return true
+
+
+func get_interaction_count() -> int:
+	return _interaction_count
+
+
+func _on_player_expression(pulse_token: StringName, expression_id: StringName, _sequence: int) -> void:
+	if expression_id != &"laugh":
+		return
+	_reaction_time_left = 0.72
+	reacted_to_expression.emit(expression_id)
+	if _speech_time_left <= 0.0:
+		_show_speech("哈哈！\n我也听见啦。")
+
+
+func _show_speech(line: String) -> void:
+	if not is_instance_valid(_speech_label):
+		return
+	_speech_label.text = line
+	_speech_time_left = speech_duration
+	_speech_label.visible = true
