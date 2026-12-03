@@ -227,7 +227,7 @@ func _get_flat_forward() -> Vector3:
 
 
 func _has_line_of_sight(target: Node3D, origin: Vector3, destination: Vector3) -> bool:
-	var world := get_world_3d()
+	var world: World3D = get_world_3d()
 	if world == null:
 		return false
 	var query := PhysicsRayQueryParameters3D.create(
@@ -239,7 +239,7 @@ func _has_line_of_sight(target: Node3D, origin: Vector3, destination: Vector3) -
 	query.collide_with_bodies = true
 	if is_instance_valid(_actor) and _actor is CollisionObject3D:
 		query.exclude = [_actor.get_rid()]
-	var hit := world.direct_space_state.intersect_ray(query)
+	var hit: Dictionary = world.direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return true
 
