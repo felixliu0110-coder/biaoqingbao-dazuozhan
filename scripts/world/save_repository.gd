@@ -86,7 +86,7 @@ func load_snapshot() -> ProgressSnapshot:
 
 	if FileAccess.file_exists(save_file_path) or FileAccess.file_exists(backup_path):
 		load_failed.emit(&"primary_and_backup_invalid")
-	return ProgressSnapshot.new()
+	return null
 
 
 func delete_snapshot() -> bool:
