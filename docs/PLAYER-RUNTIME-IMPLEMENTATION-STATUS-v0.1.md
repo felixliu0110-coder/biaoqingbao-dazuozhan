@@ -23,8 +23,11 @@
 | `scripts/world/world_interaction.gd` | PulseToken 幂等与世界效果唯一结算入口 | 已实现首版 |
 | `scripts/world/seed_landing_zone.gd` | 种子有效落地区域与稳定接地验证 | 已实现首版 |
 | `scripts/world/resonance_seed.gd` | Dormant/Launched/Settling/BounceReady/Cooldown/Returning FSM | 已实现首版 |
-| `scripts/world/bounce_surface.gd` / `contact_gate.gd` | 顶部接触事实、ContactToken 去重与 Motor 冲量请求 | 已实现首版 |\n| `scripts/world/expression_target_registration.gd` | 场景目标稳定 ID 注册与离树撤销 | 已实现首版 |\n| `scripts/ui/interaction_hud_presenter.gd` | 普通交互焦点与情境按钮显隐/文案 | 已实现首版 |
-| `scenes/player_runtime_lab.tscn` | 正式运行时灰盒节点接线场景 | 已建立 |\n| `scenes/first_encounter_graybox.tscn` | 玩家、种子、弹跳台、高台与统一触控 HUD 的首关灰盒 | 已建立并通过场景冒烟测试 |
+| `scripts/world/bounce_surface.gd` / `contact_gate.gd` | 顶部接触事实、ContactToken 去重与 Motor 冲量请求 | 已实现首版 |
+| `scripts/world/expression_target_registration.gd` | 场景目标稳定 ID 注册与离树撤销 | 已实现首版 |
+| `scripts/ui/interaction_hud_presenter.gd` | 普通交互焦点与情境按钮显隐/文案 | 已实现首版 |
+| `scenes/player_runtime_lab.tscn` | 正式运行时灰盒节点接线场景 | 已建立 |
+| `scenes/first_encounter_graybox.tscn` | 玩家、种子、弹跳台、高台与统一触控 HUD 的首关灰盒 | 已建立并通过场景冒烟测试 |
 
 原 `InputLabPlayer` 继续保留为输入实验消费者，不提升为正式 Motor。
 
@@ -81,7 +84,8 @@ GitHub Actions：
 - 引擎：Godot 4.7.2 Stable
 - 输入回归：35 passed / 0 failed
 - 玩家运行时：60 passed / 0 failed
-- 种子/弹跳集成：17 passed / 0 failed\n- 首关灰盒场景：11 passed / 0 failed
+- 种子/弹跳集成：17 passed / 0 failed
+- 首关灰盒场景：11 passed / 0 failed
 
 玩家运行时测试覆盖：
 - 物理接地与 VerticalPhase；
@@ -103,7 +107,8 @@ GitHub Actions：
 - 同一次请求不会因原目标拒绝/失效而转移到另一个候选目标；
 - PulseToken 一次性解析、失败缓存、目标 generation 失效；
 - 表达释放后由 WorldInteraction 完成唯一结算；
-- 种子有效落地、BounceReady、顶部新落地、ContactToken 去重、Motor 冲量、Cooldown 回家与 Returning 恢复；\n- 首关灰盒场景资源、玩家/相机/HUD、种子稳定注册、初始视线可达、表达释放后种子真实进入 Launched。
+- 种子有效落地、BounceReady、顶部新落地、ContactToken 去重、Motor 冲量、Cooldown 回家与 Returning 恢复；
+- 首关灰盒场景资源、玩家/相机/HUD、种子稳定注册、初始视线可达、表达释放后种子真实进入 Launched。
 
 这些是 Godot headless 自动化与合成物理场景测试，不等于 PC 人工操作、Android 真机或最终 APK 验收。
 
