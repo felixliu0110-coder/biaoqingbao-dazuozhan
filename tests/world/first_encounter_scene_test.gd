@@ -65,7 +65,9 @@ func _run_tests() -> void:
 		_world_results.clear()
 		world_interaction.interaction_result.connect(_on_world_interaction_result)
 		var a_xiao_reactions: Array[StringName] = []
+		var a_xiao_reaction_lines: Array[String] = []
 		a_xiao.reacted_to_expression.connect(func(expression_id: StringName): a_xiao_reactions.append(expression_id))
+		a_xiao.spoke.connect(func(line: String, _count: int): a_xiao_reaction_lines.append(line))
 		expression.release_cooldown_seconds = 0.0
 		expression.handle_expression_intent(_make_intent(
 			InputIntent.Phase.BEGIN,
@@ -78,6 +80,7 @@ func _run_tests() -> void:
 		_expect(seed.get_state() == ResonanceSeed.State.LAUNCHED, "laugh release launches the registered seed in the assembled scene")
 		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED), "LevelFlow persists the accepted seed activation fact")
 		_expect(a_xiao_reactions == [&"laugh"], "A-Xiao reacts to laughter without changing the world target result")
+		_expect(a_xiao_reaction_lines.size() == 1 and a_xiao_reaction_lines[0].contains("心情不错"), "A-Xiao initially misreads laughter as a happy mood")
 		_expect(
 			not _world_results.is_empty()
 			and _world_results[-1]["status"] == WorldInteraction.Status.ACCEPTED,
