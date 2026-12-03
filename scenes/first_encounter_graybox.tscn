@@ -301,6 +301,7 @@ script = ExtResource("22_a_xiao")
 player_path = NodePath("../Player")
 interaction_system_path = NodePath("../InteractionSystem")
 expression_system_path = NodePath("../ExpressionSystem")
+level_flow_path = NodePath("../LevelFlow")
 
 [node name="VisualRoot" type="Node3D" parent="AXiao"]
 
