@@ -8,6 +8,8 @@ var _motor: CharacterMotor
 var _pulse_events: Array[Dictionary] = []
 var _interaction_rejections: Array[StringName] = []
 var _interaction_accepts: Array[int] = []
+var _world_results: Array[Dictionary] = []
+var _accepted_pulse_tokens: Array[StringName] = []
 
 
 func _initialize() -> void:
@@ -233,11 +235,17 @@ func _test_formal_scene_wiring() -> void:
 	var camera := instance.get_node("Player/CameraRig/CameraController") as CameraController
 	var scene_expression := instance.get_node("ExpressionSystem") as ExpressionSystem
 	var interaction := instance.get_node("InteractionSystem") as InteractionSystem
+	var resolver := instance.get_node("TargetResolver") as TargetResolver
+	var world_interaction := instance.get_node("WorldInteraction") as WorldInteraction
 	_expect(is_instance_valid(scene_motor), "formal scene contains authoritative CharacterMotor")
 	_expect(is_instance_valid(router), "formal scene connects InputAdapter and InputRouter")
 	_expect(is_instance_valid(camera), "formal scene contains independent CameraController")
 	_expect(is_instance_valid(scene_expression), "formal scene contains unified ExpressionSystem")
 	_expect(is_instance_valid(interaction), "formal scene contains generic InteractionSystem")
+	_expect(is_instance_valid(resolver), "formal scene contains one-shot TargetResolver")
+	_expect(is_instance_valid(world_interaction), "formal scene contains idempotent WorldInteraction")
+	if is_instance_valid(scene_expression):
+		scene_expression.release_cooldown_seconds = 0.0
 
 	if is_instance_valid(scene_motor) and is_instance_valid(router):
 		var move_intent := InputIntent.new(
@@ -371,7 +379,7 @@ func _test_formal_scene_wiring() -> void:
 			InputIntent.Action.JUMP,
 			InputIntent.Phase.BEGIN,
 			Vector2.ZERO,
-			904,
+			909,
 			InputIntent.Source.SYSTEM,
 			0,
 			InputIntent.INVALID_POINTER_ID,
@@ -381,7 +389,7 @@ func _test_formal_scene_wiring() -> void:
 			InputIntent.Action.JUMP,
 			InputIntent.Phase.CANCEL,
 			Vector2.ZERO,
-			905,
+			910,
 			InputIntent.Source.SYSTEM,
 			0,
 			InputIntent.INVALID_POINTER_ID,
@@ -393,6 +401,139 @@ func _test_formal_scene_wiring() -> void:
 			scene_motor._pending_jump_sequence == 0,
 			"jump CANCEL matches the original pointer owner, not its later event sequence"
 		)
+
+		if is_instance_valid(resolver) and is_instance_valid(world_interaction) and is_instance_valid(scene_expression):
+			_world_results.clear()
+			_accepted_pulse_tokens.clear()
+			world_interaction.interaction_result.connect(_on_world_interaction_result)
+			world_interaction.accepted_fact.connect(_on_world_accepted_fact)
+
+			var expression_target := TestExpressionTarget.new()
+			instance.add_child(expression_target)
+			var player_node := instance.get_node("Player") as CharacterBody3D
+			expression_target.global_position = player_node.global_position + Vector3(0.0, 1.2, -2.0)
+		var generation := resolver.register_expression_target(expression_target, &"test_seed")
+		_expect(generation > 0, "resolver registers an expression target with stable identity")
+
+			_pulse_events.clear()
+			router._on_intent_emitted(InputIntent.new(
+				InputIntent.Action.EXPRESSION,
+				InputIntent.Phase.BEGIN,
+				Vector2.ZERO,
+				911,
+				InputIntent.Source.SYSTEM,
+				0,
+				InputIntent.INVALID_POINTER_ID,
+				Time.get_ticks_usec()
+			))
+			router._on_intent_emitted(InputIntent.new(
+				InputIntent.Action.EXPRESSION,
+				InputIntent.Phase.END,
+				Vector2.ZERO,
+				912,
+				InputIntent.Source.SYSTEM,
+				0,
+				InputIntent.INVALID_POINTER_ID,
+				Time.get_ticks_usec()
+			))
+			await _wait_physics_frames(2)
+			_expect(expression_target.receive_count == 1, "pulse release resolves and activates the selected target once")
+			_expect(
+				not _world_results.is_empty()
+				and _world_results[-1]["status"] == WorldInteraction.Status.ACCEPTED,
+				"WorldInteraction reports an accepted target result"
+			)
+			_expect(
+				not _accepted_pulse_tokens.is_empty(),
+				"only accepted world effects emit an accepted fact"
+			)
+
+			if not _pulse_events.is_empty():
+				var pulse_token: StringName = _pulse_events[-1]["token"]
+				var cached_result := resolver.get_cached_result(pulse_token)
+				_expect(cached_result.is_resolved(), "resolver caches the original resolved target handle")
+				var duplicate_result := world_interaction.settle_resolution_result(
+					pulse_token,
+					&"laugh",
+					cached_result
+				)
+				_expect(
+					duplicate_result["status"] == WorldInteraction.Status.ACCEPTED
+					and expression_target.receive_count == 1,
+					"repeated WorldInteraction submission returns the first result without reapplying"
+				)
+
+				expression_target.global_position = player_node.global_position + Vector3(0.0, 1.2, -20.0)
+				var repeated_resolution := resolver.resolve_request(
+					pulse_token,
+					&"laugh",
+					player_node.global_position + Vector3.UP * 1.35,
+					camera.get_aim_forward(),
+					5.0,
+					42.0,
+					player_node
+				)
+				_expect(
+					repeated_resolution.is_resolved(),
+					"same PulseToken never re-runs target selection after the target moves"
+				)
+				var old_handle := cached_result.target_handle
+				resolver.unregister_expression_target(&"test_seed")
+				resolver.register_expression_target(expression_target, &"test_seed")
+				_expect(
+					not resolver.validate_handle(old_handle),
+					"target generation invalidates a stale handle after re-registration"
+				)
+
+				expression_target.global_position = player_node.global_position + Vector3(0.0, 1.2, -2.0)
+				var occluder := StaticBody3D.new()
+				var occluder_shape := CollisionShape3D.new()
+				var occluder_box := BoxShape3D.new()
+				occluder_box.size = Vector3(1.0, 1.0, 0.25)
+				occluder_shape.shape = occluder_box
+				occluder.add_child(occluder_shape)
+				var ray_origin := player_node.global_position + Vector3.UP * 1.35
+				occluder.global_position = ray_origin.lerp(expression_target.global_position, 0.5)
+				instance.add_child(occluder)
+				await _wait_physics_frames(1)
+				var occluded_result := resolver.resolve_request(
+					&"occluded_test_token",
+					&"laugh",
+					ray_origin,
+					camera.get_aim_forward(),
+					5.0,
+					42.0,
+					player_node
+				)
+				_expect(
+					occluded_result.failure_code == TargetResolveResult.FailureCode.OCCLUDED,
+					"resolver rejects an otherwise valid target behind world geometry"
+				)
+				occluder.queue_free()
+				resolver.unregister_expression_target(&"test_seed")
+
+			var unsupported_target := TestExpressionTarget.new()
+			unsupported_target.supported_expression = &"other"
+			instance.add_child(unsupported_target)
+			unsupported_target.global_position = player_node.global_position + Vector3(0.0, 1.2, -2.0)
+			resolver.register_expression_target(unsupported_target, &"unsupported_seed")
+			var unsupported_result := resolver.resolve_request(
+				&"unsupported_test_token",
+				&"laugh",
+				player_node.global_position + Vector3.UP * 1.35,
+				camera.get_aim_forward(),
+				5.0,
+				42.0,
+				player_node
+			)
+			_expect(
+				unsupported_result.failure_code == TargetResolveResult.FailureCode.UNSUPPORTED,
+				"resolver distinguishes unsupported targets from missing targets"
+			)
+			resolver.unregister_expression_target(&"unsupported_seed")
+			unsupported_target.queue_free()
+			expression_target.queue_free()
+			await process_frame
 
 		router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
 		await _wait_physics_frames(2)
@@ -440,6 +581,28 @@ func _on_interaction_rejected(code: StringName, _sequence: int) -> void:
 
 func _on_interaction_accepted(_target: Node3D, sequence: int) -> void:
 	_interaction_accepts.append(sequence)
+
+
+func _on_world_interaction_result(
+	pulse_token: StringName,
+	status: int,
+	reason: StringName,
+	target: Node3D
+) -> void:
+	_world_results.append({
+		"token": pulse_token,
+		"status": status,
+		"reason": reason,
+		"target": target,
+	})
+
+
+func _on_world_accepted_fact(
+	pulse_token: StringName,
+	_expression_id: StringName,
+	_target: Node3D
+) -> void:
+	_accepted_pulse_tokens.append(pulse_token)
 
 
 func _on_pulse_released(
