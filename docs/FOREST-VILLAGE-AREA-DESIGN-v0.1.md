@@ -161,12 +161,12 @@
 |---|---|---|
 | `village_first_arrival` | 玩家首次进入中央广场 | 阿笑招呼、居民日常循环开始 |
 | `seed_returned_to_tray` | 玩家完成种子整理场互动 | 居民感谢动作；不重复发放奖励 |
-| `asha_shared_seed_event` | 首次种子遭遇完成 | 阿笑在广场复现种子弹起动作 |
+| `first_shared_experience_asha` | 首次种子遭遇完成 | 阿笑在广场复现种子弹起动作 |
 | `little_timid_shared_event` | 完成小怂的蘑菇坡事件 | 小怂在村落外围出现并主动靠近 |
 | `echo_clue_seen` | 玩家发现回声树林线索 | 风铃树台出现额外异常反馈 |
 | `scare_camp_resolved` | 完成吓人团挑战 | 村落居民恢复不同节奏；阿笑复现玩家的解法节奏 |
 
-以上为概念状态名，正式存档需使用统一稳定 ID 和版本化结构。
+以上为概念状态名，正式存档需使用统一稳定 ID 和版本化结构。`first_shared_experience_asha` 是首遭遇与第一章统一使用的阿笑共同经历 ID；旧草案中的 `asha_shared_seed_event` 仅视为历史别名，不得新写入存档。
 
 回访反馈必须克制：每个阶段只改变少量关键动作、音效或环境状态，不要求全村居民拥有庞大分支剧情。
 
