@@ -2,8 +2,8 @@ extends Area3D
 class_name SeedLandingZone
 ## 种子只有在此区域内满足接地、法线与速度阈值，才能确认有效落地。
 
-signal seed_entered(seed: ResonanceSeed)
-signal seed_exited(seed: ResonanceSeed)
+signal seed_entered(seed: Node3D)
+signal seed_exited(seed: Node3D)
 
 @export_range(0.1, 1.0, 0.05) var minimum_floor_normal_dot: float = 0.78
 @export_range(0.1, 5.0, 0.1) var maximum_horizontal_speed: float = 1.1
@@ -18,7 +18,7 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 
 
-func is_valid_landing_contact(seed: ResonanceSeed) -> bool:
+func is_valid_landing_contact(seed: CharacterBody3D) -> bool:
 	if not is_instance_valid(seed) or not _overlapping_seed_ids.has(seed.get_instance_id()):
 		return false
 	if not seed.is_on_floor():
@@ -39,16 +39,14 @@ func is_valid_landing_contact(seed: ResonanceSeed) -> bool:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if body is ResonanceSeed:
-		var seed := body as ResonanceSeed
-		_overlapping_seed_ids[seed.get_instance_id()] = true
-		seed.notify_landing_zone_entered(self)
-		seed_entered.emit(seed)
+	if body.has_method("notify_landing_zone_entered"):
+		_overlapping_seed_ids[body.get_instance_id()] = true
+		body.call("notify_landing_zone_entered", self)
+		seed_entered.emit(body)
 
 
 func _on_body_exited(body: Node3D) -> void:
-	if body is ResonanceSeed:
-		var seed := body as ResonanceSeed
-		_overlapping_seed_ids.erase(seed.get_instance_id())
-		seed.notify_landing_zone_exited(self)
-		seed_exited.emit(seed)
+	if body.has_method("notify_landing_zone_exited"):
+		_overlapping_seed_ids.erase(body.get_instance_id())
+		body.call("notify_landing_zone_exited", self)
+		seed_exited.emit(body)
