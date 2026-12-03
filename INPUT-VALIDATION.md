@@ -29,6 +29,10 @@
 - 全局取消会丢弃尚未执行的 Interact
 - Move 在全局取消后归零
 - Look 累积量在全局取消后清空
+- 拖动跨越其他输入区域时，触点 owner 不改变
+- 不同触点可以并行持有 Move 与 Look
+- 同一 Action 的第二个触点不能抢占已有 owner
+- 输入区域被销毁/注销时，活动 owner 收到 OWNER_REMOVED 取消
 
 ## 项目边界
 
