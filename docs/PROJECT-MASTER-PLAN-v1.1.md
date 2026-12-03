@@ -178,6 +178,7 @@ Unity 6 + URP 与 Godot 4.x 均为候选，当前不冻结引擎。考虑到开�
 - [第一章整体设计审计与灰盒收敛方案 v0.1](CHAPTER-01-DESIGN-AUDIT-v0.1.md)：统一地图归属、四种能力解锁、触屏输入原则、可复用交互原语、机制减负、章节时长预算和分层纵切片范围。
 - [核心可玩原型实施规格 v0.1](CORE-PLAYABLE-PROTOTYPE-SPEC-v0.1.md)：将核心原型拆成场景对象、模块职责、交互状态机、阿笑最小行为、进度事实、失败恢复、Gate 0–5 和测试证据要求。
 - [Gate 0 开发环境与引擎决策记录 v0.1](GATE-0-ENVIRONMENT-AND-ENGINE-DECISION-v0.1.md)：根据最新官方文档修正 Godot Android Editor 能力判断，定义手机端编辑、APK 导出、Git 恢复和引擎冻结的硬性验收门槛。
+- [Gate 0 最小 3D 工程验证协议 v0.1](GATE-0-MINIMAL-3D-VALIDATION-PROTOCOL-v0.1.md)：定义手机设备最低/推荐基线、Godot 最小工程结构、场景层级、触屏输入、APK 导出、Git 恢复和 G0-01 至 G0-06 验收记录。
 - [Godot Android Editor 手机端验证手册 v0.1](GATE-0-ANDROID-EDITOR-TEST-RUNBOOK-v0.1.md)：固定 Godot 4.7.2 stable 首轮版本、手机硬件参考值、3D 灰盒创建、非 Gradle APK 导出、安装运行、版本恢复和停止条件。
 
 ## 12. 下一步工作
