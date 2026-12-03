@@ -1,0 +1,46 @@
+name: Godot Input Validation
+
+on:
+  push:
+    branches:
+      - reconstructed/prototype-4.1-r-phase7-k
+    paths:
+      - "project.godot"
+      - "scripts/input/**"
+      - "tests/input/**"
+      - "docs/INPUT-ADAPTER-ROUTER-CONTRACT-v0.1.md"
+      - ".github/workflows/godot-input-validation.yml"
+  pull_request:
+    branches:
+      - reconstructed/prototype-4.1-r-phase7-k
+    paths:
+      - "project.godot"
+      - "scripts/input/**"
+      - "tests/input/**"
+      - "docs/INPUT-ADAPTER-ROUTER-CONTRACT-v0.1.md"
+      - ".github/workflows/godot-input-validation.yml"
+  workflow_dispatch:
+
+jobs:
+  input-validation:
+    name: Parse and test GDScript input layer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.7.2 Stable
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: false
+
+      - name: Verify engine version
+        run: godot --version
+
+      - name: Import project and scan global classes
+        run: godot --headless --editor --path . --quit
+
+      - name: Run input regression tests
+        run: godot --headless --path . --script res://tests/input/input_router_test.gd
