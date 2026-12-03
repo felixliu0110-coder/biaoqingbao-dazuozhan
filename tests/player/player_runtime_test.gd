@@ -493,8 +493,8 @@ func _test_formal_scene_wiring() -> void:
 				occluder_shape.shape = occluder_box
 				occluder.add_child(occluder_shape)
 				var ray_origin := player_node.global_position + Vector3.UP * 1.35
-				occluder.global_position = ray_origin.lerp(expression_target.global_position, 0.5)
 				instance.add_child(occluder)
+				occluder.global_position = ray_origin.lerp(expression_target.global_position, 0.5)
 				await _wait_physics_frames(1)
 				var occluded_result := resolver.resolve_request(
 					&"occluded_test_token",
