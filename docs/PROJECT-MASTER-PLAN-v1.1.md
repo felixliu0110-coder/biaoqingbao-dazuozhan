@@ -182,6 +182,8 @@ Unity 6 + URP 与 Godot 4.x 均为候选，当前不冻结引擎。Godot Android
 - [核心可玩原型实施规格 v0.1](CORE-PLAYABLE-PROTOTYPE-SPEC-v0.1.md)：将核心原型拆成场景对象、模块职责、交互状态机、阿笑最小行为、进度事实、失败恢复、Gate 0–5 和测试证据要求。
 - [核心原型验收基线 v0.1](CORE-PROTOTYPE-ACCEPTANCE-BASELINE-v0.1.md)：统一种子权威状态、关卡事实、Gate 1–5 退出条件、ENG-00 当前证据与工作包验收格式；旧状态名以此为准映射。
 - [Gate 0 开发环境与引擎决策记录 v0.1](GATE-0-ENVIRONMENT-AND-ENGINE-DECISION-v0.1.md)：根据最新官方文档修正 Godot Android Editor 能力判断，定义手机端编辑、APK 导出、Git 恢复和引擎冻结的硬性验收门槛。
+- [ENG-00 引擎决策与退出条件 v0.1](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)：区分开发环境可行性与引擎适配性，规定 Unity/Godot 同条件灰盒对照、决策权重、硬性失败门槛、环境路径和 ENG-01 准入条件；当前 ENG-00 未通过，正式引擎未冻结。
+
 - [Gate 0 最小 3D 工程验证协议 v0.1](GATE-0-MINIMAL-3D-VALIDATION-PROTOCOL-v0.1.md)：定义手机设备最低/推荐基线、Godot 最小工程结构、场景层级、触屏输入、APK 导出、Git 恢复和 G0-01 至 G0-06 验收记录。
 - [Gate 0 Godot Android Editor 手机端验证手册 v0.1](GATE-0-ANDROID-EDITOR-TEST-RUNBOOK-v0.1.md)：记录手机端测试步骤与当前已执行/待执行边界；当前实测版本为 Godot 4.8 RC1，Godot 4.7.2 Stable 手机对照因 Android 阻止降级安装而阻塞。
 - [Gate 0 iQOO 13 实机验证记录表 v0.1](GATE-0-IQOO13-TEST-RECORD-v0.1.md)：记录 iQOO 13（16GB/512GB/Android 16）的逐项实测结果，包括 4.8 RC1 最小工程、APK 和恢复链路；编辑器长期稳定性未测，手机端复杂节点重排与跨脚本运行时调试未完成。
@@ -192,7 +194,7 @@ Unity 6 + URP 与 Godot 4.x 均为候选，当前不冻结引擎。Godot Android
 
 1. Gate 0 手机端基础验证已完成一部分，后续不再要求用户继续用手机排查复杂 Reparent 或跨脚本运行入口；未完成项留待电脑环境。
 2. 当前持续推进工程准备：按 [工程实施基线与任务拆解](ENGINEERING-IMPLEMENTATION-BACKLOG-v0.1.md) 固定目录原则、模块所有权、对象契约、存档边界和 ENG-00 至 ENG-13 任务依赖。
-3. 桌面/远程桌面环境可用后，先完成 ENG-00：用同一最小灰盒对照 Unity 6 + URP 与 Godot 4.x，验证导入、移动/摄像机、Android 构建和目标机运行，再冻结引擎。
+3. 桌面/远程桌面环境可用后，严格按 [ENG-00 引擎决策与退出条件](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md) 完成环境可用性、Godot Stable 与 Unity 6 + URP 同条件灰盒对照、目标机验证和决策矩阵；全部硬门槛通过前不冻结引擎。
 4. ENG-00 通过后才创建正式工程骨架，按 Gate 1 移动手感 → Gate 2 蘑菇与落点 → Gate 3 欢笑与种子 → Gate 4 完成路线 → Gate 5 阿笑与体验观察推进。
 5. 核心闭环通过后，再加入喜爱连接与小怂最小行为；随后加入怀疑验证和坚定短风压段。
 6. 核心玩法切片通过后，再扩展回声树林、吓人团营地和古树之心；每个遭遇先验证两种策略，再决定是否增加第三种。
