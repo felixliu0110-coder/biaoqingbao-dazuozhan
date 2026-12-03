@@ -1,0 +1,123 @@
+# 首次遭遇灰盒规格 v0.1
+
+> 状态：已组装；核心路线通过 Godot 4.7.2 headless 合成物理模拟。
+> 场景：`scenes/first_encounter_graybox.tscn`
+> 本文是当前实现契约，不代表最终关卡美术或 Android 实机验收。
+
+## 1. 体验目标
+
+玩家第一次进入游戏后，不需要阅读一页技能说明，而是通过观察和尝试理解：
+
+1. 阿笑会注意玩家，并对玩家的表达作出反应；
+2. 玩家可以用欢笑唤醒共振种子；
+3. 种子落到蘑菇顶部后，形成可利用的弹跳机会；
+4. 玩家必须自己走近、跳上蘑菇、利用弹跳并在空中调整方向；
+5. 稳定抵达高台后才算完成。
+
+核心不是“按按钮启动机关”，而是“表达改变世界，玩家利用世界变化完成挑战”。
+
+## 2. 场景组成
+
+- 玩家：正式 CharacterMotor、PlayerState、CameraController 与 PlayerInputBridge。
+- 阿笑：普通交互目标；有自主待机起伏、观察玩家、欢笑反应、交谈和首次相遇记忆。
+- 蘑菇：由菌柄与菌盖组成的静态碰撞体，菌盖顶部承接种子与玩家。
+- 共振种子：表达目标，使用 Dormant / Launched / Settling / BounceReady / Cooldown / Returning 状态机。
+- SeedLandingZone：只确认真实接地、速度/法线和稳定 tick 满足要求的有效落地。
+- BounceSurface / ContactGate：只消费玩家进入后的新落地事实；一次接触只接受一个 ContactToken。
+- 高台 / CompletionZone：完成传感器略覆盖平台边缘以捕获边缘探测，但玩家中心必须处于顶面有效 footprint 内，且真实稳定接地才完成。
+- Checkpoint / LevelFlow / SaveRepository：保存已确认里程碑；临时飞行/蓄力状态不写入存档。
+
+## 3. 玩家输入
+
+首关使用全局统一入口，不增加章节专用按钮：
+
+- 左侧虚拟摇杆：移动。
+- 右侧自由拖动：观察视角。
+- 跳跃：玩家主动跳跃。
+- 欢笑：释放当前表达。
+- 情境交互：仅在阿笑成为有效普通交互焦点时显示，文案为“交谈”。
+
+没有“种子按钮”“蘑菇按钮”或“弹跳按钮”。种子落地、弹跳面接触均由世界规则响应；玩家仍必须自己完成移动、跳跃和空中转向。
+
+## 4. 阿笑行为边界
+
+阿笑不是自动通关 NPC，也不是世界机关控制器：
+
+- 阿笑注册在 InteractionSystem，不注册为共振种子的表达目标。
+- 玩家释放欢笑时，阿笑只改变自己的动作/气泡表现；种子是否被激活仍由 TargetResolver 与 WorldInteraction 决定。
+- 第一次交谈记录 `met_a_xiao` 里程碑。
+- 新场景再次相遇时，阿笑会给出回访问候，而不是重新播放完全相同的初见台词。
+- 第一次听见欢笑时，阿笑会把它理解为“玩家心情不错”；连续重复欢笑时回应逐步改变。
+- 当前记忆只覆盖“见过阿笑”这一关系事实；尚未保存具体共同经历、误解反转结果或长程日程。
+
+## 5. 核心路线与权威规则
+
+```text
+Checkpoint
+  -> 玩家观察并接近场景
+  -> 欢笑释放 pulse_token
+  -> TargetResolver 解析共振种子
+  -> WorldInteraction 幂等结算
+  -> ResonanceSeed Launched
+  -> 蘑菇顶部有效落地
+  -> Seed BounceReady
+  -> 玩家走近蘑菇并主动跳上菌盖
+  -> ContactGate 观察新的 Motor landed_event_id
+  -> BounceSurface 消费唯一 ContactToken
+  -> CharacterMotor 接收竖直冲量
+  -> 玩家空中转向并抵达高台顶面
+  -> CompletionZone 连续确认稳定接地
+  -> LevelFlow 写入 PlayerReachedHighPlatform
+```
+
+权责约束：
+
+- CharacterMotor 是唯一玩家速度/位置/冲量结算权威。
+- 表达系统只产生表达释放事实。
+- TargetResolver 只为需要定向目标的表达服务。
+- InteractionSystem 负责阿笑普通交谈，与表达效果结算分离。
+- LevelFlow 只消费已发生事实，不根据按钮点击或动画事件判定完成。
+- 高台侧壁、平台 footprint 外部接触不能完成关卡。
+
+## 6. 失败与恢复
+
+- 玩家跌出世界边界时自动调用 LevelFlow.respawn。
+- 重生先通过 InputAdapter CancelAll 清理当前触点、跳跃、蓄力和交互。
+- 然后恢复检查点与已确认里程碑，再重建临时对象。
+- 若 `seed_landed_valid` 已确认，种子重建为 BounceReady；若未确认，则回到 Dormant。
+- 种子飞行中、玩家跳跃中、弹跳冲量等临时状态不作为存档事实。
+- SaveRepository 采用临时文件校验与备份轮换；损坏主档回退到最后有效备份，恢复后再次保存不会用损坏主档覆盖有效备份。
+
+## 7. 自动化验证
+
+当前首关场景测试覆盖：
+
+- 场景资源与模块接线；
+- 阿笑注册、普通交谈、首次相遇持久标记与回访问候；
+- 阿笑响应欢笑但不替代世界目标结算；
+- 玩家欢笑后种子真实进入 Launched；
+- 种子落到蘑菇并进入 BounceReady；
+- 重生根据已确认里程碑重建种子；
+- 越界自动重生；
+- 高台侧壁/footprint 外部探测不完成；
+- 玩家从检查点自行移动到蘑菇、主动跳上蘑菇、触发唯一弹跳冲量、空中转向并抵达高台；
+- 只有高台稳定顶面接触才写入完成里程碑。
+
+GitHub Actions Godot 4.7.2 Stable 最新验证：
+- InputRouter：36 passed
+- Player runtime：60 passed
+- Seed/bounce integration：17 passed
+- First encounter scene：39 passed
+- Progress repository：10 passed
+
+CI 使用 `scripts/ci/run-godot-checked.sh`，除了检查进程退出码，还会把 Godot 自身输出的 `SCRIPT ERROR` / `ERROR` 视为失败，避免引擎在脚本解析失败时返回零退出码造成假绿。
+
+## 8. 尚未验收
+
+- PC 人工操作的移动手感、镜头灵敏度、跳跃/弹跳参数。
+- 玩家真实触控时左摇杆、右侧视野和三个动作入口的屏幕布局。
+- Android 真机多指仲裁、不同分辨率、帧率与发热。
+- 正式 Android APK 导出、安装和运行。
+- 正式美术、音效、动画、阿笑完整表达误解/反转与具体经历记忆。
+
+在这些项目完成前，只能称为“首关核心路线已通过自动化物理模拟”，不能称为“首关已通过真机可玩验收”。
