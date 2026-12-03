@@ -12,6 +12,7 @@ on:
       - "scenes/player_runtime_lab.tscn"
       - "tests/input/**"
       - "tests/player/**"
+      - "tests/world/**"
       - "docs/INPUT-ADAPTER-ROUTER-CONTRACT-v0.1.md"
       - ".github/workflows/godot-input-validation.yml"
   pull_request:
@@ -58,3 +59,6 @@ jobs:
 
       - name: Run player runtime physics tests
         run: godot --headless --path . --script res://tests/player/player_runtime_test.gd
+
+      - name: Run seed and bounce integration tests
+        run: godot --headless --path . --script res://tests/world/seed_bounce_integration_test.gd
