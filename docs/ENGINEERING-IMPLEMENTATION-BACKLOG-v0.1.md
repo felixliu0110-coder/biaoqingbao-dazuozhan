@@ -17,6 +17,10 @@
 
 正式引擎选择与 ENG-01 准入统一遵循 [ENG-00 引擎决策与退出条件 v0.1](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)。Godot Android Editor 4.8 RC1 的手机端部分通过只证明最小样本在该预览版上的有限可行性，不代表长期生产环境通过；Godot Stable 与 Unity 6 + URP 必须在同一灰盒、同一目标 Android 设备和可比较条件下完成验证。ENG-00 未通过前，不启动 ENG-01，不创建正式生产工程。评分必须有证据，未测项不得主观补分；任何硬门槛失败均阻止引擎冻结。
 
+## 0.3 ENG-00 共用灰盒对照测试
+
+Unity 6 + URP 与 Godot Stable 的对照必须执行 [ENG-00 共用灰盒对照测试合同 v0.1](ENG-00-COMMON-GRAYBOX-TEST-CONTRACT-v0.1.md)。合同统一了场景尺寸、角色/摄像机/触控参数、玩家运动、世界交互、种子状态、失败恢复、Android 构建、性能测量、开发效率任务和停止条件。正式测试前锁定合同版本；任何参数变更必须同步两套工程并重测受影响用例。合同文档完成不代表测试通过。
+
 ## 0.1 核心验收口径
 
 正式实施与测试统一遵循 [核心原型验收基线 v0.1](CORE-PROTOTYPE-ACCEPTANCE-BASELINE-v0.1.md)。其中种子状态与事实边界以 `ENGINEERING-DESIGN-AUDIT-CORE-LOOP-v0.1.md` 的 P0 契约为权威；本文及旧物理规格中的旧状态名只作历史术语映射，不得另建第二套状态机。
