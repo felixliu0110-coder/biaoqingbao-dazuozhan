@@ -14,6 +14,7 @@ func _initialize() -> void:
 
 
 func _run_tests() -> void:
+	_test_cancel_reason_validation()
 	_test_active_expression_cancel_preserved()
 	_test_active_jump_cancel_preserved()
 	_test_synthetic_cancel_on_global_reset()
@@ -26,6 +27,33 @@ func _run_tests() -> void:
 	print("")
 	print("InputRouter tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+func _test_cancel_reason_validation() -> void:
+	var invalid_cancel := InputIntent.new(
+		InputIntent.Action.EXPRESSION,
+		InputIntent.Phase.CANCEL,
+		Vector2.ZERO,
+		1,
+		InputIntent.Source.TOUCH,
+		0,
+		1,
+		Time.get_ticks_usec(),
+		InputIntent.CancelReason.NONE
+	)
+	var valid_cancel := InputIntent.new(
+		InputIntent.Action.EXPRESSION,
+		InputIntent.Phase.CANCEL,
+		Vector2.ZERO,
+		2,
+		InputIntent.Source.TOUCH,
+		0,
+		1,
+		Time.get_ticks_usec(),
+		InputIntent.CancelReason.TOUCH_CANCELLED
+	)
+	_expect(not invalid_cancel.is_valid(), "CANCEL without a reason is rejected")
+	_expect(valid_cancel.is_valid(), "CANCEL with a valid reason is accepted")
 
 
 func _test_active_expression_cancel_preserved() -> void:
