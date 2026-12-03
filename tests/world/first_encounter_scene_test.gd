@@ -17,6 +17,9 @@ func _run_tests() -> void:
 		return
 
 	var scene := packed.instantiate() as Node3D
+	var save_repository := scene.get_node("SaveRepository") as SaveRepository
+	save_repository.save_file_path = "user://first_encounter_scene_validation.json"
+	save_repository.delete_snapshot()
 	root.add_child(scene)
 	for _index in range(3):
 		await physics_frame
@@ -204,10 +207,27 @@ func _run_tests() -> void:
 			"high-platform completion is stored as a confirmed milestone"
 		)
 
-	print("")
-	print("First encounter scene tests: %d passed, %d failed" % [_passed, _failed])
 	scene.queue_free()
 	await process_frame
+
+	var restored_scene := packed.instantiate() as Node3D
+	var restored_repository := restored_scene.get_node("SaveRepository") as SaveRepository
+	restored_repository.save_file_path = "user://first_encounter_scene_validation.json"
+	root.add_child(restored_scene)
+	for _index in range(3):
+		await physics_frame
+	var restored_flow := restored_scene.get_node("LevelFlow") as LevelFlow
+	var restored_seed := restored_scene.get_node("World/ResonanceSeed") as ResonanceSeed
+	var restored_label := restored_scene.get_node("HUD/Instructions") as Label
+	_expect(restored_flow.is_level_completed(), "completed milestone survives a full scene reload")
+	_expect(restored_seed.get_state() == ResonanceSeed.State.BOUNCE_READY, "scene reload reconstructs the confirmed seed landing state")
+	_expect(restored_label.visible and restored_label.text.contains("抵达高台"), "completion feedback is restored from persisted progress")
+	restored_repository.delete_snapshot()
+	restored_scene.queue_free()
+	await process_frame
+
+	print("")
+	print("First encounter scene tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
 
