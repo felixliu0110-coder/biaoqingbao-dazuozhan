@@ -1,0 +1,113 @@
+# 正式玩家运行时实现状态 v0.1
+
+> 更新日期：2026-12-03
+> 工作分支：`reconstructed/prototype-4.1-r-phase7-k`
+> 验证引擎：Godot 4.7.2 Stable
+> 本文只记录已经进入仓库的实现与实际验证，不代表完整游戏切片完成。
+
+## 1. 当前实现范围
+
+已新增正式玩家运行时第一批模块：
+
+| 文件 | 职责 | 状态 |
+|---|---|---|
+| `scripts/player/motor_snapshot.gd` | Motor 物理事实快照 | 已实现 |
+| `scripts/player/character_motor.gd` | 唯一运动/速度/朝向写入权、跳跃、冲量、重置 | 已实现首版 |
+| `scripts/player/camera_controller.gd` | 独立 yaw/pitch、跟随、水平观察基向量 | 已实现首版 |
+| `scripts/player/player_state.gd` | 动作许可、相机相对移动转世界方向、跳跃生命周期 | 已实现首版 |
+| `scripts/player/player_input_bridge.gd` | Router 到玩家模块的语义接线 | 已实现首版 |
+| `scripts/player/expression_system.gd` | 表达 BEGIN/END/CANCEL 与 pulse_token | 已实现首版 |
+| `scenes/player_runtime_lab.tscn` | 正式运行时灰盒节点接线场景 | 已建立 |
+
+原 `InputLabPlayer` 继续保留为输入实验消费者，不提升为正式 Motor。
+
+## 2. 已落实的关键约束
+
+### 2.1 运动权威
+
+- CharacterMotor 是唯一写入 CharacterBody3D.velocity、全局朝向和重生 Transform 的模块，并独占 move_and_slide。
+- PlayerState 只处理动作许可与世界方向意图，不直接写物理属性。
+- 移动方向由 CameraController 的水平 forward/right 计算，俯仰角不会混入地面移动。
+- 角色只在有效移动方向下转向；CharacterMotor 在物理 tick 内完成平滑转向。
+- CameraController 使用独立世界 yaw，玩家转向不会带动相机视角；单独 Look 不强迫玩家转身。
+- motion_locked 仍运行 move_and_slide 并更新快照，不会因直接 return 而留下陈旧接地事实。
+- reset_motion 清空速度、移动、跳跃和冲量队列，设置 Transform 并 force_update_transform；首个后续 tick 抑制伪造落地边沿。
+
+### 2.2 跳跃与输入手势身份
+
+InputIntent.sequence 是每条输入事件的单调序号，不是一次按压手势的固定 ID。一次触控的 BEGIN、END、CANCEL 会有不同 sequence。
+
+因此，跳跃/表达生命周期匹配使用稳定 owner key：
+
+`source + device_id + pointer_id`
+
+sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN 的原始 sequence；后续 CANCEL 通过 owner key 找回原请求，并取消尚未消费的跳跃请求。已经被 Motor 消费的跳跃不会被伪装成可撤销输入。
+
+### 2.3 外部冲量
+
+- 水平与竖直冲量分别限幅，不用 Vector3 总长度单一阈值误伤竖直弹跳。
+- 拒绝 NaN/Inf。
+- token 在排队阶段和消费后都去重，避免同一 token 在一个 physics tick 内重复排队。
+- 已消费 token 使用有界缓存。
+- 外部冲量由 Motor 统一消费，其他系统不能直接改玩家速度。
+
+### 2.4 表达
+
+- 首版只装备 `laugh`。
+- BEGIN 建立当前表达手势；只有匹配同一 source/device/pointer 的有效 END 才发出 pulse_released。
+- CANCEL、CancelAll、错误 owner、重复 END 都不会生成 pulse_token。
+- pulse_token 由表达 ID、原始 BEGIN sequence 与单调 serial 构成。
+- 表达系统只负责生成表达释放事实，不直接选择目标或修改世界；后续由 TargetResolver / WorldInteraction 接手效果结算。
+
+## 3. 自动化验证
+
+GitHub Actions：
+
+- Run：`47140828579`
+- 结果：success
+- 引擎：Godot 4.7.2 Stable
+- 输入回归：35 passed / 0 failed
+- 玩家运行时：39 passed / 0 failed
+
+玩家运行时测试覆盖：
+- 物理接地与 VerticalPhase；
+- 水平移动积分；
+- 跳跃请求消费、sequence 重放拒绝；
+- motion lock 下快照持续更新；
+- 独立竖直冲量限幅、水平冲量超限拒绝；
+- 冲量 token 排队/消费幂等；
+- reset_motion 清理速度、移动、跳跃和 Transform；
+- falling_out_of_bounds 事实；
+- 正式场景资源加载与模块接线；
+- Bridge 将相机相对 MOVE 转成世界方向；
+- Motor 独占角色朝向变化；
+- Look sequence 路由与相机 yaw 独立；
+- 表达 END 生成 token；
+- Jump CANCEL 按稳定 pointer owner 匹配原 BEGIN；
+- CancelAll 清理移动输入。
+
+这些是 Godot headless 自动化与合成物理场景测试，不等于 PC 人工操作、Android 真机或最终 APK 验收。
+
+## 4. 当前明确未完成
+
+- 正式 HUD 尚未接入该运行时场景；Input Lab 的触控 HUD 仍是验证用。
+- InputAdapter 当前主要覆盖触控/鼠标路径；键盘与手柄适配器尚未完成。
+- InteractionSystem 尚未实现。
+- TargetResolver / WorldInteraction 尚未接入表达释放。
+- 共振种子 FSM、SeedLandingZone、BounceSurface 尚未实现。
+- LevelFlow、检查点、存档尚未接入。
+- 阿笑/NPC 行为尚未接入。
+- PC 正式游戏手动运行与 Android 正式 APK/真机多指验证尚未执行。
+
+## 5. 下一阶段顺序
+
+1. 实现 InteractionSystem：候选注册、范围/视线/遮挡、稳定目标锁定、请求失效反馈；不允许目标失效后静默切换。
+2. 实现 TargetResolver 与 WorldInteraction：表达 token 幂等、单目标解析、Accepted/Rejected 结算。
+3. 实现 ResonanceSeed FSM 与 SeedLandingZone。
+4. 实现 BounceSurface：顶部接触判定、contact_token 去重、成功消费后才请求 Motor 冲量。
+5. 实现 LevelFlow 与 Checkpoint：只消费已发生事实，完成条件为玩家有效抵达高台。
+6. 将 HUD 接入 Bridge，并做 PC 手动输入与 Android 真机验证。
+
+## 6. 版本边界
+
+本阶段是正式玩家运行时基础设施，不是可交付游戏版本。当前灰盒场景用于验证节点接线与核心权责，不能替代首个可玩闭环。所有后续模块必须继续遵守 Motor 唯一物理权威、表达与普通交互分离、输入手势 owner 稳定匹配这三条边界。
