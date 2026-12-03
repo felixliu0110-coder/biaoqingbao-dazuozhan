@@ -68,6 +68,13 @@ func _physics_process(delta: float) -> void:
 
 		State.SETTLING:
 			_settling_elapsed += delta
+			var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
+			horizontal_velocity = horizontal_velocity.move_toward(
+				Vector3.ZERO,
+				settling_horizontal_deceleration * delta
+			)
+			velocity.x = horizontal_velocity.x
+			velocity.z = horizontal_velocity.z
 			velocity.y -= gravity * delta
 			move_and_slide()
 			if is_instance_valid(_active_landing_zone) and _active_landing_zone.is_valid_landing_contact(self):
