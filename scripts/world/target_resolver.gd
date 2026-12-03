@@ -121,8 +121,10 @@ func _resolve_uncached(
 	max_angle_degrees: float,
 	actor: Node3D
 ) -> TargetResolveResult:
-	if _registered.is_empty():
+	if _registered.is_empty() or not is_instance_valid(actor) or not actor.is_inside_tree():
 		return _failed(pulse_token, TargetResolveResult.FailureCode.NO_TARGET)
+	if not _is_finite_vector(origin) or not _is_finite_vector(direction):
+		return _failed(pulse_token, TargetResolveResult.FailureCode.OUT_OF_RANGE)
 	if not is_finite(max_range) or max_range <= 0.0:
 		return _failed(pulse_token, TargetResolveResult.FailureCode.OUT_OF_RANGE)
 	if not is_finite(max_angle_degrees) or max_angle_degrees < 0.0 or max_angle_degrees > 180.0:
@@ -152,9 +154,11 @@ func _resolve_uncached(
 		compatible_count += 1
 
 		var target_point := _get_target_point(target)
+		if not _is_finite_vector(target_point):
+			continue
 		var offset := target_point - origin
 		var distance := offset.length()
-		if distance <= 0.001 or distance > max_range:
+		if not is_finite(distance) or distance <= 0.001 or distance > max_range:
 			continue
 		in_range_count += 1
 
@@ -257,6 +261,10 @@ func _has_line_of_sight(
 		return true
 	var collider: Object = hit.get("collider")
 	return collider == target or (collider is Node and target.is_ancestor_of(collider))
+
+
+func _is_finite_vector(value: Vector3) -> bool:
+	return is_finite(value.x) and is_finite(value.y) and is_finite(value.z)
 
 
 func _candidate_is_better(candidate: Dictionary, current: Dictionary) -> bool:
