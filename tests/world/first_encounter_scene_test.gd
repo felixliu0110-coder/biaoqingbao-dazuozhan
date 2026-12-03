@@ -26,6 +26,7 @@ func _run_tests() -> void:
 	var camera := scene.get_node("Player/CameraRig/CameraController") as CameraController
 	var controls := scene.get_node("HUD/TouchControls") as TouchControls
 	var seed := scene.get_node("World/ResonanceSeed") as ResonanceSeed
+	var bounce_surface := scene.get_node("World/BounceSurface") as BounceSurface
 	var resolver := scene.get_node("TargetResolver") as TargetResolver
 	var expression := scene.get_node("ExpressionSystem") as ExpressionSystem
 	var world_interaction := scene.get_node("WorldInteraction") as WorldInteraction
@@ -142,10 +143,60 @@ func _run_tests() -> void:
 		_expect(not completion_zone.is_player_center_over_top_surface(player), "sidewall probe remains outside the high-platform top footprint")
 		_expect(not level_flow.is_level_completed(), "high-platform sidewall contact does not complete the level")
 
-		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 3.3, -3.8)))
+		level_flow.respawn()
 		for _index in range(20):
 			await physics_frame
-		_expect(level_flow.is_level_completed(), "stable top-surface arrival confirms the level completion milestone")
+		_expect(motor.get_snapshot().grounded, "player is grounded at the checkpoint before the playable approach")
+
+		var bounce_tokens: Array[StringName] = []
+		bounce_surface.bounce_accepted.connect(
+			func(contact_token: StringName, _activation: StringName, _body: CharacterBody3D):
+				bounce_tokens.append(contact_token)
+		)
+		var staging_position := Vector3(0.0, player.global_position.y, 2.0)
+		var approach_direction := staging_position - player.global_position
+		approach_direction.y = 0.0
+		motor.set_move_direction(approach_direction.normalized())
+		for _index in range(90):
+			await physics_frame
+			var remaining := Vector2(
+				staging_position.x - player.global_position.x,
+				staging_position.z - player.global_position.z
+			).length()
+			if remaining <= 0.12:
+				break
+		motor.stop_horizontal_motion()
+		for _index in range(15):
+			await physics_frame
+		_expect(
+			Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(0.0, 2.0)) < 0.8,
+			"player can approach the mushroom without scripted teleportation"
+		)
+
+		_expect(motor.request_jump(9001), "player can request the jump onto the mushroom")
+		motor.set_move_direction(Vector3.FORWARD)
+		for _index in range(15):
+			await physics_frame
+		motor.stop_horizontal_motion()
+		for _index in range(90):
+			if not bounce_tokens.is_empty():
+				break
+			await physics_frame
+		_expect(bounce_tokens.size() == 1, "landing on the mushroom triggers exactly one seed bounce")
+		_expect(
+			motor.get_snapshot().velocity_snapshot.y > 0.0,
+			"the mushroom bounce impulse is applied by CharacterMotor"
+		)
+
+		motor.set_move_direction(Vector3.FORWARD)
+		for _index in range(48):
+			await physics_frame
+		motor.stop_horizontal_motion()
+		for _index in range(120):
+			if level_flow.is_level_completed():
+				break
+			await physics_frame
+		_expect(level_flow.is_level_completed(), "player can steer the bounce onto the high platform and complete the encounter")
 		_expect(
 			level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM),
 			"high-platform completion is stored as a confirmed milestone"
