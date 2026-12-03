@@ -62,13 +62,13 @@ Android Editor 导出 APK 时，官方说明无需另装 OpenJDK 或 Android SDK
 
 ## 2.2 已确认的目标设备：iQOO 13
 
-用户已确认当前测试设备为 **iQOO 13**。按 vivo 中国官网规格，该机型采用 Snapdragon 8 Elite、Adreno 830 GPU，提供 12GB/16GB 物理 RAM 配置，支持多点触控；官方出厂系统为 Android 15。具体 RAM/ROM 版本、当前 Android/OriginOS 版本和剩余存储仍需从用户设备读取，不能根据机型名称推断。
+用户已通过手机“关于手机”页面截图确认当前测试设备配置为 **iQOO 13，16GB 运行内存 + 512GB 存储，Android 16**。截图还显示 Snapdragon 8 至尊版八核处理器（最高 4.32 GHz）、6150 mAh 电池，以及 50 GB 存储压缩信息。此前官方规格核对显示该机型采用 Adreno 830 GPU并支持多点触控。截图中的 50 GB 是系统显示的存储压缩信息，不应计入物理 RAM 或可用存储。当前剩余可用存储、OriginOS 具体版本号、GPU/Vulkan 驱动实际能力仍需实测或读取。
 
 设备判断：
-- CPU/GPU 与物理 RAM 档位明显高于 Godot Android Editor 官方最低/推荐参考门槛，值得直接进行手机端编辑器验证。
+- 16 GB 物理 RAM 与 Snapdragon 8 Elite / Adreno 830 硬件档位明显高于 Godot Android Editor 官方最低/推荐参考门槛，值得直接进行手机端编辑器验证。Android 16 已由用户截图确认。
 - 第一轮使用 Mobile 渲染器；若编辑器无法启动、出现 Vulkan 初始化错误或场景不稳定，再单独切换 Compatibility 对照。
 - 不因手机是旗舰机就预先承诺编辑器操作体验、持续运行温度、APK 帧率或长期开发效率；这些仍需实测。
-- 测试前记录系统版本、物理 RAM 配置、可用存储、Godot 完整版本号；扩展 RAM 不计入物理 RAM。
+- 已记录系统 Android 16、物理 RAM 16 GB、机身存储 512 GB；仍需记录可用存储、OriginOS 完整版本号、Godot 完整版本号。扩展 RAM 不计入物理 RAM。
 - 本项目已新增最小验证工程：[MemeBattle Gate 0 Godot starter](../prototype/godot-gate0/README.md)。工程只包含胶囊占位角色、地面、第三人称摄像机、左侧触控移动和右侧镜头拖动，未包含正式玩法。
 
 官方设备规格：
