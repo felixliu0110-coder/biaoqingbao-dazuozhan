@@ -64,11 +64,11 @@ Godot 稳定版系统要求给出的 Android 原生编辑器最低基线：
 
 ## 4. 最小工程结构
 
-工程名称：ExpressionWorld_Gate0
+工程名称：MemeBattle_Gate0
 
 建议目录：
 ```text
-ExpressionWorld_Gate0/
+MemeBattle_Gate0/
 ├── project.godot
 ├── scenes/
 │   ├── main.tscn
