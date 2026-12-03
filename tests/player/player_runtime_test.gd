@@ -88,6 +88,7 @@ func _test_jump_request() -> void:
 		_motor.get_snapshot().velocity_snapshot.y > 0.0,
 		"jump request is consumed by the physics motor"
 	)
+	_expect(not _motor.request_jump(101), "consumed jump sequence cannot be replayed")
 
 
 func _test_motion_lock_keeps_snapshot_fresh() -> void:
@@ -106,6 +107,10 @@ func _test_vertical_impulse_is_not_rejected_by_horizontal_limit() -> void:
 	_expect(
 		_motor.request_external_impulse(Vector3(0.0, 18.0, 0.0), &"test_vertical_bounce"),
 		"strong vertical bounce impulse passes independent vertical limit"
+	)
+	_expect(
+		not _motor.request_external_impulse(Vector3(0.0, 18.0, 0.0), &"test_vertical_bounce"),
+		"duplicate pending impulse token is rejected before physics consumption"
 	)
 	await _wait_physics_frames(1)
 	_expect(
