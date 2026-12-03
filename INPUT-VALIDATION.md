@@ -18,7 +18,7 @@
 
 测试脚本会输出每项 PASS/FAIL，并以退出码 0/1 结束。第一次运行若提示全局 class 未注册，先在 Godot Editor 中打开根项目并等待导入扫描完成，再运行命令。
 
-最近一次自动化验证：Godot 4.7.2 Stable，32 项断言通过、0 项失败。GitHub Actions：[Godot Input Validation run #2](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47132467969)。导入阶段会提示嵌套的 `prototype/godot-gate0/project.godot` 被根项目忽略，这是预期隔离行为，不是测试失败。
+最近一次自动化验证：Godot 4.7.2 Stable，项目导入/全局类扫描通过；Input Lab 主场景无头实例化 5 帧通过；32 项逻辑断言通过、0 项失败。GitHub Actions：[Godot Input Validation run #6](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47133200031)。导入阶段会提示嵌套的 `prototype/godot-gate0/project.godot` 被根项目忽略，这是预期隔离行为，不是测试失败。
 
 ## 运行可视化触控测试场景
 
