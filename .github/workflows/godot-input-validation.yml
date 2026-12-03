@@ -25,6 +25,7 @@ on:
       - "project.godot"
       - "scripts/input/**"
       - "scripts/player/**"
+      - "scripts/characters/**"
       - "scripts/world/**"
       - "scripts/ui/**"
       - "scenes/player_runtime_lab.tscn"
