@@ -23,8 +23,8 @@
 | `scripts/world/world_interaction.gd` | PulseToken 幂等与世界效果唯一结算入口 | 已实现首版 |
 | `scripts/world/seed_landing_zone.gd` | 种子有效落地区域与稳定接地验证 | 已实现首版 |
 | `scripts/world/resonance_seed.gd` | Dormant/Launched/Settling/BounceReady/Cooldown/Returning FSM | 已实现首版 |
-| `scripts/world/bounce_surface.gd` / `contact_gate.gd` | 顶部接触事实、ContactToken 去重与 Motor 冲量请求 | 已实现首版 |
-| `scenes/player_runtime_lab.tscn` | 正式运行时灰盒节点接线场景 | 已建立 |
+| `scripts/world/bounce_surface.gd` / `contact_gate.gd` | 顶部接触事实、ContactToken 去重与 Motor 冲量请求 | 已实现首版 |\n| `scripts/world/expression_target_registration.gd` | 场景目标稳定 ID 注册与离树撤销 | 已实现首版 |\n| `scripts/ui/interaction_hud_presenter.gd` | 普通交互焦点与情境按钮显隐/文案 | 已实现首版 |
+| `scenes/player_runtime_lab.tscn` | 正式运行时灰盒节点接线场景 | 已建立 |\n| `scenes/first_encounter_graybox.tscn` | 玩家、种子、弹跳台、高台与统一触控 HUD 的首关灰盒 | 已建立并通过场景冒烟测试 |
 
 原 `InputLabPlayer` 继续保留为输入实验消费者，不提升为正式 Motor。
 
@@ -76,12 +76,12 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 
 GitHub Actions：
 
-- Run：`47147488371`
+- Run：`47148900633`
 - 结果：success
 - 引擎：Godot 4.7.2 Stable
 - 输入回归：35 passed / 0 failed
 - 玩家运行时：60 passed / 0 failed
-- 种子/弹跳集成：17 passed / 0 failed
+- 种子/弹跳集成：17 passed / 0 failed\n- 首关灰盒场景：11 passed / 0 failed
 
 玩家运行时测试覆盖：
 - 物理接地与 VerticalPhase；
@@ -103,15 +103,15 @@ GitHub Actions：
 - 同一次请求不会因原目标拒绝/失效而转移到另一个候选目标；
 - PulseToken 一次性解析、失败缓存、目标 generation 失效；
 - 表达释放后由 WorldInteraction 完成唯一结算；
-- 种子有效落地、BounceReady、顶部新落地、ContactToken 去重、Motor 冲量、Cooldown 回家与 Returning 恢复。
+- 种子有效落地、BounceReady、顶部新落地、ContactToken 去重、Motor 冲量、Cooldown 回家与 Returning 恢复；\n- 首关灰盒场景资源、玩家/相机/HUD、种子稳定注册、初始视线可达、表达释放后种子真实进入 Launched。
 
 这些是 Godot headless 自动化与合成物理场景测试，不等于 PC 人工操作、Android 真机或最终 APK 验收。
 
 ## 4. 当前明确未完成
 
-- 正式 HUD 尚未接入该运行时场景；Input Lab 的触控 HUD 仍是验证用。
+- 首关灰盒已接入统一触控 HUD（移动/视野/跳跃/欢笑/情境交互）；尚未完成真实手机屏幕尺寸与多指手感校准。
 - InputAdapter 当前主要覆盖触控/鼠标路径；键盘与手柄适配器尚未完成。
-- InteractionSystem 已实现首版并通过自动化验证，但尚未接入真实 NPC/道具目标。
+- InteractionSystem 已实现首版并通过自动化验证；首关目前只有表达目标种子，尚未接入阿笑与普通 NPC/道具交互。
 - TargetResolver / WorldInteraction 已接入表达释放，并通过单目标解析、遮挡、幂等和目标状态验证。
 - ResonanceSeed、SeedLandingZone、BounceSurface、ContactGate 已实现首版，并通过合成物理场景验证；尚未接入正式首关关卡几何与美术。
 - LevelFlow、检查点、存档尚未接入。
