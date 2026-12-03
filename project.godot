@@ -1,0 +1,12 @@
+; This root project is a focused GDScript validation harness.
+; It is NOT the production 3D game or the separately validated Gate 0 project.
+config_version=5
+
+[application]
+config/name="MemeBattle Input Validation"
+config/features=PackedStringArray("4.7")
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/default_filters/use_nearest_mipmap_filter=false
