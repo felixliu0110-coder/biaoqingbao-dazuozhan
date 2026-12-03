@@ -27,6 +27,8 @@ var _facing_direction: Vector3 = Vector3.ZERO
 var _pending_jump_sequence: int = 0
 var _pending_jump_expiry_tick: int = -1
 var _pending_impulses: Array[Dictionary] = []
+var _pending_impulse_tokens: Dictionary = {}
+var _last_consumed_jump_sequence: int = 0
 var _consumed_tokens: Dictionary = {}
 var _consumed_token_order: Array[StringName] = []
 var _motion_locked: bool = false
@@ -60,6 +62,8 @@ func _physics_process(delta: float) -> void:
 		_pending_jump_sequence = 0
 		_pending_jump_expiry_tick = -1
 		_pending_impulses.clear()
+		_pending_impulse_tokens.clear()
+		_facing_direction = Vector3.ZERO
 	else:
 		_apply_pending_impulses()
 		_consume_jump_request()
@@ -113,7 +117,7 @@ func set_facing_direction(direction: Vector3) -> void:
 func request_jump(sequence: int) -> bool:
 	if sequence <= 0 or _motion_locked:
 		return false
-	if sequence == _pending_jump_sequence:
+	if sequence <= _last_consumed_jump_sequence or sequence == _pending_jump_sequence:
 		return false
 	_pending_jump_sequence = sequence
 	_pending_jump_expiry_tick = _physics_tick + jump_request_ttl_ticks
@@ -136,13 +140,14 @@ func request_external_impulse(impulse: Vector3, source_token: StringName) -> boo
 	if absf(impulse.y) > max_external_vertical_impulse:
 		impulse_rejected.emit(source_token, &"vertical_limit")
 		return false
-	if _consumed_tokens.has(source_token):
+	if _consumed_tokens.has(source_token) or _pending_impulse_tokens.has(source_token):
 		return false
 
 	_pending_impulses.append({
 		"impulse": impulse,
 		"token": source_token,
 	})
+	_pending_impulse_tokens[source_token] = true
 	return true
 
 
@@ -164,6 +169,7 @@ func set_motion_locked(locked: bool) -> void:
 		_pending_jump_sequence = 0
 		_pending_jump_expiry_tick = -1
 		_pending_impulses.clear()
+		_pending_impulse_tokens.clear()
 
 
 ## 重生/检查点恢复唯一入口；首个后续物理 tick 不伪造落地边沿。
@@ -177,6 +183,7 @@ func reset_motion(destination: Transform3D) -> void:
 	_pending_jump_sequence = 0
 	_pending_jump_expiry_tick = -1
 	_pending_impulses.clear()
+	_pending_impulse_tokens.clear()
 	_body.global_transform = destination
 	_body.force_update_transform()
 	_previous_grounded = false
@@ -207,6 +214,7 @@ func _consume_jump_request() -> void:
 		return
 	if _body.is_on_floor():
 		_body.velocity.y = jump_velocity
+		_last_consumed_jump_sequence = _pending_jump_sequence
 		_pending_jump_sequence = 0
 		_pending_jump_expiry_tick = -1
 
@@ -216,7 +224,7 @@ func _apply_facing_rotation(delta: float) -> void:
 		return
 	var target_yaw := atan2(-_facing_direction.x, -_facing_direction.z)
 	var weight := 1.0 - exp(-turn_sharpness * delta)
-	_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, weight)
+	_body.global_rotation.y = lerp_angle(_body.global_rotation.y, target_yaw, weight)
 
 
 func _apply_horizontal_motion(delta: float) -> void:
@@ -234,6 +242,7 @@ func _apply_pending_impulses() -> void:
 
 	for request in _pending_impulses:
 		var token: StringName = request["token"]
+		_pending_impulse_tokens.erase(token)
 		if _consumed_tokens.has(token):
 			continue
 		_body.velocity += request["impulse"]
