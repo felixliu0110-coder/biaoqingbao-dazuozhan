@@ -7,6 +7,7 @@ on:
     paths:
       - "project.godot"
       - "scripts/input/**"
+      - "scripts/ci/**"
       - "scripts/player/**"
       - "scripts/characters/**"
       - "scripts/world/**"
@@ -55,22 +56,22 @@ jobs:
         run: godot --version
 
       - name: Import project and scan global classes
-        run: godot --headless --editor --path . --quit
+        run: bash scripts/ci/run-godot-checked.sh --editor --quit
 
       - name: Instantiate input lab scene
-        run: godot --headless --path . --quit-after 5
+        run: bash scripts/ci/run-godot-checked.sh --quit-after 5
 
       - name: Run input regression tests
-        run: godot --headless --path . --script res://tests/input/input_router_test.gd
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/input/input_router_test.gd
 
       - name: Run player runtime physics tests
-        run: godot --headless --path . --script res://tests/player/player_runtime_test.gd
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/player_runtime_test.gd
 
       - name: Run seed and bounce integration tests
-        run: godot --headless --path . --script res://tests/world/seed_bounce_integration_test.gd
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/seed_bounce_integration_test.gd
 
       - name: Run first encounter scene smoke test
-        run: godot --headless --path . --script res://tests/world/first_encounter_scene_test.gd
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_scene_test.gd
 
       - name: Run progress repository tests
-        run: godot --headless --path . --script res://tests/world/progress_repository_test.gd
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/progress_repository_test.gd
