@@ -114,6 +114,11 @@ func _run_tests() -> void:
 		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO), "first meeting is stored as a persistent relationship milestone")
 
 	if is_instance_valid(motor) and is_instance_valid(level_flow):
+		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 2.9, -2.45)))
+		for _index in range(20):
+			await physics_frame
+		_expect(not level_flow.is_level_completed(), "high-platform sidewall contact does not complete the level")
+
 		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 3.3, -3.8)))
 		for _index in range(20):
 			await physics_frame
