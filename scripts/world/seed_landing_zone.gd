@@ -10,6 +10,8 @@ signal seed_exited(seed: ResonanceSeed)
 @export_range(0.1, 4.0, 0.1) var maximum_vertical_speed: float = 1.4
 @export_range(1, 30, 1) var required_stable_ticks: int = 5
 
+var _overlapping_seed_ids: Dictionary = {}
+
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -17,7 +19,7 @@ func _ready() -> void:
 
 
 func is_valid_landing_contact(seed: ResonanceSeed) -> bool:
-	if not is_instance_valid(seed) or not overlaps_body(seed):
+	if not is_instance_valid(seed) or not _overlapping_seed_ids.has(seed.get_instance_id()):
 		return false
 	if not seed.is_on_floor():
 		return false
@@ -39,6 +41,7 @@ func is_valid_landing_contact(seed: ResonanceSeed) -> bool:
 func _on_body_entered(body: Node3D) -> void:
 	if body is ResonanceSeed:
 		var seed := body as ResonanceSeed
+		_overlapping_seed_ids[seed.get_instance_id()] = true
 		seed.notify_landing_zone_entered(self)
 		seed_entered.emit(seed)
 
@@ -46,5 +49,6 @@ func _on_body_entered(body: Node3D) -> void:
 func _on_body_exited(body: Node3D) -> void:
 	if body is ResonanceSeed:
 		var seed := body as ResonanceSeed
+		_overlapping_seed_ids.erase(seed.get_instance_id())
 		seed.notify_landing_zone_exited(self)
 		seed_exited.emit(seed)
