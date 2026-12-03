@@ -1,0 +1,75 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
+[ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
+[ext_resource type="Script" path="res://scripts/player/character_motor.gd" id="3_motor"]
+[ext_resource type="Script" path="res://scripts/player/player_state.gd" id="4_state"]
+[ext_resource type="Script" path="res://scripts/player/camera_controller.gd" id="5_camera"]
+[ext_resource type="Script" path="res://scripts/player/player_input_bridge.gd" id="6_bridge"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
+radius = 0.35
+height = 1.2
+
+[node name="PlayerRuntimeLab" type="Node3D"]
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="World"]
+position = Vector3(0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Floor"]
+shape = SubResource("BoxShape_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Floor"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1.2, 0)
+floor_snap_length = 0.2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape_player")
+
+[node name="CharacterMotor" type="Node" parent="Player"]
+script = ExtResource("3_motor")
+
+[node name="PlayerState" type="Node" parent="Player"]
+script = ExtResource("4_state")
+
+[node name="VisualRoot" type="Node3D" parent="Player"]
+
+[node name="CameraRig" type="Node3D" parent="Player"]
+
+[node name="CameraController" type="Node3D" parent="Player/CameraRig"]
+script = ExtResource("5_camera")
+follow_target_path = NodePath("../..")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraRig/CameraController"]
+spring_length = 4.0
+collision_mask = 1
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraRig/CameraController/SpringArm3D"]
+current = true
+
+[node name="InputSystem" type="Node" parent="."]
+
+[node name="InputAdapter" type="Node" parent="InputSystem"]
+script = ExtResource("1_adapter")
+
+[node name="InputRouter" type="Node" parent="InputSystem"]
+script = ExtResource("2_router")
+adapter_path = NodePath("../InputAdapter")
+
+[node name="PlayerInputBridge" type="Node" parent="."]
+script = ExtResource("6_bridge")
+router_path = NodePath("../InputSystem/InputRouter")
+player_state_path = NodePath("../Player/PlayerState")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+motor_path = NodePath("../Player/CharacterMotor")
