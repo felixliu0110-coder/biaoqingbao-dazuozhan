@@ -33,6 +33,7 @@ func _run_tests() -> void:
 	var level_flow := scene.get_node("LevelFlow") as LevelFlow
 	var checkpoint := scene.get_node("Checkpoint") as Checkpoint
 	var completion_zone := scene.get_node("World/CompletionZone") as CompletionZone
+	var completion_label := scene.get_node("HUD/Instructions") as Label
 	var a_xiao := scene.get_node("AXiao") as AXiaoCompanion
 	var interaction_system := scene.get_node("InteractionSystem") as InteractionSystem
 
@@ -197,6 +198,7 @@ func _run_tests() -> void:
 				break
 			await physics_frame
 		_expect(level_flow.is_level_completed(), "player can steer the bounce onto the high platform and complete the encounter")
+		_expect(completion_label.text.contains("抵达高台"), "completed encounter presents visible player feedback")
 		_expect(
 			level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM),
 			"high-platform completion is stored as a confirmed milestone"
