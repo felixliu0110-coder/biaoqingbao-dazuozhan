@@ -31,7 +31,8 @@ var _base_visual_position: Vector3
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as Node3D
 	_interaction_system = get_node_or_null(interaction_system_path) as InteractionSystem
-	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem\n\t_level_flow = get_node_or_null(level_flow_path) as LevelFlow
+	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
+	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_visual_root = get_node_or_null(visual_root_path) as Node3D
 	_speech_label = get_node_or_null(speech_label_path) as Label3D
 
