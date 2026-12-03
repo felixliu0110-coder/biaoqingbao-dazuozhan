@@ -331,7 +331,7 @@ GameRoot
 - 暂停/对话等模态 UI 注册为 capture_only 区域，并使用高于游戏控件的 priority。
 - InputAdapter 在 BEGIN 时按 priority 命中一个 Control，并将 pointer owner 固定到 END/CANCEL。
 - 命中测试通过 Control.get_global_transform_with_canvas() 的逆变换将 Viewport 坐标转换为 Control 本地坐标；区域旋转/倾斜暂不作为首版支持目标。
-- 已捕获事件由 InputAdapter 标记为 handled，避免同一事件再进入 GUI 控件造成重复派发。游戏 HUD 的触控控件应作为视觉/命中区域，不再额外连接会触发玩法的 gui_input 回调。
+- 普通游戏动作区域的已捕获事件由 InputAdapter 标记为 handled，避免同一事件再进入 GUI 控件造成重复派发。capture_only 模态区域只阻断玩法路由，不标记 handled，让暂停菜单/对话面板自己的 GUI 控件继续接收事件。游戏 HUD 的触控控件应作为视觉/命中区域，不再额外连接会触发玩法的 gui_input 回调。
 - Move 使用注册的 MoveZone 本地坐标计算摇杆向量；Look 使用 InputEventScreenDrag.screen_relative / InputEventMouseMotion.screen_relative，再按窗口尺寸归一化。
 - 屏幕触控与鼠标模拟触控按 InputEvent.DEVICE_ID_EMULATION 去重；键盘和手柄不在本版 InputAdapter 内处理，后续由独立设备适配器转换为相同 InputIntent。
 - 每种语义动作首版最多一个有效 owner；第二个同类触点会被捕获并阻止穿透，但不抢占现有 owner。
