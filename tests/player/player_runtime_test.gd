@@ -313,6 +313,7 @@ func _test_formal_scene_wiring() -> void:
 			interaction.interaction_accepted.connect(_on_interaction_accepted)
 			var target_a := TestInteractable.new()
 			var target_b := TestInteractable.new()
+			target_b.accept_requests = false
 			instance.add_child(target_a)
 			instance.add_child(target_b)
 			var player_node := instance.get_node("Player") as CharacterBody3D
