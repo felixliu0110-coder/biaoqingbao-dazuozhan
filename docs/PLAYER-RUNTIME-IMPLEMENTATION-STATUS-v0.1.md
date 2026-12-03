@@ -34,7 +34,7 @@
 | `scripts/world/level_flow.gd` | 玩法事实消费、里程碑确认、重生重建 | 已实现首版 |
 | `scripts/ui/interaction_hud_presenter.gd` | 普通交互焦点与情境按钮显隐/文案 | 已实现首版 |
 | `scenes/player_runtime_lab.tscn` | 正式运行时灰盒节点接线场景 | 已建立 |
-| `scenes/first_encounter_graybox.tscn` | 玩家、阿笑、蘑菇、共振种子、弹跳台、高台与统一触控 HUD | 已建立并通过场景冒烟测试 |
+| `scenes/first_encounter_graybox.tscn` | 玩家、阿笑、蘑菇、共振种子、弹跳台、高台与统一触控 HUD | 已建立并通过完整路线模拟 |\n| `project.godot` | 默认运行入口指向首关灰盒；Input Lab 保留为独立验证场景 | 已切换 |\n| `docs/PC-FIRST-ENCOUNTER-PLAYTEST-GUIDE-v0.1.md` | PC 人工验收步骤与反馈重点 | 已编写，待实际操作 |
 
 原 `InputLabPlayer` 继续保留为输入实验消费者，不提升为正式 Motor。
 
@@ -136,7 +136,7 @@ GitHub Actions：
 - ResonanceSeed、SeedLandingZone、BounceSurface、ContactGate 已实现首版并接入首关灰盒；当前仍是基础几何与占位材质，不是正式美术。
 - LevelFlow、检查点与 SaveRepository 已接入首关灰盒并通过 headless 自动化；尚未做 Android 设备掉电/系统清理场景下的真实持久化验证。
 - 阿笑已接入灰盒：有自主待机/观察、笑声误读与重复回应、交谈、首次相遇持久标记和回访问候；尚未实现完整的多表达误解/反转、跨会话具体经历记忆、复杂日程或自主寻路。
-- PC 正式游戏手动运行与 Android 正式 APK/真机多指验证尚未执行。
+- PC 人工操作尚未由用户执行；已准备 `docs/PC-FIRST-ENCOUNTER-PLAYTEST-GUIDE-v0.1.md`。Android 正式 APK/真机多指验证尚未执行。
 
 ## 5. 下一阶段顺序
 
