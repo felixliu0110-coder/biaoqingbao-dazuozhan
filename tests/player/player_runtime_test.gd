@@ -340,6 +340,30 @@ func _test_formal_scene_wiring() -> void:
 	await process_frame
 
 
+func _make_intent(
+	action: int,
+	phase: int,
+	sequence: int,
+	pointer_id: int,
+	vector: Vector2 = Vector2.ZERO,
+	cancel_reason: int = InputIntent.CancelReason.NONE
+) -> InputIntent:
+	var resolved_cancel_reason := cancel_reason
+	if phase == InputIntent.Phase.CANCEL and resolved_cancel_reason == InputIntent.CancelReason.NONE:
+		resolved_cancel_reason = InputIntent.CancelReason.TOUCH_CANCELLED
+	return InputIntent.new(
+		action,
+		phase,
+		vector,
+		sequence,
+		InputIntent.Source.TOUCH,
+		0,
+		pointer_id,
+		Time.get_ticks_usec(),
+		resolved_cancel_reason
+	)
+
+
 func _wait_physics_frames(count: int) -> void:
 	for _index in range(count):
 		await physics_frame
