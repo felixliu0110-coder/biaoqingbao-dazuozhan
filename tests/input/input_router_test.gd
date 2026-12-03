@@ -364,6 +364,9 @@ func _test_adapter_region_removal_cancels_owner() -> void:
 			_adapter_intents[1].cancel_reason == InputIntent.CancelReason.OWNER_REMOVED,
 			"removed owner receives OWNER_REMOVED reason"
 		)
+	var second_region_id := adapter.register_region(InputIntent.Action.EXPRESSION, expression_zone)
+	_expect(second_region_id > region_id, "unregistered Control can be safely registered again")
+	adapter.unregister_region(second_region_id)
 	adapter.free()
 	expression_zone.free()
 
