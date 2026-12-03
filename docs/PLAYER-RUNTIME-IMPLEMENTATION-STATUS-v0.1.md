@@ -32,7 +32,7 @@
 | `scripts/world/checkpoint.gd` | 稳定检查点 ID 与权威重生 Transform | 已实现首版 |
 | `scripts/world/completion_zone.gd` | 高台顶面稳定接触完成判定 | 已实现首版 |
 | `scripts/world/level_flow.gd` | 玩法事实消费、里程碑确认、重生重建 | 已实现首版 |
-| `scripts/ui/interaction_hud_presenter.gd` | 普通交互焦点与情境按钮显隐/文案 | 已实现首版 |
+| `scripts/ui/interaction_hud_presenter.gd` | 普通交互焦点与情境按钮显隐/文案 | 已实现首版 |\n| `scripts/ui/level_completion_presenter.gd` | 将权威通关事实转换为可见 HUD 反馈 | 已实现首版 |
 | `scenes/player_runtime_lab.tscn` | 正式运行时灰盒节点接线场景 | 已建立 |
 | `scenes/first_encounter_graybox.tscn` | 玩家、阿笑、蘑菇、共振种子、弹跳台、高台与统一触控 HUD | 已建立并通过完整路线模拟 |
 | `project.godot` | 默认运行入口指向首关灰盒；Input Lab 保留为独立验证场景 | 已切换 |
@@ -97,7 +97,7 @@ GitHub Actions：
 - 输入回归：36 passed / 0 failed
 - 玩家运行时：60 passed / 0 failed
 - 种子/弹跳集成：17 passed / 0 failed
-- 首关灰盒场景：39 passed / 0 failed
+- 首关灰盒场景：40 passed / 0 failed
 - 进度存档：10 passed / 0 failed
 
 玩家运行时测试覆盖：
@@ -122,7 +122,7 @@ GitHub Actions：
 - 表达释放后由 WorldInteraction 完成唯一结算；
 - 种子有效落地、BounceReady、顶部新落地、ContactToken 去重、Motor 冲量、Cooldown 回家与 Returning 恢复；
 - 首关灰盒场景资源、玩家/相机/HUD、阿笑注册与交谈、首次笑声误读、首次相遇里程碑、蘑菇落地、表达释放后种子真实进入 Launched；
-- LevelFlow 消费种子激活/有效落地事实、重生后从里程碑重建 BounceReady 种子、越界自动重生、顶面有效区域完成判定与侧壁反例；
+- LevelFlow 消费种子激活/有效落地事实、重生后从里程碑重建 BounceReady 种子、越界自动重生、顶面有效区域完成判定与侧壁反例；\n- 完成后 HUD 显示明确反馈，且从存档恢复已完成状态时也会恢复完成提示；
 - 首关核心路线已在合成物理场景中连续模拟：玩家从检查点自行移动到蘑菇、跳上蘑菇、触发唯一弹跳冲量、空中转向并抵达高台；不是通过直接设置玩家终点位置伪造完成。
 - 检查点 Transform、里程碑 JSON 往返、二次保存备份轮换、主档损坏后备份恢复，以及从备份恢复后再次保存仍保留最后有效备份；
 - InputAdapter 同一 Control 注销后重新注册不会重复连接 tree_exiting 回调。
