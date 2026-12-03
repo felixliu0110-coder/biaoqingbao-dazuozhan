@@ -24,6 +24,7 @@ func _run_tests() -> void:
 	_test_horizontal_impulse_limit()
 	_test_reset_motion_clears_velocity_and_input()
 	await _test_fall_boundary_fact()
+	await _test_formal_scene_wiring()
 
 	print("")
 	print("Player runtime tests: %d passed, %d failed" % [_passed, _failed])
@@ -148,6 +149,70 @@ func _test_fall_boundary_fact() -> void:
 		_motor.get_snapshot().falling_out_of_bounds,
 		"motor snapshot reports falling below configured world boundary"
 	)
+
+
+func _test_formal_scene_wiring() -> void:
+	var packed_scene := load("res://scenes/player_runtime_lab.tscn") as PackedScene
+	_expect(is_instance_valid(packed_scene), "formal player runtime scene resource loads")
+	if not is_instance_valid(packed_scene):
+		return
+
+	var instance := packed_scene.instantiate()
+	root.add_child(instance)
+	await _wait_physics_frames(3)
+
+	var scene_motor := instance.get_node("Player/CharacterMotor") as CharacterMotor
+	var router := instance.get_node("InputSystem/InputRouter") as InputRouter
+	var camera := instance.get_node("Player/CameraRig/CameraController") as CameraController
+	_expect(is_instance_valid(scene_motor), "formal scene contains authoritative CharacterMotor")
+	_expect(is_instance_valid(router), "formal scene connects InputAdapter and InputRouter")
+	_expect(is_instance_valid(camera), "formal scene contains independent CameraController")
+
+	if is_instance_valid(scene_motor) and is_instance_valid(router):
+		var move_intent := InputIntent.new(
+			InputIntent.Action.MOVE,
+			InputIntent.Phase.UPDATE,
+			Vector2(0.0, -1.0),
+			900,
+			InputIntent.Source.SYSTEM,
+			0,
+			InputIntent.INVALID_POINTER_ID,
+			Time.get_ticks_usec()
+		)
+		router._on_intent_emitted(move_intent)
+		await _wait_physics_frames(2)
+		_expect(
+			scene_motor._move_direction.length() > 0.9,
+			"PlayerInputBridge routes MOVE through PlayerState into CharacterMotor"
+		)
+
+		var previous_yaw := camera.rotation.y
+		var look_intent := InputIntent.new(
+			InputIntent.Action.LOOK,
+			InputIntent.Phase.UPDATE,
+			Vector2(0.05, 0.0),
+			901,
+			InputIntent.Source.SYSTEM,
+			0,
+			InputIntent.INVALID_POINTER_ID,
+			Time.get_ticks_usec()
+		)
+		router._on_intent_emitted(look_intent)
+		for _index in range(3):
+			await process_frame
+		_expect(
+			not is_equal_approx(camera.rotation.y, previous_yaw),
+			"PlayerInputBridge routes sequenced LOOK delta into CameraController"
+		)
+		router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
+		await _wait_physics_frames(2)
+		_expect(
+			scene_motor._move_direction.is_zero_approx(),
+			"CancelAll clears motor movement through the bridge"
+		)
+
+	instance.queue_free()
+	await process_frame
 
 
 func _wait_physics_frames(count: int) -> void:
