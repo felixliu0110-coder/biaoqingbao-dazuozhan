@@ -64,6 +64,9 @@ func _physics_process(_delta: float) -> void:
 
 ## 场景切换、模态 UI 或玩家控制权变化时可由上层主动清理路由缓存。
 func reset_router(reason: int = InputIntent.CancelReason.INPUT_DISABLED) -> void:
+	if reason <= InputIntent.CancelReason.NONE or reason > InputIntent.CancelReason.OWNER_REMOVED:
+		reason = InputIntent.CancelReason.INPUT_DISABLED
+
 	_cancel_active_discrete(reason)
 	_pending_discrete.clear()
 	_pending_look_delta = Vector2.ZERO
