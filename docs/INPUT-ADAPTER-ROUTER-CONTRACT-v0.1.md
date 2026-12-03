@@ -323,19 +323,36 @@ GameRoot
 
 ## 12. 实现顺序与未决项
 
-1. 先实现 InputIntent/枚举与 InputAdapter 触点 owner 管理。
-2. 再实现 MoveZone、LookZone、JumpButton 等输入控件。
+### 12.1 InputAdapter 首轮实现决策
+
+首轮采用集中式 Node._input + 显式 Control 区域注册，不同时使用 Control._gui_input 处理同一批游戏触控事件：
+
+- HUD 创建后，将 MoveZone、LookZone、JumpButton、InteractButton、ExpressionButton 注册到 InputAdapter。
+- 暂停/对话等模态 UI 注册为 capture_only 区域，并使用高于游戏控件的 priority。
+- InputAdapter 在 BEGIN 时按 priority 命中一个 Control，并将 pointer owner 固定到 END/CANCEL。
+- 命中测试通过 Control.get_global_transform_with_canvas() 的逆变换将 Viewport 坐标转换为 Control 本地坐标；区域旋转/倾斜暂不作为首版支持目标。
+- 已捕获事件由 InputAdapter 标记为 handled，避免同一事件再进入 GUI 控件造成重复派发。游戏 HUD 的触控控件应作为视觉/命中区域，不再额外连接会触发玩法的 gui_input 回调。
+- Move 使用注册的 MoveZone 本地坐标计算摇杆向量；Look 使用 InputEventScreenDrag.screen_relative / InputEventMouseMotion.screen_relative，再按窗口尺寸归一化。
+- 屏幕触控与鼠标模拟触控需按 InputEvent.DEVICE_ID_EMULATION 去重；键盘和手柄不在本版 InputAdapter 内处理，后续由独立设备适配器转换为相同 InputIntent。
+- 每种语义动作首版最多一个有效 owner；第二个同类触点会被捕获并阻止穿透，但不抢占现有 owner。
+- Interact 只在 BEGIN 发出一次请求，不在 END 重复派发；Jump 与 Expression 保留完整 BEGIN/END/CANCEL 生命周期。
+
+以上是代码实现选择，不代表已经通过 Godot 解析或设备验证。
+
+### 12.2 原未决项
+
+- Viewport resize 时取消所有触点（本契约建议取消）。
+- 离散动作 TTL 的物理 tick 数（由实际帧率/体验测试决定）。
+- 键盘与手柄映射由 InputRouter 或独立设备适配器确定，不得让玩法模块读取设备事件。
+
+## 13. 实现顺序
+
+1. 实现 InputIntent/枚举与 InputAdapter 触点 owner 管理。
+2. 实现 MoveZone、LookZone、JumpButton 等输入控件。
 3. 实现 InputRouter 的语义分发。
 4. 接入 CameraController 与 PlayerState。
 5. 再接入 InteractionSystem、ExpressionSystem。
 6. 最后验证多指并行、失焦取消、低帧率边沿缓存。
-
-实现前需在代码层冻结：
-- InputIntent 使用 typed Resource/RefCounted 还是 Dictionary；
-- UI 输入采用集中式 _input 命中测试还是 Control._gui_input；
-- Look delta 的归一化与相机灵敏度换算；
-- Viewport resize 时是否取消所有触点（本契约建议取消）；
-- 离散动作 TTL 的物理 tick 数（由实际帧率/体验测试决定）。
 
 ### 状态声明
 
