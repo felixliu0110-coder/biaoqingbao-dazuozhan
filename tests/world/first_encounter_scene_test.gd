@@ -31,6 +31,8 @@ func _run_tests() -> void:
 	var world_interaction := scene.get_node("WorldInteraction") as WorldInteraction
 	var level_flow := scene.get_node("LevelFlow") as LevelFlow
 	var checkpoint := scene.get_node("Checkpoint") as Checkpoint
+	var a_xiao := scene.get_node("AXiao") as AXiaoCompanion
+	var interaction_system := scene.get_node("InteractionSystem") as InteractionSystem
 
 	_expect(is_instance_valid(player) and is_instance_valid(motor), "graybox contains the authoritative player motor")
 	_expect(is_instance_valid(camera), "graybox contains the independent third-person camera")
@@ -40,7 +42,10 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(world_interaction), "graybox connects expression release to world settlement")
 	_expect(is_instance_valid(level_flow), "graybox contains fact-driven LevelFlow")
 	_expect(is_instance_valid(checkpoint) and checkpoint.global_position.is_equal_approx(Vector3(-2, 0.95, 4)), "initial checkpoint matches the authored player spawn")
-	_expect(not controls._interact_available, "contextual interaction button stays hidden without a normal interaction target")
+	_expect(is_instance_valid(a_xiao), "first encounter contains the A-Xiao companion")
+	_expect(is_instance_valid(a_xiao) and a_xiao in interaction_system._registered.values().map(func(entry): return entry.get("target")), "A-Xiao registers as a normal interaction target")
+	_expect(controls._interact_available, "contextual interaction button appears for A-Xiao")
+	_expect(controls._interact_label == "交谈", "A-Xiao supplies the contextual talk label")
 
 	if is_instance_valid(player) and is_instance_valid(camera) and is_instance_valid(resolver):
 		var resolve_result := resolver.resolve_request(
@@ -56,9 +61,11 @@ func _run_tests() -> void:
 			print("Initial seed resolution failure code: %s" % resolve_result.failure_code)
 		_expect(resolve_result.is_resolved(), "initial player position can see and reach the seed expression target")
 
-	if is_instance_valid(expression) and is_instance_valid(seed) and is_instance_valid(world_interaction):
+	if is_instance_valid(expression) and is_instance_valid(seed) and is_instance_valid(world_interaction) and is_instance_valid(a_xiao):
 		_world_results.clear()
 		world_interaction.interaction_result.connect(_on_world_interaction_result)
+		var a_xiao_reactions: Array[StringName] = []
+		a_xiao.reacted_to_expression.connect(func(expression_id: StringName): a_xiao_reactions.append(expression_id))
 		expression.release_cooldown_seconds = 0.0
 		expression.handle_expression_intent(_make_intent(
 			InputIntent.Phase.BEGIN,
@@ -70,11 +77,19 @@ func _run_tests() -> void:
 		))
 		_expect(seed.get_state() == ResonanceSeed.State.LAUNCHED, "laugh release launches the registered seed in the assembled scene")
 		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED), "LevelFlow persists the accepted seed activation fact")
+		_expect(a_xiao_reactions == [&"laugh"], "A-Xiao reacts to laughter without changing the world target result")
 		_expect(
 			not _world_results.is_empty()
 			and _world_results[-1]["status"] == WorldInteraction.Status.ACCEPTED,
 			"assembled scene reports accepted expression-to-world settlement"
 		)
+
+
+	if is_instance_valid(interaction_system) and is_instance_valid(a_xiao):
+		var focused := interaction_system.set_explicit_focus(a_xiao)
+		_expect(focused, "player can explicitly focus A-Xiao as an ordinary interaction target")
+		interaction_system.request_interaction(501)
+		_expect(a_xiao.get_interaction_count() == 1, "talk interaction advances A-Xiao's first-meeting response")
 
 	if is_instance_valid(motor) and is_instance_valid(level_flow):
 		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 3.3, -3.8)))
