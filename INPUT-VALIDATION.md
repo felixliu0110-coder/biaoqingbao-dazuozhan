@@ -1,0 +1,36 @@
+# 表情包大作战 — 输入系统验证
+
+此仓库根目录的 `project.godot` 是**输入系统逻辑验证工程**，不是正式 3D 游戏工程，也不是 `prototype/godot-gate0` 的替代品。
+
+## 运行输入路由逻辑测试
+
+使用 Godot 4.7.2 Stable：
+
+1. 在 Godot Project Manager 中导入仓库根目录。
+2. 首次导入完成后，打开项目。
+3. 在终端运行：
+
+```powershell
+& "D:\Projects\biaoqingbao-dazuozhan\engines\Godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe" --headless --path "D:\Projects\biaoqingbao-dazuozhan\project\biaoqingbao-dazuozhan-reconstructed-prototype-4.1-r-phase7-k" --script "res://tests/input/input_router_test.gd"
+```
+
+如果本机 Godot 控制台程序名称或项目路径不同，请替换为实际路径。
+
+测试脚本会输出每项 PASS/FAIL，并以退出码 0/1 结束。第一次运行若提示全局 class 未注册，先在 Godot Editor 中打开根项目并等待导入扫描完成，再运行命令。
+
+## 当前测试范围
+
+- 活动表达收到全局取消时，CANCEL 不被队列清理吞掉
+- 缺少终止事件时，Router 为活动表达合成 CANCEL
+- 尚未开始处理的 BEGIN/CANCEL 不产生世界效果
+- 已完成的 END 不会被改写为 CANCEL
+- 全局取消会丢弃尚未执行的 Interact
+- Move 在全局取消后归零
+- Look 累积量在全局取消后清空
+
+## 项目边界
+
+- `scripts/input/` 是当前输入系统脚本源文件。
+- `tests/input/` 是无图形界面的逻辑测试。
+- `prototype/godot-gate0/` 继续保留为独立、已做过设备 smoke test 的旧 Gate 0 工程，不在本轮修改。
+- 本测试通过不代表 Android 触屏、HUD 命中区域或正式游戏场景已经通过。
