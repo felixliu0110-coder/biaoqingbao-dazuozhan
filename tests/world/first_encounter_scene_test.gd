@@ -118,7 +118,7 @@ func _run_tests() -> void:
 		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO), "first meeting is stored as a persistent relationship milestone")
 
 	if is_instance_valid(motor) and is_instance_valid(level_flow):
-		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(1.45, 2.4, -3.8)))
+		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(1.65, 2.4, -3.8)))
 		for _index in range(20):
 			await physics_frame
 		_expect(completion_zone._active_player == player, "sidewall probe overlaps the completion sensor volume")
