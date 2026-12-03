@@ -15,9 +15,13 @@
 
 ## 2. 官方能力核对
 
+手机端编辑器的设备门槛不能只看“Android 5+ / OpenGL 3”这一宽泛安装说明。Godot 稳定版系统要求对原生 Android 编辑器给出更具体的参考：最低为 Android 7.0（Compatibility）或 Android 9.0（Mobile），编辑器最低 RAM 3 GB；手机端推荐 Android 11、RAM 6 GB、约 1.5 GB 存储空间。Mobile 渲染器要求 Vulkan 1.0 最低兼容，推荐 Vulkan 1.2。该项目将 6 GB RAM / Android 11 作为优先实测档位，而不是把最低要求误当成舒适开发要求。
+
+官方稳定版系统要求：https://docs.godotengine.org/en/stable/about/system_requirements.html
+
 ### Godot Android Editor
 
-Godot 官方最新 Android Editor 文档明确说明：Android 编辑器可在 Android 设备上创建、开发和导出 2D/3D 项目。官方同时标注该编辑器仍处于早期阶段。
+Godot 官方 Android Editor 文档明确说明：Android 编辑器可在 Android 设备上创建、开发和导出 2D/3D 项目。官方同时标注该编辑器仍处于早期阶段。Android Editor 导出 Android 项目时不需要另行安装 OpenJDK 或 Android SDK；本项目首轮应优先采用预构建 APK 导出，暂不引入 Gradle 自定义构建。
 
 已知限制包括：
 - 不支持 C#/Mono；
