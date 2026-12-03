@@ -101,13 +101,13 @@ Checkpoint
 - 越界自动重生；
 - 高台侧壁/footprint 外部探测不完成；
 - 玩家从检查点自行移动到蘑菇、主动跳上蘑菇、触发唯一弹跳冲量、空中转向并抵达高台；
-- 只有高台稳定顶面接触才写入完成里程碑。
+- 只有高台稳定顶面接触才写入完成里程碑；场景重载后完成状态、种子恢复状态与 HUD 完成提示均从存档重建。
 
 GitHub Actions Godot 4.7.2 Stable 最新验证：
 - InputRouter：36 passed
 - Player runtime：60 passed
 - Seed/bounce integration：17 passed
-- First encounter scene：40 passed
+- First encounter scene：43 passed
 - Progress repository：10 passed
 
 CI 使用 `scripts/ci/run-godot-checked.sh`，除了检查进程退出码，还会把 Godot 自身输出的 `SCRIPT ERROR` / `ERROR` 视为失败，避免引擎在脚本解析失败时返回零退出码造成假绿。
