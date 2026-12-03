@@ -5,6 +5,7 @@ var _failed: int = 0
 var _world: Node3D
 var _body: CharacterBody3D
 var _motor: CharacterMotor
+var _pulse_events: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -15,6 +16,7 @@ func _run_tests() -> void:
 	_create_physics_fixture()
 	await _wait_physics_frames(90)
 
+	_test_expression_lifecycle()
 	_test_initial_ground_contact()
 	await _test_horizontal_motor_motion()
 	await _test_jump_request()
@@ -60,6 +62,64 @@ func _create_physics_fixture() -> void:
 	_motor = CharacterMotor.new()
 	_motor.name = "CharacterMotor"
 	_body.add_child(_motor)
+
+
+func _test_expression_lifecycle() -> void:
+	_pulse_events.clear()
+	var expression := ExpressionSystem.new()
+	expression.release_cooldown_seconds = 0.0
+	root.add_child(expression)
+	expression.pulse_released.connect(_on_pulse_released)
+
+	expression.handle_expression_intent(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 1, 31
+	))
+	expression.handle_expression_intent(_make_intent(
+		InputIntent.Action.EXPRESSION,
+		InputIntent.Phase.CANCEL,
+		2,
+		31,
+		Vector2.ZERO,
+		InputIntent.CancelReason.TOUCH_CANCELLED
+	))
+	_expect(_pulse_events.is_empty(), "expression CANCEL never creates a pulse token")
+	_expect(expression._active_input_sequence == 0, "expression CANCEL clears the active gesture")
+
+	expression.handle_expression_intent(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 3, 32
+	))
+	expression.handle_expression_intent(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.END, 4, 32
+	))
+	_expect(_pulse_events.size() == 1, "matching expression END releases exactly one pulse")
+	expression.handle_expression_intent(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.END, 5, 32
+	))
+	_expect(_pulse_events.size() == 1, "duplicate expression END cannot release twice")
+
+	expression.handle_expression_intent(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 6, 33
+	))
+	expression.handle_expression_intent(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.END, 7, 34
+	))
+	_expect(_pulse_events.size() == 1, "expression terminal from another pointer is ignored")
+	expression.handle_expression_intent(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.END, 8, 33
+	))
+	_expect(_pulse_events.size() == 2, "matching pointer can complete its own expression")
+	if _pulse_events.size() == 2:
+		_expect(
+			_pulse_events[0]["token"] != _pulse_events[1]["token"],
+			"separate expression releases receive unique pulse tokens"
+		)
+
+	expression.handle_expression_intent(_make_intent(
+		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 9, 35
+	))
+	expression.cancel_input(InputIntent.CancelReason.APP_PAUSED)
+	_expect(_pulse_events.size() == 2, "global expression cancellation does not emit a pulse")
+	expression.queue_free()
 
 
 func _test_initial_ground_contact() -> void:
@@ -228,6 +288,18 @@ func _test_formal_scene_wiring() -> void:
 func _wait_physics_frames(count: int) -> void:
 	for _index in range(count):
 		await physics_frame
+
+
+func _on_pulse_released(
+	pulse_token: StringName,
+	expression_id: StringName,
+	input_sequence: int
+) -> void:
+	_pulse_events.append({
+		"token": pulse_token,
+		"expression_id": expression_id,
+		"sequence": input_sequence,
+	})
 
 
 func _expect(condition: bool, description: String) -> void:
