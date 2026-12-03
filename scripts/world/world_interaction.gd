@@ -120,7 +120,8 @@ func settle_resolution_result(
 func get_result(pulse_token: StringName) -> Dictionary:
 	if not _ledger.has(pulse_token):
 		return {}
-	return (_ledger[pulse_token] as Dictionary).duplicate(true)
+	var record: Dictionary = _ledger[pulse_token]
+	return record.duplicate(true)
 
 
 func clear_session_ledger() -> void:
@@ -167,15 +168,26 @@ func _finalize(
 	reason: StringName,
 	target: Node3D
 ) -> Dictionary:
+	var expression_id: StringName = &""
+	if _ledger.has(pulse_token):
+		var previous: Dictionary = _ledger[pulse_token]
+		expression_id = previous.get("expression_id", &"")
+	else:
+		_ledger_order.append(pulse_token)
+
 	var record := {
 		"status": status,
 		"reason": reason,
 		"target": target,
+		"expression_id": expression_id,
 	}
 	_ledger[pulse_token] = record
+	while _ledger_order.size() > ledger_capacity:
+		var expired: StringName = _ledger_order.pop_front()
+		_ledger.erase(expired)
+
 	interaction_result.emit(pulse_token, status, reason, target)
 	if status == Status.ACCEPTED:
-		var expression_id: StringName = _ledger[pulse_token].get("expression_id", &"")
 		accepted_fact.emit(pulse_token, expression_id, target)
 	return record.duplicate(true)
 
