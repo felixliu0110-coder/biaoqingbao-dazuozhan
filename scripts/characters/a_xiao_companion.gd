@@ -123,7 +123,6 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 	if _interaction_count == 1 and not has_met_before and is_instance_valid(_level_flow):
 		_level_flow.confirm_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
 	_show_speech(line)
-	spoke.emit(line, _interaction_count)
 	return true
 
 
@@ -152,6 +151,7 @@ func _on_player_expression(_pulse_token: StringName, expression_id: StringName, 
 
 
 func _show_speech(line: String) -> void:
+	spoke.emit(line, _interaction_count)
 	if not is_instance_valid(_speech_label):
 		return
 	_speech_label.text = line
