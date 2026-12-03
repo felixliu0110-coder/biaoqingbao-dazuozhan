@@ -20,7 +20,9 @@
 
 ## 当前测试范围
 
+- CANCEL 必须携带合法取消原因；非触屏来源使用统一 pointer_id 哨兵值
 - 活动表达收到全局取消时，CANCEL 不被队列清理吞掉
+- 活动跳跃收到全局取消时，CANCEL 不被队列清理吞掉
 - 缺少终止事件时，Router 为活动表达合成 CANCEL
 - 尚未开始处理的 BEGIN/CANCEL 不产生世界效果
 - 已完成的 END 不会被改写为 CANCEL
