@@ -229,9 +229,11 @@ func _test_formal_scene_wiring() -> void:
 	var scene_motor := instance.get_node("Player/CharacterMotor") as CharacterMotor
 	var router := instance.get_node("InputSystem/InputRouter") as InputRouter
 	var camera := instance.get_node("Player/CameraRig/CameraController") as CameraController
+	var scene_expression := instance.get_node("ExpressionSystem") as ExpressionSystem
 	_expect(is_instance_valid(scene_motor), "formal scene contains authoritative CharacterMotor")
 	_expect(is_instance_valid(router), "formal scene connects InputAdapter and InputRouter")
 	_expect(is_instance_valid(camera), "formal scene contains independent CameraController")
+	_expect(is_instance_valid(scene_expression), "formal scene contains unified ExpressionSystem")
 
 	if is_instance_valid(scene_motor) and is_instance_valid(router):
 		var move_intent := InputIntent.new(
@@ -274,6 +276,59 @@ func _test_formal_scene_wiring() -> void:
 			not is_equal_approx(camera.global_rotation.y, previous_yaw),
 			"PlayerInputBridge routes sequenced LOOK delta into CameraController"
 		)
+		if is_instance_valid(scene_expression):
+			_pulse_events.clear()
+			scene_expression.pulse_released.connect(_on_pulse_released)
+			router._on_intent_emitted(InputIntent.new(
+				InputIntent.Action.EXPRESSION,
+				InputIntent.Phase.BEGIN,
+				Vector2.ZERO,
+				902,
+				InputIntent.Source.SYSTEM,
+				0,
+				InputIntent.INVALID_POINTER_ID,
+				Time.get_ticks_usec()
+			))
+			router._on_intent_emitted(InputIntent.new(
+				InputIntent.Action.EXPRESSION,
+				InputIntent.Phase.END,
+				Vector2.ZERO,
+				903,
+				InputIntent.Source.SYSTEM,
+				0,
+				InputIntent.INVALID_POINTER_ID,
+				Time.get_ticks_usec()
+			))
+			await _wait_physics_frames(2)
+			_expect(_pulse_events.size() == 1, "PlayerInputBridge routes expression END to pulse release")
+
+		router._on_intent_emitted(InputIntent.new(
+			InputIntent.Action.JUMP,
+			InputIntent.Phase.BEGIN,
+			Vector2.ZERO,
+			904,
+			InputIntent.Source.SYSTEM,
+			0,
+			InputIntent.INVALID_POINTER_ID,
+			Time.get_ticks_usec()
+		))
+		router._on_intent_emitted(InputIntent.new(
+			InputIntent.Action.JUMP,
+			InputIntent.Phase.CANCEL,
+			Vector2.ZERO,
+			905,
+			InputIntent.Source.SYSTEM,
+			0,
+			InputIntent.INVALID_POINTER_ID,
+			Time.get_ticks_usec(),
+			InputIntent.CancelReason.FOCUS_LOST
+		))
+		await _wait_physics_frames(2)
+		_expect(
+			scene_motor._pending_jump_sequence == 0,
+			"jump CANCEL matches the original pointer owner, not its later event sequence"
+		)
+
 		router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
 		await _wait_physics_frames(2)
 		_expect(
