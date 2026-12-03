@@ -14,6 +14,7 @@ signal reacted_to_expression(expression_id: StringName)
 @export var speech_label_path: NodePath = NodePath("SpeechBubble")
 @export_range(0.5, 8.0, 0.1) var interaction_range: float = 3.2
 @export_range(0.5, 5.0, 0.1) var speech_duration: float = 2.4
+@export_range(1.0, 12.0, 0.5) var reaction_range: float = 6.0
 
 var _player: Node3D
 var _interaction_system: InteractionSystem
@@ -25,6 +26,7 @@ var _idle_time: float = 0.0
 var _speech_time_left: float = 0.0
 var _reaction_time_left: float = 0.0
 var _interaction_count: int = 0
+var _laugh_reaction_count: int = 0
 var _base_visual_position: Vector3
 
 
@@ -129,13 +131,24 @@ func get_interaction_count() -> int:
 	return _interaction_count
 
 
-func _on_player_expression(pulse_token: StringName, expression_id: StringName, _sequence: int) -> void:
-	if expression_id != &"laugh":
+func _on_player_expression(_pulse_token: StringName, expression_id: StringName, _sequence: int) -> void:
+	if expression_id != &"laugh" or not is_instance_valid(_player):
+		return
+	if _player.global_position.distance_to(global_position) > reaction_range:
 		return
 	_reaction_time_left = 0.72
 	reacted_to_expression.emit(expression_id)
 	if _speech_time_left <= 0.0:
-		_show_speech("哈哈！\n我也听见啦。")
+		_laugh_reaction_count += 1
+		match _laugh_reaction_count:
+			1:
+				_show_speech("哈哈！\n你看起来心情不错！")
+			2:
+				_show_speech("你又笑了……\n我是不是理解得太快了？")
+			3:
+				_show_speech("等一下，你是在笑我，\n还是在提醒我什么？")
+			_:
+				_show_speech("好，我先不乱猜了。")
 
 
 func _show_speech(line: String) -> void:
