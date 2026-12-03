@@ -71,7 +71,11 @@ func unregister_region(region_id: int) -> void:
 	for pointer_key in _pointers.keys():
 		var record: Dictionary = _pointers[pointer_key]
 		if int(record.get("region_id", 0)) == region_id:
-			_finish_pointer(pointer_key, InputIntent.Phase.CANCEL)
+			_finish_pointer(
+				pointer_key,
+				InputIntent.Phase.CANCEL,
+				InputIntent.CancelReason.OWNER_REMOVED
+			)
 
 	for index in range(_regions.size() - 1, -1, -1):
 		if int(_regions[index].get("id", 0)) == region_id:
@@ -96,7 +100,7 @@ func cancel_all(reason: int) -> void:
 
 	var pointer_keys: Array = _pointers.keys()
 	for pointer_key in pointer_keys:
-		_finish_pointer(pointer_key, InputIntent.Phase.CANCEL)
+		_finish_pointer(pointer_key, InputIntent.Phase.CANCEL, reason)
 
 	_pointers.clear()
 	_action_owners.clear()
@@ -158,7 +162,12 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 			if event.canceled
 			else InputIntent.Phase.END
 		)
-		_finish_pointer(pointer_key, terminal_phase)
+		var cancel_reason := (
+			InputIntent.CancelReason.TOUCH_CANCELLED
+			if event.canceled
+			else InputIntent.CancelReason.NONE
+		)
+		_finish_pointer(pointer_key, terminal_phase, cancel_reason)
 
 	if was_captured and not pass_to_gui and consume_captured_events:
 		get_viewport().set_input_as_handled()
@@ -273,7 +282,11 @@ func _begin_pointer(
 ) -> void:
 	if _pointers.has(pointer_key):
 		_diagnostic(&"duplicate_pointer_begin", {"pointer_key": pointer_key})
-		_finish_pointer(pointer_key, InputIntent.Phase.CANCEL)
+		_finish_pointer(
+			pointer_key,
+			InputIntent.Phase.CANCEL,
+			InputIntent.CancelReason.TOUCH_CANCELLED
+		)
 
 	var region := _find_region(position)
 	if region.is_empty():
@@ -369,7 +382,11 @@ func _store_pointer(
 	_next_sequence += 1
 
 
-func _finish_pointer(pointer_key: String, phase: int) -> void:
+func _finish_pointer(
+	pointer_key: String,
+	phase: int,
+	cancel_reason: int = InputIntent.CancelReason.NONE
+) -> void:
 	if not _pointers.has(pointer_key):
 		_diagnostic(&"unknown_pointer_terminal", {"pointer_key": pointer_key})
 		return
@@ -380,7 +397,7 @@ func _finish_pointer(pointer_key: String, phase: int) -> void:
 	if action != CAPTURE_ONLY_ACTION:
 		var vector := Vector2.ZERO
 		if action != InputIntent.Action.INTERACT:
-			_emit_from_record(record, phase, vector)
+			_emit_from_record(record, phase, vector, cancel_reason)
 
 		if _action_owners.get(action, "") == pointer_key:
 			_action_owners.erase(action)
@@ -388,7 +405,12 @@ func _finish_pointer(pointer_key: String, phase: int) -> void:
 	_pointers.erase(pointer_key)
 
 
-func _emit_from_record(record: Dictionary, phase: int, vector: Vector2) -> void:
+func _emit_from_record(
+	record: Dictionary,
+	phase: int,
+	vector: Vector2,
+	cancel_reason: int = InputIntent.CancelReason.NONE
+) -> void:
 	var action := int(record.get("action", CAPTURE_ONLY_ACTION))
 	if action == CAPTURE_ONLY_ACTION:
 		return
@@ -400,7 +422,7 @@ func _emit_from_record(record: Dictionary, phase: int, vector: Vector2) -> void:
 		int(record.get("pointer_id", InputIntent.INVALID_POINTER_ID)),
 		int(record.get("source", InputIntent.Source.SYSTEM)),
 		int(record.get("device_id", 0)),
-		InputIntent.CancelReason.NONE
+		cancel_reason
 	)
 
 
