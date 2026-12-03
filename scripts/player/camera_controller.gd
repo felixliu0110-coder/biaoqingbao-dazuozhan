@@ -87,4 +87,4 @@ func set_look_enabled(enabled: bool) -> void:
 
 
 func _apply_camera_rotation() -> void:
-	rotation = Vector3(_pitch, _yaw, 0.0)
+	global_rotation = Vector3(_pitch, _yaw, 0.0)
