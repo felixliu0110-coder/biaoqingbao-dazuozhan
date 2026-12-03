@@ -15,6 +15,7 @@ func _initialize() -> void:
 
 func _run_tests() -> void:
 	_test_active_expression_cancel_preserved()
+	_test_active_jump_cancel_preserved()
 	_test_synthetic_cancel_on_global_reset()
 	_test_unstarted_expression_is_not_released()
 	_test_completed_expression_end_is_preserved()
@@ -45,6 +46,29 @@ func _test_active_expression_cancel_preserved() -> void:
 		_expect(_expression_events[0].phase == InputIntent.Phase.BEGIN, "expression first phase is BEGIN")
 		_expect(_expression_events[1].phase == InputIntent.Phase.CANCEL, "global reset does not swallow expression CANCEL")
 	_expect(router._active_discrete.is_empty(), "cancelled expression owner is cleared")
+	router.free()
+
+
+func _test_active_jump_cancel_preserved() -> void:
+	_reset_capture()
+	var router := _new_router()
+	router.jump_phase_received.connect(_on_jump)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.JUMP, InputIntent.Phase.BEGIN, 1, 21
+	))
+	router._physics_process(0.016)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.JUMP, InputIntent.Phase.CANCEL, 2, 21
+	))
+	router._on_intent_emitted(_make_cancel_all(3, InputIntent.CancelReason.APP_PAUSED))
+
+	_expect(_jump_events.size() == 2, "active jump receives BEGIN and CANCEL")
+	if _jump_events.size() == 2:
+		_expect(_jump_events[1].phase == InputIntent.Phase.CANCEL, "global reset preserves jump CANCEL")
+		_expect(
+			_jump_events[1].cancel_reason == InputIntent.CancelReason.APP_PAUSED,
+			"jump CANCEL preserves application pause reason"
+		)
 	router.free()
 
 
@@ -169,7 +193,9 @@ func _make_intent(
 		0,
 		pointer_id,
 		Time.get_ticks_usec(),
-		InputIntent.CancelReason.NONE
+		InputIntent.CancelReason.TOUCH_CANCELLED
+		if phase == InputIntent.Phase.CANCEL
+		else InputIntent.CancelReason.NONE
 	)
 
 
