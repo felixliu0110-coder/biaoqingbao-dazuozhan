@@ -154,7 +154,7 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 		)
 		_finish_pointer(pointer_key, terminal_phase)
 
-	if was_captured and consume_captured_events:
+	if was_captured and not _pointer_passes_to_gui(pointer_key) and consume_captured_events:
 		get_viewport().set_input_as_handled()
 
 
@@ -178,7 +178,8 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 	_pointers[pointer_key] = record
 
 	if action == CAPTURE_ONLY_ACTION:
-		get_viewport().set_input_as_handled()
+		if not bool(record.get("pass_to_gui", false)):
+			get_viewport().set_input_as_handled()
 		return
 
 	if action == InputIntent.Action.MOVE:
@@ -217,7 +218,7 @@ func _handle_mouse_button(event: InputEventMouseButton) -> void:
 	else:
 		_finish_pointer(pointer_key, InputIntent.Phase.END)
 
-	if was_captured and consume_captured_events:
+	if was_captured and not _pointer_passes_to_gui(pointer_key) and consume_captured_events:
 		get_viewport().set_input_as_handled()
 
 
@@ -240,7 +241,8 @@ func _handle_mouse_motion(event: InputEventMouseMotion) -> void:
 	_pointers[pointer_key] = record
 
 	if action == CAPTURE_ONLY_ACTION:
-		get_viewport().set_input_as_handled()
+		if not bool(record.get("pass_to_gui", false)):
+			get_viewport().set_input_as_handled()
 		return
 
 	if action == InputIntent.Action.MOVE:
@@ -304,7 +306,8 @@ func _begin_pointer(
 		position,
 		action,
 		region_id,
-		control
+		control,
+		capture_only
 	)
 
 	if capture_only:
@@ -340,7 +343,8 @@ func _store_pointer(
 	position: Vector2,
 	action: int,
 	region_id: int,
-	control: Control
+	control: Control,
+	pass_to_gui: bool = false
 ) -> void:
 	_pointers[pointer_key] = {
 		"pointer_id": pointer_id,
@@ -349,6 +353,7 @@ func _store_pointer(
 		"action": action,
 		"region_id": region_id,
 		"control_ref": weakref(control),
+		"pass_to_gui": pass_to_gui,
 		"start_position": position,
 		"last_position": position,
 		"sequence": _next_sequence,
@@ -487,6 +492,12 @@ func _normalize_screen_delta(delta: Vector2) -> Vector2:
 		delta.x / window_size.x,
 		delta.y / window_size.y
 	)
+
+
+func _pointer_passes_to_gui(pointer_key: String) -> bool:
+	if not _pointers.has(pointer_key):
+		return false
+	return bool(_pointers[pointer_key].get("pass_to_gui", false))
 
 
 func _make_pointer_key(source: int, device_id: int, pointer_id: int) -> String:
