@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/player/camera_controller.gd" id="5_camera"]
 [ext_resource type="Script" path="res://scripts/player/player_input_bridge.gd" id="6_bridge"]
 [ext_resource type="Script" path="res://scripts/player/expression_system.gd" id="7_expression"]
+[ext_resource type="Script" path="res://scripts/player/interaction_system.gd" id="8_interaction"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_floor"]
 size = Vector3(40, 1, 40)
@@ -71,6 +72,11 @@ adapter_path = NodePath("../InputAdapter")
 [node name="ExpressionSystem" type="Node" parent="."]
 script = ExtResource("7_expression")
 
+[node name="InteractionSystem" type="Node" parent="."]
+script = ExtResource("8_interaction")
+actor_path = NodePath("../Player")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+
 [node name="PlayerInputBridge" type="Node" parent="."]
 script = ExtResource("6_bridge")
 router_path = NodePath("../InputSystem/InputRouter")
@@ -78,3 +84,4 @@ player_state_path = NodePath("../Player/PlayerState")
 camera_controller_path = NodePath("../Player/CameraRig/CameraController")
 motor_path = NodePath("../Player/CharacterMotor")
 expression_system_path = NodePath("../ExpressionSystem")
+interaction_system_path = NodePath("../InteractionSystem")
