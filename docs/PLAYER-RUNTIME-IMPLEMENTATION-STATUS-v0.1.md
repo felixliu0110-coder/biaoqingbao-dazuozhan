@@ -89,13 +89,13 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 
 GitHub Actions：
 
-- Run：`47216358571`
+- Run：`47216534203`
 - 结果：success
 - 引擎：Godot 4.7.2 Stable
 - 输入回归：36 passed / 0 failed
 - 玩家运行时：60 passed / 0 failed
 - 种子/弹跳集成：17 passed / 0 failed
-- 首关灰盒场景：32 passed / 0 failed
+- 首关灰盒场景：34 passed / 0 failed
 - 进度存档：10 passed / 0 failed
 
 玩家运行时测试覆盖：
@@ -134,7 +134,7 @@ GitHub Actions：
 - TargetResolver / WorldInteraction 已接入表达释放，并通过单目标解析、遮挡、幂等和目标状态验证。
 - ResonanceSeed、SeedLandingZone、BounceSurface、ContactGate 已实现首版并接入首关灰盒；当前仍是基础几何与占位材质，不是正式美术。
 - LevelFlow、检查点与 SaveRepository 已接入首关灰盒并通过 headless 自动化；尚未做 Android 设备掉电/系统清理场景下的真实持久化验证。
-- 阿笑已接入灰盒：有自主待机/观察、笑声反应、交谈回应和首次相遇持久标记；尚未实现完整的多表达误解/反转、跨会话具体经历记忆、复杂日程或自主寻路。
+- 阿笑已接入灰盒：有自主待机/观察、笑声误读与重复回应、交谈、首次相遇持久标记和回访问候；尚未实现完整的多表达误解/反转、跨会话具体经历记忆、复杂日程或自主寻路。
 - PC 正式游戏手动运行与 Android 正式 APK/真机多指验证尚未执行。
 
 ## 5. 下一阶段顺序
