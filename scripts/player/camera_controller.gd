@@ -5,8 +5,8 @@ class_name CameraController
 @export var follow_target_path: NodePath
 @export var follow_offset: Vector3 = Vector3(0.0, 1.4, 0.0)
 @export_range(30.0, 360.0, 5.0) var look_sensitivity_degrees: float = 180.0
-@export_range(0.0, 0.95, 0.01) var pitch_up_limit_degrees: float = 55.0
-@export_range(0.0, 0.95, 0.01) var pitch_down_limit_degrees: float = 40.0
+@export_range(10.0, 80.0, 1.0) var pitch_up_limit_degrees: float = 55.0
+@export_range(10.0, 80.0, 1.0) var pitch_down_limit_degrees: float = 40.0
 @export_range(0.0, 30.0, 0.5) var follow_sharpness: float = 18.0
 
 var _follow_target: Node3D
@@ -44,8 +44,8 @@ func _process(delta: float) -> void:
 	_pitch -= _pending_look_delta.y * deg_to_rad(look_sensitivity_degrees)
 	_pitch = clampf(
 		_pitch,
-		-deg_to_rad(pitch_up_limit_degrees * 0.95),
-		deg_to_rad(pitch_down_limit_degrees * 0.95)
+		-deg_to_rad(pitch_up_limit_degrees),
+		deg_to_rad(pitch_down_limit_degrees)
 	)
 	_pending_look_delta = Vector2.ZERO
 	_apply_camera_rotation()
