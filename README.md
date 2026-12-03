@@ -54,7 +54,7 @@
 - **引擎：** Unity 6 + URP 与 Godot 4.x 均为候选，尚未冻结。Godot Android Editor 4.8 RC1 已完成部分 iQOO 13 实机验证，但手机端复杂编辑与跨脚本运行时调试未完成；桌面环境下的同场景引擎对照尚未进行。
 - **Gate 0：** 最小 Godot 验证工程已在 iQOO 13 上完成部分导入、运行、触控、APK 导出/安装和恢复测试；不等于正式工程或完整 Gate 0 通过。
 - **正式 3D 工程：** 尚未创建；工程实施任务见 [工程实施基线与任务拆解](docs/ENGINEERING-IMPLEMENTATION-BACKLOG-v0.1.md)。
-- **仓库根目录 Godot 工程：** 仅作为 InputIntent / InputAdapter / InputRouter 的逻辑验证工程，不含正式游戏主场景；独立于 `prototype/godot-gate0/`。运行方法见 [输入系统验证说明](INPUT-VALIDATION.md)。 当前 Godot 4.7.2 Stable headless 逻辑回归为 **32/32 通过**；Android 真机验证仍未完成。
+- **仓库根目录 Godot 工程：** 仅作为 InputIntent / InputAdapter / InputRouter 的逻辑验证工程，不含正式游戏主场景；独立于 `prototype/godot-gate0/`。运行方法见 [输入系统验证说明](INPUT-VALIDATION.md)。 当前 Godot 4.7.2 Stable 已通过脚本导入、Input Lab 场景无头实例化和 **32/32 逻辑回归**；桌面手动输入与 Android 真机触控仍未完成。
 - **3D 可玩切片：** 尚未实现。
 - **正式角色模型、动画、场景：** 尚未制作。
 - **旧 Prototype 4.1-R：** 作为历史机制实验保留，不再作为正式游戏或 Phase 4 产品验收对象。
