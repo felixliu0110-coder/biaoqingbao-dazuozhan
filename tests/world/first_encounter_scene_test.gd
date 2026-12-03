@@ -31,6 +31,7 @@ func _run_tests() -> void:
 	var world_interaction := scene.get_node("WorldInteraction") as WorldInteraction
 	var level_flow := scene.get_node("LevelFlow") as LevelFlow
 	var checkpoint := scene.get_node("Checkpoint") as Checkpoint
+	var completion_zone := scene.get_node("World/CompletionZone") as CompletionZone
 	var a_xiao := scene.get_node("AXiao") as AXiaoCompanion
 	var interaction_system := scene.get_node("InteractionSystem") as InteractionSystem
 
@@ -117,9 +118,10 @@ func _run_tests() -> void:
 		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO), "first meeting is stored as a persistent relationship milestone")
 
 	if is_instance_valid(motor) and is_instance_valid(level_flow):
-		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(1.7, 2.4, -3.8)))
+		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(1.45, 2.4, -3.8)))
 		for _index in range(20):
 			await physics_frame
+		_expect(completion_zone._active_player == player, "sidewall probe overlaps the completion sensor volume")
 		_expect(not level_flow.is_level_completed(), "high-platform sidewall contact does not complete the level")
 
 		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 3.3, -3.8)))
