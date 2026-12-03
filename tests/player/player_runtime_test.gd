@@ -6,6 +6,8 @@ var _world: Node3D
 var _body: CharacterBody3D
 var _motor: CharacterMotor
 var _pulse_events: Array[Dictionary] = []
+var _interaction_rejections: Array[StringName] = []
+var _interaction_accepts: Array[int] = []
 
 
 func _initialize() -> void:
@@ -230,10 +232,12 @@ func _test_formal_scene_wiring() -> void:
 	var router := instance.get_node("InputSystem/InputRouter") as InputRouter
 	var camera := instance.get_node("Player/CameraRig/CameraController") as CameraController
 	var scene_expression := instance.get_node("ExpressionSystem") as ExpressionSystem
+	var interaction := instance.get_node("InteractionSystem") as InteractionSystem
 	_expect(is_instance_valid(scene_motor), "formal scene contains authoritative CharacterMotor")
 	_expect(is_instance_valid(router), "formal scene connects InputAdapter and InputRouter")
 	_expect(is_instance_valid(camera), "formal scene contains independent CameraController")
 	_expect(is_instance_valid(scene_expression), "formal scene contains unified ExpressionSystem")
+	_expect(is_instance_valid(interaction), "formal scene contains generic InteractionSystem")
 
 	if is_instance_valid(scene_motor) and is_instance_valid(router):
 		var move_intent := InputIntent.new(
@@ -302,6 +306,66 @@ func _test_formal_scene_wiring() -> void:
 			await _wait_physics_frames(2)
 			_expect(_pulse_events.size() == 1, "PlayerInputBridge routes expression END to pulse release")
 
+		if is_instance_valid(interaction):
+			_interaction_rejections.clear()
+			_interaction_accepts.clear()
+			interaction.interaction_rejected.connect(_on_interaction_rejected)
+			interaction.interaction_accepted.connect(_on_interaction_accepted)
+			var target_a := TestInteractable.new()
+			var target_b := TestInteractable.new()
+			instance.add_child(target_a)
+			instance.add_child(target_b)
+			var player_node := instance.get_node("Player") as CharacterBody3D
+			target_a.global_position = player_node.global_position + Vector3(0.0, 0.0, -2.0)
+			target_b.global_position = player_node.global_position + Vector3(0.0, 0.0, -2.0)
+			interaction.register_interactable(target_a, 0, &"目标A")
+			interaction.register_interactable(target_b, 10, &"目标B")
+			_expect(interaction.set_explicit_focus(target_b), "explicit focus selects the intended interactable")
+			router._on_intent_emitted(InputIntent.new(
+				InputIntent.Action.INTERACT,
+				InputIntent.Phase.BEGIN,
+				Vector2.ZERO,
+				906,
+				InputIntent.Source.SYSTEM,
+				0,
+				InputIntent.INVALID_POINTER_ID,
+				Time.get_ticks_usec()
+			))
+			await _wait_physics_frames(2)
+			_expect(target_b.request_count == 1, "bridge sends interaction request to focused target")
+			_expect(target_a.request_count == 0, "higher-ranked nearby target is not substituted after rejection")
+			_expect(
+				not _interaction_rejections.is_empty()
+				and _interaction_rejections[-1] == &"target_rejected",
+				"target rejection is explicitly reported"
+			)
+
+			target_b.global_position = player_node.global_position + Vector3(0.0, 0.0, -20.0)
+			interaction.request_interaction(907)
+			_expect(target_a.request_count == 0, "invalid focused target does not silently transfer the same request")
+			_expect(
+				_interaction_rejections[-1] == &"target_out_of_range_or_occluded",
+				"out-of-range focused target reports a clear rejection"
+			)
+
+			interaction.set_explicit_focus(target_a)
+			router._on_intent_emitted(InputIntent.new(
+				InputIntent.Action.INTERACT,
+				InputIntent.Phase.BEGIN,
+				Vector2.ZERO,
+				908,
+				InputIntent.Source.SYSTEM,
+				0,
+				InputIntent.INVALID_POINTER_ID,
+				Time.get_ticks_usec()
+			))
+			await _wait_physics_frames(2)
+			_expect(target_a.request_count == 1, "new explicit target can receive a later independent request")
+			_expect(_interaction_accepts.has(908), "accepted interaction reports its original request sequence")
+			target_a.queue_free()
+			target_b.queue_free()
+			await process_frame
+
 		router._on_intent_emitted(InputIntent.new(
 			InputIntent.Action.JUMP,
 			InputIntent.Phase.BEGIN,
@@ -367,6 +431,14 @@ func _make_intent(
 func _wait_physics_frames(count: int) -> void:
 	for _index in range(count):
 		await physics_frame
+
+
+func _on_interaction_rejected(code: StringName, _sequence: int) -> void:
+	_interaction_rejections.append(code)
+
+
+func _on_interaction_accepted(_target: Node3D, sequence: int) -> void:
+	_interaction_accepts.append(sequence)
 
 
 func _on_pulse_released(
