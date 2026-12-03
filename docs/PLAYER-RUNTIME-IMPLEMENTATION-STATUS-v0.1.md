@@ -17,7 +17,9 @@
 | `scripts/player/player_state.gd` | 动作许可、相机相对移动转世界方向、跳跃生命周期 | 已实现首版 |
 | `scripts/player/player_input_bridge.gd` | Router 到玩家模块的语义接线 | 已实现首版 |
 | `scripts/player/expression_system.gd` | 表达 BEGIN/END/CANCEL 与 pulse_token | 已实现首版 |
-| `scripts/player/interaction_system.gd` | 普通交互候选、视线/方向筛选、显式焦点与请求结算 | 已实现首版 |\n| `scripts/characters/a_xiao_companion.gd` | 阿笑自主待机、观察旅者、回应欢笑、交谈与首次相遇记忆 | 已实现灰盒首版 |\n| `scripts/ci/run-godot-checked.sh` | 检测 Godot 零退出码下隐藏的脚本/运行时错误 | 已接入 CI |
+| `scripts/player/interaction_system.gd` | 普通交互候选、视线/方向筛选、显式焦点与请求结算 | 已实现首版 |
+| `scripts/characters/a_xiao_companion.gd` | 阿笑自主待机、观察旅者、回应欢笑、交谈与首次相遇记忆 | 已实现灰盒首版 |
+| `scripts/ci/run-godot-checked.sh` | 检测 Godot 零退出码下隐藏的脚本/运行时错误 | 已接入 CI |
 | `scripts/world/target_handle.gd` / `target_resolve_result.gd` | 短期目标句柄、解析结果与 generation 校验 | 已实现首版 |
 | `scripts/world/target_resolver.gd` | 单 token 一次性目标解析、视线遮挡与稳定排序 | 已实现首版 |
 | `scripts/world/world_interaction.gd` | PulseToken 幂等与世界效果唯一结算入口 | 已实现首版 |
@@ -78,7 +80,10 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 - TargetResolver 对每个 PulseToken 只解析一次；失败结果也缓存。解析顺序按能力兼容、无遮挡、角度、距离与稳定 ID；TargetHandle 使用 generation 防止旧句柄误指向重建对象。
 - WorldInteraction 是唯一表达效果结算入口；先记录 token，再验证句柄与目标可接收状态，只有目标明确接受才发出 accepted_fact。
 - ResonanceSeed 已实现 Dormant → Launched → Settling → BounceReady → Cooldown → Dormant；异常路径进入 Returning。有效落地要求落地区域内真实接地、法线与速度阈值持续满足。
-- BounceSurface/ContactGate 只接受玩家在接触区域内发生的新落地事实；同一次连续接触只产生一个 ContactToken，Motor 接受外部冲量后种子才进入 Cooldown。MotorSnapshot 增加单调 landed_event_id，避免玩家早已站在弹跳面上时被自动弹起。\n- 阿笑只接收表达释放并改变自己的待机/笑声反馈，不参与 TargetResolver 的世界效果结算，不替玩家激活种子或完成跳跃。普通交谈由 InteractionSystem 唯一入口触发。\n- 首次与阿笑交谈会写入 `met_a_xiao` 里程碑；下次新场景/新会话时可用该标记改变开场回应。当前只记住“见过”，尚未保存复杂共同经历。\n- LevelFlow 在重生时先取消 InputAdapter 的所有活动触点，再恢复已确认里程碑、检查点与种子临时状态；玩家跌出世界边界会自动重生。
+- BounceSurface/ContactGate 只接受玩家在接触区域内发生的新落地事实；同一次连续接触只产生一个 ContactToken，Motor 接受外部冲量后种子才进入 Cooldown。MotorSnapshot 增加单调 landed_event_id，避免玩家早已站在弹跳面上时被自动弹起。
+- 阿笑只接收表达释放并改变自己的待机/笑声反馈，不参与 TargetResolver 的世界效果结算，不替玩家激活种子或完成跳跃。普通交谈由 InteractionSystem 唯一入口触发。
+- 首次与阿笑交谈会写入 `met_a_xiao` 里程碑；下次新场景/新会话时可用该标记改变开场回应。当前只记住“见过”，尚未保存复杂共同经历。
+- LevelFlow 在重生时先取消 InputAdapter 的所有活动触点，再恢复已确认里程碑、检查点与种子临时状态；玩家跌出世界边界会自动重生。
 
 ## 3. 自动化验证
 
@@ -116,7 +121,8 @@ GitHub Actions：
 - 种子有效落地、BounceReady、顶部新落地、ContactToken 去重、Motor 冲量、Cooldown 回家与 Returning 恢复；
 - 首关灰盒场景资源、玩家/相机/HUD、阿笑注册与交谈、笑声反馈、首次相遇里程碑、蘑菇落地、表达释放后种子真实进入 Launched；
 - LevelFlow 消费种子激活/有效落地事实、重生后从里程碑重建 BounceReady 种子、越界自动重生、稳定抵达高台才确认完成；
-- 检查点 Transform、里程碑 JSON 往返、二次保存备份轮换、主档损坏后备份恢复；\n- InputAdapter 同一 Control 注销后重新注册不会重复连接 tree_exiting 回调。
+- 检查点 Transform、里程碑 JSON 往返、二次保存备份轮换、主档损坏后备份恢复；
+- InputAdapter 同一 Control 注销后重新注册不会重复连接 tree_exiting 回调。
 
 这些是 Godot headless 自动化与合成物理场景测试，不等于 PC 人工操作、Android 真机或最终 APK 验收。
 
