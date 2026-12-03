@@ -8,7 +8,7 @@ signal reacted_to_expression(expression_id: StringName)
 
 @export var player_path: NodePath
 @export var interaction_system_path: NodePath
-@export var expression_system_path: NodePath
+@export var expression_system_path: NodePath\n@export var level_flow_path: NodePath
 @export var visual_root_path: NodePath = NodePath("VisualRoot")
 @export var speech_label_path: NodePath = NodePath("SpeechBubble")
 @export_range(0.5, 8.0, 0.1) var interaction_range: float = 3.2
@@ -16,7 +16,7 @@ signal reacted_to_expression(expression_id: StringName)
 
 var _player: Node3D
 var _interaction_system: InteractionSystem
-var _expression_system: ExpressionSystem
+var _expression_system: ExpressionSystem\nvar _level_flow: LevelFlow
 var _visual_root: Node3D
 var _speech_label: Label3D
 var _idle_time: float = 0.0
@@ -29,7 +29,7 @@ var _base_visual_position: Vector3
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as Node3D
 	_interaction_system = get_node_or_null(interaction_system_path) as InteractionSystem
-	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
+	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem\n\t_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_visual_root = get_node_or_null(visual_root_path) as Node3D
 	_speech_label = get_node_or_null(speech_label_path) as Label3D
 
@@ -100,15 +100,23 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 
 	_interaction_count += 1
 	var line := ""
-	match _interaction_count:
-		1:
-			line = "嘿！你来了！\n你为什么笑？"
-		2:
-			line = "我刚才是不是接得太快了？"
-		3:
-			line = "等等……笑起来一定代表开心吗？"
-		_:
-			line = "这次我先不乱猜。"
+	var has_met_before := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
+	)
+	if _interaction_count == 1 and has_met_before:
+		line = "你又来了！\n上次我好像接得太快了，这次我先听你说。"
+	elif _interaction_count == 1:
+		line = "嘿！你来了！\n你为什么笑？"
+	elif _interaction_count == 2:
+		line = "我刚才是不是接得太快了？"
+	elif _interaction_count == 3:
+		line = "等等……笑起来一定代表开心吗？"
+	else:
+		line = "这次我先不乱猜。"
+
+	if _interaction_count == 1 and not has_met_before and is_instance_valid(_level_flow):
+		_level_flow.confirm_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
 	_show_speech(line)
 	spoke.emit(line, _interaction_count)
 	return true
