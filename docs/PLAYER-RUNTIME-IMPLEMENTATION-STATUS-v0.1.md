@@ -17,7 +17,7 @@
 | `scripts/player/player_state.gd` | 动作许可、相机相对移动转世界方向、跳跃生命周期 | 已实现首版 |
 | `scripts/player/player_input_bridge.gd` | Router 到玩家模块的语义接线 | 已实现首版 |
 | `scripts/player/expression_system.gd` | 表达 BEGIN/END/CANCEL 与 pulse_token | 已实现首版 |
-| `scripts/player/interaction_system.gd` | 普通交互候选、视线/方向筛选、显式焦点与请求结算 | 已实现首版 |
+| `scripts/player/interaction_system.gd` | 普通交互候选、视线/方向筛选、显式焦点与请求结算 | 已实现首版 |\n| `scripts/characters/a_xiao_companion.gd` | 阿笑自主待机、观察旅者、回应欢笑、交谈与首次相遇记忆 | 已实现灰盒首版 |\n| `scripts/ci/run-godot-checked.sh` | 检测 Godot 零退出码下隐藏的脚本/运行时错误 | 已接入 CI |
 | `scripts/world/target_handle.gd` / `target_resolve_result.gd` | 短期目标句柄、解析结果与 generation 校验 | 已实现首版 |
 | `scripts/world/target_resolver.gd` | 单 token 一次性目标解析、视线遮挡与稳定排序 | 已实现首版 |
 | `scripts/world/world_interaction.gd` | PulseToken 幂等与世界效果唯一结算入口 | 已实现首版 |
@@ -32,7 +32,7 @@
 | `scripts/world/level_flow.gd` | 玩法事实消费、里程碑确认、重生重建 | 已实现首版 |
 | `scripts/ui/interaction_hud_presenter.gd` | 普通交互焦点与情境按钮显隐/文案 | 已实现首版 |
 | `scenes/player_runtime_lab.tscn` | 正式运行时灰盒节点接线场景 | 已建立 |
-| `scenes/first_encounter_graybox.tscn` | 玩家、种子、弹跳台、高台与统一触控 HUD 的首关灰盒 | 已建立并通过场景冒烟测试 |
+| `scenes/first_encounter_graybox.tscn` | 玩家、阿笑、蘑菇、共振种子、弹跳台、高台与统一触控 HUD | 已建立并通过场景冒烟测试 |
 
 原 `InputLabPlayer` 继续保留为输入实验消费者，不提升为正式 Motor。
 
@@ -78,19 +78,19 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 - TargetResolver 对每个 PulseToken 只解析一次；失败结果也缓存。解析顺序按能力兼容、无遮挡、角度、距离与稳定 ID；TargetHandle 使用 generation 防止旧句柄误指向重建对象。
 - WorldInteraction 是唯一表达效果结算入口；先记录 token，再验证句柄与目标可接收状态，只有目标明确接受才发出 accepted_fact。
 - ResonanceSeed 已实现 Dormant → Launched → Settling → BounceReady → Cooldown → Dormant；异常路径进入 Returning。有效落地要求落地区域内真实接地、法线与速度阈值持续满足。
-- BounceSurface/ContactGate 只接受玩家在接触区域内发生的新落地事实；同一次连续接触只产生一个 ContactToken，Motor 接受外部冲量后种子才进入 Cooldown。MotorSnapshot 增加单调 landed_event_id，避免玩家早已站在弹跳面上时被自动弹起。
+- BounceSurface/ContactGate 只接受玩家在接触区域内发生的新落地事实；同一次连续接触只产生一个 ContactToken，Motor 接受外部冲量后种子才进入 Cooldown。MotorSnapshot 增加单调 landed_event_id，避免玩家早已站在弹跳面上时被自动弹起。\n- 阿笑只接收表达释放并改变自己的待机/笑声反馈，不参与 TargetResolver 的世界效果结算，不替玩家激活种子或完成跳跃。普通交谈由 InteractionSystem 唯一入口触发。\n- 首次与阿笑交谈会写入 `met_a_xiao` 里程碑；下次新场景/新会话时可用该标记改变开场回应。当前只记住“见过”，尚未保存复杂共同经历。\n- LevelFlow 在重生时先取消 InputAdapter 的所有活动触点，再恢复已确认里程碑、检查点与种子临时状态；玩家跌出世界边界会自动重生。
 
 ## 3. 自动化验证
 
 GitHub Actions：
 
-- Run：`47214054611`
+- Run：`47215494743`
 - 结果：success
 - 引擎：Godot 4.7.2 Stable
-- 输入回归：35 passed / 0 failed
+- 输入回归：36 passed / 0 failed
 - 玩家运行时：60 passed / 0 failed
 - 种子/弹跳集成：17 passed / 0 failed
-- 首关灰盒场景：16 passed / 0 failed
+- 首关灰盒场景：29 passed / 0 failed
 - 进度存档：7 passed / 0 failed
 
 玩家运行时测试覆盖：
@@ -114,9 +114,9 @@ GitHub Actions：
 - PulseToken 一次性解析、失败缓存、目标 generation 失效；
 - 表达释放后由 WorldInteraction 完成唯一结算；
 - 种子有效落地、BounceReady、顶部新落地、ContactToken 去重、Motor 冲量、Cooldown 回家与 Returning 恢复；
-- 首关灰盒场景资源、玩家/相机/HUD、种子稳定注册、初始视线可达、表达释放后种子真实进入 Launched；
-- LevelFlow 消费种子激活事实、稳定抵达高台才确认完成；
-- 检查点 Transform、里程碑 JSON 往返、二次保存备份轮换、主档损坏后备份恢复。
+- 首关灰盒场景资源、玩家/相机/HUD、阿笑注册与交谈、笑声反馈、首次相遇里程碑、蘑菇落地、表达释放后种子真实进入 Launched；
+- LevelFlow 消费种子激活/有效落地事实、重生后从里程碑重建 BounceReady 种子、越界自动重生、稳定抵达高台才确认完成；
+- 检查点 Transform、里程碑 JSON 往返、二次保存备份轮换、主档损坏后备份恢复；\n- InputAdapter 同一 Control 注销后重新注册不会重复连接 tree_exiting 回调。
 
 这些是 Godot headless 自动化与合成物理场景测试，不等于 PC 人工操作、Android 真机或最终 APK 验收。
 
@@ -124,11 +124,11 @@ GitHub Actions：
 
 - 首关灰盒已接入统一触控 HUD（移动/视野/跳跃/欢笑/情境交互）；尚未完成真实手机屏幕尺寸与多指手感校准。
 - InputAdapter 当前主要覆盖触控/鼠标路径；键盘与手柄适配器尚未完成。
-- InteractionSystem 已实现首版并通过自动化验证；首关目前只有表达目标种子，尚未接入阿笑与普通 NPC/道具交互。
+- InteractionSystem 已实现首版并通过自动化验证；首关已接入阿笑作为唯一普通交互目标，尚未接入更多 NPC/道具。
 - TargetResolver / WorldInteraction 已接入表达释放，并通过单目标解析、遮挡、幂等和目标状态验证。
 - ResonanceSeed、SeedLandingZone、BounceSurface、ContactGate 已实现首版并接入首关灰盒；当前仍是基础几何与占位材质，不是正式美术。
 - LevelFlow、检查点与 SaveRepository 已接入首关灰盒并通过 headless 自动化；尚未做 Android 设备掉电/系统清理场景下的真实持久化验证。
-- 阿笑/NPC 行为尚未接入。
+- 阿笑已接入灰盒：有自主待机/观察、笑声反应、交谈回应和首次相遇持久标记；尚未实现完整的多表达误解/反转、跨会话具体经历记忆、复杂日程或自主寻路。
 - PC 正式游戏手动运行与 Android 正式 APK/真机多指验证尚未执行。
 
 ## 5. 下一阶段顺序
