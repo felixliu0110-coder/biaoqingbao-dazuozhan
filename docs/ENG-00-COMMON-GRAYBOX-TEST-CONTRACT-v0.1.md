@@ -1,9 +1,9 @@
-# ENG-00 共用灰盒对照测试合同 v0.1
+# ENG-00 共用灰盒对照测试合同 v0.1（历史资料）
 
 > 日期：2026-12-03  
-> 状态：引擎无关测试合同；尚未在 Unity 或 Godot 中实现/执行。  
-> 适用：ENG-00 Unity 6 + URP 与 Godot Stable 的同条件对照。  
-> 上位决策文件：[ENG-00 引擎决策与退出条件](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)。  
+> 状态：**已归档，不再作为当前执行合同。** 本文件原为 Unity/Godot 双引擎同条件对照设计；项目现已选择 Godot 4.7.2 Stable，不再制作 Unity 对照工程。  
+> 当前准入要求：[ENG-00 Godot 单引擎环境验证与退出条件](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)。  
+> 技术决策：[Godot 4.7.2 Stable 单引擎技术决策](ENGINE-DECISION-GODOT-4.7.2-v0.1.md)。  
 > 核心玩法权责：[工程设计审计](ENGINEERING-DESIGN-AUDIT-CORE-LOOP-v0.1.md)；[核心原型验收基线](CORE-PROTOTYPE-ACCEPTANCE-BASELINE-v0.1.md)。
 
 ## 0. 使用规则
