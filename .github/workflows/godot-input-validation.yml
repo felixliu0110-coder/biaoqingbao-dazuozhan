@@ -69,3 +69,6 @@ jobs:
 
       - name: Run first encounter scene smoke test
         run: godot --headless --path . --script res://tests/world/first_encounter_scene_test.gd
+
+      - name: Run progress repository tests
+        run: godot --headless --path . --script res://tests/world/progress_repository_test.gd
