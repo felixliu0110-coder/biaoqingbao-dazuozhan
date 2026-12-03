@@ -29,6 +29,8 @@ func _run_tests() -> void:
 	var resolver := scene.get_node("TargetResolver") as TargetResolver
 	var expression := scene.get_node("ExpressionSystem") as ExpressionSystem
 	var world_interaction := scene.get_node("WorldInteraction") as WorldInteraction
+	var level_flow := scene.get_node("LevelFlow") as LevelFlow
+	var checkpoint := scene.get_node("Checkpoint") as Checkpoint
 
 	_expect(is_instance_valid(player) and is_instance_valid(motor), "graybox contains the authoritative player motor")
 	_expect(is_instance_valid(camera), "graybox contains the independent third-person camera")
@@ -36,6 +38,8 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(seed), "graybox contains the resonance seed")
 	_expect(is_instance_valid(resolver) and resolver._registered.has(&"resonance_seed_01"), "seed self-registers with a stable expression target ID")
 	_expect(is_instance_valid(world_interaction), "graybox connects expression release to world settlement")
+	_expect(is_instance_valid(level_flow), "graybox contains fact-driven LevelFlow")
+	_expect(is_instance_valid(checkpoint) and checkpoint.global_position.is_equal_approx(Vector3(-2, 0.95, 4)), "initial checkpoint matches the authored player spawn")
 	_expect(not controls._interact_available, "contextual interaction button stays hidden without a normal interaction target")
 
 	if is_instance_valid(player) and is_instance_valid(camera) and is_instance_valid(resolver):
@@ -48,6 +52,8 @@ func _run_tests() -> void:
 			42.0,
 			player
 		)
+		if not resolve_result.is_resolved():
+			print("Initial seed resolution failure code: %s" % resolve_result.failure_code)
 		_expect(resolve_result.is_resolved(), "initial player position can see and reach the seed expression target")
 
 	if is_instance_valid(expression) and is_instance_valid(seed) and is_instance_valid(world_interaction):
@@ -63,10 +69,21 @@ func _run_tests() -> void:
 			102
 		))
 		_expect(seed.get_state() == ResonanceSeed.State.LAUNCHED, "laugh release launches the registered seed in the assembled scene")
+		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED), "LevelFlow persists the accepted seed activation fact")
 		_expect(
 			not _world_results.is_empty()
 			and _world_results[-1]["status"] == WorldInteraction.Status.ACCEPTED,
 			"assembled scene reports accepted expression-to-world settlement"
+		)
+
+	if is_instance_valid(motor) and is_instance_valid(level_flow):
+		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 3.3, -3.8)))
+		for _index in range(20):
+			await physics_frame
+		_expect(level_flow.is_level_completed(), "stable top-surface arrival confirms the level completion milestone")
+		_expect(
+			level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM),
+			"high-platform completion is stored as a confirmed milestone"
 		)
 
 	print("")
