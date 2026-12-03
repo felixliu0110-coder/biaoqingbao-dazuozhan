@@ -22,7 +22,7 @@ Open this folder as a Godot project. The project entry is `project.godot`.
 6. Back up the project, restore it to a clean folder, reopen and export again.
 
 ## Important status
-Source files have been authored and statically reviewed only. They have **not** been opened by Godot, parsed by the engine, exported, installed or tested on an Android device. Treat all results as NOT TESTED until real evidence is recorded.
+Validation status (2026-12-03): this exact Gate 0 project has been imported, opened and run on an iQOO 13 using Godot Android Editor 4.8 RC1. The main scene, left movement touch, right camera drag, simultaneous two-finger control, standalone non-Gradle APK export/install/launch, restart, and clean-directory recovery/re-export have been user-tested successfully. The APK was also run for about 10 minutes without obvious issues (FPS and temperature were not measured). These results apply only to the tested 4.8 RC1 build and this minimal smoke-test project; they do not establish stable-version compatibility, long-session editor stability, production controller quality, or full-game readiness. See `docs/GATE-0-IQOO13-TEST-RECORD-v0.1.md` for itemized evidence.
 
 ## Known limitations
 - This is a movement/camera/input smoke test, not the final controller.
