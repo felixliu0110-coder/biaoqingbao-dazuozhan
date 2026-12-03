@@ -13,12 +13,14 @@ const MILESTONE_PLAYER_REACHED_HIGH_PLATFORM: StringName = &"player_reached_high
 @export var seed_path: NodePath
 @export var completion_zone_path: NodePath
 @export var character_motor_path: NodePath
+@export var input_adapter_path: NodePath
 @export var checkpoint_path: NodePath
 @export var save_repository_path: NodePath
 
 var _seed: ResonanceSeed
 var _completion_zone: CompletionZone
 var _motor: CharacterMotor
+var _input_adapter: Node
 var _checkpoint: Checkpoint
 var _save_repository: Node
 var _snapshot: ProgressSnapshot
@@ -28,6 +30,7 @@ func _ready() -> void:
 	_seed = get_node_or_null(seed_path) as ResonanceSeed
 	_completion_zone = get_node_or_null(completion_zone_path) as CompletionZone
 	_motor = get_node_or_null(character_motor_path) as CharacterMotor
+	_input_adapter = get_node_or_null(input_adapter_path)
 	_checkpoint = get_node_or_null(checkpoint_path) as Checkpoint
 	_save_repository = get_node_or_null(save_repository_path)
 
@@ -93,7 +96,10 @@ func restore_from_snapshot(snapshot: ProgressSnapshot) -> void:
 	else:
 		_snapshot = snapshot.duplicate_snapshot()
 
-	# 先恢复已确认里程碑，再重建所有临时对象。
+	# 先取消所有当前手势，再恢复已确认里程碑并重建临时对象。
+	if is_instance_valid(_input_adapter) and _input_adapter.has_method("cancel_all"):
+		_input_adapter.call("cancel_all", InputIntent.CancelReason.INPUT_DISABLED)
+
 	var spawn_transform := _snapshot.checkpoint_transform
 	if (
 		is_instance_valid(_checkpoint)
