@@ -6,7 +6,7 @@
 
 ## 1. 体验目标
 
-玩家第一次进入游戏后，不需要阅读一页技能说明，而是通过观察和尝试理解：
+玩家第一次进入游戏后，HUD 只给出轻提示“阿笑正在看着你，种子似乎也在听。”不直接列出完整解法；玩家通过观察和尝试理解：
 
 1. 阿笑会注意玩家，并对玩家的表达作出反应；
 2. 玩家可以用欢笑唤醒共振种子；
@@ -24,7 +24,7 @@
 - 共振种子：表达目标，使用 Dormant / Launched / Settling / BounceReady / Cooldown / Returning 状态机。
 - SeedLandingZone：只确认真实接地、速度/法线和稳定 tick 满足要求的有效落地。
 - BounceSurface / ContactGate：只消费玩家进入后的新落地事实；一次接触只接受一个 ContactToken。
-- 高台 / CompletionZone：完成传感器略覆盖平台边缘以捕获边缘探测，但玩家中心必须处于顶面有效 footprint 内，且真实稳定接地才完成。
+- 高台 / CompletionZone：完成传感器略覆盖平台边缘以捕获边缘探测，但玩家中心必须处于顶面有效 footprint 内，且真实稳定接地才完成；完成后 HUD 显示“抵达高台！世界回应了你的欢笑。”
 - Checkpoint / LevelFlow / SaveRepository：保存已确认里程碑；临时飞行/蓄力状态不写入存档。
 
 ## 3. 玩家输入
@@ -107,7 +107,7 @@ GitHub Actions Godot 4.7.2 Stable 最新验证：
 - InputRouter：36 passed
 - Player runtime：60 passed
 - Seed/bounce integration：17 passed
-- First encounter scene：39 passed
+- First encounter scene：40 passed
 - Progress repository：10 passed
 
 CI 使用 `scripts/ci/run-godot-checked.sh`，除了检查进程退出码，还会把 Godot 自身输出的 `SCRIPT ERROR` / `ERROR` 视为失败，避免引擎在脚本解析失败时返回零退出码造成假绿。
