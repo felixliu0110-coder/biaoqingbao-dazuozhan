@@ -48,6 +48,13 @@ func register_region(
 	var region_id := _next_region_id
 	_next_region_id += 1
 
+	for existing_region in _regions:
+		var existing_ref: WeakRef = existing_region.get("control_ref")
+		if is_instance_valid(existing_ref.get_ref()) and existing_ref.get_ref() == control:
+			push_warning("InputAdapter.register_region: control is already registered.")
+			return 0
+
+	var exit_callable := Callable(self, "_on_region_control_exiting").bind(region_id)
 	_regions.append({
 		"id": region_id,
 		"action": CAPTURE_ONLY_ACTION if capture_only else action,
@@ -55,11 +62,9 @@ func register_region(
 		"priority": priority,
 		"order": region_id,
 		"capture_only": capture_only,
+		"exit_callable": exit_callable,
 	})
-	control.tree_exiting.connect(
-		_on_region_control_exiting.bind(region_id),
-		CONNECT_ONE_SHOT
-	)
+	control.tree_exiting.connect(exit_callable, CONNECT_ONE_SHOT)
 
 	return region_id
 
@@ -78,9 +83,16 @@ func unregister_region(region_id: int) -> void:
 			)
 
 	for index in range(_regions.size() - 1, -1, -1):
-		if int(_regions[index].get("id", 0)) == region_id:
-			_regions.remove_at(index)
-			return
+		if int(_regions[index].get("id", 0)) != region_id:
+			continue
+		var entry: Dictionary = _regions[index]
+		var control_ref: WeakRef = entry.get("control_ref")
+		var control := control_ref.get_ref() if is_instance_valid(control_ref) else null
+		var exit_callable: Callable = entry.get("exit_callable", Callable())
+		if is_instance_valid(control) and control.tree_exiting.is_connected(exit_callable):
+			control.tree_exiting.disconnect(exit_callable)
+		_regions.remove_at(index)
+		return
 
 
 func set_input_enabled(enabled: bool) -> void:
