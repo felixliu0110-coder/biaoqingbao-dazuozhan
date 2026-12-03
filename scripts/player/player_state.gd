@@ -1,0 +1,154 @@
+extends Node
+class_name PlayerState
+## 动作许可与输入意图协调器；不写入 CharacterBody3D 的任何物理属性。
+
+signal motor_move_requested(world_direction: Vector3)
+signal motor_jump_requested(sequence: int)
+signal motor_jump_cancel_requested(sequence: int)
+signal motor_stop_requested()
+signal state_diagnostic(code: StringName, details: Dictionary)
+
+@export var movement_enabled: bool = true
+@export var jumping_enabled: bool = true
+
+var _motor: CharacterMotor
+var _camera_controller: Node
+var _snapshot: MotorSnapshot = MotorSnapshot.new()
+var _latest_move_intent: Vector2 = Vector2.ZERO
+var _latest_move_sequence: int = 0
+var _active_jump_sequence: int = 0
+var _input_cancelled: bool = false
+
+
+func bind_runtime(motor: CharacterMotor, camera_controller: Node) -> void:
+	if is_instance_valid(_motor):
+		if _motor.snapshot_updated.is_connected(consume_motor_snapshot):
+			_motor.snapshot_updated.disconnect(consume_motor_snapshot)
+
+	_motor = motor
+	_camera_controller = camera_controller
+
+	if is_instance_valid(_motor):
+		if not _motor.snapshot_updated.is_connected(consume_motor_snapshot):
+			_motor.snapshot_updated.connect(consume_motor_snapshot)
+		consume_motor_snapshot(_motor.get_snapshot())
+
+	motor_move_requested.connect(_on_motor_move_requested)
+	motor_jump_requested.connect(_on_motor_jump_requested)
+	motor_jump_cancel_requested.connect(_on_motor_jump_cancel_requested)
+	motor_stop_requested.connect(_on_motor_stop_requested)
+
+
+func submit_move_intent(direction: Vector2, sequence: int) -> void:
+	if sequence <= 0 or sequence < _latest_move_sequence:
+		return
+	_latest_move_sequence = sequence
+	_latest_move_intent = direction.limit_length(1.0)
+
+	if _input_cancelled or not movement_enabled or _snapshot.motion_locked:
+		motor_stop_requested.emit()
+		return
+
+	motor_move_requested.emit(_resolve_world_move(_latest_move_intent))
+
+
+func request_jump(sequence: int) -> bool:
+	if sequence <= 0 or _input_cancelled or not jumping_enabled:
+		return false
+	if _snapshot.motion_locked or not _snapshot.grounded:
+		return false
+	if _active_jump_sequence != 0:
+		return false
+
+	_active_jump_sequence = sequence
+	motor_jump_requested.emit(sequence)
+	return true
+
+
+func end_or_cancel_jump(sequence: int, cancelled: bool) -> void:
+	if sequence <= 0 or sequence != _active_jump_sequence:
+		return
+	if cancelled:
+		motor_jump_cancel_requested.emit(sequence)
+	_active_jump_sequence = 0
+
+
+func consume_motor_snapshot(snapshot: MotorSnapshot) -> void:
+	if not is_instance_valid(snapshot):
+		return
+	_snapshot = snapshot.duplicate_snapshot()
+	if _snapshot.motion_locked or _snapshot.falling_out_of_bounds:
+		_latest_move_intent = Vector2.ZERO
+		motor_stop_requested.emit()
+
+
+func cancel_input(_reason: int) -> void:
+	_input_cancelled = true
+	_latest_move_intent = Vector2.ZERO
+	_active_jump_sequence = 0
+	motor_stop_requested.emit()
+	motor_jump_cancel_requested.emit(0)
+
+
+func resume_input() -> void:
+	_input_cancelled = false
+	_latest_move_intent = Vector2.ZERO
+	motor_stop_requested.emit()
+
+
+func set_movement_enabled(enabled: bool) -> void:
+	movement_enabled = enabled
+	if not enabled:
+		_latest_move_intent = Vector2.ZERO
+		motor_stop_requested.emit()
+
+
+func set_jumping_enabled(enabled: bool) -> void:
+	jumping_enabled = enabled
+	if not enabled and _active_jump_sequence != 0:
+		motor_jump_cancel_requested.emit(_active_jump_sequence)
+		_active_jump_sequence = 0
+
+
+func get_snapshot() -> MotorSnapshot:
+	return _snapshot.duplicate_snapshot()
+
+
+func _resolve_world_move(direction: Vector2) -> Vector3:
+	if direction.is_zero_approx():
+		return Vector3.ZERO
+
+	var forward := Vector3.FORWARD
+	var right := Vector3.RIGHT
+	if is_instance_valid(_camera_controller) and _camera_controller.has_method("get_flat_forward"):
+		forward = _camera_controller.get_flat_forward()
+	if is_instance_valid(_camera_controller) and _camera_controller.has_method("get_flat_right"):
+		right = _camera_controller.get_flat_right()
+
+	forward.y = 0.0
+	right.y = 0.0
+	forward = forward.normalized()
+	right = right.normalized()
+	var world_direction := right * direction.x + forward * -direction.y
+	return world_direction.limit_length(1.0)
+
+
+func _on_motor_move_requested(world_direction: Vector3) -> void:
+	if is_instance_valid(_motor):
+		_motor.set_move_direction(world_direction)
+
+
+func _on_motor_jump_requested(sequence: int) -> void:
+	if is_instance_valid(_motor):
+		if not _motor.request_jump(sequence):
+			_active_jump_sequence = 0
+
+
+func _on_motor_jump_cancel_requested(sequence: int) -> void:
+	if is_instance_valid(_motor):
+		_motor.cancel_jump_request(sequence)
+
+
+func _on_motor_stop_requested() -> void:
+	if is_instance_valid(_motor):
+		_motor.stop_horizontal_motion()
