@@ -95,6 +95,8 @@ func is_valid() -> bool:
 	if action != Action.MOVE and action != Action.LOOK:
 		if not vector2.is_zero_approx():
 			return false
+	elif (phase == Phase.END or phase == Phase.CANCEL) and not vector2.is_zero_approx():
+		return false
 
 	if cancel_reason < CancelReason.NONE or cancel_reason > CancelReason.OWNER_REMOVED:
 		return false
@@ -102,8 +104,9 @@ func is_valid() -> bool:
 	if phase == Phase.CANCEL and cancel_reason == CancelReason.NONE:
 		return false
 
-	if action == Action.CANCEL_ALL and phase != Phase.CANCEL:
-		return false
+	if action == Action.CANCEL_ALL:
+		if phase != Phase.CANCEL or source != Source.SYSTEM:
+			return false
 
 	return true
 
