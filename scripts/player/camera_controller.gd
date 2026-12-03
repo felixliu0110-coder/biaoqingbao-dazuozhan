@@ -22,8 +22,8 @@ func _ready() -> void:
 		var candidate := get_node_or_null(follow_target_path)
 		if candidate is Node3D:
 			_follow_target = candidate as Node3D
-	_yaw = rotation.y
-	_pitch = rotation.x
+	_yaw = global_rotation.y
+	_pitch = global_rotation.x
 	_apply_camera_rotation()
 
 
