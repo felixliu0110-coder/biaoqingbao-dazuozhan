@@ -347,7 +347,7 @@ GameRoot
 - Look 采用 delta 累加：渲染帧内累加所有 LOOK UPDATE，在下一个 process 帧合并发出，不使用累计绝对坐标。
 - Jump、Interact、Expression 是有序离散事件，进入队列并在下一个 physics tick 按 sequence 顺序分发，避免快速点击被 bool 覆盖。
 - Interact 仅接受 BEGIN；Jump 与 Expression 保留 BEGIN/END/CANCEL。
-- CANCEL_ALL 立即清空待分发队列、Look 累积量，并安排 Move 归零，同时发出 cancel_all_requested。
+- CANCEL_ALL 先处理已被消费者接收的 Jump/Expression 活动手势：优先分发队列中对应的 END/CANCEL；若没有终止事件则合成 CANCEL。随后丢弃尚未开始执行的 BEGIN、Interact 请求及其他待处理事件，清空 Look 累积量，安排 Move 归零，最后发出 cancel_all_requested。不得因清空队列而吞掉已开始表达的 CANCEL。
 - 离散事件队列首版上限为 64；溢出会产生诊断并拒绝新事件。队列年龄 TTL 尚未冻结，必须通过低帧率与暂停恢复测试后再确定，不能臆造阈值。
 
 以上是首轮实现决策，不代表已接入 PlayerState、CameraController、InteractionSystem 或 ExpressionSystem。
