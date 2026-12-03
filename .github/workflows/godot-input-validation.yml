@@ -26,6 +26,7 @@ on:
       - "scenes/player_runtime_lab.tscn"
       - "tests/input/**"
       - "tests/player/**"
+      - "tests/world/**"
       - "docs/INPUT-ADAPTER-ROUTER-CONTRACT-v0.1.md"
       - ".github/workflows/godot-input-validation.yml"
   workflow_dispatch:
