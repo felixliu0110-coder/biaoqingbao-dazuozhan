@@ -29,7 +29,7 @@ func _ready() -> void:
 
 ## 注册一个触控命中区域。
 ## priority 越高越先命中；相同优先级按注册顺序命中。
-## capture_only=true 用于暂停层/模态 UI：吞掉触点，但不向玩法发送动作。
+## capture_only=true 用于暂停层/模态 UI：阻断玩法路由，但保留事件给 GUI 控件处理。
 ## MOVE 区域应传入摇杆 Control；LOOK 区域可使用覆盖右侧观察区域的 Control。
 func register_region(
 	action: int,
