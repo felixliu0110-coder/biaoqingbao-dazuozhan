@@ -1,0 +1,145 @@
+extends Node
+class_name InputRouter
+## 将 InputIntent 路由为玩法模块可消费的语义信号。
+## 本节点不读取屏幕坐标，不操作 Control，也不修改任何世界对象。
+
+signal move_intent_changed(direction: Vector2, sequence: int)
+signal look_delta_ready(delta: Vector2)
+signal jump_phase_received(intent: InputIntent)
+signal interact_requested(intent: InputIntent)
+signal expression_phase_received(intent: InputIntent)
+signal cancel_all_requested(reason: int)
+signal input_diagnostic(code: StringName, details: Dictionary)
+
+@export var adapter_path: NodePath
+@export_range(8, 256, 1) var max_pending_discrete_events: int = 64
+
+var _adapter: InputAdapter
+var _pending_discrete: Array[InputIntent] = []
+var _latest_move: Vector2 = Vector2.ZERO
+var _move_sequence: int = 0
+var _move_dirty: bool = false
+var _pending_look_delta: Vector2 = Vector2.ZERO
+var _last_received_sequence: int = 0
+
+
+func _ready() -> void:
+	if adapter_path.is_empty():
+		_diagnostic(&"adapter_path_missing", {})
+		return
+
+	var candidate := get_node_or_null(adapter_path)
+	if not candidate is InputAdapter:
+		_diagnostic(&"adapter_node_invalid", {"path": str(adapter_path)})
+		return
+
+	_adapter = candidate as InputAdapter
+	_adapter.intent_emitted.connect(_on_intent_emitted)
+
+
+func _process(_delta: float) -> void:
+	if _pending_look_delta.is_zero_approx():
+		return
+
+	var delta := _pending_look_delta
+	_pending_look_delta = Vector2.ZERO
+	look_delta_ready.emit(delta)
+
+
+func _physics_process(_delta: float) -> void:
+	if _move_dirty:
+		move_intent_changed.emit(_latest_move, _move_sequence)
+		_move_dirty = false
+
+	if _pending_discrete.is_empty():
+		return
+
+	var events := _pending_discrete
+	_pending_discrete = []
+
+	for intent in events:
+		_route_discrete_intent(intent)
+
+
+## 场景切换、模态 UI 或玩家控制权变化时可由上层主动清理路由缓存。
+func reset_router(reason: int = InputIntent.CancelReason.INPUT_DISABLED) -> void:
+	_pending_discrete.clear()
+	_pending_look_delta = Vector2.ZERO
+	_latest_move = Vector2.ZERO
+	_move_dirty = true
+	cancel_all_requested.emit(reason)
+
+
+func _on_intent_emitted(intent: InputIntent) -> void:
+	if not is_instance_valid(intent):
+		_diagnostic(&"null_intent", {})
+		return
+
+	if not intent.is_valid():
+		_diagnostic(&"invalid_intent", {
+			"sequence": intent.sequence,
+			"action": intent.action,
+			"phase": intent.phase,
+		})
+		return
+
+	if intent.sequence <= _last_received_sequence:
+		_diagnostic(&"non_monotonic_sequence", {
+			"received": intent.sequence,
+			"last_received": _last_received_sequence,
+		})
+		return
+
+	_last_received_sequence = intent.sequence
+
+	match intent.action:
+		InputIntent.Action.MOVE:
+			_latest_move = intent.vector2
+			_move_sequence = intent.sequence
+			_move_dirty = true
+
+		InputIntent.Action.LOOK:
+			if intent.phase == InputIntent.Phase.UPDATE:
+				_pending_look_delta += intent.vector2
+
+		InputIntent.Action.JUMP:
+			_enqueue_discrete(intent)
+
+		InputIntent.Action.INTERACT:
+			if intent.phase == InputIntent.Phase.BEGIN:
+				_enqueue_discrete(intent)
+
+		InputIntent.Action.EXPRESSION:
+			_enqueue_discrete(intent)
+
+		InputIntent.Action.CANCEL_ALL:
+			reset_router(intent.cancel_reason)
+
+
+func _enqueue_discrete(intent: InputIntent) -> void:
+	if _pending_discrete.size() >= max_pending_discrete_events:
+		_diagnostic(&"discrete_queue_overflow", {
+			"sequence": intent.sequence,
+			"action": intent.action,
+			"queue_size": _pending_discrete.size(),
+		})
+		return
+
+	_pending_discrete.append(intent.duplicate_intent())
+
+
+func _route_discrete_intent(intent: InputIntent) -> void:
+	match intent.action:
+		InputIntent.Action.JUMP:
+			jump_phase_received.emit(intent)
+
+		InputIntent.Action.INTERACT:
+			if intent.phase == InputIntent.Phase.BEGIN:
+				interact_requested.emit(intent)
+
+		InputIntent.Action.EXPRESSION:
+			expression_phase_received.emit(intent)
+
+
+func _diagnostic(code: StringName, details: Dictionary) -> void:
+	input_diagnostic.emit(code, details)
