@@ -20,6 +20,17 @@
 
 最近一次自动化验证：Godot 4.7.2 Stable，32 项断言通过、0 项失败。GitHub Actions：[Godot Input Validation run #2](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47132467969)。导入阶段会提示嵌套的 `prototype/godot-gate0/project.godot` 被根项目忽略，这是预期隔离行为，不是测试失败。
 
+## 运行可视化触控测试场景
+
+1. 在 Godot Project Manager 中打开仓库根目录项目。
+2. 按 F5 运行 `scenes/input_lab.tscn`。
+3. PC：按住左下摇杆区域并拖动，验证胶囊移动；在右侧空白区域按住拖动，验证相机观察；点击右下“跳跃”和“欢笑”。
+4. Android：使用 Godot 4.7.2 Android Editor 打开根项目，运行场景，验证 Move + Look 双指并行，以及第三指点击 Jump。
+5. 表达按钮的按住/松开/取消只反馈输入状态，不会创建正式游戏里的欢笑脉冲或改变世界。
+6. Interact 默认隐藏；只有上层调用 `TouchControls.set_interact_available(true)` 时才出现，不会常驻占位。
+
+此场景使用胶囊体和基础地面，只用于验证输入适配、HUD 命中区域、相机和移动桥接，不是正式角色/美术场景，也不替代真机 APK 测试。
+
 ## 当前测试范围
 
 - CANCEL 必须携带合法取消原因；非触屏来源使用统一 pointer_id 哨兵值
