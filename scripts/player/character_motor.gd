@@ -33,6 +33,7 @@ var _consumed_tokens: Dictionary = {}
 var _consumed_token_order: Array[StringName] = []
 var _motion_locked: bool = false
 var _physics_tick: int = 0
+var _landed_event_id: int = 0
 var _previous_grounded: bool = false
 var _suppress_next_landed_event: bool = false
 var _snapshot: MotorSnapshot = MotorSnapshot.new()
@@ -79,6 +80,8 @@ func _physics_process(delta: float) -> void:
 	var grounded := _body.is_on_floor()
 	var landed_now := grounded and not was_grounded and not _suppress_next_landed_event
 	var left_ground_now := not grounded and was_grounded
+	if landed_now:
+		_landed_event_id += 1
 	_suppress_next_landed_event = false
 	_previous_grounded = grounded
 	_snapshot = _build_snapshot(landed_now)
@@ -275,7 +278,8 @@ func _build_snapshot(landed_now: bool) -> MotorSnapshot:
 		_body.velocity,
 		floor_normal,
 		_motion_locked,
-		_physics_tick
+		_physics_tick,
+		_landed_event_id
 	)
 
 
