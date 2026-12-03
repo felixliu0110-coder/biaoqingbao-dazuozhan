@@ -118,18 +118,17 @@ GitHub Actions：
 - InputAdapter 当前主要覆盖触控/鼠标路径；键盘与手柄适配器尚未完成。
 - InteractionSystem 已实现首版并通过自动化验证；首关目前只有表达目标种子，尚未接入阿笑与普通 NPC/道具交互。
 - TargetResolver / WorldInteraction 已接入表达释放，并通过单目标解析、遮挡、幂等和目标状态验证。
-- ResonanceSeed、SeedLandingZone、BounceSurface、ContactGate 已实现首版，并通过合成物理场景验证；尚未接入正式首关关卡几何与美术。
+- ResonanceSeed、SeedLandingZone、BounceSurface、ContactGate 已实现首版并接入首关灰盒；当前仍是基础几何与占位材质，不是正式美术。
 - LevelFlow、检查点、存档尚未接入。
 - 阿笑/NPC 行为尚未接入。
 - PC 正式游戏手动运行与 Android 正式 APK/真机多指验证尚未执行。
 
 ## 5. 下一阶段顺序
 
-1. 实现 LevelFlow 与 Checkpoint：只消费已发生事实，完成条件为玩家有效抵达高台。
-2. 建立首关真实灰盒几何：阿笑、共振种子、落地区域、弹跳面与高台；接通种子弹跳闭环。
-3. 将 InteractionSystem 接入真实 NPC/道具目标，验证遮挡、优先级、目标拒绝与反馈表现。
-4. 将 HUD 接入 Bridge，完成左侧移动、右侧视野、跳跃、表达与情境交互入口。
-5. 做 PC 手动操作、Android 真机多指与性能验证，再导出正式 APK。
+1. 实现 LevelFlow 与 Checkpoint：只消费已发生事实，完成条件为玩家有效抵达高台，侧壁碰撞不算完成。
+2. 接入阿笑的最小反馈行为与普通交互目标，确保 NPC 不替玩家完成弹跳挑战。
+3. 用 PC 手动操作校准移动、镜头、跳跃与弹跳参数，验证从表达唤醒种子到抵达高台的完整可玩闭环。
+4. 做 Android 真机多指、屏幕适配与性能验证，再导出正式 APK。
 
 ## 6. 版本边界
 
