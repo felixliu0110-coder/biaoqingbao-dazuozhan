@@ -72,6 +72,10 @@ func get_flat_right() -> Vector3:
 	return get_flat_basis().x
 
 
+func get_aim_forward() -> Vector3:
+	return -global_basis.z.normalized()
+
+
 func set_follow_target(target: Node3D) -> void:
 	_follow_target = target
 
