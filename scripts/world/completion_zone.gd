@@ -33,11 +33,7 @@ func _physics_process(_delta: float) -> void:
 		_stable_ticks = 0
 		return
 
-	var local_player_position := to_local(_active_player.global_position)
-	if (
-		absf(local_player_position.x) > top_surface_half_extents.x
-		or absf(local_player_position.z) > top_surface_half_extents.y
-	):
+	if not is_player_center_over_top_surface(_active_player):
 		_stable_ticks = 0
 		return
 
@@ -64,6 +60,16 @@ func _physics_process(_delta: float) -> void:
 	if _stable_ticks >= required_stable_ticks:
 		_completed = true
 		player_reached_high_platform.emit(_active_player)
+
+
+func is_player_center_over_top_surface(player: Node3D) -> bool:
+	if not is_instance_valid(player):
+		return false
+	var local_player_position := to_local(player.global_position)
+	return (
+		absf(local_player_position.x) <= top_surface_half_extents.x
+		and absf(local_player_position.z) <= top_surface_half_extents.y
+	)
 
 
 func mark_completed() -> void:
