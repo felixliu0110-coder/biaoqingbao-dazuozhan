@@ -397,7 +397,7 @@ offset_top = 18.0
 offset_right = 560.0
 offset_bottom = 58.0
 mouse_filter = 2
-text = "欢笑唤醒种子 · 登上弹跳台 · 抵达高台"
+text = "阿笑正在看着你，种子似乎也在听。"
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, 28, 0)
