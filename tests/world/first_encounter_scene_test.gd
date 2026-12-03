@@ -50,7 +50,7 @@ func _run_tests() -> void:
 		)
 		_expect(resolve_result.is_resolved(), "initial player position can see and reach the seed expression target")
 
-	if is_instance_valid(expression) and is_instance_valid(seed):
+	if is_instance_valid(expression) and is_instance_valid(seed) and is_instance_valid(world_interaction):
 		_world_results.clear()
 		world_interaction.interaction_result.connect(_on_world_interaction_result)
 		expression.release_cooldown_seconds = 0.0
