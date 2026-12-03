@@ -116,6 +116,24 @@ func _run_tests() -> void:
 		_expect(a_xiao.get_interaction_count() == 1, "talk interaction advances A-Xiao's first-meeting response")
 		_expect(a_xiao_lines.size() == 1 and a_xiao_lines[0].contains("你为什么笑"), "first meeting opens with A-Xiao's defining question")
 		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO), "first meeting is stored as a persistent relationship milestone")
+		var returning_a_xiao := AXiaoCompanion.new()
+		returning_a_xiao.position = a_xiao.position
+		returning_a_xiao.player_path = NodePath("../Player")
+		returning_a_xiao.interaction_system_path = NodePath("../InteractionSystem")
+		returning_a_xiao.expression_system_path = NodePath("../ExpressionSystem")
+		returning_a_xiao.level_flow_path = NodePath("../LevelFlow")
+		var returning_visual := Node3D.new()
+		returning_visual.name = "VisualRoot"
+		returning_a_xiao.add_child(returning_visual)
+		var returning_speech := Label3D.new()
+		returning_speech.name = "SpeechBubble"
+		returning_a_xiao.add_child(returning_speech)
+		scene.add_child(returning_a_xiao)
+		var return_lines: Array[String] = []
+		returning_a_xiao.spoke.connect(func(line: String, _count: int): return_lines.append(line))
+		_expect(returning_a_xiao.request_interaction(player, 502), "returning A-Xiao instance accepts a later encounter")
+		_expect(return_lines.size() == 1 and return_lines[0].contains("你又来了"), "A-Xiao recognizes the persisted first-meeting milestone")
+		returning_a_xiao.queue_free()
 
 	if is_instance_valid(motor) and is_instance_valid(level_flow):
 		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(1.65, 2.4, -3.8)))
