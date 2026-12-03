@@ -16,7 +16,8 @@
 | `scripts/player/camera_controller.gd` | 独立 yaw/pitch、跟随、水平观察基向量 | 已实现首版 |
 | `scripts/player/player_state.gd` | 动作许可、相机相对移动转世界方向、跳跃生命周期 | 已实现首版 |
 | `scripts/player/player_input_bridge.gd` | Router 到玩家模块的语义接线 | 已实现首版 |
-| `scripts/player/expression_system.gd` | 表达 BEGIN/END/CANCEL 与 pulse_token | 已实现首版 |\n| `scripts/player/interaction_system.gd` | 普通交互候选、视线/方向筛选、显式焦点与请求结算 | 已实现首版 |
+| `scripts/player/expression_system.gd` | 表达 BEGIN/END/CANCEL 与 pulse_token | 已实现首版 |
+| `scripts/player/interaction_system.gd` | 普通交互候选、视线/方向筛选、显式焦点与请求结算 | 已实现首版 |
 | `scenes/player_runtime_lab.tscn` | 正式运行时灰盒节点接线场景 | 已建立 |
 
 原 `InputLabPlayer` 继续保留为输入实验消费者，不提升为正式 Motor。
@@ -57,7 +58,9 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 - BEGIN 建立当前表达手势；只有匹配同一 source/device/pointer 的有效 END 才发出 pulse_released。
 - CANCEL、CancelAll、错误 owner、重复 END 都不会生成 pulse_token。
 - pulse_token 由表达 ID、原始 BEGIN sequence 与单调 serial 构成。
-- 表达系统只负责生成表达释放事实，不直接选择目标或修改世界；后续由 TargetResolver / WorldInteraction 接手效果结算。\n- InteractionSystem 注册普通交互目标，按范围、相机方向、视线遮挡、显式焦点、角度、优先级、距离与稳定实例 ID 选择目标。\n- 一次交互请求会重新验证当前锁定目标；目标失效或拒绝时明确报错，不会把同一次请求静默转交给其他目标。
+- 表达系统只负责生成表达释放事实，不直接选择目标或修改世界；后续由 TargetResolver / WorldInteraction 接手效果结算。
+- InteractionSystem 注册普通交互目标，按范围、相机方向、视线遮挡、显式焦点、角度、优先级、距离与稳定实例 ID 选择目标。
+- 一次交互请求会重新验证当前锁定目标；目标失效或拒绝时明确报错，不会把同一次请求静默转交给其他目标。
 
 ## 3. 自动化验证
 
@@ -84,7 +87,9 @@ GitHub Actions：
 - Look sequence 路由与相机 yaw 独立；
 - 表达 END 生成 token；
 - Jump CANCEL 按稳定 pointer owner 匹配原 BEGIN；
-- CancelAll 清理移动输入；\n- 普通交互显式焦点、目标拒绝、超距/遮挡失效、后续独立目标请求；\n- 同一次请求不会因原目标拒绝/失效而转移到另一个候选目标。
+- CancelAll 清理移动输入；
+- 普通交互显式焦点、目标拒绝、超距/遮挡失效、后续独立目标请求；
+- 同一次请求不会因原目标拒绝/失效而转移到另一个候选目标。
 
 这些是 Godot headless 自动化与合成物理场景测试，不等于 PC 人工操作、Android 真机或最终 APK 验收。
 
