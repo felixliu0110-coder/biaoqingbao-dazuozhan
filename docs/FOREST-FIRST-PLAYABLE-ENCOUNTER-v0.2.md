@@ -3,6 +3,7 @@
 > 状态：设计修订提案，待灰盒实现与玩家测试；不代表机制已实现。
 > 基线：继承 `FOREST-FIRST-PLAYABLE-ENCOUNTER-v0.1.md`，并落实 `ENGINEERING-DESIGN-AUDIT-CORE-LOOP-v0.1.md` 的 P0 契约。
 > 本次目的：解决教学重复、蘑菇与种子功能重叠、阿笑行为缺少因果反馈，以及种子“落地即弹跳”表现不清的问题。
+> 一致性约束：种子权威状态以 `ENGINEERING-DESIGN-AUDIT-CORE-LOOP-v0.1.md` P0-03 为准；本文件的表现阶段不得新增权威状态。
 
 ## 1. 本次设计决定
 
@@ -120,15 +121,17 @@
 
 统一采用审计文件中的状态名称：
 
-`Dormant → Resonating → Launched → Settling → BounceReady → Cooldown`
+`Dormant → Launched → Settling → BounceReady → Cooldown`
 
 异常路径：
 `Launched/Settling/BounceReady → Returning → Dormant`
 
+`Resonating` 仅作为 Dormant 接受 Activate(token) 后、进入 Launched 前的短暂表现/反馈阶段，不是独立权威状态，不参与存档，也不得被 Level Flow 当作里程碑。权威状态仍严格采用工程审计 P0-03 的六态定义。
+
 规则：
-1. 只有有效 pulse_token 能让 Dormant 进入 Resonating。
+1. 只有有效 pulse_token 能让 Dormant 接受 Activate(token)，并开始短暂共振反馈；随后进入 Launched。
 2. 同一 pulse_token 重复提交不得重复发射。
-3. 进入 Settling 后，必须同时满足落地区有效、速度低于阈值、姿态稳定，才允许展开。
+3. 进入 Settling 后，必须同时满足落地区有效、速度低于阈值、姿态稳定，才允许展开并进入 BounceReady。
 4. 只有 BounceReady 状态接受有效顶部接触。
 5. 同一接触边沿最多产生一次弹跳请求；侧面擦碰无效。
 6. 玩家成功弹跳后进入 Cooldown；超时未利用则 Returning。
