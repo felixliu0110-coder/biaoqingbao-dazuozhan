@@ -199,7 +199,8 @@ func reset_motion(destination: Transform3D) -> void:
 		Vector3.ZERO,
 		Vector3.UP,
 		_motion_locked,
-		_physics_tick
+		_physics_tick,
+		_landed_event_id
 	)
 	snapshot_updated.emit(_snapshot.duplicate_snapshot())
 
