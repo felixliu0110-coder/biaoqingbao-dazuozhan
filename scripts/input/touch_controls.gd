@@ -14,6 +14,7 @@ var _expression_zone: Control
 var _interact_zone: Control
 var _interact_region_id: int = 0
 var _interact_available: bool = false
+var _interact_label: String = "交互"
 var _move_vector: Vector2 = Vector2.ZERO
 var _ui_scale: float = 1.0
 
@@ -46,6 +47,12 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_inside_tree():
 		call_deferred("_layout_regions")
+
+
+
+func set_interaction_label(label: String) -> void:
+	_interact_label = label if not label.is_empty() else "交互"
+	queue_redraw()
 
 
 func set_interact_available(available: bool) -> void:
@@ -137,7 +144,7 @@ func _draw() -> void:
 	_draw_button(_jump_zone, "跳跃")
 	_draw_button(_expression_zone, "欢笑")
 	if _interact_available:
-		_draw_button(_interact_zone, "交互")
+		_draw_button(_interact_zone, _interact_label)
 
 
 func _draw_button(region: Control, label: String) -> void:
