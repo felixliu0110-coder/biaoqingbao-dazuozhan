@@ -79,11 +79,11 @@
 
 ## 7. 技术路线
 
-Unity 6 + URP 与 Godot 4.x 均为候选，当前不冻结引擎。Godot Android Editor 4.8 RC1 已在 iQOO 13 完成最小工程导入、运行、触控、非 Gradle APK 导出/安装、重启和 Git ZIP 恢复等部分验证；基础场景/脚本编辑也已验证，但复杂节点重排和跨脚本运行时调试留待电脑环境。手机端工作流不再作为唯一生产开发环境的默认方案。正式引擎仍需在可用桌面/远程桌面环境中，用同一灰盒完成 Unity/Godot 对照和 Android 构建验证。具体门槛见 [Gate 0 开发环境与引擎决策记录](GATE-0-ENVIRONMENT-AND-ENGINE-DECISION-v0.1.md)。
+正式引擎已选择 **Godot 4.7.2 Stable + GDScript + Android Mobile Renderer**。该决策基于当前第三人称轻量 3D 核心玩法、已知 PC 环境、官方能力/许可资料与相似开源项目参照；不再制作 Unity 6 + URP 对照工程。Godot 4.8 RC1 仅保留为 iQOO 13 历史实验样本，不作为生产版本。引擎选择已完成，但桌面编辑器启动、工程导入、Android 构建、真机性能与核心玩法验收仍未完成。完整理由和风险见 [Godot 单引擎技术决策](ENGINE-DECISION-GODOT-4.7.2-v0.1.md) 与 [ENG-00 单引擎准入](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)。
 
 开发先灰盒后美术。先验证角色控制、摄像机、表达能力和挑战，再投入正式模型、动画、场景和音效。
 
-ENG-00 的统一测试任务、参数锁定、测试用例和性能门槛见 [共用灰盒对照测试合同 v0.1](ENG-00-COMMON-GRAYBOX-TEST-CONTRACT-v0.1.md)。
+旧版双引擎共用灰盒合同仅保留为历史测试设计资料；其中设备、输入、物理、恢复与性能用例可择需复用，不再要求制作第二套引擎工程。
 
 ## 8. 阶段路线
 
@@ -94,14 +94,14 @@ ENG-00 的统一测试任务、参数锁定、测试用例和性能门槛见 [�
 
 完成门槛：设计文档互相一致；玩家身份、操作、表达、挑战、成长和首章目标清楚。
 
-### Phase B — 技术验证（进行中，桌面环境与引擎冻结仍阻塞）
-- 已完成 iQOO 13 + Godot Android Editor 4.8 RC1 的部分 Gate 0 实机验证；具体结果以实机记录为准；
-- 基础手机场景/脚本编辑已验证，复杂场景重排与跨脚本运行时调试留待桌面环境；
-- 待确认可用桌面/远程桌面开发与构建环境；
-- 在同一灰盒下对照 Unity 6 + URP 与 Godot 4.x；
-- 完成目标 Android 设备的移动、摄像机、触控、表达效果和性能验证后，才能冻结引擎与正式工程规范。
+### Phase B — 技术验证（Godot 已选型，生产准入进行中）
+- 已完成 iQOO 13 + Godot Android Editor 4.8 RC1 的部分 Gate 0 实机验证；该样本仅作历史实验，不作为生产版本；
+- 已完成 Windows PC 环境盘点，项目迁移至 D 盘并确认关键预检脚本存在；
+- 已选择 Godot 4.7.2 Stable + GDScript + Android Mobile Renderer，不再执行 Unity/Godot 双引擎对照；
+- 待完成 Godot 桌面编辑器启动、Mobile 渲染初始化、最小工程导入/运行/重开；
+- 随后完成正式工程骨架、Android 导出链路、iQOO 13 真机回归、核心玩法与性能稳定性验证。
 
-完成门槛：可复现桌面/远程开发构建链路；引擎对照结果明确；目标设备构建、运行和性能有真实记录，不以编辑器运行代替。
+完成门槛：Godot 桌面工程可从干净 Git 工作区导入/运行；Android APK 可重复构建并在目标设备启动；核心玩法、性能、存档和恢复有真实证据。引擎方向已选定不代表 ENG-00 已通过。
 
 ### Phase C — 3D 灰盒核心原型
 - 玩家控制器和第三人称摄像机；
@@ -167,7 +167,7 @@ ENG-00 的统一测试任务、参数锁定、测试用例和性能门槛见 [�
 - [玩家角色与动作系统规格 v0.1](PLAYER-CHARACTER-AND-ANIMATION-v0.1.md)：定义旅者、移动动作、四种表达动作、伙伴行为、玩家状态机和触屏操作。
 - [核心玩法规格](GAMEPLAY.md)：引用表达行动规格，首章四能力优先于泛化候选清单。
 - [第一章可玩流程](../design/flows/chapter-01-flow.md)：按能力解锁顺序组织关卡。
-- [3D 技术方案评估](3D-TECHNICAL-PLAN.md)：补充 Unity 与 Godot 当前官方工作流、费用与 Android 编辑器限制；引擎仍未冻结。
+- [3D 技术方案](3D-TECHNICAL-PLAN.md)：冻结 Godot 4.7.2 Stable、GDScript、Mobile Renderer 和核心模块到 Godot 节点/脚本的映射。
 - [3D 核心架构与最小可玩闭环规格 v0.1](3D-CORE-ARCHITECTURE-v0.1.md)：定义引擎无关模块边界、玩家状态机、表达组件接口、世界交互契约、触控/摄像机、存档边界、Android 性能目标，以及“欢笑脉冲弹起种子”的首个闭环。
 - [玩家控制器、跳跃与第三人称摄像机规格 v0.1](PLAYER-CONTROLLER-CAMERA-INPUT-SPEC-v0.1.md)：定义移动/跳跃初始参数、镜头跟随与碰撞、手机触控仲裁、14 项灰盒测试和手感验收指标。
 - [表情森林物理交互规格 v0.1](FOREST-PHYSICS-INTERACTION-SPEC-v0.1.md)：定义弹性蘑菇、共振种子、欢笑脉冲目标解析、种子弹跳面、目标平台容错、失败复位和 16 项物理灰盒测试。
@@ -183,9 +183,10 @@ ENG-00 的统一测试任务、参数锁定、测试用例和性能门槛见 [�
 - [第一章核心吸引力与玩家主动性审计 v0.1](CHAPTER-01-PLAYER-ATTRACTION-AUDIT-v0.1.md)：审查玩家持续游玩的动机、主动尝试空间、阿笑跨场景成长、表情簿奖励边界、首章节奏与核心原型 MVP Cut Line。
 - [核心可玩原型实施规格 v0.1](CORE-PLAYABLE-PROTOTYPE-SPEC-v0.1.md)：将核心原型拆成场景对象、模块职责、交互状态机、阿笑最小行为、进度事实、失败恢复、Gate 0–5 和测试证据要求。
 - [核心原型验收基线 v0.1](CORE-PROTOTYPE-ACCEPTANCE-BASELINE-v0.1.md)：统一种子权威状态、关卡事实、Gate 1–5 退出条件、ENG-00 当前证据与工作包验收格式；旧状态名以此为准映射。
-- [Gate 0 开发环境与引擎决策记录 v0.1](GATE-0-ENVIRONMENT-AND-ENGINE-DECISION-v0.1.md)：根据最新官方文档修正 Godot Android Editor 能力判断，定义手机端编辑、APK 导出、Git 恢复和引擎冻结的硬性验收门槛。
-- [ENG-00 引擎决策与退出条件 v0.1](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)：区分开发环境可行性与引擎适配性，规定 Unity/Godot 同条件灰盒对照、决策权重、硬性失败门槛、环境路径和 ENG-01 准入条件；当前 ENG-00 未通过，正式引擎未冻结。
-- [ENG-00A 电脑开发环境盘点 Runbook v0.1](ENG-00A-PC-ENVIRONMENT-INVENTORY-RUNBOOK-v0.1.md)：提供 Windows 电脑只读盘点步骤与脚本入口；当前仅准备好采集，尚未取得用户电脑的实际环境结果。
+- [Gate 0 开发环境与引擎决策记录 v0.2](GATE-0-ENVIRONMENT-AND-ENGINE-DECISION-v0.1.md)：记录 Godot 单引擎准入流程、目标设备和仍待验证的桌面/Android 链路。
+- [Godot 单引擎技术决策 v0.1](ENGINE-DECISION-GODOT-4.7.2-v0.1.md)：记录选型依据、官方版本/许可资料、相似开源项目参照、开发环境约束和回退规则。
+- [ENG-00 单引擎环境验证与退出条件 v0.2](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)：取消双引擎对照，保留 Godot 桌面、Android 构建、目标设备、核心玩法和性能硬门槛。
+- [ENG-00A 电脑开发环境盘点 Runbook v0.1](ENG-00A-PC-ENVIRONMENT-INVENTORY-RUNBOOK-v0.1.md)：提供 Windows 电脑只读盘点步骤；盘点已取得，Godot 尚未安装。
 
 - [Gate 0 最小 3D 工程验证协议 v0.1](GATE-0-MINIMAL-3D-VALIDATION-PROTOCOL-v0.1.md)：定义手机设备最低/推荐基线、Godot 最小工程结构、场景层级、触屏输入、APK 导出、Git 恢复和 G0-01 至 G0-06 验收记录。
 - [Gate 0 Godot Android Editor 手机端验证手册 v0.1](GATE-0-ANDROID-EDITOR-TEST-RUNBOOK-v0.1.md)：记录手机端测试步骤与当前已执行/待执行边界；当前实测版本为 Godot 4.8 RC1，Godot 4.7.2 Stable 手机对照因 Android 阻止降级安装而阻塞。
