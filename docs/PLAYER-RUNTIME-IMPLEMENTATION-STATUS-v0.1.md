@@ -84,7 +84,7 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 
 GitHub Actions：
 
-- Run：`47213900890`
+- Run：`47214054611`
 - 结果：success
 - 引擎：Godot 4.7.2 Stable
 - 输入回归：35 passed / 0 failed
