@@ -1,0 +1,147 @@
+extends Node
+class_name LevelFlow
+## 只消费已发生的玩法事实；不读取输入意图，也不依赖动画事件。
+
+signal milestone_confirmed(milestone_id: StringName, snapshot: ProgressSnapshot)
+signal level_completed(snapshot: ProgressSnapshot)
+signal progress_restored(snapshot: ProgressSnapshot)
+
+const MILESTONE_SEED_ACTIVATED: StringName = &"seed_activated"
+const MILESTONE_SEED_LANDED_VALID: StringName = &"seed_landed_valid"
+const MILESTONE_PLAYER_REACHED_HIGH_PLATFORM: StringName = &"player_reached_high_platform"
+
+@export var seed_path: NodePath
+@export var completion_zone_path: NodePath
+@export var character_motor_path: NodePath
+@export var checkpoint_path: NodePath
+@export var save_repository_path: NodePath
+
+var _seed: ResonanceSeed
+var _completion_zone: CompletionZone
+var _motor: CharacterMotor
+var _checkpoint: Checkpoint
+var _save_repository: Node
+var _snapshot: ProgressSnapshot
+
+
+func _ready() -> void:
+	_seed = get_node_or_null(seed_path) as ResonanceSeed
+	_completion_zone = get_node_or_null(completion_zone_path) as CompletionZone
+	_motor = get_node_or_null(character_motor_path) as CharacterMotor
+	_checkpoint = get_node_or_null(checkpoint_path) as Checkpoint
+	_save_repository = get_node_or_null(save_repository_path)
+
+	_snapshot = ProgressSnapshot.new()
+	if is_instance_valid(_checkpoint):
+		_snapshot.set_checkpoint(_checkpoint.checkpoint_id, _checkpoint.global_transform)
+
+	if is_instance_valid(_save_repository) and _save_repository.has_method("load_snapshot"):
+		var loaded: Variant = _save_repository.call("load_snapshot")
+		if loaded is ProgressSnapshot:
+			_snapshot = loaded.duplicate_snapshot()
+
+	if is_instance_valid(_seed):
+		_seed.state_changed.connect(_on_seed_state_changed)
+		_seed.seed_landed_valid.connect(_on_seed_landed_valid)
+	if is_instance_valid(_completion_zone):
+		_completion_zone.player_reached_high_platform.connect(_on_player_reached_high_platform)
+
+	restore_from_snapshot(_snapshot)
+
+
+func get_progress_snapshot() -> ProgressSnapshot:
+	return _snapshot.duplicate_snapshot()
+
+
+func is_level_completed() -> bool:
+	return _snapshot.has_milestone(MILESTONE_PLAYER_REACHED_HIGH_PLATFORM)
+
+
+func confirm_milestone(milestone_id: StringName) -> bool:
+	if not _is_known_milestone(milestone_id):
+		return false
+	if not _snapshot.confirm_milestone(milestone_id):
+		return false
+
+	milestone_confirmed.emit(milestone_id, _snapshot.duplicate_snapshot())
+	_save_progress()
+	if milestone_id == MILESTONE_PLAYER_REACHED_HIGH_PLATFORM:
+		if is_instance_valid(_completion_zone):
+			_completion_zone.mark_completed()
+		level_completed.emit(_snapshot.duplicate_snapshot())
+	return true
+
+
+func activate_checkpoint(checkpoint: Checkpoint) -> bool:
+	if not is_instance_valid(checkpoint):
+		return false
+	_checkpoint = checkpoint
+	_snapshot.set_checkpoint(checkpoint.checkpoint_id, checkpoint.global_transform)
+	_save_progress()
+	return true
+
+
+func respawn() -> void:
+	restore_from_snapshot(_snapshot)
+
+
+func restore_from_snapshot(snapshot: ProgressSnapshot) -> void:
+	if not is_instance_valid(snapshot) or snapshot.schema_version != ProgressSnapshot.CURRENT_VERSION:
+		_snapshot = ProgressSnapshot.new()
+		if is_instance_valid(_checkpoint):
+			_snapshot.set_checkpoint(_checkpoint.checkpoint_id, _checkpoint.global_transform)
+	else:
+		_snapshot = snapshot.duplicate_snapshot()
+
+	# 先恢复已确认里程碑，再重建所有临时对象。
+	var spawn_transform := _snapshot.checkpoint_transform
+	if (
+		is_instance_valid(_checkpoint)
+		and _snapshot.checkpoint_id != _checkpoint.checkpoint_id
+	):
+		spawn_transform = _checkpoint.global_transform
+
+	if is_instance_valid(_motor):
+		_motor.reset_motion(spawn_transform)
+
+	if is_instance_valid(_seed):
+		_seed.force_reset()
+		if _snapshot.has_milestone(MILESTONE_SEED_LANDED_VALID):
+			_seed.restore_bounce_ready()
+
+	if is_instance_valid(_completion_zone):
+		if _snapshot.has_milestone(MILESTONE_PLAYER_REACHED_HIGH_PLATFORM):
+			_completion_zone.mark_completed()
+		else:
+			_completion_zone.reset_completion()
+
+	progress_restored.emit(_snapshot.duplicate_snapshot())
+
+
+func _on_seed_state_changed(previous_state: int, current_state: int, _activation_token: StringName) -> void:
+	if (
+		previous_state == ResonanceSeed.State.DORMANT
+		and current_state == ResonanceSeed.State.LAUNCHED
+	):
+		confirm_milestone(MILESTONE_SEED_ACTIVATED)
+
+
+func _on_seed_landed_valid(_activation_token: StringName) -> void:
+	confirm_milestone(MILESTONE_SEED_LANDED_VALID)
+
+
+func _on_player_reached_high_platform(_player: CharacterBody3D) -> void:
+	confirm_milestone(MILESTONE_PLAYER_REACHED_HIGH_PLATFORM)
+
+
+func _is_known_milestone(milestone_id: StringName) -> bool:
+	return milestone_id in [
+		MILESTONE_SEED_ACTIVATED,
+		MILESTONE_SEED_LANDED_VALID,
+		MILESTONE_PLAYER_REACHED_HIGH_PLATFORM,
+	]
+
+
+func _save_progress() -> void:
+	if is_instance_valid(_save_repository) and _save_repository.has_method("save_snapshot"):
+		_save_repository.call("save_snapshot", _snapshot.duplicate_snapshot())
