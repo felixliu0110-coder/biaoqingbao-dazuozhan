@@ -62,13 +62,7 @@ func _on_look_delta(delta: Vector2, sequence: int) -> void:
 func _on_jump_phase(intent: InputIntent) -> void:
 	if not is_instance_valid(intent):
 		return
-	match intent.phase:
-		InputIntent.Phase.BEGIN:
-			_player_state.request_jump(intent.sequence)
-		InputIntent.Phase.END:
-			_player_state.end_or_cancel_jump(intent.sequence, false)
-		InputIntent.Phase.CANCEL:
-			_player_state.end_or_cancel_jump(intent.sequence, true)
+	_player_state.handle_jump_intent(intent)
 
 
 func _on_interact_requested(intent: InputIntent) -> void:
