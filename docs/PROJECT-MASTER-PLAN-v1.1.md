@@ -191,6 +191,7 @@ ENG-00 的统一测试任务、参数锁定、测试用例和性能门槛见 [�
 - [Gate 0 iQOO 13 实机验证记录表 v0.1](GATE-0-IQOO13-TEST-RECORD-v0.1.md)：记录 iQOO 13（16GB/512GB/Android 16）的逐项实测结果，包括 4.8 RC1 最小工程、APK 和恢复链路；编辑器长期稳定性未测，手机端复杂节点重排与跨脚本运行时调试未完成。
 - [MemeBattle Gate 0 Godot 最小工程](../prototype/godot-gate0/README.md)：一次性最小 3D 灰盒验证工程，包含胶囊角色、第三人称摄像机和双区触控；已在 iQOO 13 / Godot Android Editor 4.8 RC1 上完成部分实机验证，不是正式生产工程。
 - [工程实施基线与任务拆解 v0.1](ENGINEERING-IMPLEMENTATION-BACKLOG-v0.1.md)：定义引擎无关目录、首个切片场景结构、模块所有权、存档边界、ENG-00 至 ENG-13 实施任务及证据要求。
+- [核心闭环模块接口契约 v0.1](CORE-LOOP-MODULE-INTERFACE-CONTRACT-v0.1.md)：将 P0 规则落为模块状态所有权、命令/结果/事实边界、依赖 DAG、PulseToken/ContactToken 幂等、物理 tick 时序、失败恢复和自动化测试映射；仅为设计契约，未实现或测试。
 
 ## 12. 下一步工作
 
