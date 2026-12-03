@@ -178,6 +178,7 @@ Unity 6 + URP 与 Godot 4.x 均为候选，当前不冻结引擎。Godot Android
 - [吓人团营地遭遇设计：完美吓人计划 v0.1](SCARE-GROUP-CAMP-ENCOUNTER-v0.1.md)：定义三名核心成员、排练事故、营地空间、多解法动作挑战、坚定能力教学、荒诞笑点、警戒反转和回访状态。
 - [古树之心遭遇设计：无法复制的经历 v0.1](ANCIENT-TREE-HEART-ENCOUNTER-v0.1.md)：定义模仿者有限复制规则、动作与因果差异、伙伴自主响应、三脉根庭多解法、第一章高潮与收束。
 - [第一章整体设计审计与灰盒收敛方案 v0.1](CHAPTER-01-DESIGN-AUDIT-v0.1.md)：统一地图归属、四种能力解锁、触屏输入原则、可复用交互原语、机制减负、章节时长预算和分层纵切片范围。
+- [第一章核心吸引力与玩家主动性审计 v0.1](CHAPTER-01-PLAYER-ATTRACTION-AUDIT-v0.1.md)：审查玩家持续游玩的动机、主动尝试空间、阿笑跨场景成长、表情簿奖励边界、首章节奏与核心原型 MVP Cut Line。
 - [核心可玩原型实施规格 v0.1](CORE-PLAYABLE-PROTOTYPE-SPEC-v0.1.md)：将核心原型拆成场景对象、模块职责、交互状态机、阿笑最小行为、进度事实、失败恢复、Gate 0–5 和测试证据要求。
 - [Gate 0 开发环境与引擎决策记录 v0.1](GATE-0-ENVIRONMENT-AND-ENGINE-DECISION-v0.1.md)：根据最新官方文档修正 Godot Android Editor 能力判断，定义手机端编辑、APK 导出、Git 恢复和引擎冻结的硬性验收门槛。
 - [Gate 0 最小 3D 工程验证协议 v0.1](GATE-0-MINIMAL-3D-VALIDATION-PROTOCOL-v0.1.md)：定义手机设备最低/推荐基线、Godot 最小工程结构、场景层级、触屏输入、APK 导出、Git 恢复和 G0-01 至 G0-06 验收记录。
