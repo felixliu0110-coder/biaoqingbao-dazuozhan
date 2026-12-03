@@ -127,7 +127,12 @@ func _test_active_jump_cancel_preserved() -> void:
 	))
 	router._physics_process(0.016)
 	router._on_intent_emitted(_make_intent(
-		InputIntent.Action.JUMP, InputIntent.Phase.CANCEL, 2, 21
+		InputIntent.Action.JUMP,
+		InputIntent.Phase.CANCEL,
+		2,
+		21,
+		Vector2.ZERO,
+		InputIntent.CancelReason.APP_PAUSED
 	))
 	router._on_intent_emitted(_make_cancel_all(3, InputIntent.CancelReason.APP_PAUSED))
 
@@ -360,8 +365,13 @@ func _make_intent(
 	phase: int,
 	sequence: int,
 	pointer_id: int,
-	vector: Vector2 = Vector2.ZERO
+	vector: Vector2 = Vector2.ZERO,
+	cancel_reason: int = InputIntent.CancelReason.NONE
 ) -> InputIntent:
+	var resolved_cancel_reason := cancel_reason
+	if phase == InputIntent.Phase.CANCEL and resolved_cancel_reason == InputIntent.CancelReason.NONE:
+		resolved_cancel_reason = InputIntent.CancelReason.TOUCH_CANCELLED
+
 	return InputIntent.new(
 		action,
 		phase,
@@ -371,9 +381,7 @@ func _make_intent(
 		0,
 		pointer_id,
 		Time.get_ticks_usec(),
-		InputIntent.CancelReason.TOUCH_CANCELLED
-		if phase == InputIntent.Phase.CANCEL
-		else InputIntent.CancelReason.NONE
+		resolved_cancel_reason
 	)
 
 
