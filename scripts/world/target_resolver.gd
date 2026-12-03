@@ -29,14 +29,16 @@ func register_expression_target(
 
 	var generation := int(_generation_counters.get(stable_instance_id, 0)) + 1
 	_generation_counters[stable_instance_id] = generation
+	var exit_callable := Callable(self, "_on_target_tree_exiting").bind(
+		stable_instance_id,
+		generation
+	)
 	_registered[stable_instance_id] = {
 		"target": target,
 		"generation": generation,
+		"exit_callable": exit_callable,
 	}
-	target.tree_exiting.connect(
-		_on_target_tree_exiting.bind(stable_instance_id, generation),
-		CONNECT_ONE_SHOT
-	)
+	target.tree_exiting.connect(exit_callable, CONNECT_ONE_SHOT)
 	return generation
 
 
@@ -45,6 +47,10 @@ func unregister_expression_target(stable_instance_id: StringName) -> void:
 		return
 	var entry: Dictionary = _registered[stable_instance_id]
 	var generation := int(entry.get("generation", 0))
+	var target: Node3D = entry.get("target") as Node3D
+	var exit_callable: Callable = entry.get("exit_callable", Callable())
+	if is_instance_valid(target) and target.tree_exiting.is_connected(exit_callable):
+		target.tree_exiting.disconnect(exit_callable)
 	_registered.erase(stable_instance_id)
 	_generation_counters[stable_instance_id] = generation + 1
 
