@@ -1,11 +1,11 @@
-; This root project is a focused GDScript validation harness.
-; It is NOT the production 3D game or the separately validated Gate 0 project.
+; Root project: first encounter playable graybox. Input Lab remains a separate validation scene.
+; This is not final production art/content or the separately validated Gate 0 project.
 config_version=5
 
 [application]
-config/name="MemeBattle Input Validation"
-; Main scene is a disposable input lab, not production game content.
-run/main_scene="res://scenes/input_lab.tscn"
+config/name="表情包大作战 - 首关灰盒"
+; Main scene is the current playable first-encounter graybox.
+run/main_scene="res://scenes/first_encounter_graybox.tscn"
 config/features=PackedStringArray("4.7")
 
 [rendering]
