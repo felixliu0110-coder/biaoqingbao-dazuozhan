@@ -57,7 +57,7 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 - BEGIN 建立当前表达手势；只有匹配同一 source/device/pointer 的有效 END 才发出 pulse_released。
 - CANCEL、CancelAll、错误 owner、重复 END 都不会生成 pulse_token。
 - pulse_token 由表达 ID、原始 BEGIN sequence 与单调 serial 构成。
-- 表达系统只负责生成表达释放事实，不直接选择目标或修改世界；后续由 TargetResolver / WorldInteraction 接手效果结算。
+- 表达系统只负责生成表达释放事实，不直接选择目标或修改世界；后续由 TargetResolver / WorldInteraction 接手效果结算。\n- InteractionSystem 注册普通交互目标，按范围、相机方向、视线遮挡、显式焦点、角度、优先级、距离与稳定实例 ID 选择目标。\n- 一次交互请求会重新验证当前锁定目标；目标失效或拒绝时明确报错，不会把同一次请求静默转交给其他目标。
 
 ## 3. 自动化验证
 
@@ -67,7 +67,7 @@ GitHub Actions：
 - 结果：success
 - 引擎：Godot 4.7.2 Stable
 - 输入回归：35 passed / 0 failed
-- 玩家运行时：39 passed / 0 failed
+- 玩家运行时：48 passed / 0 failed
 
 玩家运行时测试覆盖：
 - 物理接地与 VerticalPhase；
@@ -84,7 +84,7 @@ GitHub Actions：
 - Look sequence 路由与相机 yaw 独立；
 - 表达 END 生成 token；
 - Jump CANCEL 按稳定 pointer owner 匹配原 BEGIN；
-- CancelAll 清理移动输入。
+- CancelAll 清理移动输入；\n- 普通交互显式焦点、目标拒绝、超距/遮挡失效、后续独立目标请求；\n- 同一次请求不会因原目标拒绝/失效而转移到另一个候选目标。
 
 这些是 Godot headless 自动化与合成物理场景测试，不等于 PC 人工操作、Android 真机或最终 APK 验收。
 
