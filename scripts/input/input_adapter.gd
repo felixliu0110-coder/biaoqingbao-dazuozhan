@@ -95,7 +95,7 @@ func set_input_enabled(enabled: bool) -> void:
 ## 暂停、场景切换、模态 UI 等由上层明确调用。
 ## 失焦和 Viewport 尺寸变化也会在本节点内部触发。
 func cancel_all(reason: int) -> void:
-	if reason == InputIntent.CancelReason.NONE:
+	if reason <= InputIntent.CancelReason.NONE or reason > InputIntent.CancelReason.OWNER_REMOVED:
 		reason = InputIntent.CancelReason.INPUT_DISABLED
 
 	var pointer_keys: Array = _pointers.keys()
