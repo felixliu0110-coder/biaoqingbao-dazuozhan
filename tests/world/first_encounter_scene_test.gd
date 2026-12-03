@@ -98,6 +98,9 @@ func _run_tests() -> void:
 		level_flow.respawn()
 		_expect(seed.get_state() == ResonanceSeed.State.BOUNCE_READY, "respawn rebuilds the seed from the confirmed landing milestone")
 		_expect(player.global_position.is_equal_approx(checkpoint.global_position), "respawn returns the player to the confirmed checkpoint")
+		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-2.0, -40.0, 4.0)))
+		await physics_frame
+		_expect(player.global_position.is_equal_approx(checkpoint.global_position), "falling out of bounds automatically restores the checkpoint")
 
 
 	if is_instance_valid(interaction_system) and is_instance_valid(a_xiao):
