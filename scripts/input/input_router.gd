@@ -21,6 +21,7 @@ var _move_sequence: int = 0
 var _move_dirty: bool = false
 var _pending_look_delta: Vector2 = Vector2.ZERO
 var _last_received_sequence: int = 0
+var _active_discrete: Dictionary = {}
 
 
 func _ready() -> void:
@@ -63,11 +64,45 @@ func _physics_process(_delta: float) -> void:
 
 ## 场景切换、模态 UI 或玩家控制权变化时可由上层主动清理路由缓存。
 func reset_router(reason: int = InputIntent.CancelReason.INPUT_DISABLED) -> void:
+	_cancel_active_discrete(reason)
 	_pending_discrete.clear()
 	_pending_look_delta = Vector2.ZERO
 	_latest_move = Vector2.ZERO
 	_move_dirty = true
 	cancel_all_requested.emit(reason)
+
+
+func _cancel_active_discrete(reason: int) -> void:
+	var pending_terminals: Dictionary = {}
+	for intent in _pending_discrete:
+		if intent.action != InputIntent.Action.JUMP and intent.action != InputIntent.Action.EXPRESSION:
+			continue
+		if intent.phase != InputIntent.Phase.END and intent.phase != InputIntent.Phase.CANCEL:
+			continue
+
+		var key := _discrete_key(intent)
+		if _active_discrete.has(key):
+			pending_terminals[key] = intent
+
+	var active_keys: Array = _active_discrete.keys()
+	for key in active_keys:
+		if pending_terminals.has(key):
+			_route_discrete_intent(pending_terminals[key])
+			continue
+
+		var active_intent: InputIntent = _active_discrete[key]
+		var cancel_intent := InputIntent.new(
+			active_intent.action,
+			InputIntent.Phase.CANCEL,
+			Vector2.ZERO,
+			_last_received_sequence,
+			active_intent.source,
+			active_intent.device_id,
+			active_intent.pointer_id,
+			Time.get_ticks_usec(),
+			reason
+		)
+		_route_discrete_intent(cancel_intent)
 
 
 func _on_intent_emitted(intent: InputIntent) -> void:
@@ -131,6 +166,7 @@ func _enqueue_discrete(intent: InputIntent) -> void:
 func _route_discrete_intent(intent: InputIntent) -> void:
 	match intent.action:
 		InputIntent.Action.JUMP:
+			_track_discrete_lifecycle(intent)
 			jump_phase_received.emit(intent)
 
 		InputIntent.Action.INTERACT:
@@ -138,7 +174,25 @@ func _route_discrete_intent(intent: InputIntent) -> void:
 				interact_requested.emit(intent)
 
 		InputIntent.Action.EXPRESSION:
+			_track_discrete_lifecycle(intent)
 			expression_phase_received.emit(intent)
+
+
+func _track_discrete_lifecycle(intent: InputIntent) -> void:
+	var key := _discrete_key(intent)
+	if intent.phase == InputIntent.Phase.BEGIN:
+		_active_discrete[key] = intent.duplicate_intent()
+	elif intent.phase == InputIntent.Phase.END or intent.phase == InputIntent.Phase.CANCEL:
+		_active_discrete.erase(key)
+
+
+func _discrete_key(intent: InputIntent) -> String:
+	return "%d:%d:%d:%d" % [
+		intent.action,
+		intent.source,
+		intent.device_id,
+		intent.pointer_id,
+	]
 
 
 func _diagnostic(code: StringName, details: Dictionary) -> void:
