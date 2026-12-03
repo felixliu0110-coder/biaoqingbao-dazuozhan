@@ -84,6 +84,11 @@ func is_valid() -> bool:
 	if source < Source.TOUCH or source > Source.SYSTEM:
 		return false
 
+	if source == Source.TOUCH and pointer_id < 0:
+		return false
+	if source != Source.TOUCH and pointer_id != INVALID_POINTER_ID:
+		return false
+
 	if sequence <= 0:
 		return false
 
