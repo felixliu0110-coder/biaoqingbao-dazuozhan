@@ -43,27 +43,44 @@ func save_snapshot(snapshot: ProgressSnapshot) -> bool:
 	var final_absolute := ProjectSettings.globalize_path(save_file_path)
 	var temporary_absolute := ProjectSettings.globalize_path(temporary_path)
 	var backup_absolute := ProjectSettings.globalize_path(backup_path)
+	var corrupt_path := save_file_path + ".corrupt"
+	var corrupt_absolute := ProjectSettings.globalize_path(corrupt_path)
 	var moved_existing := false
+	var moved_corrupt := false
 
 	if FileAccess.file_exists(save_file_path):
-		# 先移除更旧的备份，再把当前有效主档移为备份。
-		if FileAccess.file_exists(backup_path):
-			var remove_error := DirAccess.remove_absolute(backup_absolute)
-			if remove_error != OK:
+		var existing_primary := _read_snapshot(save_file_path)
+		if is_instance_valid(existing_primary):
+			# 只有确认主档有效时，才允许它覆盖上一份备份。
+			if FileAccess.file_exists(backup_path):
+				var remove_error := DirAccess.remove_absolute(backup_absolute)
+				if remove_error != OK:
+					DirAccess.remove_absolute(temporary_absolute)
+					save_failed.emit(&"old_backup_remove_failed")
+					return false
+			var backup_error := DirAccess.rename_absolute(final_absolute, backup_absolute)
+			if backup_error != OK:
 				DirAccess.remove_absolute(temporary_absolute)
-				save_failed.emit(&"old_backup_remove_failed")
+				save_failed.emit(&"backup_rename_failed")
 				return false
-		var backup_error := DirAccess.rename_absolute(final_absolute, backup_absolute)
-		if backup_error != OK:
-			DirAccess.remove_absolute(temporary_absolute)
-			save_failed.emit(&"backup_rename_failed")
-			return false
-		moved_existing = true
+			moved_existing = true
+		else:
+			# 损坏主档移到 .corrupt；绝不覆盖可能仍有效的 .bak。
+			if FileAccess.file_exists(corrupt_path):
+				DirAccess.remove_absolute(corrupt_absolute)
+			var corrupt_error := DirAccess.rename_absolute(final_absolute, corrupt_absolute)
+			if corrupt_error != OK:
+				DirAccess.remove_absolute(temporary_absolute)
+				save_failed.emit(&"corrupt_primary_archive_failed")
+				return false
+			moved_corrupt = true
 
 	var replace_error := DirAccess.rename_absolute(temporary_absolute, final_absolute)
 	if replace_error != OK:
 		if moved_existing:
 			DirAccess.rename_absolute(backup_absolute, final_absolute)
+		elif moved_corrupt:
+			DirAccess.rename_absolute(corrupt_absolute, final_absolute)
 		DirAccess.remove_absolute(temporary_absolute)
 		save_failed.emit(&"atomic_replace_failed")
 		return false
@@ -94,6 +111,7 @@ func delete_snapshot() -> bool:
 		save_file_path,
 		save_file_path + ".tmp",
 		save_file_path + ".bak",
+		save_file_path + ".corrupt",
 	]
 	var success := true
 	for path in paths:
