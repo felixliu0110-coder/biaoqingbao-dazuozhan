@@ -8,6 +8,7 @@ on:
       - "project.godot"
       - "scripts/input/**"
       - "scripts/player/**"
+      - "scripts/world/**"
       - "scenes/player_runtime_lab.tscn"
       - "tests/input/**"
       - "tests/player/**"
