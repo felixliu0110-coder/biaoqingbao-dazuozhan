@@ -137,6 +137,7 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 	)
 
 	var was_captured := _pointers.has(pointer_key)
+	var pass_to_gui := _pointer_passes_to_gui(pointer_key)
 	if event.pressed:
 		_begin_pointer(
 			pointer_key,
@@ -146,6 +147,7 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 			event.position
 		)
 		was_captured = _pointers.has(pointer_key)
+		pass_to_gui = _pointer_passes_to_gui(pointer_key)
 	else:
 		var terminal_phase := (
 			InputIntent.Phase.CANCEL
@@ -154,7 +156,7 @@ func _handle_screen_touch(event: InputEventScreenTouch) -> void:
 		)
 		_finish_pointer(pointer_key, terminal_phase)
 
-	if was_captured and not _pointer_passes_to_gui(pointer_key) and consume_captured_events:
+	if was_captured and not pass_to_gui and consume_captured_events:
 		get_viewport().set_input_as_handled()
 
 
@@ -206,6 +208,7 @@ func _handle_mouse_button(event: InputEventMouseButton) -> void:
 	)
 
 	var was_captured := _pointers.has(pointer_key)
+	var pass_to_gui := _pointer_passes_to_gui(pointer_key)
 	if event.pressed:
 		_begin_pointer(
 			pointer_key,
@@ -215,10 +218,11 @@ func _handle_mouse_button(event: InputEventMouseButton) -> void:
 			event.position
 		)
 		was_captured = _pointers.has(pointer_key)
+		pass_to_gui = _pointer_passes_to_gui(pointer_key)
 	else:
 		_finish_pointer(pointer_key, InputIntent.Phase.END)
 
-	if was_captured and not _pointer_passes_to_gui(pointer_key) and consume_captured_events:
+	if was_captured and not pass_to_gui and consume_captured_events:
 		get_viewport().set_input_as_handled()
 
 
