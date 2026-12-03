@@ -4,7 +4,7 @@ class_name InputRouter
 ## 本节点不读取屏幕坐标，不操作 Control，也不修改任何世界对象。
 
 signal move_intent_changed(direction: Vector2, sequence: int)
-signal look_delta_ready(delta: Vector2)
+signal look_delta_ready(delta: Vector2, sequence: int)
 signal jump_phase_received(intent: InputIntent)
 signal interact_requested(intent: InputIntent)
 signal expression_phase_received(intent: InputIntent)
@@ -20,6 +20,7 @@ var _latest_move: Vector2 = Vector2.ZERO
 var _move_sequence: int = 0
 var _move_dirty: bool = false
 var _pending_look_delta: Vector2 = Vector2.ZERO
+var _pending_look_sequence: int = 0
 var _last_received_sequence: int = 0
 var _active_discrete: Dictionary = {}
 
@@ -43,8 +44,10 @@ func _process(_delta: float) -> void:
 		return
 
 	var delta := _pending_look_delta
+	var sequence := _pending_look_sequence
 	_pending_look_delta = Vector2.ZERO
-	look_delta_ready.emit(delta)
+	_pending_look_sequence = 0
+	look_delta_ready.emit(delta, sequence)
 
 
 func _physics_process(_delta: float) -> void:
@@ -70,6 +73,7 @@ func reset_router(reason: int = InputIntent.CancelReason.INPUT_DISABLED) -> void
 	_cancel_active_discrete(reason)
 	_pending_discrete.clear()
 	_pending_look_delta = Vector2.ZERO
+	_pending_look_sequence = 0
 	_latest_move = Vector2.ZERO
 	_move_dirty = true
 	cancel_all_requested.emit(reason)
@@ -129,6 +133,7 @@ func _on_intent_emitted(intent: InputIntent) -> void:
 		InputIntent.Action.LOOK:
 			if intent.phase == InputIntent.Phase.UPDATE:
 				_pending_look_delta += intent.vector2
+				_pending_look_sequence = intent.sequence
 
 		InputIntent.Action.JUMP:
 			_enqueue_discrete(intent)
