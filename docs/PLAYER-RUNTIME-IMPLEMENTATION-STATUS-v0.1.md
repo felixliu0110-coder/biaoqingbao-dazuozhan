@@ -16,7 +16,7 @@
 | `scripts/player/camera_controller.gd` | 独立 yaw/pitch、跟随、水平观察基向量 | 已实现首版 |
 | `scripts/player/player_state.gd` | 动作许可、相机相对移动转世界方向、跳跃生命周期 | 已实现首版 |
 | `scripts/player/player_input_bridge.gd` | Router 到玩家模块的语义接线 | 已实现首版 |
-| `scripts/player/expression_system.gd` | 表达 BEGIN/END/CANCEL 与 pulse_token | 已实现首版 |
+| `scripts/player/expression_system.gd` | 表达 BEGIN/END/CANCEL 与 pulse_token | 已实现首版 |\n| `scripts/player/interaction_system.gd` | 普通交互候选、视线/方向筛选、显式焦点与请求结算 | 已实现首版 |
 | `scenes/player_runtime_lab.tscn` | 正式运行时灰盒节点接线场景 | 已建立 |
 
 原 `InputLabPlayer` 继续保留为输入实验消费者，不提升为正式 Motor。
@@ -63,7 +63,7 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 
 GitHub Actions：
 
-- Run：`47140828579`
+- Run：`47141700944`
 - 结果：success
 - 引擎：Godot 4.7.2 Stable
 - 输入回归：35 passed / 0 failed
@@ -92,7 +92,7 @@ GitHub Actions：
 
 - 正式 HUD 尚未接入该运行时场景；Input Lab 的触控 HUD 仍是验证用。
 - InputAdapter 当前主要覆盖触控/鼠标路径；键盘与手柄适配器尚未完成。
-- InteractionSystem 尚未实现。
+- InteractionSystem 已实现首版并通过自动化验证，但尚未接入真实 NPC/道具目标。
 - TargetResolver / WorldInteraction 尚未接入表达释放。
 - 共振种子 FSM、SeedLandingZone、BounceSurface 尚未实现。
 - LevelFlow、检查点、存档尚未接入。
@@ -101,7 +101,7 @@ GitHub Actions：
 
 ## 5. 下一阶段顺序
 
-1. 实现 InteractionSystem：候选注册、范围/视线/遮挡、稳定目标锁定、请求失效反馈；不允许目标失效后静默切换。
+1. 将 InteractionSystem 接入真实 NPC/道具目标，并在实际场景验证遮挡、优先级与交互反馈。
 2. 实现 TargetResolver 与 WorldInteraction：表达 token 幂等、单目标解析、Accepted/Rejected 结算。
 3. 实现 ResonanceSeed FSM 与 SeedLandingZone。
 4. 实现 BounceSurface：顶部接触判定、contact_token 去重、成功消费后才请求 Motor 冲量。
