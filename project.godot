@@ -4,6 +4,7 @@ config_version=5
 
 [application]
 config/name="MemeBattle Input Validation"
+run/main_scene="res://scenes/input_lab.tscn"
 config/features=PackedStringArray("4.7")
 
 [rendering]

@@ -1,0 +1,172 @@
+extends Control
+class_name TouchControls
+## Visual-only HUD regions. InputAdapter owns all touch capture and routing.
+
+@export var adapter_path: NodePath
+@export var router_path: NodePath
+
+var _adapter: InputAdapter
+var _router: InputRouter
+var _move_zone: Control
+var _look_zone: Control
+var _jump_zone: Control
+var _expression_zone: Control
+var _interact_zone: Control
+var _interact_region_id: int = 0
+var _interact_available: bool = false
+var _move_vector: Vector2 = Vector2.ZERO
+var _ui_scale: float = 1.0
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_adapter = get_node_or_null(adapter_path) as InputAdapter
+	_router = get_node_or_null(router_path) as InputRouter
+
+	if not is_instance_valid(_adapter) or not is_instance_valid(_router):
+		push_error("TouchControls: InputAdapter or InputRouter path is invalid.")
+		return
+
+	_move_zone = _create_region("MoveZone")
+	_look_zone = _create_region("LookZone")
+	_jump_zone = _create_region("JumpButton")
+	_expression_zone = _create_region("ExpressionButton")
+	_interact_zone = _create_region("InteractButton")
+	_interact_zone.visible = false
+
+	_adapter.register_region(InputIntent.Action.MOVE, _move_zone, 10)
+	_adapter.register_region(InputIntent.Action.LOOK, _look_zone, 0)
+	_adapter.register_region(InputIntent.Action.JUMP, _jump_zone, 30)
+	_adapter.register_region(InputIntent.Action.EXPRESSION, _expression_zone, 30)
+
+	_router.move_intent_changed.connect(_on_move_intent_changed)
+	call_deferred("_layout_regions")
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and is_inside_tree():
+		call_deferred("_layout_regions")
+
+
+func set_interact_available(available: bool) -> void:
+	if _interact_available == available:
+		return
+
+	_interact_available = available
+	if not is_instance_valid(_adapter) or not is_instance_valid(_interact_zone):
+		return
+
+	if _interact_available:
+		_interact_zone.visible = true
+		_interact_region_id = _adapter.register_region(
+			InputIntent.Action.INTERACT,
+			_interact_zone,
+			40
+		)
+	else:
+		if _interact_region_id > 0:
+			_adapter.unregister_region(_interact_region_id)
+			_interact_region_id = 0
+		_interact_zone.visible = false
+
+	queue_redraw()
+
+
+func _create_region(region_name: String) -> Control:
+	var region := Control.new()
+	region.name = region_name
+	region.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	region.focus_mode = Control.FOCUS_NONE
+	add_child(region)
+	return region
+
+
+func _layout_regions() -> void:
+	if not is_instance_valid(_move_zone) or size.x <= 0.0 or size.y <= 0.0:
+		return
+
+	_ui_scale = clampf(minf(size.x / 390.0, size.y / 844.0), 0.78, 1.35)
+	var margin := 22.0 * _ui_scale
+	var move_side := 172.0 * _ui_scale
+	var button_side := 88.0 * _ui_scale
+	var button_gap := 12.0 * _ui_scale
+
+	_move_zone.position = Vector2(margin, size.y - margin - move_side)
+	_move_zone.size = Vector2(move_side, move_side)
+
+	_look_zone.position = Vector2(size.x * 0.42, 0.0)
+	_look_zone.size = Vector2(size.x * 0.58, size.y)
+
+	_jump_zone.position = Vector2(
+		size.x - margin - button_side,
+		size.y - margin - button_side
+	)
+	_jump_zone.size = Vector2(button_side, button_side)
+
+	_expression_zone.position = Vector2(
+		size.x - margin - button_side * 2.0 - button_gap,
+		size.y - margin - button_side
+	)
+	_expression_zone.size = Vector2(button_side, button_side)
+
+	_interact_zone.position = Vector2(
+		size.x - margin - button_side,
+		size.y - margin - button_side * 2.0 - button_gap
+	)
+	_interact_zone.size = Vector2(button_side, button_side)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if not is_instance_valid(_move_zone):
+		return
+
+	var move_center := _move_zone.position + _move_zone.size * 0.5
+	var move_radius := minf(_move_zone.size.x, _move_zone.size.y) * 0.43
+	draw_circle(move_center, move_radius, Color(0.08, 0.10, 0.12, 0.28))
+	draw_arc(
+		move_center, move_radius, 0.0, TAU, 48,
+		Color(0.94, 0.91, 0.82, 0.55), 2.0, true
+	)
+	draw_circle(
+		move_center + _move_vector * move_radius * 0.62,
+		move_radius * 0.31,
+		Color(0.95, 0.93, 0.87, 0.55)
+	)
+
+	_draw_button(_jump_zone, "跳跃")
+	_draw_button(_expression_zone, "欢笑")
+	if _interact_available:
+		_draw_button(_interact_zone, "交互")
+
+
+func _draw_button(region: Control, label: String) -> void:
+	if not is_instance_valid(region) or not region.visible:
+		return
+
+	var center := region.position + region.size * 0.5
+	var radius := minf(region.size.x, region.size.y) * 0.47
+	draw_circle(center, radius, Color(0.08, 0.10, 0.12, 0.48))
+	draw_arc(
+		center, radius, 0.0, TAU, 48,
+		Color(0.96, 0.93, 0.85, 0.72), 2.0, true
+	)
+
+	var font := get_theme_default_font()
+	if font == null:
+		return
+	var font_size := maxi(14, int(19.0 * _ui_scale))
+	draw_string(
+		font,
+		center + Vector2(0.0, font_size * 0.36),
+		label,
+		HORIZONTAL_ALIGNMENT_CENTER,
+		radius * 1.8,
+		font_size,
+		Color(1.0, 0.98, 0.92, 0.96)
+	)
+
+
+func _on_move_intent_changed(direction: Vector2, _sequence: int) -> void:
+	_move_vector = direction.limit_length(1.0)
+	queue_redraw()
