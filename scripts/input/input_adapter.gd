@@ -247,7 +247,7 @@ func _handle_mouse_motion(event: InputEventMouseMotion) -> void:
 		var move_vector := _calculate_move_vector(record, event.position)
 		_emit_from_record(record, InputIntent.Phase.UPDATE, move_vector)
 	elif action == InputIntent.Action.LOOK:
-		var look_delta := _normalize_screen_delta(event.relative)
+		var look_delta := _normalize_screen_delta(event.screen_relative)
 		_emit_from_record(record, InputIntent.Phase.UPDATE, look_delta)
 
 	if consume_captured_events:
