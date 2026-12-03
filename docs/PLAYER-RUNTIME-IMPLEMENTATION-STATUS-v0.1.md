@@ -17,7 +17,13 @@
 | `scripts/player/player_state.gd` | 动作许可、相机相对移动转世界方向、跳跃生命周期 | 已实现首版 |
 | `scripts/player/player_input_bridge.gd` | Router 到玩家模块的语义接线 | 已实现首版 |
 | `scripts/player/expression_system.gd` | 表达 BEGIN/END/CANCEL 与 pulse_token | 已实现首版 |
-| `scripts/player/interaction_system.gd` | 普通交互候选、视线/方向筛选、显式焦点与请求结算 | 已实现首版 |\n| `scripts/world/target_handle.gd` / `target_resolve_result.gd` | 短期目标句柄、解析结果与 generation 校验 | 已实现首版 |\n| `scripts/world/target_resolver.gd` | 单 token 一次性目标解析、视线遮挡与稳定排序 | 已实现首版 |\n| `scripts/world/world_interaction.gd` | PulseToken 幂等与世界效果唯一结算入口 | 已实现首版 |\n| `scripts/world/seed_landing_zone.gd` | 种子有效落地区域与稳定接地验证 | 已实现首版 |\n| `scripts/world/resonance_seed.gd` | Dormant/Launched/Settling/BounceReady/Cooldown/Returning FSM | 已实现首版 |\n| `scripts/world/bounce_surface.gd` / `contact_gate.gd` | 顶部接触事实、ContactToken 去重与 Motor 冲量请求 | 已实现首版 |
+| `scripts/player/interaction_system.gd` | 普通交互候选、视线/方向筛选、显式焦点与请求结算 | 已实现首版 |
+| `scripts/world/target_handle.gd` / `target_resolve_result.gd` | 短期目标句柄、解析结果与 generation 校验 | 已实现首版 |
+| `scripts/world/target_resolver.gd` | 单 token 一次性目标解析、视线遮挡与稳定排序 | 已实现首版 |
+| `scripts/world/world_interaction.gd` | PulseToken 幂等与世界效果唯一结算入口 | 已实现首版 |
+| `scripts/world/seed_landing_zone.gd` | 种子有效落地区域与稳定接地验证 | 已实现首版 |
+| `scripts/world/resonance_seed.gd` | Dormant/Launched/Settling/BounceReady/Cooldown/Returning FSM | 已实现首版 |
+| `scripts/world/bounce_surface.gd` / `contact_gate.gd` | 顶部接触事实、ContactToken 去重与 Motor 冲量请求 | 已实现首版 |
 | `scenes/player_runtime_lab.tscn` | 正式运行时灰盒节点接线场景 | 已建立 |
 
 原 `InputLabPlayer` 继续保留为输入实验消费者，不提升为正式 Motor。
@@ -60,7 +66,11 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 - pulse_token 由表达 ID、原始 BEGIN sequence 与单调 serial 构成。
 - 表达系统只负责生成表达释放事实，不直接选择目标或修改世界；后续由 TargetResolver / WorldInteraction 接手效果结算。
 - InteractionSystem 注册普通交互目标，按范围、相机方向、视线遮挡、显式焦点、角度、优先级、距离与稳定实例 ID 选择目标。
-- 一次交互请求会重新验证当前锁定目标；目标失效或拒绝时明确报错，不会把同一次请求静默转交给其他目标。\n- TargetResolver 对每个 PulseToken 只解析一次；失败结果也缓存。解析顺序按能力兼容、无遮挡、角度、距离与稳定 ID；TargetHandle 使用 generation 防止旧句柄误指向重建对象。\n- WorldInteraction 是唯一表达效果结算入口；先记录 token，再验证句柄与目标可接收状态，只有目标明确接受才发出 accepted_fact。\n- ResonanceSeed 已实现 Dormant → Launched → Settling → BounceReady → Cooldown → Dormant；异常路径进入 Returning。有效落地要求落地区域内真实接地、法线与速度阈值持续满足。\n- BounceSurface/ContactGate 只接受玩家在接触区域内发生的新落地事实；同一次连续接触只产生一个 ContactToken，Motor 接受外部冲量后种子才进入 Cooldown。MotorSnapshot 增加单调 landed_event_id，避免玩家早已站在弹跳面上时被自动弹起。
+- 一次交互请求会重新验证当前锁定目标；目标失效或拒绝时明确报错，不会把同一次请求静默转交给其他目标。
+- TargetResolver 对每个 PulseToken 只解析一次；失败结果也缓存。解析顺序按能力兼容、无遮挡、角度、距离与稳定 ID；TargetHandle 使用 generation 防止旧句柄误指向重建对象。
+- WorldInteraction 是唯一表达效果结算入口；先记录 token，再验证句柄与目标可接收状态，只有目标明确接受才发出 accepted_fact。
+- ResonanceSeed 已实现 Dormant → Launched → Settling → BounceReady → Cooldown → Dormant；异常路径进入 Returning。有效落地要求落地区域内真实接地、法线与速度阈值持续满足。
+- BounceSurface/ContactGate 只接受玩家在接触区域内发生的新落地事实；同一次连续接触只产生一个 ContactToken，Motor 接受外部冲量后种子才进入 Cooldown。MotorSnapshot 增加单调 landed_event_id，避免玩家早已站在弹跳面上时被自动弹起。
 
 ## 3. 自动化验证
 
@@ -70,7 +80,8 @@ GitHub Actions：
 - 结果：success
 - 引擎：Godot 4.7.2 Stable
 - 输入回归：35 passed / 0 failed
-- 玩家运行时：60 passed / 0 failed\n- 种子/弹跳集成：17 passed / 0 failed
+- 玩家运行时：60 passed / 0 failed
+- 种子/弹跳集成：17 passed / 0 failed
 
 玩家运行时测试覆盖：
 - 物理接地与 VerticalPhase；
@@ -89,7 +100,10 @@ GitHub Actions：
 - Jump CANCEL 按稳定 pointer owner 匹配原 BEGIN；
 - CancelAll 清理移动输入；
 - 普通交互显式焦点、目标拒绝、超距/遮挡失效、后续独立目标请求；
-- 同一次请求不会因原目标拒绝/失效而转移到另一个候选目标；\n- PulseToken 一次性解析、失败缓存、目标 generation 失效；\n- 表达释放后由 WorldInteraction 完成唯一结算；\n- 种子有效落地、BounceReady、顶部新落地、ContactToken 去重、Motor 冲量、Cooldown 回家与 Returning 恢复。
+- 同一次请求不会因原目标拒绝/失效而转移到另一个候选目标；
+- PulseToken 一次性解析、失败缓存、目标 generation 失效；
+- 表达释放后由 WorldInteraction 完成唯一结算；
+- 种子有效落地、BounceReady、顶部新落地、ContactToken 去重、Motor 冲量、Cooldown 回家与 Returning 恢复。
 
 这些是 Godot headless 自动化与合成物理场景测试，不等于 PC 人工操作、Android 真机或最终 APK 验收。
 
