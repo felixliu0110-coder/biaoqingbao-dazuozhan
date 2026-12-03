@@ -4,6 +4,7 @@ var _passed: int = 0
 var _failed: int = 0
 var _contact_tokens: Array[StringName] = []
 var _landed_tokens: Array[StringName] = []
+var _watchdog: Timer
 
 
 func _initialize() -> void:
@@ -14,6 +15,12 @@ func _run_tests() -> void:
 	var world := Node3D.new()
 	world.name = "SeedBounceTestWorld"
 	root.add_child(world)
+	_watchdog = Timer.new()
+	_watchdog.wait_time = 25.0
+	_watchdog.one_shot = true
+	root.add_child(_watchdog)
+	_watchdog.timeout.connect(_on_watchdog_timeout)
+	_watchdog.start()
 
 	var floor_body := StaticBody3D.new()
 	var floor_shape := CollisionShape3D.new()
@@ -114,6 +121,9 @@ func _run_tests() -> void:
 	print("SEED TEST: waiting for player bounce")
 	var bounced := await _wait_for_player_bounce(motor, 120)
 	_expect(bounced, "top contact produces a CharacterMotor vertical impulse")
+	if not bounced:
+		quit(1)
+		return
 	_expect(_contact_tokens.size() == 1, "one continuous top contact produces one ContactToken")
 	_expect(
 		seed.get_state() == ResonanceSeed.State.COOLDOWN,
@@ -128,6 +138,9 @@ func _run_tests() -> void:
 	print("SEED TEST: player bounce wait complete velocity=%s seed_state=%d" % [str(motor.get_snapshot().velocity_snapshot), seed.get_state()])
 	var returned := await _wait_for_seed_state(seed, ResonanceSeed.State.DORMANT, 120)
 	_expect(returned, "seed returns from Cooldown to Dormant")
+	if not returned:
+		quit(1)
+		return
 	_expect(
 		seed.global_position.distance_to(Vector3(-2.0, 0.22, 0.0)) < 0.05,
 		"seed returns to its authored home transform"
@@ -145,6 +158,9 @@ func _run_tests() -> void:
 	print("SEED TEST: first return wait complete state=%d" % seed.get_state())
 	var aborted_returned := await _wait_for_seed_state(seed, ResonanceSeed.State.DORMANT, 120)
 	_expect(aborted_returned, "Returning path completes without a soft lock")
+	if not aborted_returned:
+		quit(1)
+		return
 
 	print("SEED TEST: abort return wait complete state=%d" % seed.get_state())
 	print("")
@@ -192,6 +208,12 @@ func _wait_for_player_bounce(motor: CharacterMotor, max_frames: int) -> bool:
 func _wait_frames(count: int) -> void:
 	for _index in range(count):
 		await physics_frame
+
+
+
+func _on_watchdog_timeout() -> void:
+	push_error("Seed bounce integration test watchdog expired.")
+	quit(2)
 
 
 func _on_seed_landed_valid(activation_token: StringName) -> void:
