@@ -167,6 +167,8 @@ func _update_focus() -> void:
 
 
 func _evaluate_candidate(entry: Dictionary) -> Dictionary:
+	if not is_instance_valid(_actor):
+		return {}
 	var target: Node3D = entry.get("target") as Node3D
 	if not is_instance_valid(target) or not target.is_inside_tree():
 		return {}
