@@ -28,6 +28,7 @@ enum State {
 @export_range(0.1, 5.0, 0.1) var cooldown_seconds: float = 1.0
 @export_range(0.5, 20.0, 0.5) var return_speed: float = 5.0
 @export_range(0.05, 1.0, 0.05) var return_snap_distance: float = 0.2
+@export_range(1.0, 30.0, 0.5) var settling_horizontal_deceleration: float = 12.0
 @export_range(2.0, 30.0, 0.5) var maximum_travel_distance: float = 12.0
 @export_range(8, 512, 1) var token_cache_capacity: int = 128
 
