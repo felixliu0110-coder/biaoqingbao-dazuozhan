@@ -9,6 +9,7 @@ signal player_reached_high_platform(player: CharacterBody3D)
 @export_range(0.1, 2.0, 0.05) var maximum_horizontal_speed: float = 0.85
 @export_range(0.1, 2.0, 0.05) var maximum_vertical_speed: float = 0.8
 @export_range(0.0, 2.0, 0.05) var minimum_player_center_height: float = 0.25
+@export var top_surface_half_extents: Vector2 = Vector2(1.2, 1.2)
 @export_range(1, 60, 1) var required_stable_ticks: int = 10
 
 var _motor: CharacterMotor
@@ -29,6 +30,14 @@ func _physics_process(_delta: float) -> void:
 
 	var snapshot := _motor.get_snapshot()
 	if not snapshot.grounded or not _active_player.is_on_floor():
+		_stable_ticks = 0
+		return
+
+	var local_player_position := to_local(_active_player.global_position)
+	if (
+		absf(local_player_position.x) > top_surface_half_extents.x
+		or absf(local_player_position.z) > top_surface_half_extents.y
+	):
 		_stable_ticks = 0
 		return
 
