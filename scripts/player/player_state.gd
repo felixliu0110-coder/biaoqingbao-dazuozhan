@@ -17,7 +17,6 @@ var _snapshot: MotorSnapshot = MotorSnapshot.new()
 var _latest_move_intent: Vector2 = Vector2.ZERO
 var _latest_move_sequence: int = 0
 var _active_jump_sequence: int = 0
-var _input_cancelled: bool = false
 
 
 func bind_runtime(motor: CharacterMotor, camera_controller: Node) -> void:
@@ -33,10 +32,14 @@ func bind_runtime(motor: CharacterMotor, camera_controller: Node) -> void:
 			_motor.snapshot_updated.connect(consume_motor_snapshot)
 		consume_motor_snapshot(_motor.get_snapshot())
 
-	motor_move_requested.connect(_on_motor_move_requested)
-	motor_jump_requested.connect(_on_motor_jump_requested)
-	motor_jump_cancel_requested.connect(_on_motor_jump_cancel_requested)
-	motor_stop_requested.connect(_on_motor_stop_requested)
+	if not motor_move_requested.is_connected(_on_motor_move_requested):
+		motor_move_requested.connect(_on_motor_move_requested)
+	if not motor_jump_requested.is_connected(_on_motor_jump_requested):
+		motor_jump_requested.connect(_on_motor_jump_requested)
+	if not motor_jump_cancel_requested.is_connected(_on_motor_jump_cancel_requested):
+		motor_jump_cancel_requested.connect(_on_motor_jump_cancel_requested)
+	if not motor_stop_requested.is_connected(_on_motor_stop_requested):
+		motor_stop_requested.connect(_on_motor_stop_requested)
 
 
 func submit_move_intent(direction: Vector2, sequence: int) -> void:
@@ -45,7 +48,7 @@ func submit_move_intent(direction: Vector2, sequence: int) -> void:
 	_latest_move_sequence = sequence
 	_latest_move_intent = direction.limit_length(1.0)
 
-	if _input_cancelled or not movement_enabled or _snapshot.motion_locked:
+	if not movement_enabled or _snapshot.motion_locked:
 		motor_stop_requested.emit()
 		return
 
@@ -53,7 +56,7 @@ func submit_move_intent(direction: Vector2, sequence: int) -> void:
 
 
 func request_jump(sequence: int) -> bool:
-	if sequence <= 0 or _input_cancelled or not jumping_enabled:
+	if sequence <= 0 or not jumping_enabled:
 		return false
 	if _snapshot.motion_locked or not _snapshot.grounded:
 		return false
@@ -83,7 +86,6 @@ func consume_motor_snapshot(snapshot: MotorSnapshot) -> void:
 
 
 func cancel_input(_reason: int) -> void:
-	_input_cancelled = true
 	_latest_move_intent = Vector2.ZERO
 	_active_jump_sequence = 0
 	motor_stop_requested.emit()
@@ -91,7 +93,6 @@ func cancel_input(_reason: int) -> void:
 
 
 func resume_input() -> void:
-	_input_cancelled = false
 	_latest_move_intent = Vector2.ZERO
 	motor_stop_requested.emit()
 
