@@ -57,6 +57,7 @@ foreach ($root in ($unityRoots | Select-Object -Unique)) {
                 $unityEditors += [pscustomobject]@{
                     version=$item.VersionInfo.ProductVersion
                     path=$exe.Replace($env:USERPROFILE,"<USERPROFILE>")
+                    androidPlayerModule=(Test-Path (Join-Path $_.FullName "Editor\\Data\\PlaybackEngines\\AndroidPlayer"))
                 }
             }
         }
