@@ -63,6 +63,8 @@
 
 详细职责、状态机、输入数据流、能力生命周期、世界交互对象契约、存档边界与首个可玩闭环见 [3D 核心架构与最小可玩闭环规格 v0.1](3D-CORE-ARCHITECTURE-v0.1.md)。
 
+玩家移动、跳跃、摄像机与触控输入的初始参数及 14 项灰盒验收用例见 [玩家控制器、跳跃与第三人称摄像机规格 v0.1](PLAYER-CONTROLLER-CAMERA-INPUT-SPEC-v0.1.md)。
+
 当前架构先固定产品规则，不固定引擎 API：
 - 输入层只输出玩家意图；角色运动由单一 Character Motor 结算；
 - 表达能力通过 Target Resolver 找目标，再由 World Interaction 执行真实世界效果；
