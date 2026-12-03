@@ -172,7 +172,7 @@ func _test_formal_scene_wiring() -> void:
 		var move_intent := InputIntent.new(
 			InputIntent.Action.MOVE,
 			InputIntent.Phase.UPDATE,
-			Vector2(0.0, -1.0),
+			Vector2(1.0, 0.0),
 			900,
 			InputIntent.Source.SYSTEM,
 			0,
@@ -180,13 +180,18 @@ func _test_formal_scene_wiring() -> void:
 			Time.get_ticks_usec()
 		)
 		router._on_intent_emitted(move_intent)
-		await _wait_physics_frames(2)
+		await _wait_physics_frames(20)
 		_expect(
-			scene_motor._move_direction.length() > 0.9,
-			"PlayerInputBridge routes MOVE through PlayerState into CharacterMotor"
+			scene_motor._move_direction.x > 0.9,
+			"PlayerInputBridge converts camera-relative MOVE into world direction"
 		)
-
-		var previous_yaw := camera.rotation.y
+		_expect(
+			(instance.get_node("Player") as CharacterBody3D).rotation.y < -0.5,
+			"CharacterMotor owns player facing rotation while moving"
+		)
+		for _index in range(2):
+			await process_frame
+		var previous_yaw := camera.global_rotation.y
 		var look_intent := InputIntent.new(
 			InputIntent.Action.LOOK,
 			InputIntent.Phase.UPDATE,
@@ -201,7 +206,7 @@ func _test_formal_scene_wiring() -> void:
 		for _index in range(3):
 			await process_frame
 		_expect(
-			not is_equal_approx(camera.rotation.y, previous_yaw),
+			not is_equal_approx(camera.global_rotation.y, previous_yaw),
 			"PlayerInputBridge routes sequenced LOOK delta into CameraController"
 		)
 		router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
