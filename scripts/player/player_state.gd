@@ -3,6 +3,7 @@ class_name PlayerState
 ## 动作许可与输入意图协调器；不写入 CharacterBody3D 的任何物理属性。
 
 signal motor_move_requested(world_direction: Vector3)
+signal motor_facing_requested(world_direction: Vector3)
 signal motor_jump_requested(sequence: int)
 signal motor_jump_cancel_requested(sequence: int)
 signal motor_stop_requested()
@@ -34,6 +35,8 @@ func bind_runtime(motor: CharacterMotor, camera_controller: Node) -> void:
 
 	if not motor_move_requested.is_connected(_on_motor_move_requested):
 		motor_move_requested.connect(_on_motor_move_requested)
+	if not motor_facing_requested.is_connected(_on_motor_facing_requested):
+		motor_facing_requested.connect(_on_motor_facing_requested)
 	if not motor_jump_requested.is_connected(_on_motor_jump_requested):
 		motor_jump_requested.connect(_on_motor_jump_requested)
 	if not motor_jump_cancel_requested.is_connected(_on_motor_jump_cancel_requested):
@@ -52,7 +55,10 @@ func submit_move_intent(direction: Vector2, sequence: int) -> void:
 		motor_stop_requested.emit()
 		return
 
-	motor_move_requested.emit(_resolve_world_move(_latest_move_intent))
+	var world_direction := _resolve_world_move(_latest_move_intent)
+	motor_move_requested.emit(world_direction)
+	if not world_direction.is_zero_approx():
+		motor_facing_requested.emit(world_direction)
 
 
 func request_jump(sequence: int) -> bool:
@@ -137,6 +143,12 @@ func _resolve_world_move(direction: Vector2) -> Vector3:
 func _on_motor_move_requested(world_direction: Vector3) -> void:
 	if is_instance_valid(_motor):
 		_motor.set_move_direction(world_direction)
+
+
+
+func _on_motor_facing_requested(world_direction: Vector3) -> void:
+	if is_instance_valid(_motor):
+		_motor.set_facing_direction(world_direction)
 
 
 func _on_motor_jump_requested(sequence: int) -> void:
