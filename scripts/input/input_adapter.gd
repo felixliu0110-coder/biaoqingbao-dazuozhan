@@ -56,6 +56,10 @@ func register_region(
 		"order": region_id,
 		"capture_only": capture_only,
 	})
+	control.tree_exiting.connect(
+		_on_region_control_exiting.bind(region_id),
+		CONNECT_ONE_SHOT
+	)
 
 	return region_id
 
@@ -520,6 +524,10 @@ func _is_supported_action(action: int) -> bool:
 
 func _diagnostic(code: StringName, details: Dictionary) -> void:
 	input_diagnostic.emit(code, details)
+
+
+func _on_region_control_exiting(region_id: int) -> void:
+	unregister_region(region_id)
 
 
 func _on_viewport_size_changed() -> void:
