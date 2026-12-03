@@ -134,6 +134,17 @@ func request_external_impulse(impulse: Vector3, source_token: StringName) -> boo
 	return true
 
 
+func cancel_jump_request(sequence: int = 0) -> void:
+	if sequence == 0 or sequence == _pending_jump_sequence:
+		_pending_jump_sequence = 0
+		_pending_jump_expiry_tick = -1
+
+
+func cancel_pending_input() -> void:
+	_move_direction = Vector3.ZERO
+	cancel_jump_request()
+
+
 func set_motion_locked(locked: bool) -> void:
 	_motion_locked = locked
 	if locked:
