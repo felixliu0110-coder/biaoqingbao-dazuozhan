@@ -8,7 +8,8 @@ signal reacted_to_expression(expression_id: StringName)
 
 @export var player_path: NodePath
 @export var interaction_system_path: NodePath
-@export var expression_system_path: NodePath\n@export var level_flow_path: NodePath
+@export var expression_system_path: NodePath
+@export var level_flow_path: NodePath
 @export var visual_root_path: NodePath = NodePath("VisualRoot")
 @export var speech_label_path: NodePath = NodePath("SpeechBubble")
 @export_range(0.5, 8.0, 0.1) var interaction_range: float = 3.2
@@ -16,7 +17,8 @@ signal reacted_to_expression(expression_id: StringName)
 
 var _player: Node3D
 var _interaction_system: InteractionSystem
-var _expression_system: ExpressionSystem\nvar _level_flow: LevelFlow
+var _expression_system: ExpressionSystem
+var _level_flow: LevelFlow
 var _visual_root: Node3D
 var _speech_label: Label3D
 var _idle_time: float = 0.0
