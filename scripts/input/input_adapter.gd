@@ -7,7 +7,7 @@ class_name InputAdapter
 signal intent_emitted(intent: InputIntent)
 signal input_diagnostic(code: StringName, details: Dictionary)
 
-const MOUSE_POINTER_ID: int = -2
+const MOUSE_POINTER_ID: int = InputIntent.INVALID_POINTER_ID
 const CAPTURE_ONLY_ACTION: int = -1
 @export_range(0.0, 0.5, 0.01) var move_deadzone: float = 0.12
 @export var consume_captured_events: bool = true
