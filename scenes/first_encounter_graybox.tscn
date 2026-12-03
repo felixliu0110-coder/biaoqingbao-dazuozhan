@@ -1,4 +1,4 @@
-[gd_scene load_steps=52 format=3]
+[gd_scene load_steps=53 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/world/completion_zone.gd" id="20_completion_zone"]
 [ext_resource type="Script" path="res://scripts/world/save_repository.gd" id="21_save_repository"]
 [ext_resource type="Script" path="res://scripts/characters/a_xiao_companion.gd" id="22_a_xiao"]
+[ext_resource type="Script" path="res://scripts/ui/level_completion_presenter.gd" id="23_completion_presenter"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -371,6 +372,11 @@ expression_system_path = NodePath("../ExpressionSystem")
 script = ExtResource("17_interaction_hud")
 interaction_system_path = NodePath("../InteractionSystem")
 touch_controls_path = NodePath("../HUD/TouchControls")
+
+[node name="LevelCompletionPresenter" type="Node" parent="."]
+script = ExtResource("23_completion_presenter")
+level_flow_path = NodePath("../LevelFlow")
+completion_label_path = NodePath("../HUD/Instructions")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10
