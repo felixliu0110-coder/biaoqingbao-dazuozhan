@@ -91,11 +91,14 @@ func is_valid() -> bool:
 		if not vector2.is_zero_approx():
 			return false
 
-	if action == Action.CANCEL_ALL:
-		if phase != Phase.CANCEL:
-			return false
-		if cancel_reason == CancelReason.NONE:
-			return false
+	if cancel_reason < CancelReason.NONE or cancel_reason > CancelReason.OWNER_REMOVED:
+		return false
+
+	if phase == Phase.CANCEL and cancel_reason == CancelReason.NONE:
+		return false
+
+	if action == Action.CANCEL_ALL and phase != Phase.CANCEL:
+		return false
 
 	return true
 
