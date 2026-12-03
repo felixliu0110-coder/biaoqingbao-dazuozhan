@@ -18,6 +18,7 @@ on:
       - "tests/player/**"
       - "tests/world/**"
       - "docs/INPUT-ADAPTER-ROUTER-CONTRACT-v0.1.md"
+      - "docs/FIRST-ENCOUNTER-GRAYBOX-SPEC-v0.1.md"
       - ".github/workflows/godot-input-validation.yml"
   pull_request:
     branches:
@@ -30,6 +31,7 @@ on:
       - "scripts/world/**"
       - "scripts/ui/**"
       - "scenes/player_runtime_lab.tscn"
+      - "scenes/first_encounter_graybox.tscn"
       - "tests/input/**"
       - "tests/player/**"
       - "tests/world/**"
@@ -58,8 +60,11 @@ jobs:
       - name: Import project and scan global classes
         run: bash scripts/ci/run-godot-checked.sh --editor --quit
 
-      - name: Instantiate input lab scene
+      - name: Instantiate first encounter main scene
         run: bash scripts/ci/run-godot-checked.sh --quit-after 5
+
+      - name: Instantiate input lab validation scene
+        run: bash scripts/ci/run-godot-checked.sh res://scenes/input_lab.tscn --quit-after 5
 
       - name: Run input regression tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/input/input_router_test.gd
