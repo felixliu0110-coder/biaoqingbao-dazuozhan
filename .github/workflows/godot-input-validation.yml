@@ -21,6 +21,7 @@ on:
       - "project.godot"
       - "scripts/input/**"
       - "scripts/player/**"
+      - "scripts/world/**"
       - "scenes/player_runtime_lab.tscn"
       - "tests/input/**"
       - "tests/player/**"
@@ -30,7 +31,7 @@ on:
 
 jobs:
   input-validation:
-    name: Parse and test GDScript input layer
+    name: Parse and test player runtime
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
