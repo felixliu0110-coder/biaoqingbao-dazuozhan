@@ -64,7 +64,7 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 - BEGIN 建立当前表达手势；只有匹配同一 source/device/pointer 的有效 END 才发出 pulse_released。
 - CANCEL、CancelAll、错误 owner、重复 END 都不会生成 pulse_token。
 - pulse_token 由表达 ID、原始 BEGIN sequence 与单调 serial 构成。
-- 表达系统只负责生成表达释放事实，不直接选择目标或修改世界；后续由 TargetResolver / WorldInteraction 接手效果结算。
+- 表达系统只负责生成表达释放事实，不直接选择目标或修改世界；TargetResolver / WorldInteraction 已接手目标解析与唯一效果结算。
 - InteractionSystem 注册普通交互目标，按范围、相机方向、视线遮挡、显式焦点、角度、优先级、距离与稳定实例 ID 选择目标。
 - 一次交互请求会重新验证当前锁定目标；目标失效或拒绝时明确报错，不会把同一次请求静默转交给其他目标。
 - TargetResolver 对每个 PulseToken 只解析一次；失败结果也缓存。解析顺序按能力兼容、无遮挡、角度、距离与稳定 ID；TargetHandle 使用 generation 防止旧句柄误指向重建对象。
@@ -112,20 +112,19 @@ GitHub Actions：
 - 正式 HUD 尚未接入该运行时场景；Input Lab 的触控 HUD 仍是验证用。
 - InputAdapter 当前主要覆盖触控/鼠标路径；键盘与手柄适配器尚未完成。
 - InteractionSystem 已实现首版并通过自动化验证，但尚未接入真实 NPC/道具目标。
-- TargetResolver / WorldInteraction 尚未接入表达释放。
-- 共振种子 FSM、SeedLandingZone、BounceSurface 尚未实现。
+- TargetResolver / WorldInteraction 已接入表达释放，并通过单目标解析、遮挡、幂等和目标状态验证。
+- ResonanceSeed、SeedLandingZone、BounceSurface、ContactGate 已实现首版，并通过合成物理场景验证；尚未接入正式首关关卡几何与美术。
 - LevelFlow、检查点、存档尚未接入。
 - 阿笑/NPC 行为尚未接入。
 - PC 正式游戏手动运行与 Android 正式 APK/真机多指验证尚未执行。
 
 ## 5. 下一阶段顺序
 
-1. 将 InteractionSystem 接入真实 NPC/道具目标，并在实际场景验证遮挡、优先级与交互反馈。
-2. 实现 TargetResolver 与 WorldInteraction：表达 token 幂等、单目标解析、Accepted/Rejected 结算。
-3. 实现 ResonanceSeed FSM 与 SeedLandingZone。
-4. 实现 BounceSurface：顶部接触判定、contact_token 去重、成功消费后才请求 Motor 冲量。
-5. 实现 LevelFlow 与 Checkpoint：只消费已发生事实，完成条件为玩家有效抵达高台。
-6. 将 HUD 接入 Bridge，并做 PC 手动输入与 Android 真机验证。
+1. 实现 LevelFlow 与 Checkpoint：只消费已发生事实，完成条件为玩家有效抵达高台。
+2. 建立首关真实灰盒几何：阿笑、共振种子、落地区域、弹跳面与高台；接通种子弹跳闭环。
+3. 将 InteractionSystem 接入真实 NPC/道具目标，验证遮挡、优先级、目标拒绝与反馈表现。
+4. 将 HUD 接入 Bridge，完成左侧移动、右侧视野、跳跃、表达与情境交互入口。
+5. 做 PC 手动操作、Android 真机多指与性能验证，再导出正式 APK。
 
 ## 6. 版本边界
 
