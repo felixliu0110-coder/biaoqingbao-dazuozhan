@@ -1,4 +1,4 @@
-[gd_scene load_steps=49 format=3]
+[gd_scene load_steps=52 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -120,6 +120,18 @@ radial_segments = 28
 [sub_resource type="StandardMaterial3D" id="Material_mushroom_cap"]
 albedo_color = Color(0.72, 0.25, 0.22, 1)
 roughness = 0.82
+
+[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_eye"]
+radius = 0.055
+height = 0.11
+
+[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_mouth"]
+radius = 0.12
+height = 0.24
+
+[sub_resource type="StandardMaterial3D" id="Material_a_xiao_face"]
+albedo_color = Color(0.12, 0.075, 0.055, 1)
+roughness = 0.72
 
 [node name="FirstEncounterGraybox" type="Node3D"]
 
@@ -314,6 +326,22 @@ material_override = SubResource("Material_a_xiao_body")
 position = Vector3(0, 1.45, 0)
 mesh = SubResource("SphereMesh_a_xiao_head")
 material_override = SubResource("Material_a_xiao_head")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="AXiao/VisualRoot"]
+position = Vector3(-0.14, 1.52, -0.36)
+mesh = SubResource("SphereMesh_a_xiao_eye")
+material_override = SubResource("Material_a_xiao_face")
+
+[node name="EyeRight" type="MeshInstance3D" parent="AXiao/VisualRoot"]
+position = Vector3(0.14, 1.52, -0.36)
+mesh = SubResource("SphereMesh_a_xiao_eye")
+material_override = SubResource("Material_a_xiao_face")
+
+[node name="Mouth" type="MeshInstance3D" parent="AXiao/VisualRoot"]
+position = Vector3(0, 1.34, -0.405)
+scale = Vector3(0.75, 0.22, 0.2)
+mesh = SubResource("SphereMesh_a_xiao_mouth")
+material_override = SubResource("Material_a_xiao_face")
 
 [node name="NameLabel" type="Label3D" parent="AXiao"]
 position = Vector3(0, 2.05, 0)
