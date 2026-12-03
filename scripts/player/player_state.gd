@@ -18,6 +18,7 @@ var _snapshot: MotorSnapshot = MotorSnapshot.new()
 var _latest_move_intent: Vector2 = Vector2.ZERO
 var _latest_move_sequence: int = 0
 var _active_jump_sequence: int = 0
+var _active_jump_owner_key: String = ""
 
 
 func bind_runtime(motor: CharacterMotor, camera_controller: Node) -> void:
@@ -61,7 +62,7 @@ func submit_move_intent(direction: Vector2, sequence: int) -> void:
 		motor_facing_requested.emit(world_direction)
 
 
-func request_jump(sequence: int) -> bool:
+func request_jump(sequence: int, owner_key: String = "") -> bool:
 	if sequence <= 0 or not jumping_enabled:
 		return false
 	if _snapshot.motion_locked or not _snapshot.grounded:
@@ -70,16 +71,31 @@ func request_jump(sequence: int) -> bool:
 		return false
 
 	_active_jump_sequence = sequence
+	_active_jump_owner_key = owner_key if not owner_key.is_empty() else str(sequence)
 	motor_jump_requested.emit(sequence)
 	return true
 
 
-func end_or_cancel_jump(sequence: int, cancelled: bool) -> void:
-	if sequence <= 0 or sequence != _active_jump_sequence:
+func end_or_cancel_jump(owner_key: String, cancelled: bool) -> void:
+	if owner_key.is_empty() or owner_key != _active_jump_owner_key:
 		return
 	if cancelled:
-		motor_jump_cancel_requested.emit(sequence)
+		motor_jump_cancel_requested.emit(_active_jump_sequence)
 	_active_jump_sequence = 0
+	_active_jump_owner_key = ""
+
+
+func handle_jump_intent(intent: InputIntent) -> void:
+	if not is_instance_valid(intent) or intent.action != InputIntent.Action.JUMP:
+		return
+	var owner_key := _input_owner_key(intent)
+	match intent.phase:
+		InputIntent.Phase.BEGIN:
+			request_jump(intent.sequence, owner_key)
+		InputIntent.Phase.END:
+			end_or_cancel_jump(owner_key, false)
+		InputIntent.Phase.CANCEL:
+			end_or_cancel_jump(owner_key, true)
 
 
 func consume_motor_snapshot(snapshot: MotorSnapshot) -> void:
@@ -94,6 +110,7 @@ func consume_motor_snapshot(snapshot: MotorSnapshot) -> void:
 func cancel_input(_reason: int) -> void:
 	_latest_move_intent = Vector2.ZERO
 	_active_jump_sequence = 0
+	_active_jump_owner_key = ""
 	motor_stop_requested.emit()
 	motor_jump_cancel_requested.emit(0)
 
@@ -115,6 +132,7 @@ func set_jumping_enabled(enabled: bool) -> void:
 	if not enabled and _active_jump_sequence != 0:
 		motor_jump_cancel_requested.emit(_active_jump_sequence)
 		_active_jump_sequence = 0
+		_active_jump_owner_key = ""
 
 
 func get_snapshot() -> MotorSnapshot:
@@ -138,6 +156,10 @@ func _resolve_world_move(direction: Vector2) -> Vector3:
 	right = right.normalized()
 	var world_direction := right * direction.x + forward * -direction.y
 	return world_direction.limit_length(1.0)
+
+
+func _input_owner_key(intent: InputIntent) -> String:
+	return "%d:%d:%d" % [intent.source, intent.device_id, intent.pointer_id]
 
 
 func _on_motor_move_requested(world_direction: Vector3) -> void:
