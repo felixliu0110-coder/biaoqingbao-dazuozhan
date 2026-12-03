@@ -143,7 +143,8 @@ func _on_player_reached_high_platform(_player: CharacterBody3D) -> void:
 
 func _is_known_milestone(milestone_id: StringName) -> bool:
 	return milestone_id in [
-		MILESTONE_MET_A_XIAO,\n\t\tMILESTONE_SEED_ACTIVATED,
+		MILESTONE_MET_A_XIAO,
+		MILESTONE_SEED_ACTIVATED,
 		MILESTONE_SEED_LANDED_VALID,
 		MILESTONE_PLAYER_REACHED_HIGH_PLATFORM,
 	]
