@@ -7,6 +7,7 @@ var _jump_events: Array[InputIntent] = []
 var _interact_events: Array[InputIntent] = []
 var _move_events: Array[Vector2] = []
 var _look_events: Array[Vector2] = []
+var _look_sequences: Array[int] = []
 var _cancel_reasons: Array[int] = []
 var _adapter_intents: Array[InputIntent] = []
 
@@ -25,6 +26,7 @@ func _run_tests() -> void:
 	_test_pending_interact_is_discarded_on_reset()
 	_test_move_is_zeroed_on_reset()
 	_test_look_delta_is_discarded_on_reset()
+	_test_look_delta_carries_latest_sequence()
 	_test_adapter_owner_is_stable_across_regions()
 	_test_adapter_rejects_second_same_action_owner()
 	_test_adapter_region_removal_cancels_owner()
@@ -247,6 +249,31 @@ func _test_look_delta_is_discarded_on_reset() -> void:
 	router.free()
 
 
+func _test_look_delta_carries_latest_sequence() -> void:
+	_reset_capture()
+	var router := _new_router()
+	router.look_delta_ready.connect(_on_look)
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.LOOK, InputIntent.Phase.UPDATE, 1, 18, Vector2(0.1, 0.2)
+	))
+	router._on_intent_emitted(_make_intent(
+		InputIntent.Action.LOOK, InputIntent.Phase.UPDATE, 2, 18, Vector2(0.3, -0.1)
+	))
+	router._process(0.016)
+
+	_expect(_look_events.size() == 1, "look deltas are coalesced into one frame update")
+	if _look_events.size() == 1:
+		_expect(
+			_look_events[0].is_equal_approx(Vector2(0.4, 0.1)),
+			"coalesced look delta preserves accumulated movement"
+		)
+		_expect(
+			_look_sequences == [2],
+			"coalesced look delta carries the latest contributing sequence"
+		)
+	router.free()
+
+
 func _test_adapter_owner_is_stable_across_regions() -> void:
 	_adapter_intents.clear()
 	var adapter := _new_adapter()
@@ -405,6 +432,7 @@ func _reset_capture() -> void:
 	_interact_events.clear()
 	_move_events.clear()
 	_look_events.clear()
+	_look_sequences.clear()
 	_cancel_reasons.clear()
 	_adapter_intents.clear()
 
@@ -425,8 +453,9 @@ func _on_move(direction: Vector2, _sequence: int) -> void:
 	_move_events.append(direction)
 
 
-func _on_look(delta: Vector2) -> void:
+func _on_look(delta: Vector2, sequence: int) -> void:
 	_look_events.append(delta)
+	_look_sequences.append(sequence)
 
 
 func _on_cancel_all(reason: int) -> void:
