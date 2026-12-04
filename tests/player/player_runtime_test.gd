@@ -1,3 +1,4 @@
+# Temporary validation trigger; no runtime behavior changes in this branch.
 extends SceneTree
 
 var _passed: int = 0
