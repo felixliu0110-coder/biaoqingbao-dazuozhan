@@ -262,6 +262,14 @@ func _run_tests() -> void:
 		"wrong-support probe fully exits ContactGate before the next contact lifecycle"
 	)
 
+	# Re-enter the gate to establish a live contact before invalidating it.
+	motor.set_move_direction(Vector3.RIGHT)
+	for _index in range(60):
+		await physics_frame
+		if player.global_position.x >= -0.75:
+			break
+	motor.stop_horizontal_motion()
+	await _wait_frames(3)
 	# Explicitly invalidate an active contact as a respawn would. The body remains
 	# inside the Area, so no replacement token may be minted until a real exit/re-entry.
 	var active_before_invalidation: Dictionary = contact_gate._active_contacts.get(player.get_instance_id(), {})
