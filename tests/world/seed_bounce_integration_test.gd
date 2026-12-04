@@ -158,6 +158,30 @@ func _run_tests() -> void:
 		"Motor rejection reports an explicit bounce rejection reason"
 	)
 	motor.set_motion_locked(false)
+	_expect(
+		bounce_surface.try_contact(player, &"motor_locked_reject_probe", -1),
+		"the same contact token can retry successfully after Motor unlocks"
+	)
+	_expect(
+		seed.get_state() == ResonanceSeed.State.COOLDOWN,
+		"successful retry consumes the seed only after Motor accepts the impulse"
+	)
+	_expect(
+		player.velocity.y > velocity_before_rejected_bounce.y,
+		"successful retry applies the previously rejected bounce impulse"
+	)
+	seed.force_reset()
+	_expect(seed.restore_bounce_ready(), "test restores BounceReady after validating successful retry")
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, 0.0)))
+	await _wait_frames(3)
+	_expect(
+		not bounce_surface.try_contact(player, &"motor_locked_reject_probe", -1),
+		"a successfully committed contact token cannot be replayed after seed restoration"
+	)
+	_expect(
+		seed.get_state() == ResonanceSeed.State.BOUNCE_READY,
+		"replayed committed token leaves the restored seed untouched"
+	)
 
 	# Case 1: enter the gate while grounded, then jump and land on the wrong support.
 	# This creates a genuine post-jump landing edge rather than using the suppressed
