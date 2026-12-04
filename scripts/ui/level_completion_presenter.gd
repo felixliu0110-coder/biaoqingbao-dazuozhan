@@ -17,6 +17,8 @@ func _ready() -> void:
 		return
 
 	_level_flow.level_completed.connect(_on_level_completed)
+	_level_flow.level_completion_saved.connect(_on_level_completion_saved)
+	_level_flow.progress_save_failed.connect(_on_progress_save_failed)
 	if _level_flow.is_level_completed():
 		_show_completion()
 
@@ -25,8 +27,20 @@ func _on_level_completed(_snapshot: ProgressSnapshot) -> void:
 	_show_completion()
 
 
+func _on_level_completion_saved(_snapshot: ProgressSnapshot) -> void:
+	_show_completion()
+
+
+func _on_progress_save_failed(_reason: StringName) -> void:
+	if _level_flow.is_level_completed():
+		_show_completion()
+
+
 func _show_completion() -> void:
-	if not is_instance_valid(_completion_label):
+	if not is_instance_valid(_completion_label) or not is_instance_valid(_level_flow):
 		return
-	_completion_label.text = "抵达高台！\n世界回应了你的欢笑。"
+	if _level_flow.is_level_completion_saved():
+		_completion_label.text = "抵达高台！\n世界回应了你的欢笑。\n进度已保存。"
+	else:
+		_completion_label.text = "抵达高台！\n世界回应了你的欢笑。\n本局已完成，进度暂未保存。"
 	_completion_label.visible = true
