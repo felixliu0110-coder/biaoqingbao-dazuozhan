@@ -16,6 +16,9 @@ var _interact_region_id: int = 0
 var _interact_available: bool = false
 var _interact_label: String = "交互"
 var _move_vector: Vector2 = Vector2.ZERO
+var _move_center: Vector2 = Vector2.ZERO
+var _move_visible: bool = false
+var _move_radius: float = 0.0
 var _ui_scale: float = 1.0
 
 
@@ -23,7 +26,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_adapter = get_node_or_null(adapter_path) as InputAdapter
 	_router = get_node_or_null(router_path) as InputRouter
-
 	if not is_instance_valid(_adapter) or not is_instance_valid(_router):
 		push_error("TouchControls: InputAdapter or InputRouter path is invalid.")
 		return
@@ -35,19 +37,18 @@ func _ready() -> void:
 	_interact_zone = _create_region("InteractButton")
 	_interact_zone.visible = false
 
-	_adapter.register_region(InputIntent.Action.MOVE, _move_zone, 10)
+	_adapter.register_region(InputIntent.Action.MOVE, _move_zone, 10, false, true, 1.0)
 	_adapter.register_region(InputIntent.Action.LOOK, _look_zone, 0)
 	_adapter.register_region(InputIntent.Action.JUMP, _jump_zone, 30)
 	_adapter.register_region(InputIntent.Action.EXPRESSION, _expression_zone, 30)
-
 	_router.move_intent_changed.connect(_on_move_intent_changed)
+	_adapter.move_pointer_visual_changed.connect(_on_move_pointer_visual_changed)
 	call_deferred("_layout_regions")
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_inside_tree():
 		call_deferred("_layout_regions")
-
 
 
 func set_interaction_label(label: String) -> void:
@@ -58,24 +59,17 @@ func set_interaction_label(label: String) -> void:
 func set_interact_available(available: bool) -> void:
 	if _interact_available == available:
 		return
-
 	_interact_available = available
 	if not is_instance_valid(_adapter) or not is_instance_valid(_interact_zone):
 		return
-
 	if _interact_available:
 		_interact_zone.visible = true
-		_interact_region_id = _adapter.register_region(
-			InputIntent.Action.INTERACT,
-			_interact_zone,
-			40
-		)
+		_interact_region_id = _adapter.register_region(InputIntent.Action.INTERACT, _interact_zone, 40)
 	else:
 		if _interact_region_id > 0:
 			_adapter.unregister_region(_interact_region_id)
 			_interact_region_id = 0
 		_interact_zone.visible = false
-
 	queue_redraw()
 
 
@@ -91,56 +85,40 @@ func _create_region(region_name: String) -> Control:
 func _layout_regions() -> void:
 	if not is_instance_valid(_move_zone) or size.x <= 0.0 or size.y <= 0.0:
 		return
-
 	_ui_scale = clampf(minf(size.x / 390.0, size.y / 844.0), 0.78, 1.35)
 	var margin := 22.0 * _ui_scale
-	var move_side := 172.0 * _ui_scale
 	var button_side := 88.0 * _ui_scale
 	var button_gap := 12.0 * _ui_scale
+	_move_radius = 76.0 * _ui_scale
 
-	_move_zone.position = Vector2(margin, size.y - margin - move_side)
-	_move_zone.size = Vector2(move_side, move_side)
-
+	# MOVE may begin anywhere in the inset lower-left quadrant; the joystick itself
+	# appears at that touch's origin and remains owned by that pointer until release.
+	_move_zone.position = Vector2(margin, size.y * 0.48)
+	_move_zone.size = Vector2(
+		maxf(1.0, size.x * 0.42 - margin * 2.0),
+		maxf(1.0, size.y * 0.52 - margin * 2.0)
+	)
 	_look_zone.position = Vector2(size.x * 0.42, 0.0)
 	_look_zone.size = Vector2(size.x * 0.58, size.y)
-
-	_jump_zone.position = Vector2(
-		size.x - margin - button_side,
-		size.y - margin - button_side
-	)
+	_jump_zone.position = Vector2(size.x - margin - button_side, size.y - margin - button_side)
 	_jump_zone.size = Vector2(button_side, button_side)
-
-	_expression_zone.position = Vector2(
-		size.x - margin - button_side * 2.0 - button_gap,
-		size.y - margin - button_side
-	)
+	_expression_zone.position = Vector2(size.x - margin - button_side * 2.0 - button_gap, size.y - margin - button_side)
 	_expression_zone.size = Vector2(button_side, button_side)
-
-	_interact_zone.position = Vector2(
-		size.x - margin - button_side,
-		size.y - margin - button_side * 2.0 - button_gap
-	)
+	_interact_zone.position = Vector2(size.x - margin - button_side, size.y - margin - button_side * 2.0 - button_gap)
 	_interact_zone.size = Vector2(button_side, button_side)
+
+	if is_instance_valid(_adapter):
+		_adapter.update_region_dynamic_radius(_move_zone, _move_radius)
 	queue_redraw()
 
 
 func _draw() -> void:
 	if not is_instance_valid(_move_zone):
 		return
-
-	var move_center := _move_zone.position + _move_zone.size * 0.5
-	var move_radius := minf(_move_zone.size.x, _move_zone.size.y) * 0.43
-	draw_circle(move_center, move_radius, Color(0.08, 0.10, 0.12, 0.28))
-	draw_arc(
-		move_center, move_radius, 0.0, TAU, 48,
-		Color(0.94, 0.91, 0.82, 0.55), 2.0, true
-	)
-	draw_circle(
-		move_center + _move_vector * move_radius * 0.62,
-		move_radius * 0.31,
-		Color(0.95, 0.93, 0.87, 0.55)
-	)
-
+	if _move_visible:
+		draw_circle(_move_center, _move_radius, Color(0.08, 0.10, 0.12, 0.28))
+		draw_arc(_move_center, _move_radius, 0.0, TAU, 48, Color(0.94, 0.91, 0.82, 0.55), 2.0, true)
+		draw_circle(_move_center + _move_vector * _move_radius * 0.62, _move_radius * 0.31, Color(0.95, 0.93, 0.87, 0.55))
 	_draw_button(_jump_zone, "跳跃")
 	_draw_button(_expression_zone, "欢笑")
 	if _interact_available:
@@ -150,30 +128,28 @@ func _draw() -> void:
 func _draw_button(region: Control, label: String) -> void:
 	if not is_instance_valid(region) or not region.visible:
 		return
-
 	var center := region.position + region.size * 0.5
 	var radius := minf(region.size.x, region.size.y) * 0.47
 	draw_circle(center, radius, Color(0.08, 0.10, 0.12, 0.48))
-	draw_arc(
-		center, radius, 0.0, TAU, 48,
-		Color(0.96, 0.93, 0.85, 0.72), 2.0, true
-	)
-
+	draw_arc(center, radius, 0.0, TAU, 48, Color(0.96, 0.93, 0.85, 0.72), 2.0, true)
 	var font := get_theme_default_font()
 	if font == null:
 		return
 	var font_size := maxi(14, int(19.0 * _ui_scale))
-	draw_string(
-		font,
-		center + Vector2(0.0, font_size * 0.36),
-		label,
-		HORIZONTAL_ALIGNMENT_CENTER,
-		radius * 1.8,
-		font_size,
-		Color(1.0, 0.98, 0.92, 0.96)
-	)
+	draw_string(font, center + Vector2(0.0, font_size * 0.36), label, HORIZONTAL_ALIGNMENT_CENTER, radius * 1.8, font_size, Color(1.0, 0.98, 0.92, 0.96))
 
 
 func _on_move_intent_changed(direction: Vector2, _sequence: int) -> void:
 	_move_vector = direction.limit_length(1.0)
+	queue_redraw()
+
+
+func _on_move_pointer_visual_changed(phase: int, center: Vector2, direction: Vector2, _pointer_id: int) -> void:
+	if phase == InputIntent.Phase.BEGIN or phase == InputIntent.Phase.UPDATE:
+		_move_visible = true
+		_move_center = center
+		_move_vector = direction.limit_length(1.0)
+	else:
+		_move_visible = false
+		_move_vector = Vector2.ZERO
 	queue_redraw()
