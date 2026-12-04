@@ -76,11 +76,11 @@ func try_contact(
 		return false
 
 	var world_impulse := global_basis * bounce_impulse
-	if not _motor.request_external_impulse(world_impulse, contact_token):
+	if not _motor.try_apply_external_impulse(world_impulse, contact_token):
 		bounce_rejected.emit(contact_token, &"motor_rejected")
 		return false
 	if not _seed.consume_bounce(contact_token):
-		push_error("BounceSurface queued an impulse but the seed rejected the same contact token.")
+		push_error("BounceSurface committed a Motor impulse but the reserved seed contact could not be consumed.")
 		bounce_rejected.emit(contact_token, &"seed_consume_failed")
 		return false
 
