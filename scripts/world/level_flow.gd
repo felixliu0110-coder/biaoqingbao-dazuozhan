@@ -149,13 +149,7 @@ func _on_player_out_of_bounds(_snapshot: MotorSnapshot) -> void:
 
 
 func _is_known_milestone(milestone_id: StringName) -> bool:
-	return milestone_id in [
-		MILESTONE_MET_A_XIAO,
-		MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME,
-		MILESTONE_SEED_ACTIVATED,
-		MILESTONE_SEED_LANDED_VALID,
-		MILESTONE_PLAYER_REACHED_HIGH_PLATFORM,
-	]
+	return ProgressSnapshot.KNOWN_MILESTONES.has(milestone_id)
 
 
 func _save_progress() -> void:
