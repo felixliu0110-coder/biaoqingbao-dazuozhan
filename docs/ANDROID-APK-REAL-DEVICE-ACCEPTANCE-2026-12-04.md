@@ -86,3 +86,17 @@
 本轮自动化已验证代码导入、首关场景、HUD 边界、玩法闭环和存档/场景重载逻辑。它不等于 Android 设备实际 safe inset、系统栏/挖孔坐标转换的新增实机复测；用户已明确免除此项再次验收。此前用户已完成首关核心路线的 APK 真机操作，但退出整个 APK 后重启的持久化、失败/越界恢复和设备性能仍未获得真机证据。
 
 下一步由助手继续做存档与恢复边界审查、干净恢复流程和性能验收准备；只在确实需要用户操作设备时再通知。
+
+
+## 6. 存档跨进程持久化自动化验证（2026-12-04）
+
+为补强“场景重载”与“应用进程退出后重新启动”之间的证据差异，新增两个独立 Godot 进程测试：
+- `tests/world/save_process_writer_test.gd`：第一个 Godot 进程写入已完成高台和种子有效落地的版本化快照。
+- `tests/world/save_process_reader_test.gd`：第二个全新 Godot 进程读取同一个 `user://` 存档，核对 revision、checkpoint ID、checkpoint transform 和两个里程碑，再清理测试文件。
+
+CI Workflow Run **47268924137**：completed / success，commit `0c81617ff883f6e97c2a1fa5333c7073449220f7`。
+- 总计 **810/810 断言通过，0 失败**。
+- 新增 writer：2/2。
+- 新增 fresh-process reader：7/7。
+
+该测试证明在 CI/Linux 相同项目 user data 路径下，存档可跨 Godot 进程关闭与重新启动读取；它比同进程场景卸载/重载更接近冷启动，但仍不是 Android APK 真机杀进程验收。Android 的系统暂停、进程回收、设备存储行为和恢复后触控仍需真实设备证据。此前用户已确认 APK 一般退出/重启与后台恢复正常，但尚未专门在完成高台后彻底结束进程并核验该完成里程碑。
