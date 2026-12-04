@@ -81,6 +81,7 @@ func _run_tests() -> void:
 	bounce_surface.name = "BounceSurface"
 	bounce_surface.seed_path = NodePath("../Seed")
 	bounce_surface.motor_path = NodePath("../Player/CharacterMotor")
+	# This fixture floor is the only valid support surface for the bounce test.
 	bounce_surface.valid_floor_body_path = NodePath("../Floor")
 	bounce_surface.bounce_impulse = Vector3(0.0, 13.0, 0.0)
 	world.add_child(bounce_surface)
