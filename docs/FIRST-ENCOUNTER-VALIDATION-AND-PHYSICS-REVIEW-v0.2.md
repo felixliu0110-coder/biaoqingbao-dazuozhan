@@ -481,4 +481,10 @@ Run 47247199950（head SHA 35f6fa7801235c69fbed53d5f3431e93f75578b4）已 comple
 
 连续重生复核确认：Motor reset 会立即清空移动、跳跃、待处理冲量与速度；LevelFlow 在恢复检查点前先调用 InputAdapter.cancel_all；InputRouter 的 CANCEL_ALL 即使没有具体触点终止事件，也会通过 cancel_all_requested 通知 PlayerInputBridge；Bridge 再调用 ExpressionSystem.cancel_input。这样不会把仍按住的表达误判为有效 END，也不会生成 PulseToken。
 
-新增 FirstEncounter 测试：在真实 LevelFlow.respawn() 前人为保持一个有效表达 BEGIN，确认重生后 active expression 清空、恰好发出一次 expression_cancelled，且没有 pulse_released。测试提交 b5857a6c4f9bc6535b85cd18944295f1cfb4645d，等待该精确 SHA 的 CI 验证。
+新增 FirstEncounter 测试：在真实 LevelFlow.respawn() 前人为保持一个有效表达 BEGIN，确认重生后 active expression 清空、恰好发出一次 expression_cancelled，且没有 pulse_released。测试提交 b5857a6c4f9bc6535b85cd18944295f1cfb4645d，对应 Run 47247394138 已 completed / success。FirstEncounter 测试从 70 增至 73 条断言，证明重生不会把按住的表达错误释放成脉冲。
+
+### 17.3 当前两阶段弹跳与重生输入取消验证基线
+
+精确 head SHA b5857a6c4f9bc6535b85cd18944295f1cfb4645d 对应 GitHub Actions Run 47247394138 completed / success。Godot 4.7.2 Stable 全套结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 478/478、FirstEncounter 73/73、CompletionZone 18/18、ProgressRepository 21/21、LevelFlowSaveTransaction 15/15，合计 711 条断言全部通过。未发现 SCRIPT ERROR / ERROR 或资源泄漏。日志中唯一 WARNING 是仓库内另一个独立 prototype/godot-gate0/project.godot 被 Godot 忽略；当前根项目测试仍完整通过。
+
+当前已验证代码包括两阶段种子 reservation、Motor 同步冲量提交、失败释放后同 token 重试、成功 token 永久防重放，以及 LevelFlow 重生时取消未释放的表达输入。该结果仍是自动化测试，不代表 Android 真机验收。
