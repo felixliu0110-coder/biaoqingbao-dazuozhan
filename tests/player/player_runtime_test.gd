@@ -663,6 +663,44 @@ func _test_formal_scene_wiring() -> void:
 			"CancelAll clears motor movement through the bridge"
 		)
 
+		var bridge := instance.get_node("PlayerInputBridge") as PlayerInputBridge
+		instance.remove_child(bridge)
+		_expect(
+			not router.move_intent_changed.is_connected(bridge._on_move_intent),
+			"PlayerInputBridge disconnects router signals when leaving the scene tree"
+		)
+		router._on_intent_emitted(InputIntent.new(
+			InputIntent.Action.MOVE,
+			InputIntent.Phase.UPDATE,
+			Vector2(1.0, 0.0),
+			930,
+			InputIntent.Source.SYSTEM,
+			0,
+			InputIntent.INVALID_POINTER_ID,
+			Time.get_ticks_usec()
+		))
+		_expect(
+			scene_motor._move_direction.is_zero_approx(),
+			"detached PlayerInputBridge cannot deliver stale movement input"
+		)
+		instance.add_child(bridge)
+		await process_frame
+		router._on_intent_emitted(InputIntent.new(
+			InputIntent.Action.MOVE,
+			InputIntent.Phase.UPDATE,
+			Vector2(1.0, 0.0),
+			931,
+			InputIntent.Source.SYSTEM,
+			0,
+			InputIntent.INVALID_POINTER_ID,
+			Time.get_ticks_usec()
+		))
+		_expect(
+			scene_motor._move_direction.x > 0.9,
+			"re-entered PlayerInputBridge reconnects input routing exactly once"
+		)
+		router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
+
 	instance.queue_free()
 	await process_frame
 
