@@ -52,7 +52,7 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(controls), "graybox contains the unified touch HUD")
 	_expect(completion_label is SafeAreaHudLabel, "top-left HUD status label applies display safe-area positioning")
 	_expect(completion_label.position.x >= 0.0 and completion_label.position.y >= 0.0, "HUD status label remains inside non-negative viewport coordinates")
-	_expect(completion_label.position.x + completion_label.size.x <= scene.get_viewport_rect().size.x + 0.1, "HUD status label width stays within the viewport")
+	_expect(completion_label.position.x + completion_label.size.x <= scene.get_viewport().get_visible_rect().size.x + 0.1, "HUD status label width stays within the viewport")
 	_expect(is_instance_valid(seed), "graybox contains the resonance seed")
 	_expect(bounce_surface.is_valid_floor_collider(mushroom_cap), "bounce surface accepts only the mushroom cap as its support collider")
 	_expect(not bounce_surface.is_valid_floor_collider(high_platform), "bounce surface rejects a different horizontal platform collider")
