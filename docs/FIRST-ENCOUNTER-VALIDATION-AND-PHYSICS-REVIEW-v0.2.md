@@ -432,3 +432,11 @@ SaveRepository._read_snapshot() 原先使用 JSON.parse_string()。当测试验�
 现改为实例化 JSON 并调用 JSON.parse(text)，依据返回 Error 码判断非法 JSON，失败时返回 null，不产生引擎错误日志；损坏主档/备份仍走既有安全回退路径。
 
 修复提交：3c30cfa7449d7c1a8f26fa60acb41e9d00fb0251。对应 Run 47246402223 当前 in_progress。该轮还需确认 ProgressRepository、LevelFlow save transaction 两组测试均能通过，并确认整条 Godot 4.7.2 workflow 成功。
+
+### 16.10 LevelFlow 保存事务测试资源清理
+
+Run 47246402223（SHA 3c30cfa7449d7c1a8f26fa60acb41e9d00fb0251）中，所有功能断言均通过：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 466/466、FirstEncounter 70/70、CompletionZone 18/18、ProgressRepository 21/21、LevelFlowSaveTransaction 15/15。workflow 最终仍失败，是因为独立 LevelFlow 保存事务测试在退出时留下两个 fake repository Node 与 LevelFlow/ProgressSnapshot 对象，Godot 报告 ObjectDB/resource 泄漏。
+
+已在测试结束前解除 LevelFlow 对仓库和快照的引用，显式释放 LevelFlow 与两个 fake repository，并等待一帧完成清理。此修改只影响测试夹具，不改变运行时逻辑。
+
+修复提交：01f7b56c4d8811e79b154f365de42f5bead3860e。对应 Run 47246543535 当前 in_progress；需确认退出时不再出现资源泄漏日志，才能将 workflow 标记为通过。
