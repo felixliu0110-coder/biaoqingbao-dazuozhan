@@ -1,4 +1,4 @@
-[gd_scene load_steps=53 format=3]
+[gd_scene load_steps=54 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://scripts/world/save_repository.gd" id="21_save_repository"]
 [ext_resource type="Script" path="res://scripts/characters/a_xiao_companion.gd" id="22_a_xiao"]
 [ext_resource type="Script" path="res://scripts/ui/level_completion_presenter.gd" id="23_completion_presenter"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area_hud_label.gd" id="24_safe_area_label"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -402,6 +403,7 @@ offset_top = 18.0
 offset_right = 560.0
 offset_bottom = 58.0
 mouse_filter = 2
+script = ExtResource("24_safe_area_label")
 text = "阿笑正在看着你，种子似乎也在听。"
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
