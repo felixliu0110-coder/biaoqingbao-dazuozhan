@@ -104,12 +104,12 @@ Checkpoint
 - 玩家从检查点自行移动到蘑菇、主动跳上蘑菇、触发唯一弹跳冲量、空中转向并抵达高台；
 - 只有高台稳定顶面接触才写入完成里程碑；场景重载后完成状态、种子恢复状态与 HUD 完成提示均从存档重建。
 
-GitHub Actions Godot 4.7.2 Stable 最新验证：
-- InputRouter：36 passed
-- Player runtime：60 passed
-- Seed/bounce integration：17 passed
-- First encounter scene：52 passed
-- Progress repository：10 passed
+Godot 4.7.2 验证记录：
+- 最近一次全绿基线：Run `47217765598`，commit `fc8518c093314bb8f327586ccee8fcca538c08fa`，166/166 passed；该结果早于本轮碰撞体身份校验与阿笑记忆实现。
+- 本轮碰撞体校验 CI：Run `47236888221`，结果 failure。InputRouter 36/36、Player runtime 60/60 通过；Seed/bounce integration 在“top contact produces a CharacterMotor vertical impulse”处失败。
+- 失败原因已定位：集成测试夹具未配置新增的 `valid_floor_body_path`，导致合法地面也被安全拒绝。已在 `tests/world/seed_bounce_integration_test.gd` 将测试地面绑定为权威支撑体。
+- 随后的阿笑记忆、去重与完整场景重载测试，以及修正后的弹跳夹具，尚未获得新的 CI 结果。
+- 当前首关场景测试包含 52 条断言；**52 是断言数量，不是已通过数量**。
 
 CI 使用 `scripts/ci/run-godot-checked.sh`，除了检查进程退出码，还会把 Godot 自身输出的 `SCRIPT ERROR` / `ERROR` 视为失败，避免引擎在脚本解析失败时返回零退出码造成假绿。
 
