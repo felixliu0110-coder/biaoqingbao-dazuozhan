@@ -544,3 +544,16 @@ Run 47249598558，精确 head SHA b7f114e92d0014de2c1213cb9c81768934f309a5：Pro
 精确 head SHA：b7f114e92d0014de2c1213cb9c81768934f309a5。GitHub Actions Run 47249598558 已 completed / success。Godot 4.7.2 Stable 全套结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 483/483、FirstEncounter 73/73、CompletionZone 18/18、ProgressRepository 26/26、LevelFlowSaveTransaction 22/22，合计 728 条断言全部通过。无 SCRIPT ERROR / ERROR 或资源泄漏；唯一 WARNING 仍为仓库内独立 prototype/godot-gate0 项目被 Godot 忽略，不影响根项目测试。
 
 当前自动化基线包含：ContactGate 重生失效与真实离开/重新进入、种子弹跳 reservation 事务、重生取消表达输入、主档缺失/损坏备份恢复、临时写入失败保护、Android application focus/resumed 双通知重试、完整首关场景与存档重载。iQOO 13 真机触控、暂停/恢复、帧率/温度和独立 APK 验收仍未完成；运动/跳跃/相机/弹跳参数继续冻结。
+
+
+### 17.12 Android application-paused 最后一次同步重试
+
+Godot 4.7 的 Node 通知文档确认 `NOTIFICATION_APPLICATION_PAUSED`（2015）是 Android/iOS 应用暂停通知，与 `APPLICATION_RESUMED`（2014）不同。若一次里程碑保存失败，应用随后被系统回收，进程可能没有机会再次收到 resumed；因此 LevelFlow 在收到 application-paused 且 progress_dirty 时，同步执行一次 retry_save_progress。该路径只在此前保存失败、dirty 仍为 true 时运行；成功后 resumed/focus-in 的后续重试均是幂等 no-op。同步写入只涉及当前小型版本化 JSON 快照，仍需真机检查暂停耗时和系统行为。
+
+LevelFlowSaveTransaction 新增暂停通知测试，验证失败后的脏进度在 application-paused 时同步保存成功，dirty 清除且 met_a_xiao 里程碑保留。Run 47249755194 中 LevelFlowSaveTransaction 25/25 通过。
+
+### 17.13 最新完整自动化验证基线
+
+精确 head SHA：f4342959e60d1e2d13c72f26f1972139c46f9118。GitHub Actions Run 47249755194 已 completed / success。Godot 4.7.2 Stable 全套结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 483/483、FirstEncounter 73/73、CompletionZone 18/18、ProgressRepository 26/26、LevelFlowSaveTransaction 25/25，合计 731 条断言全部通过。无 SCRIPT ERROR / ERROR 或资源泄漏；唯一 WARNING 仍为仓库内独立 prototype/godot-gate0 项目被 Godot 忽略，不影响根项目测试。
+
+当前自动化基线已覆盖 Android application-paused 同步最后重试、application-resumed/focus-in 延迟重试，以及存档临时写入失败时保留最后有效主档。真实 Android 暂停耗时、进程被系统回收、恢复后触控状态、帧率/温度和独立 APK 仍未实机验收；运动/跳跃/相机/弹跳参数继续冻结。
