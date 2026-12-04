@@ -134,12 +134,52 @@ func _run_tests() -> void:
 			"LevelFlow persists the confirmed seed landing fact"
 		)
 
+		var confirmed_progress := level_flow.get_progress_snapshot()
+		var unconfirmed_progress := confirmed_progress.duplicate_snapshot()
+		unconfirmed_progress.confirmed_milestones.erase(String(LevelFlow.MILESTONE_SEED_LANDED_VALID))
+		level_flow.restore_from_snapshot(unconfirmed_progress)
+		_expect(
+			seed.get_state() == ResonanceSeed.State.DORMANT,
+			"respawn does not restore BounceReady when the landing milestone was never confirmed"
+		)
+		level_flow.restore_from_snapshot(confirmed_progress)
+		_expect(
+			seed.get_state() == ResonanceSeed.State.BOUNCE_READY,
+			"confirmed landing milestone reconstructs the seed as BounceReady"
+		)
+
+		motor.set_move_direction(Vector3.FORWARD)
+		_expect(motor.request_jump(8001), "respawn probe queues a pending jump")
+		_expect(
+			motor.request_external_impulse(Vector3(1.0, 3.0, 0.0), &"scene_respawn_pending_impulse"),
+			"respawn probe queues a pending external impulse"
+		)
+		var landed_event_id_before_respawn := motor.get_snapshot().landed_event_id
 		level_flow.respawn()
 		_expect(seed.get_state() == ResonanceSeed.State.BOUNCE_READY, "respawn rebuilds the seed from the confirmed landing milestone")
 		_expect(player.global_position.is_equal_approx(checkpoint.global_position), "respawn returns the player to the confirmed checkpoint")
-		motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-2.0, -40.0, 4.0)))
-		await physics_frame
-		_expect(player.global_position.is_equal_approx(checkpoint.global_position), "falling out of bounds automatically restores the checkpoint")
+		_expect(motor._move_direction.is_zero_approx(), "respawn clears held movement direction")
+		_expect(motor._pending_jump_sequence == 0, "respawn clears pending jump input")
+		_expect(motor._pending_impulses.is_empty(), "respawn clears pending external impulses")
+		for _index in range(20):
+			await physics_frame
+		_expect(
+			motor.get_snapshot().landed_event_id == landed_event_id_before_respawn,
+			"first checkpoint landing after respawn does not create a synthetic landed event"
+		)
+
+		for respawn_index in range(2):
+			var landed_event_id_before_fall := motor.get_snapshot().landed_event_id
+			motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-2.0, -40.0, 4.0)))
+			await physics_frame
+			_expect(
+				player.global_position.is_equal_approx(checkpoint.global_position),
+				"out-of-bounds recovery %d returns to the same authoritative checkpoint" % (respawn_index + 1)
+			)
+			_expect(
+				motor.get_snapshot().landed_event_id == landed_event_id_before_fall,
+				"out-of-bounds recovery %d does not fabricate a landing edge" % (respawn_index + 1)
+			)
 
 
 	if is_instance_valid(interaction_system) and is_instance_valid(a_xiao):
