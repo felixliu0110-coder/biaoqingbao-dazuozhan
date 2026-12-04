@@ -30,7 +30,6 @@ enum State {
 @export_range(0.05, 1.0, 0.05) var return_snap_distance: float = 0.2
 @export_range(1.0, 30.0, 0.5) var settling_horizontal_deceleration: float = 12.0
 @export_range(2.0, 30.0, 0.5) var maximum_travel_distance: float = 12.0
-@export_range(8, 512, 1) var token_cache_capacity: int = 128
 
 var _state: int = State.DORMANT
 var _home_transform: Transform3D
@@ -43,9 +42,7 @@ var _stable_landing_ticks: int = 0
 var _bounce_ready_elapsed: float = 0.0
 var _cooldown_elapsed: float = 0.0
 var _activation_results: Dictionary = {}
-var _activation_order: Array[StringName] = []
 var _consumed_contact_tokens: Dictionary = {}
-var _contact_token_order: Array[StringName] = []
 
 
 func _ready() -> void:
@@ -287,16 +284,12 @@ func _set_state(next_state: int) -> void:
 
 
 func _remember_activation_result(token: StringName, accepted: bool) -> void:
+	# Pulse tokens are idempotency keys for the entire seed instance lifetime.
+	# Do not evict old results: replaying an old accepted token must never launch again.
 	_activation_results[token] = accepted
-	_activation_order.append(token)
-	while _activation_order.size() > token_cache_capacity:
-		var expired: StringName = _activation_order.pop_front()
-		_activation_results.erase(expired)
 
 
 func _remember_contact_token(token: StringName) -> void:
+	# Contact tokens remain consumed for the entire seed instance lifetime.
+	# A later BounceReady cycle must not make an old token valid again.
 	_consumed_contact_tokens[token] = true
-	_contact_token_order.append(token)
-	while _contact_token_order.size() > token_cache_capacity:
-		var expired: StringName = _contact_token_order.pop_front()
-		_consumed_contact_tokens.erase(expired)
