@@ -8,7 +8,6 @@ on:
       - "project.godot"
       - "scripts/input/**"
       - "scripts/ci/**"
-      - "scripts/ci/**"
       - "scripts/player/**"
       - "scripts/characters/**"
       - "scripts/world/**"
@@ -26,6 +25,7 @@ on:
     paths:
       - "project.godot"
       - "scripts/input/**"
+      - "scripts/ci/**"
       - "scripts/player/**"
       - "scripts/characters/**"
       - "scripts/world/**"
