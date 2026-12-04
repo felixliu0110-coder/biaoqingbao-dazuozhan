@@ -137,6 +137,21 @@ func _run_tests() -> void:
 
 	print("SEED TEST: BounceReady wait complete state=%d" % seed.get_state())
 
+	_expect(seed.reserve_bounce_contact(&"reservation_probe"), "seed accepts a unique bounce reservation")
+	_expect(
+		not seed.reserve_bounce_contact(&"reservation_probe"),
+		"the same contact token cannot acquire two simultaneous reservations"
+	)
+	_expect(
+		not seed.consume_bounce(&"reservation_probe"),
+		"an in-flight reservation cannot be consumed through a competing path"
+	)
+	_expect(seed.release_bounce_reservation(&"reservation_probe"), "an uncommitted reservation can be released")
+	_expect(
+		seed.can_consume_bounce(&"reservation_probe"),
+		"released reservation leaves its token available for a later valid contact"
+	)
+
 	# A Motor rejection must leave both the seed and player motion untouched.
 	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, 0.0)))
 	await _wait_frames(3)
@@ -148,6 +163,10 @@ func _run_tests() -> void:
 	_expect(
 		seed.get_state() == ResonanceSeed.State.BOUNCE_READY,
 		"Motor rejection leaves the seed BounceReady and retryable"
+	)
+	_expect(
+		seed.can_consume_bounce(&"motor_locked_reject_probe"),
+		"Motor rejection releases the seed reservation so the same token can retry"
 	)
 	_expect(
 		player.velocity.is_equal_approx(velocity_before_rejected_bounce),
