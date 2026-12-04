@@ -320,3 +320,61 @@ GitHub Actions Run `47238490644` 已完成：
 ### 15.5 文档同步
 
 本节审查记录由提交 `b5a48fa48542b7905f449f3dd8afb60af95f875f` 写入。文档更新后，当前工作分支 HEAD 为 `b5a48fa48542b7905f449f3dd8afb60af95f875f`。该 SHA 没有对应的 push workflow run；此前成功的旧 SHA 不覆盖本轮代码。
+
+
+## 16. 弹跳冲量同步提交与通关存档状态（2026-12-04）
+
+### 16.1 弹跳冲量提交边界
+
+复核发现旧流程由 BounceSurface 先调用 CharacterMotor.request_external_impulse() 排队，再调用 ResonanceSeed.consume_bounce()。Motor 在重生或运动锁定时会清空待处理冲量，因此可能出现种子已进入 Cooldown、玩家却没有得到弹跳的半完成状态。
+
+本轮修复：
+- 新增 CharacterMotor.try_apply_external_impulse()：校验 token、运动锁、向量有限性和水平/垂直上限后，在 Motor 内同步更新玩家 velocity，并立即登记 token。
+- BounceSurface 改为调用同步提交 API；只有 Motor 已实际接受冲量后，才消费种子。
+- 同步提交路径不发出可重入的成功信号；Motor 快照会同步更新，常规快照信号仍由物理 tick 发出。
+- Motor 消费 token 不再 FIFO 淘汰，避免旧 token 在同一 Motor 实例生命周期内因缓存压力重新生效。
+- 原 request_external_impulse() 保留给需要延迟处理的普通请求；弹跳事务不得使用该排队接口。
+
+新增测试：
+- Motor 锁定时拒绝同步冲量，玩家速度不变。
+- 同步冲量成功后，调用返回前 Motor velocity 已更新。
+- 同 token 重放不能再次增加速度；重生后也不能复用已提交 token。
+- 弹跳 Motor 拒绝路径要求种子仍为 BounceReady、玩家速度不变，并允许后续重试。
+
+### 16.2 修正此前失败的错误支撑体测试夹具
+
+精确 SHA 89f79ecc2782c03ca0f3e99107d62472d007ec60 的 GitHub Actions Run 47243002909 实际失败两条断言：
+- WrongFloor 探针没有形成有效的 Gate 区域接触；
+- 因此没有触发预期的错误支撑体拒绝路径。
+
+根因是测试 Gate 的垂直范围刚好止于错误平台顶面，玩家站立时胶囊体没有进入 Area。已将独立测试 Gate 的垂直覆盖范围扩大，使站在错误支撑体上的玩家也真实进入 Gate；不改变正式首关的碰撞尺寸或游戏参数。
+
+### 16.3 通关事实与持久化结果分离
+
+旧 LevelFlow.confirm_milestone() 忽略 SaveRepository.save_snapshot() 的返回值，仍发出 level_completed，HUD 无法区分“本局已完成”和“完成进度已落盘”。
+
+本轮修复：
+- 增加 _progress_dirty，保存失败后保留待保存状态。
+- 增加 retry_save_progress()，可在后续时机显式重试。
+- level_completed 明确定义为“本局完成”事件，只发出一次，不再暗示磁盘保存成功。
+- 增加 level_completion_saved，仅在完成里程碑确实保存成功后发出。
+- 增加 progress_save_failed，上层可以显示保存失败。
+- 已从有效存档加载完成里程碑时，视为已持久化。
+- HUD 文案区分“本局已完成，进度暂未保存”和“进度已保存”。
+
+新增 tests/world/level_flow_save_test.gd，覆盖保存失败、dirty 状态保留、重试成功、保存事件只发一次、重复完成事实幂等；已接入 Godot 4.7.2 workflow。
+
+### 16.4 本轮提交与验证状态
+
+代码/测试/workflow 提交：
+- e339f86a8916598c6ff76dc5c6b2f9fcba279c25：增加 Motor 同步冲量提交 API。
+- 1ddcbeae2acefdb0f96f261ae9db5695449a2b44：避免同步提交过程中的重入回调。
+- ee3ee08883fb4b5f393748456db4437f3fd50b3c：BounceSurface 使用同步冲量提交。
+- 9b29ed2b5cae4159a7e3a4612eed6c44724dbe58、b482102e13e2edf3399c31bf1d79de9b0a5deac1：Motor 同步提交回归测试。
+- f28e9700534269fb3e4e278a0bcc0eee8a2c8184：弹跳 Motor 拒绝路径测试，并扩大独立 Gate fixture。
+- be4219c92ee645c3449fabdea3f8208879b6d308：LevelFlow dirty/save 状态与重试。
+- 1ab41e34972473aec7ef0d865f0f79925046a451：HUD 区分本局完成与持久化完成。
+- 0418bb8fedb7a3eb0965e07f2c43366e72d7e127：新增 LevelFlow 保存事务测试。
+- 73a609e0f10be4452acea134c28049ba0e245452：将保存事务测试接入 CI。
+
+截至文档写入前，最新代码/测试 SHA b482102e13e2edf3399c31bf1d79de9b0a5deac1 已触发 GitHub Actions Run 47244429305，状态为 in_progress。此前 Run 47243002909 对应旧 SHA 89f79... 的两条 Gate 测试失败已定位并修正，但不能把修正后的结果提前标记为通过。当前仍无本地 Godot 4.7.2 执行环境；所有新代码以精确 SHA 的 CI 结果为准。
