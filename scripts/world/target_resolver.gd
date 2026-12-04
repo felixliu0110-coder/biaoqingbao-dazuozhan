@@ -5,13 +5,11 @@ class_name TargetResolver
 signal resolution_completed(result: TargetResolveResult)
 signal resolver_diagnostic(code: StringName, details: Dictionary)
 
-@export_range(8, 1024, 1) var resolution_cache_capacity: int = 256
 @export_flags_3d_physics var visibility_collision_mask: int = 1
 
 var _registered: Dictionary = {}
 var _generation_counters: Dictionary = {}
 var _resolution_cache: Dictionary = {}
-var _resolution_order: Array[StringName] = []
 
 
 ## stable_instance_id 必须由场景/玩法配置提供，不能使用容器遍历顺序。
@@ -103,7 +101,6 @@ func validate_handle(handle: TargetHandle) -> bool:
 
 func clear_resolution_cache() -> void:
 	_resolution_cache.clear()
-	_resolution_order.clear()
 
 
 func get_cached_result(pulse_token: StringName) -> TargetResolveResult:
@@ -291,10 +288,8 @@ func _failed(pulse_token: StringName, failure_code: int) -> TargetResolveResult:
 
 func _remember_resolution(result: TargetResolveResult) -> void:
 	_resolution_cache[result.pulse_token] = result.duplicate_result()
-	_resolution_order.append(result.pulse_token)
-	while _resolution_order.size() > resolution_cache_capacity:
-		var expired: StringName = _resolution_order.pop_front()
-		_resolution_cache.erase(expired)
+	# Pulse tokens are session-lifetime idempotency keys. Never evict them while
+	# the resolver session is active; clear_resolution_cache() is the session boundary.
 
 
 func _on_target_tree_exiting(stable_instance_id: StringName, generation: int) -> void:
