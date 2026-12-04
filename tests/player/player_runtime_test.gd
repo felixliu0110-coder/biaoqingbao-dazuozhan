@@ -700,7 +700,7 @@ func _test_formal_scene_wiring() -> void:
 			InputIntent.INVALID_POINTER_ID,
 			Time.get_ticks_usec()
 		))
-		await physics_frame
+		await _wait_physics_frames(3)
 		_expect(
 			scene_motor._move_direction.x > 0.9,
 			"re-entered PlayerInputBridge reconnects input routing exactly once"
