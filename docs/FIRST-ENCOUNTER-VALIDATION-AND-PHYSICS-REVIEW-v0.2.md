@@ -531,3 +531,16 @@ LevelFlowSaveTransaction 新增 Android application-resumed 测试，验证保�
 精确 head SHA：3e38ab616cf3df45bedfc21a0ee596d61ba8fd19。GitHub Actions Run 47249405768 已 completed / success，Godot 4.7.2 Stable 全套结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 483/483、FirstEncounter 73/73、CompletionZone 18/18、ProgressRepository 22/22、LevelFlowSaveTransaction 22/22，合计 724 条断言全部通过。无 SCRIPT ERROR / ERROR 或资源泄漏；唯一 WARNING 仍是仓库内独立 prototype/godot-gate0 项目被 Godot 忽略，不影响根项目测试。
 
 本基线已覆盖 ContactGate 重生失效、有效备份恢复、Android focus/resumed 双通知重试。仍未完成 iQOO 13 真机触控、暂停/恢复、帧率/温度和独立 APK 验收；运动/跳跃/相机/弹跳参数继续冻结。
+
+
+### 17.10 临时写入失败时保留最后有效主档
+
+继续审查 SaveRepository.save_snapshot 的写盘失败路径：新快照必须先写入 .tmp 并重新解析校验，完成前不能移动或覆盖现有主档。新增故障注入测试：将 .tmp 路径临时阻塞为目录，使临时文件无法打开；确认 save_snapshot 返回失败、随后 load_snapshot 仍读取原主档 revision 和原里程碑，清理阻塞路径后后续正常保存仍可继续。
+
+Run 47249598558，精确 head SHA b7f114e92d0014de2c1213cb9c81768934f309a5：ProgressRepository 从 22 增至 26 条断言，全部通过。该测试证明临时文件打开失败不会损坏最后有效主档；底层文件系统在 rename 阶段发生不可恢复故障的真实设备场景仍需单独做故障注入或设备验证。
+
+### 17.11 最新完整自动化验证基线
+
+精确 head SHA：b7f114e92d0014de2c1213cb9c81768934f309a5。GitHub Actions Run 47249598558 已 completed / success。Godot 4.7.2 Stable 全套结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 483/483、FirstEncounter 73/73、CompletionZone 18/18、ProgressRepository 26/26、LevelFlowSaveTransaction 22/22，合计 728 条断言全部通过。无 SCRIPT ERROR / ERROR 或资源泄漏；唯一 WARNING 仍为仓库内独立 prototype/godot-gate0 项目被 Godot 忽略，不影响根项目测试。
+
+当前自动化基线包含：ContactGate 重生失效与真实离开/重新进入、种子弹跳 reservation 事务、重生取消表达输入、主档缺失/损坏备份恢复、临时写入失败保护、Android application focus/resumed 双通知重试、完整首关场景与存档重载。iQOO 13 真机触控、暂停/恢复、帧率/温度和独立 APK 验收仍未完成；运动/跳跃/相机/弹跳参数继续冻结。
