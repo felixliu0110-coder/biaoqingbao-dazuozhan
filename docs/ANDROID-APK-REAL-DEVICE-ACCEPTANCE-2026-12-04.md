@@ -100,3 +100,20 @@ CI Workflow Run **47268924137**：completed / success，commit `0c81617ff883f6e9
 - 新增 fresh-process reader：7/7。
 
 该测试证明在 CI/Linux 相同项目 user data 路径下，存档可跨 Godot 进程关闭与重新启动读取；它比同进程场景卸载/重载更接近冷启动，但仍不是 Android APK 真机杀进程验收。Android 的系统暂停、进程回收、设备存储行为和恢复后触控仍需真实设备证据。此前用户已确认 APK 一般退出/重启与后台恢复正常，但尚未专门在完成高台后彻底结束进程并核验该完成里程碑。
+
+
+## 7. 首关 LevelFlow 冷进程恢复自动化验证（2026-12-04）
+
+在上一版“两个进程直接读写 SaveRepository”的测试基础上，进一步升级为完整首关场景跨进程恢复：
+
+- Writer 进程实例化真实 `first_encounter_graybox.tscn`，通过 LevelFlow 依次确认种子激活、种子有效落地和抵达高台，并确认完成状态已经保存、dirty 状态清空后退出。
+- Reader 进程是全新 Godot 进程，再次实例化同一首关场景，从同一 `user://` 路径恢复进度。
+- Reader 验证 LevelFlow 已完成且识别为已持久化、无 dirty 状态、种子重建为 BounceReady、三项里程碑全部恢复，且 HUD 显示“进度已保存”。
+
+Godot 4.7.2 Stable CI Run **47269291558**：completed / success，commit `cafde3836cb02ca56f17652c1a11826156d388da`。
+- 总计 **815/815 断言通过，0 失败**。
+- Cross-process writer：6/6。
+- Fresh-process reader：8/8。
+- 其他输入、触控、玩家、种子、首关、完成区、存档仓库和 LevelFlow 测试全部保持通过。
+
+这是目前更接近应用冷启动的自动化证据：不仅验证存档文件可读，还验证完整首关 LevelFlow、种子状态和完成 HUD 能在新进程中恢复。它仍然运行在 CI/Linux，而不是 Android APK 真机进程被系统终止后的恢复；因此 Android 设备专项仍保留为待验。用户无需为 HUD 文字修复重复测试；未来需要手机时，只安排“完成高台后彻底结束 APK，再启动确认完成状态保留”这一项针对性验证。
