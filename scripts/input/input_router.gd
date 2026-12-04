@@ -23,20 +23,48 @@ var _pending_look_delta: Vector2 = Vector2.ZERO
 var _pending_look_sequence: int = 0
 var _last_received_sequence: int = 0
 var _active_discrete: Dictionary = {}
+var _has_completed_ready: bool = false
 
 
 func _ready() -> void:
+	_has_completed_ready = true
+	_bind_adapter()
+
+
+func _enter_tree() -> void:
+	if _has_completed_ready:
+		call_deferred("_bind_adapter_after_enter_tree")
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_adapter):
+		# Cancel captured pointers while the adapter signal is still connected,
+		# then detach so this router cannot receive events outside its scene.
+		_adapter.cancel_all(InputIntent.CancelReason.INPUT_DISABLED)
+		if _adapter.intent_emitted.is_connected(_on_intent_emitted):
+			_adapter.intent_emitted.disconnect(_on_intent_emitted)
+	reset_router(InputIntent.CancelReason.INPUT_DISABLED)
+
+
+func _bind_adapter_after_enter_tree() -> void:
+	if is_inside_tree():
+		_bind_adapter()
+
+
+func _bind_adapter() -> void:
 	if adapter_path.is_empty():
 		_diagnostic(&"adapter_path_missing", {})
 		return
-
 	var candidate := get_node_or_null(adapter_path)
 	if not candidate is InputAdapter:
 		_diagnostic(&"adapter_node_invalid", {"path": str(adapter_path)})
 		return
-
+	if is_instance_valid(_adapter) and _adapter != candidate:
+		if _adapter.intent_emitted.is_connected(_on_intent_emitted):
+			_adapter.intent_emitted.disconnect(_on_intent_emitted)
 	_adapter = candidate as InputAdapter
-	_adapter.intent_emitted.connect(_on_intent_emitted)
+	if not _adapter.intent_emitted.is_connected(_on_intent_emitted):
+		_adapter.intent_emitted.connect(_on_intent_emitted)
 
 
 func _process(_delta: float) -> void:
