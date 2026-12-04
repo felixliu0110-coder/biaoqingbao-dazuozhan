@@ -85,7 +85,7 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 - ResonanceSeed 已实现 Dormant → Launched → Settling → BounceReady → Cooldown → Dormant；异常路径进入 Returning。有效落地要求落地区域内真实接地、法线与速度阈值持续满足。
 - BounceSurface/ContactGate 只接受玩家在接触区域内发生的新落地事实；同一次连续接触只产生一个 ContactToken，Motor 接受外部冲量后种子才进入 Cooldown。MotorSnapshot 增加单调 landed_event_id，避免玩家早已站在弹跳面上时被自动弹起。
 - 阿笑只接收表达释放并改变自己的待机/笑声反馈，不参与 TargetResolver 的世界效果结算，不替玩家激活种子或完成跳跃。普通交谈由 InteractionSystem 唯一入口触发。
-- 首次与阿笑交谈会写入 `met_a_xiao` 里程碑；下次新场景/新会话时可用该标记改变开场回应。当前只记住“见过”，尚未保存复杂共同经历。
+- 首次与阿笑交谈会写入 `met_a_xiao`；三次不同的近距离欢笑会形成 `a_xiao_learned_not_to_assume` 共同经历里程碑。两项事实都通过现有 ProgressSnapshot 持久化；复杂关系数值、长程日程与自主寻路仍未实现。
 - LevelFlow 在重生时先取消 InputAdapter 的所有活动触点，再恢复已确认里程碑、检查点与种子临时状态；玩家跌出世界边界会自动重生。
 
 ## 3. 自动化验证
@@ -137,7 +137,7 @@ GitHub Actions 验证记录：
 - TargetResolver / WorldInteraction 已接入表达释放，并通过单目标解析、遮挡、幂等和目标状态验证。
 - ResonanceSeed、SeedLandingZone、BounceSurface、ContactGate 已实现首版并接入首关灰盒；当前仍是基础几何与占位材质，不是正式美术。
 - LevelFlow、检查点与 SaveRepository 已接入首关灰盒并通过 headless 自动化；尚未做 Android 设备掉电/系统清理场景下的真实持久化验证。
-- 阿笑已接入灰盒：有自主待机/观察、笑声误读与重复回应、交谈、首次相遇持久标记和回访问候；尚未实现完整的多表达误解/反转、跨会话具体经历记忆、复杂日程或自主寻路。
+- 阿笑已接入灰盒：有自主待机/观察、笑声误读、三次有效欢笑后的认知变化、pulse_token 去重、共同经历持久化、交谈与重载后回访；尚未实现多表达误解/反转、复杂日程或自主寻路。
 - PC 人工操作尚未由用户执行；已准备 `docs/PC-FIRST-ENCOUNTER-PLAYTEST-GUIDE-v0.1.md`。Android 正式 APK/真机多指验证尚未执行。
 
 ## 5. 下一阶段顺序
