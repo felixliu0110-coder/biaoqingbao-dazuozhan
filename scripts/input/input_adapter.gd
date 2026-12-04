@@ -6,6 +6,7 @@ class_name InputAdapter
 
 signal intent_emitted(intent: InputIntent)
 signal input_diagnostic(code: StringName, details: Dictionary)
+signal move_pointer_visual_changed(phase: int, center: Vector2, direction: Vector2, pointer_id: int)
 
 const MOUSE_POINTER_ID: int = InputIntent.INVALID_POINTER_ID
 const CAPTURE_ONLY_ACTION: int = -1
@@ -35,7 +36,9 @@ func register_region(
 	action: int,
 	control: Control,
 	priority: int = 0,
-	capture_only: bool = false
+	capture_only: bool = false,
+	dynamic_origin: bool = false,
+	dynamic_radius: float = 0.0
 ) -> int:
 	if not is_instance_valid(control):
 		push_warning("InputAdapter.register_region: control is invalid.")
@@ -62,6 +65,8 @@ func register_region(
 		"priority": priority,
 		"order": region_id,
 		"capture_only": capture_only,
+		"dynamic_origin": dynamic_origin,
+		"dynamic_radius": maxf(dynamic_radius, 0.0),
 		"exit_callable": exit_callable,
 	})
 	control.tree_exiting.connect(exit_callable, CONNECT_ONE_SHOT)
@@ -214,6 +219,8 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 	if action == InputIntent.Action.MOVE:
 		var move_vector := _calculate_move_vector(record, event.position)
 		_emit_from_record(record, InputIntent.Phase.UPDATE, move_vector)
+		if bool(record.get("dynamic_origin", false)):
+			move_pointer_visual_changed.emit(InputIntent.Phase.UPDATE, _get_record_local_start(record), move_vector, int(record.get("pointer_id", InputIntent.INVALID_POINTER_ID)))
 	elif action == InputIntent.Action.LOOK:
 		var look_delta := _normalize_screen_delta(event.screen_relative)
 		_emit_from_record(record, InputIntent.Phase.UPDATE, look_delta)
@@ -329,10 +336,15 @@ func _begin_pointer(
 			position,
 			CAPTURE_ONLY_ACTION,
 			region_id,
-			control
+			control,
+			false,
+			false,
+			0.0
 		)
 		return
 
+	var dynamic_origin := bool(region.get("dynamic_origin", false))
+	var dynamic_radius := float(region.get("dynamic_radius", 0.0))
 	_store_pointer(
 		pointer_key,
 		pointer_id,
@@ -342,7 +354,9 @@ func _begin_pointer(
 		action,
 		region_id,
 		control,
-		capture_only
+		capture_only,
+		dynamic_origin,
+		dynamic_radius
 	)
 
 	if capture_only:
@@ -351,11 +365,10 @@ func _begin_pointer(
 	_action_owners[action] = pointer_key
 
 	if action == InputIntent.Action.MOVE:
-		_emit_from_record(
-			_pointers[pointer_key],
-			InputIntent.Phase.BEGIN,
-			_calculate_move_vector(_pointers[pointer_key], position)
-		)
+		var move_vector := _calculate_move_vector(_pointers[pointer_key], position)
+		_emit_from_record(_pointers[pointer_key], InputIntent.Phase.BEGIN, move_vector)
+		if dynamic_origin:
+			move_pointer_visual_changed.emit(InputIntent.Phase.BEGIN, _get_record_local_start(_pointers[pointer_key]), move_vector, pointer_id)
 	elif action == InputIntent.Action.LOOK:
 		_emit_from_record(
 			_pointers[pointer_key],
@@ -379,7 +392,9 @@ func _store_pointer(
 	action: int,
 	region_id: int,
 	control: Control,
-	pass_to_gui: bool = false
+	pass_to_gui: bool = false,
+	dynamic_origin: bool = false,
+	dynamic_radius: float = 0.0
 ) -> void:
 	_pointers[pointer_key] = {
 		"pointer_id": pointer_id,
@@ -389,6 +404,8 @@ func _store_pointer(
 		"region_id": region_id,
 		"control_ref": weakref(control),
 		"pass_to_gui": pass_to_gui,
+		"dynamic_origin": dynamic_origin,
+		"dynamic_radius": dynamic_radius,
 		"start_position": position,
 		"last_position": position,
 		"sequence": _next_sequence,
@@ -412,6 +429,8 @@ func _finish_pointer(
 		var vector := Vector2.ZERO
 		if action != InputIntent.Action.INTERACT:
 			_emit_from_record(record, phase, vector, cancel_reason)
+		if action == InputIntent.Action.MOVE and bool(record.get("dynamic_origin", false)):
+			move_pointer_visual_changed.emit(phase, _get_record_local_start(record), Vector2.ZERO, int(record.get("pointer_id", InputIntent.INVALID_POINTER_ID)))
 
 		if _action_owners.get(action, "") == pointer_key:
 			_action_owners.erase(action)
@@ -514,8 +533,8 @@ func _calculate_move_vector(record: Dictionary, position: Vector2) -> Vector2:
 	var local_position := (
 		control.get_global_transform_with_canvas().affine_inverse() * position
 	)
-	var center := control.size * 0.5
-	var radius := minf(control.size.x, control.size.y) * 0.5
+	var center := _get_record_local_start(record) if bool(record.get("dynamic_origin", false)) else control.size * 0.5
+	var radius := float(record.get("dynamic_radius", 0.0)) if bool(record.get("dynamic_origin", false)) else minf(control.size.x, control.size.y) * 0.5
 	if radius <= 0.0:
 		return Vector2.ZERO
 
@@ -525,6 +544,16 @@ func _calculate_move_vector(record: Dictionary, position: Vector2) -> Vector2:
 		return Vector2.ZERO
 
 	return normalized.limit_length(1.0)
+
+
+func _get_record_local_start(record: Dictionary) -> Vector2:
+	var control_ref: WeakRef = record.get("control_ref")
+	if control_ref == null:
+		return Vector2.ZERO
+	var control := control_ref.get_ref() as Control
+	if not is_instance_valid(control):
+		return Vector2.ZERO
+	return control.get_global_transform_with_canvas().affine_inverse() * (record.get("start_position", Vector2.ZERO) as Vector2)
 
 
 func _normalize_screen_delta(delta: Vector2) -> Vector2:
