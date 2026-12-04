@@ -261,6 +261,36 @@ func _run_tests() -> void:
 		return
 
 	print("SEED TEST: abort return wait complete state=%d" % seed.get_state())
+
+	# More than the former 128-entry cache capacity must not make old pulse IDs reusable.
+	for index in range(140):
+		_expect(
+			not seed.receive_expression(StringName("activation_eviction_probe_%d" % index), &"unsupported"),
+			"unsupported probe expression %d remains rejected" % index
+		)
+	_expect(
+			seed.receive_expression(&"seed_activation_test", &"laugh"),
+			"replaying an old accepted pulse returns its original result after more than 128 other tokens"
+		)
+	_expect(
+			seed.get_state() == ResonanceSeed.State.DORMANT,
+			"replaying an old accepted pulse cannot launch the seed a second time"
+		)
+
+	# Likewise, consumed ContactTokens must never become valid after cache pressure.
+	for index in range(140):
+		_expect(seed.restore_bounce_ready(), "seed can reconstruct BounceReady for token retention probe %d" % index)
+		_expect(
+			seed.consume_bounce(StringName("contact_eviction_probe_%d" % index)),
+			"fresh contact token %d is consumed once" % index
+		)
+	_expect(seed.restore_bounce_ready(), "seed reconstructs one final BounceReady state for old-token replay")
+	_expect(
+		not seed.consume_bounce(first_contact_token),
+		"an old consumed ContactToken remains rejected after more than 128 later contacts"
+	)
+
+
 	print("")
 	print("Seed bounce integration tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
