@@ -122,3 +122,47 @@ GitHub Actions Run `47238490644` 已完成：
 ## 8. 下一次代码提交准入
 
 只有当测试夹具能真实构造对应物理状态、并明确断言“未触发”和“触发”两侧行为时，才提交物理边界测试。若本地 Godot 4.7.2 无法运行，不得把静态编写的测试标记为通过；应先提交可审阅的测试变更，再等待对应 SHA 的 CI 结果。运动、跳跃、弹跳参数继续保持冻结，直到用户真机反馈。
+
+
+## 9. 物理边界测试实现进展（2026-12-04）
+
+### 9.1 新增的正式判定保护
+
+静态复核发现 `SeedLandingZone.is_valid_landing_contact()` 原先只检查 Area 重叠、接地、法线和速度，没有检查实际支撑碰撞体身份。这样落在落地区域内其他水平物体上的种子也可能被确认有效。
+
+已修复：
+- 新增 `valid_floor_body_path` 与指定支撑体缓存。
+- 种子落地必须在 slide collision 中找到指定支撑体，且碰撞法线与实际 floor normal 一致。
+- 正式首关将指定支撑体绑定到 `World/MushroomCap`。
+- 自动化 fixture 将合法支撑体绑定到测试 Floor。
+
+这不是参数调优，而是补齐“种子必须落在蘑菇菌盖上”的物理身份约束。
+
+### 9.2 已写入工作分支的自动化测试
+
+- `tests/world/seed_bounce_integration_test.gd`
+  - 新增错误水平支撑体落地反例。
+  - 新增 Gate 侧面进入但没有新 landed event 的反例。
+  - 验证真实跳跃并再次落地后才产生弹跳。
+  - 验证离开并重新进入 Gate 会生成新 ContactToken。
+  - 验证旧 ContactToken 无法消费后续恢复的 BounceReady 种子。
+- `tests/player/player_runtime_test.gd`
+  - 重生前放入待结算跳跃和外部冲量。
+  - 验证 reset 清理移动、跳跃、待结算冲量及 token 所有权。
+  - 等待真实物理接地，验证 landed_event_id 不增加且不发出伪 landed 信号。
+- `tests/world/first_encounter_scene_test.gd`
+  - 验证未确认种子落地里程碑恢复为 Dormant。
+  - 验证已确认种子落地里程碑恢复为 BounceReady。
+  - 验证 LevelFlow 重生清理残留输入。
+  - 验证连续两次越界都回到同一权威检查点，且不伪造落地事件。
+
+### 9.3 当前验证边界
+
+本轮变更已通过 GitHub Contents API 写入并逐文件回读核对，但截至本次记录：
+- 当前容器没有可执行的 Godot 4.7.2，因此没有本地引擎运行结果。
+- 当前 GitHub Actions 最新成功结果仍是旧代码 SHA `adf9941a57a3d6a9b906e7ea3c45ab0a0ef8083b`。
+- 本轮新增测试与支撑体身份修复尚未获得对应 SHA 的 CI 结果；不能标记为通过。
+- 已尝试使用临时 Pull Request 触发现有 pull_request workflow，但没有产生新的 Actions run；临时 PR 已关闭，未合并。
+- 运动、跳跃、相机和弹跳参数仍保持冻结。
+
+下一步必须先解决新代码对应的 Godot 4.7.2 CI 执行，再根据真实失败修复测试夹具或运行时代码。不能用旧 SHA 的成功结果替代本轮验证。
