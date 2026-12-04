@@ -211,3 +211,36 @@ GitHub Actions Run `47238490644` 已完成：
 ### 11.3 当前验证边界
 
 测试脚本、workflow 与本审查文档已写入工作分支并完成回读核对。当前环境没有 Godot 4.7.2 可执行程序，且 GitHub Actions 没有为本轮 SHA 自动产生新运行记录；因此所有新增高台物理测试仍标记为待 CI，不声称通过。测试 fixture 的实际物理几何与时序必须以首次 Godot 4.7.2 CI 日志为准，若失败再根据日志修正。
+
+## 12. 重生测试断言校准与双重损坏存档覆盖（2026-12-04）
+
+### 12.1 重生 fixture 断言不一致
+
+复核旧失败 Run `47240913047` 的日志与当前分支测试文件后，发现测试断言没有随 fixture 一起更新：
+- 当前重生测试将 Motor 放置到 `Vector3(2.0, 1.2, 0.0)`，用于验证从离地位置经过多个物理帧后真实接地。
+- 位置断言却仍然检查 `Vector3(2.0, 0.6, 0.0)`，与 reset_motion 的直接 Transform 语义冲突。
+
+已将位置断言改为检查真实传入的 `Vector3(2.0, 1.2, 0.0)`。随后仍须由 Godot 4.7.2 CI 验证 30 帧后真实接地、无伪 landed 事件、无残留输入三个断言。
+
+旧 Run `47240913047` 在当时的 4 帧重生 fixture 上报告两项失败：
+- `reset body settles on the physical floor`
+- `cleared movement, jump and impulse inputs do not leak into the respawned body`
+
+该日志对应旧 SHA `75c81a3381ec12e12fd9425fbe641e368ee32668`，不能直接归因于当前 30 帧 fixture，也不能用作当前 SHA 的验证结果。
+
+### 12.2 双重损坏存档回退测试
+
+`tests/world/progress_repository_test.gd` 新增：
+- 主存档与备份同时损坏时，`load_snapshot()` 必须返回 null，不得编造进度。
+- 同时发出明确的 `primary_and_backup_invalid` 加载失败原因。
+- 清理主档、临时档、备份和损坏归档文件。
+
+这补齐了“备份可恢复”之外的最后安全边界：当所有持久化副本均不可用时，调用方必须回到安全默认进度。
+
+### 12.3 本轮写入与验证状态
+
+本轮连续提交：
+- `3fc4de2a0c83ad78f8a009fdf21fb52e06deb46a`：校准重生位置断言。
+- `aafef2f862a8b2c4f08b86be1515b83ed2304096`：增加主档与备份双重损坏测试。
+
+分支 HEAD 已核对为 `aafef2f862a8b2c4f08b86be1515b83ed2304096`。截至本次核对，这两个精确 SHA 均未返回对应的 push workflow run。当前没有本地 Godot 4.7.2 可执行环境，因此上述新增测试仍待 CI 实际运行；不标记为通过。
