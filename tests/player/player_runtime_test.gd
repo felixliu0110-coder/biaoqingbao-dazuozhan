@@ -198,16 +198,41 @@ func _test_horizontal_impulse_limit() -> void:
 
 
 func _test_reset_motion_clears_velocity_and_input() -> void:
+	var landed_event_ids: Array[int] = []
+	_motor.landed.connect(
+		func(snapshot: MotorSnapshot): landed_event_ids.append(snapshot.landed_event_id)
+	)
+	var landed_event_id_before_reset := _motor.get_snapshot().landed_event_id
 	_motor.set_move_direction(Vector3.RIGHT)
-	_motor.request_jump(202)
-	_motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(2.0, 1.2, 0.0)))
+	_expect(_motor.request_jump(202), "reset probe queues a pending jump before respawn")
+	_expect(
+		_motor.request_external_impulse(Vector3(2.0, 4.0, 0.0), &"test_pending_reset_impulse"),
+		"reset probe queues a pending external impulse before respawn"
+	)
+	_motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(2.0, 0.6, 0.0)))
 	var snapshot := _motor.get_snapshot()
 	_expect(snapshot.velocity_snapshot.is_zero_approx(), "reset clears velocity immediately")
 	_expect(_motor._move_direction.is_zero_approx(), "reset clears cached movement input")
 	_expect(_motor._pending_jump_sequence == 0, "reset clears pending jump request")
+	_expect(_motor._pending_impulses.is_empty(), "reset clears queued external impulses")
+	_expect(_motor._pending_impulse_tokens.is_empty(), "reset clears pending impulse token ownership")
 	_expect(
-		_body.global_position.is_equal_approx(Vector3(2.0, 1.2, 0.0)),
+		_body.global_position.is_equal_approx(Vector3(2.0, 0.6, 0.0)),
 		"reset moves body to requested checkpoint transform"
+	)
+	await _wait_physics_frames(4)
+	_expect(_motor.get_snapshot().grounded, "reset body settles on the physical floor")
+	_expect(
+		_motor.get_snapshot().landed_event_id == landed_event_id_before_reset,
+		"first post-reset floor contact does not increment landed_event_id"
+	)
+	_expect(
+		landed_event_ids.is_empty(),
+		"first post-reset floor contact does not emit a synthetic landed signal"
+	)
+	_expect(
+		_motor.get_snapshot().velocity_snapshot.is_zero_approx(),
+		"cleared movement, jump and impulse inputs do not leak into the respawned body"
 	)
 
 
