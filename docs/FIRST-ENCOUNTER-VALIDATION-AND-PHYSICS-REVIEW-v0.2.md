@@ -448,4 +448,10 @@ Run 47246402223（SHA 3c30cfa7449d7c1a8f26fa60acb41e9d00fb0251）中，所有功
 - 解锁 Motor 后，使用完全相同的 contact token 再试，必须成功提交冲量并让种子进入 Cooldown。
 - 随后恢复种子到 BounceReady，再次重放这个已成功提交的 token，必须被拒绝，不能再次弹跳。
 
-新增测试提交：0e4923428636ec625e27843174443f1a79a2aa94。对应 Run 47246730556 当前 in_progress。此提交只增加测试覆盖，前述运行时代码不变；仍以该精确 SHA 的 CI 结果作为最终验收依据。
+新增测试提交：0e4923428636ec625e27843174443f1a79a2aa94。对应 Run 47246730556 已 completed / success。新增 retry/replay 用例通过，SeedBounce 测试从 466 条增加到 472 条断言。
+
+### 16.12 当前通过基线
+
+最新完整 Godot 4.7.2 Stable workflow：Run 47246730556，head SHA 0e4923428636ec625e27843174443f1a79a2aa94，结论 success。各组结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 472/472、FirstEncounter 70/70、CompletionZone 18/18、ProgressRepository 21/21、LevelFlowSaveTransaction 15/15，合计 702 条断言全部通过。workflow 没有 SCRIPT ERROR / ERROR，也没有资源泄漏退出错误。
+
+该 SHA 是当前已验证运行时代码与测试基线。后续只要再修改代码或测试，必须重新核对新 SHA 的 Actions 结果；不得把本次成功结果延伸到未来提交。手机上的真实操作、触控手感、帧率/温度和独立 APK 验收仍未完成，参数继续冻结，待 iQOO 13 实测。
