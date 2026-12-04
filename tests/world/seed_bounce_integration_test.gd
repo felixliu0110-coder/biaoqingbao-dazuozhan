@@ -23,6 +23,7 @@ func _run_tests() -> void:
 	_watchdog.start()
 
 	var floor_body := StaticBody3D.new()
+	floor_body.name = "Floor"
 	var floor_shape := CollisionShape3D.new()
 	var floor_box := BoxShape3D.new()
 	floor_box.size = Vector3(20.0, 1.0, 20.0)
@@ -80,6 +81,7 @@ func _run_tests() -> void:
 	bounce_surface.name = "BounceSurface"
 	bounce_surface.seed_path = NodePath("../Seed")
 	bounce_surface.motor_path = NodePath("../Player/CharacterMotor")
+	bounce_surface.valid_floor_body_path = NodePath("../Floor")
 	bounce_surface.bounce_impulse = Vector3(0.0, 13.0, 0.0)
 	world.add_child(bounce_surface)
 
