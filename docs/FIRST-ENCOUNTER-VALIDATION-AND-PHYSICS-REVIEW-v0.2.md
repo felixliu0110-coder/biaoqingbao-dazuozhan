@@ -557,3 +557,13 @@ LevelFlowSaveTransaction 新增暂停通知测试，验证失败后的脏进度�
 精确 head SHA：f4342959e60d1e2d13c72f26f1972139c46f9118。GitHub Actions Run 47249755194 已 completed / success。Godot 4.7.2 Stable 全套结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 483/483、FirstEncounter 73/73、CompletionZone 18/18、ProgressRepository 26/26、LevelFlowSaveTransaction 25/25，合计 731 条断言全部通过。无 SCRIPT ERROR / ERROR 或资源泄漏；唯一 WARNING 仍为仓库内独立 prototype/godot-gate0 项目被 Godot 忽略，不影响根项目测试。
 
 当前自动化基线已覆盖 Android application-paused 同步最后重试、application-resumed/focus-in 延迟重试，以及存档临时写入失败时保留最后有效主档。真实 Android 暂停耗时、进程被系统回收、恢复后触控状态、帧率/温度和独立 APK 仍未实机验收；运动/跳跃/相机/弹跳参数继续冻结。
+
+### 17.14 备份轮换失败时保留有效主档
+
+继续审查 SaveRepository 的文件轮换失败路径。此前已覆盖临时文件无法打开时保留主档，但尚未覆盖主档移动到 `.bak` 的 rename 失败。新增故障注入：将 `.bak` 目标路径临时创建为目录，迫使 `DirAccess.rename_absolute(primary, backup)` 失败；验证新保存被拒绝、原主档仍可读取且 revision/里程碑未变化，再移除阻塞目录并确认后续正常保存仍可继续。
+
+该测试不修改运行时存档算法，不引入文件系统抽象或测试专用注入接口。ProgressRepository 从 26 条增加到 30 条断言。它覆盖的是备份轮换前置 rename 失败；临时文件替换阶段失败后的 rollback rename 仍没有真实文件系统故障注入，当前实现会尝试将 `.bak` 恢复为主档，且 `load_snapshot()` 可在主档缺失时从有效 `.bak` 恢复。该更深层 rename 故障仍列为未完全注入验证项。
+
+精确代码提交：`5937ab06a1157984c16ce5f1e88abdc4b6ee394a`。GitHub Actions Run `47250149865` 已 completed / success，Godot 4.7.2 Stable 全套结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 483/483、FirstEncounter 73/73、CompletionZone 18/18、ProgressRepository 30/30、LevelFlowSaveTransaction 25/25，合计 **735 条断言全部通过**。无 SCRIPT ERROR / ERROR 或资源泄漏；仍有两个非阻断 WARNING：仓库内独立 `prototype/godot-gate0/project.godot` 被 Godot 忽略，以及 GitHub Actions 提示 `actions/checkout@v4` 当前 Node.js 20 运行时弃用、将被强制切换到 Node.js 24。后者是 CI action 维护提示，不是 Godot 测试失败。
+
+本轮还复核了输入生命周期：`InputAdapter` 在 `NOTIFICATION_APPLICATION_PAUSED` 和 `NOTIFICATION_APPLICATION_FOCUS_OUT` 时调用 `cancel_all()`，清空触点与 action owner 并发出全局取消；`InputRouter` 收到后清空待处理离散事件、移动与 look 缓存并通知消费者。`LevelFlow.restore_from_snapshot()` 在重生时也会再次取消输入。当前无需重复增加暂停输入逻辑。真实 Android 暂停/恢复、进程回收、触控恢复、帧率/温度与独立 APK 验收仍待 iQOO 13 实机验证；移动、跳跃、相机与弹跳参数继续冻结。
