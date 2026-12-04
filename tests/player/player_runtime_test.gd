@@ -751,6 +751,20 @@ func _test_formal_scene_wiring() -> void:
 			"re-entered InputRouter routes fresh adapter input to the player"
 		)
 
+		var adapter_viewport := adapter.get_viewport()
+		input_system.remove_child(adapter)
+		_expect(
+			not adapter_viewport.size_changed.is_connected(adapter._on_viewport_size_changed),
+			"InputAdapter disconnects viewport resize notifications when leaving the scene tree"
+		)
+		input_system.add_child(adapter)
+		await process_frame
+		await process_frame
+		_expect(
+			adapter_viewport.size_changed.is_connected(adapter._on_viewport_size_changed),
+			"re-entered InputAdapter restores viewport resize notifications"
+		)
+
 	instance.queue_free()
 	await process_frame
 
