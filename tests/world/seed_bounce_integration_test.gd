@@ -1,3 +1,4 @@
+# CI validation branch: exercises the physics-boundary regression suite without changing runtime behavior.
 extends SceneTree
 
 var _passed: int = 0
