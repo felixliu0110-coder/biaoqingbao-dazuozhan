@@ -147,7 +147,7 @@ func _on_move_intent_changed(direction: Vector2, _sequence: int) -> void:
 func _on_move_pointer_visual_changed(phase: int, center: Vector2, direction: Vector2, _pointer_id: int) -> void:
 	if phase == InputIntent.Phase.BEGIN or phase == InputIntent.Phase.UPDATE:
 		_move_visible = true
-		_move_center = center
+		_move_center = get_global_transform_with_canvas().affine_inverse() * center
 		_move_vector = direction.limit_length(1.0)
 	else:
 		_move_visible = false
