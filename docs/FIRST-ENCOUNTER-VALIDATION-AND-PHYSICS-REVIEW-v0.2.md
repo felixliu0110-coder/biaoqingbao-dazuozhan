@@ -583,3 +583,18 @@ LevelFlowSaveTransaction 新增暂停通知测试，验证失败后的脏进度�
 本测试只证明所列横屏逻辑视口中的矩形布局关系，不证明真实设备触控目标大小、手掌遮挡、系统手势冲突、挖孔/系统栏安全区或帧率表现。竖屏存在摇杆与欢笑按钮矩形重叠风险，当前产品默认横屏，不将竖屏列为首版目标。Android safe-area API 的物理屏幕坐标转换尚未实现，也不应直接把物理屏幕 Rect 当作 CanvasLayer 局部坐标。真实 iQOO 13 实测后，若确认有安全区侵入，再统一调整视觉与命中区域。
 
 本轮只新增布局测试和 CI 步骤，没有修改 `TouchControls` 运行时布局、项目显示设置或任何运动/跳跃/相机/脉冲/弹跳参数。设备验收仍待执行。
+
+
+### 17.16 摇杆八方向映射回归
+
+在上下方向修复后，进一步扩展 PlayerState 相机相对方向测试，避免只验证纵轴而遗漏横向与斜向：
+
+- UP → 相机水平前向；
+- DOWN → 相机水平后向；
+- RIGHT / LEFT → 相机水平右向 / 左向；
+- 前右、前左、后右、后左四个斜向分别与相机坐标系一致；
+- 四个斜向的世界方向向量长度均不超过 1，避免双轴输入获得额外速度。
+
+新增 6 条断言，Player runtime 测试从 73 增至 79。完整 Godot 4.7.2 Stable CI 精确提交 `f16a0938ed4190f651a4db7ab6baca5f498edaf0`，Run `47264520393` completed / success。最新全套结果：InputRouter 41/41、TouchControls Layout 49/49、Player Runtime 79/79、Seed Bounce 483/483、First Encounter 73/73、Completion Zone 18/18、Progress Repository 30/30、LevelFlow Save 25/25，合计 **798/798**。
+
+本次只扩展方向回归测试，不修改运行时代码或移动/跳跃/相机/表达/弹跳参数。自动化通过仍不等于手机方向复测通过；iQOO 13 上的摇杆上下及斜向移动待用户复测。
