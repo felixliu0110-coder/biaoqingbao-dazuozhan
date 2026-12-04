@@ -161,3 +161,10 @@ Godot 4.7.2 Stable CI Run **47268924137**：completed / success，commit `0c8161
 Godot 4.7.2 Stable CI Run **47269291558**：completed / success，commit `cafde3836cb02ca56f17652c1a11826156d388da`，总计 **815/815 assertions passed，0 failed**。跨进程 Writer 6/6、Reader 8/8。
 
 这证明 Linux CI 下完整 LevelFlow 状态可跨 Godot 进程重启恢复，但不是 Android APK 的系统杀进程实机证据。ENG-00G 的自动化持久化证据已充分；仍需在真实设备上针对性确认一次完成高台后彻底结束 APK、重新启动时完成状态保留。HUD 遮挡修复已按用户授权不再安排单独手机复测。ENG-00J 仍未通过。
+
+
+## 13. 2026-12-04 Android APK 完成存档冷启动真机验收通过
+
+用户在 Android 系统设置中对 APK 执行“强行停止”，再从桌面重新启动。重新进入后仍看到“世界回应了你的微笑”及“进度已保存”。因此，**完成高台后的完成状态跨 Android APK 进程退出与重新启动恢复已由用户真机确认通过**。
+
+该结果与 Godot 4.7.2 Stable CI Run `47269291558` 的 815/815 完整 LevelFlow 冷进程恢复测试形成互补。ENG-00G 的完成存档冷启动专项通过；但 ENG-00G 整体仍需失败/越界恢复证据，ENG-00H 最新 HEAD 干净恢复和 ENG-00I 性能/温度采样仍未完成，ENG-00J 暂不准入。
