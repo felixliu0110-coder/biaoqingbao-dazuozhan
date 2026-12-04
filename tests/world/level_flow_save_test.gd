@@ -1,0 +1,67 @@
+extends SceneTree
+
+class RejectingSaveRepository extends Node:
+	func save_snapshot(_snapshot: ProgressSnapshot) -> bool:
+		return false
+
+
+class AcceptingSaveRepository extends Node:
+	func save_snapshot(_snapshot: ProgressSnapshot) -> bool:
+		return true
+
+
+var _passed: int = 0
+var _failed: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
+	var flow := LevelFlow.new()
+	flow._snapshot = ProgressSnapshot.new()
+	flow._save_repository = RejectingSaveRepository.new()
+	var failures: Array[StringName] = []
+	var completion_events: Array[int] = []
+	var saved_events: Array[int] = []
+	flow.progress_save_failed.connect(func(reason: StringName): failures.append(reason))
+	flow.level_completed.connect(func(_snapshot: ProgressSnapshot): completion_events.append(1))
+	flow.level_completion_saved.connect(func(_snapshot: ProgressSnapshot): saved_events.append(1))
+
+	_expect(
+		flow.confirm_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM),
+		"valid high-platform fact completes the current run even if persistence fails"
+	)
+	_expect(flow.is_level_completed(), "in-memory run completion remains authoritative")
+	_expect(not flow.is_level_completion_saved(), "failed persistence is not reported as saved")
+	_expect(flow.is_progress_dirty(), "failed persistence retains dirty progress for retry")
+	_expect(failures == [&"save_failed"], "save failure is surfaced to the caller")
+	_expect(completion_events.size() == 1, "current-run completion is announced exactly once")
+	_expect(saved_events.is_empty(), "failed save emits no persisted-completion event")
+
+	flow._save_repository = AcceptingSaveRepository.new()
+	_expect(flow.retry_save_progress(), "dirty completion can be persisted by an explicit retry")
+	_expect(not flow.is_progress_dirty(), "successful retry clears dirty progress")
+	_expect(flow.is_level_completion_saved(), "successful retry marks completion as persisted")
+	_expect(saved_events.size() == 1, "successful persistence emits one saved-completion event")
+	_expect(flow.retry_save_progress(), "retrying a clean snapshot is an idempotent no-op")
+	_expect(saved_events.size() == 1, "clean retry does not emit duplicate saved events")
+	_expect(
+		not flow.confirm_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM),
+		"duplicate completion fact is rejected"
+	)
+	_expect(completion_events.size() == 1, "duplicate completion fact cannot announce completion twice")
+
+	print("")
+	print("LevelFlow save transaction tests: %d passed, %d failed" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		print("PASS: %s" % message)
+	else:
+		_failed += 1
+		push_error("FAIL: %s" % message)
