@@ -9,13 +9,13 @@
 1. 正式产品是第三人称 3D 卡通奇幻动作冒险手游；旧网页 Prototype 4.1-R 只作为历史机制实验，不迁移为正式客户端。
 2. 已根据项目玩法范围、已知电脑环境、官方资料与相似开源项目参照，选择 Godot 4.7.2 Stable + GDScript + Android Mobile Renderer；不再制作 Unity 对照工程。选型依据见 [ENGINE-DECISION-GODOT-4.7.2-v0.1.md](ENGINE-DECISION-GODOT-4.7.2-v0.1.md)。
 3. iQOO 13 已证明可运行 Gate 0 最小工程 APK，但这不等于正式游戏工程或正式控制器通过。
-4. 用户现已恢复 Windows 电脑开发环境。后续桌面编辑、工程管理和复杂调试均以 PC 为主；Android 手机用于目标机运行与验收，不要求用户在手机上完成复杂场景树重排或运行时调试。
-5. Godot 4.7.2 桌面编辑器验证通过后，按 ENG-00 单引擎准入流程建立正式工程；在 Android 构建和真机硬门槛完成前，不宣称生产链路通过。
+4. 当前执行约束为 Android-first：用户主要使用 iQOO 13 手机；不把 Windows PC 作为开工前置条件。复杂代码修改由助手在 GitHub 工作分支完成，手机承担工程导入、运行、APK 导出和真机验收。
+5. 按 Android-first ENG-00 流程验证 Godot Android Editor 4.7.2 Stable、当前工程导入/运行、非 Gradle APK 导出和 iQOO 13 真机闭环；在硬门槛完成前，不宣称生产链路通过。
 6. 不修改 main；所有工程准备提交只进入开发分支。
 
 ## 0.2 ENG-00 决策与退出条件
 
-引擎方向已选择 Godot 4.7.2 Stable，但 ENG-00 生产准入仍未通过。执行统一遵循 [ENG-00 单引擎环境验证与退出条件 v0.2](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)：验证 Godot 桌面编辑器、最小工程导入/运行、Android 构建、iQOO 13 真机、核心闭环、性能稳定性与干净仓库恢复。不再要求 Unity/Godot 同条件对照，也不再维护 Unity 灰盒。Godot 4.8 RC1 的手机端部分通过只属于预览版实验样本，不能替代 4.7.2 Stable 与正式生产链路验证。
+引擎方向已选择 Godot 4.7.2 Stable，但 ENG-00 生产准入仍未通过。执行统一遵循 [ENG-00 Android-first 单引擎准入 v0.3](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)：验证 Android Editor 4.7.2 Stable、当前工程导入/运行、非 Gradle APK 构建、iQOO 13 真机、核心闭环、性能稳定性与干净仓库恢复。不要求先完成 Windows 桌面编辑器验证，不再要求 Unity/Godot 同条件对照，也不维护 Unity 灰盒。Godot 4.8 RC1 的手机端部分通过只属于预览版历史样本，不能替代 4.7.2 Stable 与当前工程生产链路验证。
 
 ## 0.3 历史灰盒测试合同
 
@@ -250,15 +250,13 @@
 - 手机端基础场景/脚本编辑能力边界记录。
 
 ### 尚未具备
-- Godot 4.7.2 桌面编辑器导入/运行与 Android 构建链路验证；
-- 正式引擎方向已冻结，但 ENG-00 生产准入尚未通过；
-- 正式 3D 工程骨架；
-- Character Motor、Camera Rig、正式触控 UI；
-- 欢笑脉冲、共振种子和核心可玩闭环的生产实现；
-- 完整的自动化与 Android 真机回归流水线。
+- 当前根目录技术灰盒在 Android Editor 4.7.2 Stable 的导入/运行和真机闭环验收；
+- 当前工程 4.7.2 匹配导出模板与非 Gradle APK 的重复构建证据；
+- 正式 3D 产品工程骨架与正式美术内容；
+- 真实 Android 性能、温度、暂停恢复和长期稳定性记录。
 
 ### 当前推进策略
-电脑环境盘点已完成，项目已迁移至 D 盘，D 盘剩余 166.54GB。下一步按 [Godot 单引擎技术决策](ENGINE-DECISION-GODOT-4.7.2-v0.1.md) 安装并验证 Godot 4.7.2 Stable Windows x86_64 Standard（非 .NET）。先验证桌面编辑器启动、Mobile 渲染初始化、最小工程导入/运行/重开；通过后再配置 Android 导出模板与必要 SDK/JDK。暂不安装 Unity、Android Studio、SDK/NDK/JDK 全家桶。手机 Gate 0 的 4.8 RC1 样本保留不动；不要求用户再做手机端复杂编辑操作。
+按 [Android-first 开发路线与 ENG-00 执行计划](ANDROID-FIRST-DEVELOPMENT-AND-ENG-00-PLAN-v0.1.md) 使用 Godot Android Editor 4.7.2 Stable 推进。当前不要求用户恢复 Windows PC，也不提前安装 Unity、Android Studio、JDK、SDK、NDK 或 GABE。先由助手审查和维护 GitHub 工作分支，再由用户在 iQOO 13 导入当前工程、运行首关技术灰盒、完成非 Gradle APK 导出和必要的实机验收。4.8 RC1 的独立 Gate 0 最小工程结果保留为历史证据，不自动视为当前 4.7.2 工程通过。
 
 ## 9. 与既有规格的关系
 
