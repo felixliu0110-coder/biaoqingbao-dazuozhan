@@ -94,7 +94,7 @@ Checkpoint
 当前首关场景测试覆盖：
 
 - 场景资源与模块接线；
-- 阿笑注册、普通交谈、首次相遇持久标记与回访问候；三次不同近距离欢笑形成持久学习事实；
+- 阿笑注册、普通交谈、首次相遇持久标记与回访问候；三次不同近距离欢笑形成持久学习事实；重复 pulse_token 不重复推进；完整场景重载后学习记忆仍然有效；
 - 阿笑响应欢笑但不替代世界目标结算；
 - 玩家欢笑后种子真实进入 Launched；
 - 种子落到蘑菇并进入 BounceReady；
@@ -108,7 +108,7 @@ GitHub Actions Godot 4.7.2 Stable 最新验证：
 - InputRouter：36 passed
 - Player runtime：60 passed
 - Seed/bounce integration：17 passed
-- First encounter scene：49 passed
+- First encounter scene：52 passed
 - Progress repository：10 passed
 
 CI 使用 `scripts/ci/run-godot-checked.sh`，除了检查进程退出码，还会把 Godot 自身输出的 `SCRIPT ERROR` / `ERROR` 视为失败，避免引擎在脚本解析失败时返回零退出码造成假绿。
