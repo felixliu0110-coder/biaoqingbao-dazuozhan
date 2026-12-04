@@ -36,6 +36,7 @@ func _run_tests() -> void:
 	var level_flow := scene.get_node("LevelFlow") as LevelFlow
 	var checkpoint := scene.get_node("Checkpoint") as Checkpoint
 	var completion_zone := scene.get_node("World/CompletionZone") as CompletionZone
+	var seed_landing_zone := scene.get_node("World/SeedLandingZone") as SeedLandingZone
 	var mushroom_cap := scene.get_node("World/MushroomCap") as PhysicsBody3D
 	var high_platform := scene.get_node("World/HighPlatform") as PhysicsBody3D
 	var completion_label := scene.get_node("HUD/Instructions") as Label
@@ -48,6 +49,8 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(seed), "graybox contains the resonance seed")
 	_expect(bounce_surface.is_valid_floor_collider(mushroom_cap), "bounce surface accepts only the mushroom cap as its support collider")
 	_expect(not bounce_surface.is_valid_floor_collider(high_platform), "bounce surface rejects a different horizontal platform collider")
+	_expect(seed_landing_zone.is_valid_floor_collider(mushroom_cap), "seed landing zone accepts only the mushroom cap support collider")
+	_expect(not seed_landing_zone.is_valid_floor_collider(high_platform), "seed landing zone rejects the high platform support collider")
 	_expect(completion_zone.is_valid_floor_collider(high_platform), "completion zone accepts only the high platform as its support collider")
 	_expect(not completion_zone.is_valid_floor_collider(mushroom_cap), "completion zone rejects the mushroom cap as its support collider")
 	_expect(is_instance_valid(resolver) and resolver._registered.has(&"resonance_seed_01"), "seed self-registers with a stable expression target ID")
