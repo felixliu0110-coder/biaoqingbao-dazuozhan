@@ -19,7 +19,6 @@ signal impulse_rejected(source_token: StringName, reason: StringName)
 @export_range(1, 30, 1) var jump_request_ttl_ticks: int = 6
 @export_range(1.0, 30.0, 0.5) var max_external_horizontal_impulse: float = 16.0
 @export_range(1.0, 40.0, 0.5) var max_external_vertical_impulse: float = 24.0
-@export_range(1, 256, 1) var consumed_token_capacity: int = 128
 
 var _body: CharacterBody3D
 var _move_direction: Vector3 = Vector3.ZERO
@@ -30,7 +29,6 @@ var _pending_impulses: Array[Dictionary] = []
 var _pending_impulse_tokens: Dictionary = {}
 var _last_consumed_jump_sequence: int = 0
 var _consumed_tokens: Dictionary = {}
-var _consumed_token_order: Array[StringName] = []
 var _motion_locked: bool = false
 var _physics_tick: int = 0
 var _landed_event_id: int = 0
@@ -156,6 +154,34 @@ func request_external_impulse(impulse: Vector3, source_token: StringName) -> boo
 	return true
 
 
+## 对需要原子结算的世界交互立即提交冲量。
+## 返回 true 时，速度已在 Motor 内更新且 token 已登记；不会留下可被重生/锁定静默清除的待处理请求。
+func try_apply_external_impulse(impulse: Vector3, source_token: StringName) -> bool:
+	if source_token.is_empty():
+		impulse_rejected.emit(source_token, &"empty_token")
+		return false
+	if not is_instance_valid(_body) or _motion_locked:
+		impulse_rejected.emit(source_token, &"motion_locked")
+		return false
+	if not _is_finite_vector(impulse):
+		impulse_rejected.emit(source_token, &"non_finite")
+		return false
+	if Vector2(impulse.x, impulse.z).length() > max_external_horizontal_impulse:
+		impulse_rejected.emit(source_token, &"horizontal_limit")
+		return false
+	if absf(impulse.y) > max_external_vertical_impulse:
+		impulse_rejected.emit(source_token, &"vertical_limit")
+		return false
+	if _consumed_tokens.has(source_token) or _pending_impulse_tokens.has(source_token):
+		return false
+
+	_body.velocity += impulse
+	_remember_consumed_token(source_token)
+	_snapshot = _build_snapshot(false)
+	snapshot_updated.emit(_snapshot.duplicate_snapshot())
+	return true
+
+
 func cancel_jump_request(sequence: int = 0) -> void:
 	if sequence == 0 or sequence == _pending_jump_sequence:
 		_pending_jump_sequence = 0
@@ -257,11 +283,9 @@ func _apply_pending_impulses() -> void:
 
 
 func _remember_consumed_token(token: StringName) -> void:
+	# Source tokens are idempotency keys for this Motor instance lifetime.
+	# Never evict an old token: a delayed replay must not become a fresh impulse.
 	_consumed_tokens[token] = true
-	_consumed_token_order.append(token)
-	while _consumed_token_order.size() > consumed_token_capacity:
-		var expired: StringName = _consumed_token_order.pop_front()
-		_consumed_tokens.erase(expired)
 
 
 func _build_snapshot(landed_now: bool) -> MotorSnapshot:
