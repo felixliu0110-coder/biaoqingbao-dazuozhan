@@ -383,4 +383,4 @@ GameRoot
 
 ### 状态声明
 
-本文件定义接口与验收规则。当前 InputIntent / InputAdapter / InputRouter 已交付首轮 GDScript；Godot 4.7.2 Stable headless 导入/全局类注册、首关与 Input Lab 场景实例化均通过。当前自动化结果：InputRouter 41/41、TouchControls Layout 49/49、Player Runtime 70/70、Seed Bounce 483/483、First Encounter 73/73、Completion Zone 18/18、Progress Repository 30/30、LevelFlow Save 25/25，合计 789/789。桌面 GUI、Android 导出和目标手机多指触控尚未验证。正式输入系统必须完成这些设备阶段后，才可标记整体通过。
+本文件定义接口与验收规则。当前 InputIntent / InputAdapter / InputRouter 已交付首轮 GDScript；Godot 4.7.2 Stable headless 导入/全局类注册、首关与 Input Lab 场景实例化均通过。当前自动化结果：InputRouter 41/41、TouchControls Layout 49/49、Player Runtime 71/71、Seed Bounce 483/483、First Encounter 73/73、Completion Zone 18/18、Progress Repository 30/30、LevelFlow Save 25/25，合计 790/790。桌面 GUI、Android 导出和目标手机多指触控尚未验证。正式输入系统必须完成这些设备阶段后，才可标记整体通过。
