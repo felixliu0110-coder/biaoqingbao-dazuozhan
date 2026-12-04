@@ -39,7 +39,8 @@
 7. [第一章《你为什么笑？》可玩流程](design/flows/chapter-01-flow.md)
 8. [3D 技术方案评估](docs/3D-TECHNICAL-PLAN.md)
 9. [项目总纲与开发路线图](docs/PROJECT-MASTER-PLAN-v1.1.md)
-10. [旧 Prototype 4.1-R 归档说明](docs/LEGACY-PROTOTYPE-4.1-R.md)
+10. [Android-first 开发路线与 ENG-00 执行计划](docs/ANDROID-FIRST-DEVELOPMENT-AND-ENG-00-PLAN-v0.1.md)
+11. [旧 Prototype 4.1-R 归档说明](docs/LEGACY-PROTOTYPE-4.1-R.md)
 
 ## 第一章
 
