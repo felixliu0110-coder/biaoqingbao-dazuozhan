@@ -77,3 +77,48 @@ GitHub Actions Run `47238490644` 已完成：
 ## 6. 执行原则
 
 下一轮优先为上述物理边界补独立自动化测试，不调运动/跳跃/弹跳参数。新增代码必须继续通过 Godot 4.7.2 CI。准备好可供手机操作的版本后，再通知用户执行真机验收；不得要求用户重复已经完成的基础设备检查。
+
+
+## 7. 进一步核对：测试时序与边界
+
+### 7.1 ContactGate 的判定时序
+
+`ContactGate` 在 `body_entered` 时记录当前 `landed_event_id` 作为 baseline；只有之后 Motor 产生更大的落地事件 ID，才允许 BounceSurface 继续检查。这是防止“玩家已经站在蘑菇上、只是 Gate 延迟检测到重叠”时直接触发弹跳的关键条件。
+
+因此侧面进入测试不能只断言 `contact_accepted` 没有发出，还应分别验证：
+- 进入 Gate 时玩家处于空中且没有新落地；
+- Gate 内落地到错误 collider；
+- 玩家退出 Gate 后重新进入，新的接触 token 与旧 token 不同；
+- 相同旧 token 被再次提交时，Motor 和 Seed 均不产生第二次结算。
+
+测试必须使用真实物理步进和真实 slide collision，不允许直接伪造 MotorSnapshot.grounded 或手工写入 CharacterBody3D.velocity 来代替接触验证。
+
+### 7.2 CompletionZone 的稳定窗口
+
+`CompletionZone` 每个 physics tick 都重新验证接地、slide collision 的 collider 身份、顶面 footprint、法线、中心高度和速度。任何一个条件失败都会把 `_stable_ticks` 清零。
+
+高速滑动测试应先让玩家在合法高台顶面接地，再持续施加水平运动，使切向速度超过 `maximum_horizontal_speed`；断言在速度超限期间不发出完成事实。随后停止移动，只有连续达到 `required_stable_ticks` 才能完成。
+
+“短暂站上高台后离开”测试必须在达到稳定 tick 阈值之前让玩家离开 CompletionZone，确认计数被清零；重新进入后重新累计，不能沿用上一次的 tick。
+
+### 7.3 重生的事件边沿
+
+`CharacterMotor.reset_motion()` 会清空移动/跳跃/待结算冲量，设置 `_previous_grounded = false`，并通过 `_suppress_next_landed_event` 抑制重生后的第一个伪落地事件。下一轮测试应监听 `landed` 信号与 `landed_event_id`，而非只检查玩家最终位置。
+
+连续重生用例应：
+1. 在检查点确认玩家已稳定接地；
+2. 通过越界触发第一次恢复；
+3. 再次将玩家送出界触发第二次恢复；
+4. 检查两次都恢复到同一检查点；
+5. 检查恢复瞬间没有残留移动、跳跃和外部冲量；
+6. 检查旧 ContactToken 无法再次触发 BounceReady 种子的消费。
+
+### 7.4 不得混淆的 CI 记录
+
+- Run `47238490644`：成功，验证 SHA 为 `adf9941a57a3d6a9b906e7ea3c45ab0a0ef8083b`。
+- 后续文档提交 `8b1b5b7d44f9b99154fbe643647bcf25ee6e4e90` 只新增审查文档，不包含运行时代码，因此没有对应的新 CI 是预期行为。
+- Run `47238317936` 当时仍处于 in_progress，head SHA 为 `157ce90aecc03975e6eab8859333c5353dae19ca`，不是当前分支 HEAD；不得将其结果归到当前文档提交或当前代码基线。
+
+## 8. 下一次代码提交准入
+
+只有当测试夹具能真实构造对应物理状态、并明确断言“未触发”和“触发”两侧行为时，才提交物理边界测试。若本地 Godot 4.7.2 无法运行，不得把静态编写的测试标记为通过；应先提交可审阅的测试变更，再等待对应 SHA 的 CI 结果。运动、跳跃、弹跳参数继续保持冻结，直到用户真机反馈。
