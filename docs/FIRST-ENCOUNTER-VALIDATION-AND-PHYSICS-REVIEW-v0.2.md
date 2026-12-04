@@ -390,3 +390,11 @@ Godot 4.7.2 Run 47244927961（SHA a03516468b368926c848cd9915410acf65e08afb）中
 - f00e8fb6c6123835a7a761b9c0d7d313ef7dcfa8：限制玩家跳跃探针位移，并断言实际 slide collider 身份。
 
 最新精确代码 SHA f00e8fb6c6123835a7a761b9c0d7d313ef7dcfa8 对应 GitHub Actions Run 47245053570，当前状态 in_progress。此前 SHA a035... 的结果为 463 passed / 1 failed；不能将其标记为全通过。LevelFlow 保存事务测试因前序 seed 脚本失败而尚未在该轮 workflow 中执行，仍需等整条工作流完成。
+
+### 16.6 两个独立接触用例的隔离
+
+Run 47245053570（SHA f00e8fb6c6123835a7a761b9c0d7d313ef7dcfa8）验证了 WrongFloor 的真实落地和 wrong_floor_collider 拒绝分支，但随后 side-entry 用例失败。原因是前一个测试结束时玩家仍处于扩大后的 Gate 区域内，两个接触生命周期没有物理隔离。
+
+已增加真实离开步骤：玩家先从 WrongFloor 区域向左移动，直到完全离开 Gate，再开始独立的侧面进入用例；并检查 ContactGate 已移除该玩家的活动接触记录。没有手工清除 Gate 状态。
+
+修正提交：e0206acde957f8e2d7bd28ebf7cd0a3bd5f7d7df。对应 GitHub Actions Run 47245233687 当前 in_progress。该轮尚无最终结论；WrongFloor 与 side-entry 两项必须同时通过，才算这组接触边界测试完成。
