@@ -418,3 +418,17 @@ Run 47245836728（SHA 7df10336e612cad9b5604ccc77e71c3c45e655e8）已验证保存
 - 3cb85036d3a6ebdce16eb6efb118d135509dde75：校准检查点即时断言与 HUD 焦点刷新时序。
 
 最新精确测试 SHA 3cb85036d3a6ebdce16eb6efb118d135509dde75 对应 Run 47245968492，目前 in_progress。该轮结果出来前，不能将首关完整 workflow 或新增 LevelFlow 保存事务测试标记为通过。
+
+### 16.8 高台测试夹具垂直阈值校准
+
+Run 47245968492（SHA 3cb85036d3a6ebdce16eb6efb118d135509dde75）中，前序输入、Motor、种子弹跳与首关完整场景均通过；独立 CompletionZone 物理测试暴露夹具高度不匹配：平台顶面 y=0.4、玩家站立中心约 y=1.0，而测试区中心 y=0.8，导致玩家中心相对测试区仅高 0.2，低于 minimum_player_center_height=0.25。正式场景的区域与平台高度关系不同。
+
+已将独立测试区中心从 y=0.8 校准为 y=0.7，不修改正式关卡参数。Run 47246173947（SHA 2e3d1a1e317bc834c890121761fd51856192786d）结果：CompletionZone 物理测试 18/18 通过，ProgressRepository 测试 21/21 通过；但 CI wrapper 因预期损坏 JSON 的解析日志仍包含 ERROR 而失败。
+
+### 16.9 损坏存档解析不再污染 CI 错误日志
+
+SaveRepository._read_snapshot() 原先使用 JSON.parse_string()。当测试验证主档/备份损坏回退时，Godot 会将预期的 JSON 解析失败打印为 ERROR；run-godot-checked.sh 会将任何 ERROR 视为失败，因此即使 ProgressRepository 的 21 条断言全通过，workflow 仍被判失败。
+
+现改为实例化 JSON 并调用 JSON.parse(text)，依据返回 Error 码判断非法 JSON，失败时返回 null，不产生引擎错误日志；损坏主档/备份仍走既有安全回退路径。
+
+修复提交：3c30cfa7449d7c1a8f26fa60acb41e9d00fb0251。对应 Run 47246402223 当前 in_progress。该轮还需确认 ProgressRepository、LevelFlow save transaction 两组测试均能通过，并确认整条 Godot 4.7.2 workflow 成功。
