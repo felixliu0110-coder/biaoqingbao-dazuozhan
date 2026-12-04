@@ -262,6 +262,46 @@ func _run_tests() -> void:
 		"wrong-support probe fully exits ContactGate before the next contact lifecycle"
 	)
 
+	# Explicitly invalidate an active contact as a respawn would. The body remains
+	# inside the Area, so no replacement token may be minted until a real exit/re-entry.
+	var active_before_invalidation: Dictionary = contact_gate._active_contacts.get(player.get_instance_id(), {})
+	var invalidated_token: StringName = active_before_invalidation.get("token", &"")
+	_expect(not invalidated_token.is_empty(), "contact invalidation probe begins with an active contact token")
+	contact_gate.invalidate_body_contact(player)
+	await _wait_frames(2)
+	_expect(
+		not contact_gate._active_contacts.has(player.get_instance_id()),
+		"invalidating a respawned body removes its active contact record"
+	)
+	_expect(
+		contact_gate._suppressed_until_exit.has(player.get_instance_id()),
+		"body still overlapping the gate is suppressed until a physical exit"
+	)
+	motor.set_move_direction(Vector3.LEFT)
+	for _index in range(60):
+		await physics_frame
+		if player.global_position.x <= -2.0:
+			break
+	motor.stop_horizontal_motion()
+	await _wait_frames(3)
+	_expect(
+		not contact_gate._suppressed_until_exit.has(player.get_instance_id()),
+		"physical body exit clears contact suppression"
+	)
+	motor.set_move_direction(Vector3.RIGHT)
+	for _index in range(60):
+		await physics_frame
+		if player.global_position.x >= -0.75:
+			break
+	motor.stop_horizontal_motion()
+	await _wait_frames(3)
+	var post_invalidation_contact: Dictionary = contact_gate._active_contacts.get(player.get_instance_id(), {})
+	_expect(
+		not StringName(post_invalidation_contact.get("token", &"")).is_empty()
+		and StringName(post_invalidation_contact.get("token", &"")) != invalidated_token,
+		"fresh physical re-entry creates a new token after invalidation"
+	)
+
 	# Case 2: enter ContactGate from the side while already grounded. No new landing edge exists.
 	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-2.0, 0.6, 0.0)))
 	await _wait_frames(5)
