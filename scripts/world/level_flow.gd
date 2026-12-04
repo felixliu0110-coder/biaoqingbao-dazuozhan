@@ -4,6 +4,8 @@ class_name LevelFlow
 
 signal milestone_confirmed(milestone_id: StringName, snapshot: ProgressSnapshot)
 signal level_completed(snapshot: ProgressSnapshot)
+signal level_completion_saved(snapshot: ProgressSnapshot)
+signal progress_save_failed(reason: StringName)
 signal progress_restored(snapshot: ProgressSnapshot)
 
 const MILESTONE_MET_A_XIAO: StringName = &"met_a_xiao"
@@ -26,6 +28,9 @@ var _input_adapter: Node
 var _checkpoint: Checkpoint
 var _save_repository: Node
 var _snapshot: ProgressSnapshot
+var _progress_dirty: bool = false
+var _completion_saved: bool = false
+var _completion_announced: bool = false
 
 
 func _ready() -> void:
@@ -42,8 +47,10 @@ func _ready() -> void:
 
 	if is_instance_valid(_save_repository) and _save_repository.has_method("load_snapshot"):
 		var loaded: Variant = _save_repository.call("load_snapshot")
-		if loaded is ProgressSnapshot:
+		if loaded is ProgressSnapshot and loaded.is_valid():
 			_snapshot = loaded.duplicate_snapshot()
+			_progress_dirty = false
+			_completion_saved = _snapshot.has_milestone(MILESTONE_PLAYER_REACHED_HIGH_PLATFORM)
 
 	if is_instance_valid(_motor):
 		_motor.out_of_bounds.connect(_on_player_out_of_bounds)
@@ -64,17 +71,38 @@ func is_level_completed() -> bool:
 	return _snapshot.has_milestone(MILESTONE_PLAYER_REACHED_HIGH_PLATFORM)
 
 
+func is_level_completion_saved() -> bool:
+	return is_level_completed() and _completion_saved
+
+
+func is_progress_dirty() -> bool:
+	return _progress_dirty
+
+
+func retry_save_progress() -> bool:
+	if not _progress_dirty:
+		return true
+	return _save_progress()
+
+
 func confirm_milestone(milestone_id: StringName) -> bool:
 	if not _is_known_milestone(milestone_id):
 		return false
 	if not _snapshot.confirm_milestone(milestone_id):
+		if _progress_dirty:
+			retry_save_progress()
 		return false
 
+	_progress_dirty = true
 	milestone_confirmed.emit(milestone_id, _snapshot.duplicate_snapshot())
-	_save_progress()
 	if milestone_id == MILESTONE_PLAYER_REACHED_HIGH_PLATFORM:
 		if is_instance_valid(_completion_zone):
 			_completion_zone.mark_completed()
+
+	_save_progress()
+	if milestone_id == MILESTONE_PLAYER_REACHED_HIGH_PLATFORM and not _completion_announced:
+		_completion_announced = true
+		# This signal means the player completed the current run, not that disk persistence succeeded.
 		level_completed.emit(_snapshot.duplicate_snapshot())
 	return true
 
@@ -84,6 +112,7 @@ func activate_checkpoint(checkpoint: Checkpoint) -> bool:
 		return false
 	_checkpoint = checkpoint
 	_snapshot.set_checkpoint(checkpoint.checkpoint_id, checkpoint.global_transform)
+	_progress_dirty = true
 	_save_progress()
 	return true
 
@@ -120,6 +149,7 @@ func restore_from_snapshot(snapshot: ProgressSnapshot) -> void:
 			# checkpoint ID or a modified transform from a local save file.
 			_snapshot.set_checkpoint(_checkpoint.checkpoint_id, authored_transform)
 			spawn_transform = authored_transform
+			_progress_dirty = true
 			_save_progress()
 
 	if is_instance_valid(_motor):
@@ -163,6 +193,20 @@ func _is_known_milestone(milestone_id: StringName) -> bool:
 	return ProgressSnapshot.KNOWN_MILESTONES.has(milestone_id)
 
 
-func _save_progress() -> void:
-	if is_instance_valid(_save_repository) and _save_repository.has_method("save_snapshot"):
-		_save_repository.call("save_snapshot", _snapshot.duplicate_snapshot())
+func _save_progress() -> bool:
+	if not is_instance_valid(_save_repository) or not _save_repository.has_method("save_snapshot"):
+		_progress_dirty = true
+		progress_save_failed.emit(&"repository_unavailable")
+		return false
+
+	var saved: Variant = _save_repository.call("save_snapshot", _snapshot.duplicate_snapshot())
+	if not bool(saved):
+		_progress_dirty = true
+		progress_save_failed.emit(&"save_failed")
+		return false
+
+	_progress_dirty = false
+	if is_level_completed() and not _completion_saved:
+		_completion_saved = true
+		level_completion_saved.emit(_snapshot.duplicate_snapshot())
+	return true
