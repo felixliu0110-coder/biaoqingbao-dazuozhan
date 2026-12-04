@@ -57,6 +57,33 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(world_interaction), "graybox connects expression release to world settlement")
 	_expect(is_instance_valid(level_flow), "graybox contains fact-driven LevelFlow")
 	_expect(is_instance_valid(checkpoint) and checkpoint.global_position.is_equal_approx(Vector3(-2, 0.95, 4)), "initial checkpoint matches the authored player spawn")
+
+	var unknown_checkpoint_snapshot := level_flow.get_progress_snapshot()
+	unknown_checkpoint_snapshot.checkpoint_id = &"unknown_checkpoint"
+	unknown_checkpoint_snapshot.checkpoint_transform = Transform3D(
+		Basis.IDENTITY,
+		Vector3(500.0, 500.0, 500.0)
+	)
+	level_flow.restore_from_snapshot(unknown_checkpoint_snapshot)
+	_expect(
+		player.global_position.is_equal_approx(checkpoint.global_position),
+		"unknown checkpoint IDs cannot move the player to an unregistered save transform"
+	)
+	_expect(
+		level_flow.get_progress_snapshot().checkpoint_id == checkpoint.checkpoint_id,
+		"unknown checkpoint IDs are sanitized to the authored checkpoint"
+	)
+
+	var forged_checkpoint_transform := level_flow.get_progress_snapshot()
+	forged_checkpoint_transform.checkpoint_transform = Transform3D(
+		Basis.IDENTITY,
+		Vector3(500.0, 500.0, 500.0)
+	)
+	level_flow.restore_from_snapshot(forged_checkpoint_transform)
+	_expect(
+		player.global_position.is_equal_approx(checkpoint.global_position),
+		"modified transforms cannot override the registered checkpoint even when the ID matches"
+	)
 	_expect(is_instance_valid(a_xiao), "first encounter contains the A-Xiao companion")
 	_expect(is_instance_valid(a_xiao) and a_xiao in interaction_system._registered.values().map(func(entry): return entry.get("target")), "A-Xiao registers as a normal interaction target")
 	_expect(controls._interact_available, "contextual interaction button appears for A-Xiao")
