@@ -102,6 +102,22 @@ func unregister_region(region_id: int) -> void:
 		return
 
 
+func update_region_dynamic_radius(control: Control, radius: float) -> void:
+	if not is_instance_valid(control):
+		return
+	var resolved_radius := maxf(radius, 0.0)
+	for index in range(_regions.size()):
+		var control_ref: WeakRef = _regions[index].get("control_ref")
+		if control_ref != null and control_ref.get_ref() == control:
+			_regions[index]["dynamic_radius"] = resolved_radius
+	for pointer_key in _pointers.keys():
+		var record: Dictionary = _pointers[pointer_key]
+		var control_ref: WeakRef = record.get("control_ref")
+		if control_ref != null and control_ref.get_ref() == control:
+			record["dynamic_radius"] = resolved_radius
+			_pointers[pointer_key] = record
+
+
 func set_input_enabled(enabled: bool) -> void:
 	if _input_enabled == enabled:
 		return
