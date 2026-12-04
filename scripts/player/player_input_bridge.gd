@@ -17,9 +17,11 @@ var _camera_controller: Node
 var _motor: CharacterMotor
 var _interaction_system: Node
 var _expression_system: Node
+var _has_completed_ready: bool = false
 
 
 func _ready() -> void:
+	_has_completed_ready = true
 	_router = _resolve_node(router_path) as InputRouter
 	_player_state = _resolve_node(player_state_path) as PlayerState
 	_camera_controller = _resolve_node(camera_controller_path)
@@ -44,7 +46,7 @@ func _ready() -> void:
 func _enter_tree() -> void:
 	# _ready() is one-shot for a Node instance. A detached bridge must rebind
 	# after it re-enters the tree, once its sibling services are available.
-	if is_node_ready():
+	if _has_completed_ready:
 		call_deferred("_rebind_after_enter_tree")
 
 
