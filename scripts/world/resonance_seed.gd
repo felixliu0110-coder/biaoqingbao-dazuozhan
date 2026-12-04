@@ -43,6 +43,7 @@ var _bounce_ready_elapsed: float = 0.0
 var _cooldown_elapsed: float = 0.0
 var _activation_results: Dictionary = {}
 var _consumed_contact_tokens: Dictionary = {}
+var _reserved_contact_tokens: Dictionary = {}
 
 
 func _ready() -> void:
@@ -178,17 +179,46 @@ func can_consume_bounce(contact_token: StringName) -> bool:
 		not contact_token.is_empty()
 		and _state == State.BOUNCE_READY
 		and not _consumed_contact_tokens.has(contact_token)
+		and not _reserved_contact_tokens.has(contact_token)
 	)
 
 
-func consume_bounce(contact_token: StringName) -> bool:
+## 两阶段弹跳事务的准备阶段：只保留 token，不改变种子状态。
+func reserve_bounce_contact(contact_token: StringName) -> bool:
 	if not can_consume_bounce(contact_token):
 		return false
+	_reserved_contact_tokens[contact_token] = true
+	return true
+
+
+## Motor 拒绝冲量时释放 reservation，允许相同接触 token 重试。
+func release_bounce_reservation(contact_token: StringName) -> bool:
+	if not _reserved_contact_tokens.has(contact_token):
+		return false
+	_reserved_contact_tokens.erase(contact_token)
+	return true
+
+
+## 仅在 Motor 已同步提交冲量后调用；reservation 保证此提交不会被其他接触抢占。
+func commit_bounce_reservation(contact_token: StringName) -> bool:
+	if (
+		not _reserved_contact_tokens.has(contact_token)
+		or _state != State.BOUNCE_READY
+		or _consumed_contact_tokens.has(contact_token)
+	):
+		return false
+	_reserved_contact_tokens.erase(contact_token)
 	_remember_contact_token(contact_token)
 	_cooldown_elapsed = 0.0
 	_set_state(State.COOLDOWN)
 	bounce_consumed.emit(contact_token, _activation_token)
 	return true
+
+
+func consume_bounce(contact_token: StringName) -> bool:
+	if not reserve_bounce_contact(contact_token):
+		return false
+	return commit_bounce_reservation(contact_token)
 
 
 func request_return(reason: StringName) -> void:
@@ -218,6 +248,7 @@ func restore_bounce_ready() -> bool:
 
 
 func force_reset() -> void:
+	_reserved_contact_tokens.clear()
 	velocity = Vector3.ZERO
 	global_transform = _home_transform
 	force_update_transform()
