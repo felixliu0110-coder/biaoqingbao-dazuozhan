@@ -7,6 +7,7 @@ signal level_completed(snapshot: ProgressSnapshot)
 signal progress_restored(snapshot: ProgressSnapshot)
 
 const MILESTONE_MET_A_XIAO: StringName = &"met_a_xiao"
+const MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME: StringName = &"a_xiao_learned_not_to_assume"
 const MILESTONE_SEED_ACTIVATED: StringName = &"seed_activated"
 const MILESTONE_SEED_LANDED_VALID: StringName = &"seed_landed_valid"
 const MILESTONE_PLAYER_REACHED_HIGH_PLATFORM: StringName = &"player_reached_high_platform"
@@ -150,6 +151,7 @@ func _on_player_out_of_bounds(_snapshot: MotorSnapshot) -> void:
 func _is_known_milestone(milestone_id: StringName) -> bool:
 	return milestone_id in [
 		MILESTONE_MET_A_XIAO,
+		MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME,
 		MILESTONE_SEED_ACTIVATED,
 		MILESTONE_SEED_LANDED_VALID,
 		MILESTONE_PLAYER_REACHED_HIGH_PLATFORM,
