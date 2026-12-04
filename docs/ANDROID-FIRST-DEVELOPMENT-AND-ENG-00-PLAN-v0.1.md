@@ -222,3 +222,14 @@ Godot 4.7.2 Stable CI Run **47268521685** 已 completed / success，提交 `77e7
 2. 检查 CI 工作流是否覆盖干净导入、资源扫描、主场景实例化与存档专项；必要时补齐自动化。
 3. 整理 ENG-00H 的最小真机步骤，避免要求用户重复已通过的基础控制测试。
 4. 设备性能测试只在需要真实设备数据时通知用户；不凭 CI 推测 FPS、温度或帧时间。
+
+
+## 13. 2026-12-04 存档跨进程回归增强
+
+在原有 SaveRepository 30 项、LevelFlow save transaction 25 项、首关完整场景卸载/重载验证之外，新增独立进程写入/读取测试，并加入 Godot Runtime Validation 工作流。
+
+CI Run **47268924137**（commit `0c81617ff883f6e97c2a1fa5333c7073449220f7`）completed / success：**810/810 assertions passed，0 failed**。其中新增 writer 2/2、fresh-process reader 7/7。writer 与 reader 是两次独立的 Godot headless 进程启动，使用同一项目 `user://` 路径；reader 确认完成里程碑、种子落地里程碑、checkpoint ID、transform 和 revision 均被恢复。
+
+这增强了磁盘持久化的自动化证据，但仅代表 CI/Linux 环境跨进程读取成功，不代替 Android APK 的后台进程终止/冷启动真机验收。ENG-00G 仍需区分：
+- 自动化：完整首关、存档事务、场景重载和独立 Godot 进程重启均通过。
+- 真机：用户已完成核心玩法路线、一般 APK 重启和后台恢复；完成高台后彻底结束 APK 进程并确认完成状态保留，仍待一次有针对性的设备验收。
