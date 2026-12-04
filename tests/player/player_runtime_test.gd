@@ -311,6 +311,7 @@ func _test_formal_scene_wiring() -> void:
 	if is_instance_valid(scene_expression):
 		scene_expression.release_cooldown_seconds = 0.0
 
+	var camera_yaw_before_move := camera.global_rotation.y if is_instance_valid(camera) else 0.0
 	if is_instance_valid(scene_motor) and is_instance_valid(router):
 		var move_intent := InputIntent.new(
 			InputIntent.Action.MOVE,
@@ -331,6 +332,10 @@ func _test_formal_scene_wiring() -> void:
 		_expect(
 			(instance.get_node("Player") as CharacterBody3D).rotation.y < -0.5,
 			"CharacterMotor owns player facing rotation while moving"
+		)
+		_expect(
+			is_equal_approx(camera.global_rotation.y, camera_yaw_before_move),
+			"camera yaw remains independent when CharacterMotor turns the player during MOVE"
 		)
 		for _index in range(2):
 			await process_frame
