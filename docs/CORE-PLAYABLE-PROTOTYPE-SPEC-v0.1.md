@@ -1,8 +1,9 @@
 # 核心可玩原型实施规格 v0.1
 
 > 适用：《表情包大作战》第一章《你为什么笑？》
-> 状态：开发执行规格；尚未实现、构建或设备验证。
-> 目标：将现有引擎无关设计收敛成第一段可执行、可验收的 3D 核心原型。
+> 状态：正式产品级切片规格；Godot 4.7.2 Stable 已冻结。仓库中已有首关技术灰盒与自动化闭环，但当前工程尚未完成 iQOO 13 / Android Editor 4.7.2 Stable 实机验收，也不代表正式美术/完整内容已完成。
+> 执行环境与准入顺序：见 [Android-first 开发路线与 ENG-00 执行计划](ANDROID-FIRST-DEVELOPMENT-AND-ENG-00-PLAN-v0.1.md)。
+> 目标：将核心设计收敛成真正可在目标手机运行、可重复、可恢复的 3D 核心切片。
 
 ## 0. 决策摘要
 
@@ -365,13 +366,14 @@ Idle → AttemptHelp → NoticePlayer → Demonstrate → ReactToSeed → Celebr
 
 ## 11. 当前阻塞与下一步
 
-当前项目仍缺少已确认的可用桌面开发/构建环境和目标 Android 设备验证记录。引擎也未冻结。
+正式引擎已冻结为 Godot 4.7.2 Stable + GDScript + Android Mobile Renderer；执行路线采用 Android-first，不要求先恢复 Windows PC，也不再进行 Unity/Godot 双引擎对照。
 
-因此下一步不是假设已经可以开工，而是：
-1. 盘点真实可用开发环境与构建通道；
-2. 确认目标 Android 测试设备；
-3. 选取 Unity 6 + URP 与 Godot 4.x 的同一空场景对照验证；
-4. 通过 Gate 0 后再冻结引擎与项目结构；
-5. 按 Gate 1 → Gate 5 顺序实施，不跨门槛堆内容。
+仓库已有首关技术灰盒集成场景和自动化核心闭环，但当前分支工程尚未在 iQOO 13 / Godot Android Editor 4.7.2 Stable 完成导入、运行、非 Gradle APK、独立启动和完整真机闭环验收。自动化结果不能替代设备验收。
+
+下一步：
+1. 按 [Android-first 开发路线与 ENG-00 执行计划](ANDROID-FIRST-DEVELOPMENT-AND-ENG-00-PLAN-v0.1.md) 完成当前工程导入、运行与导出验证；
+2. 在目标设备实测触控、完整玩法、失败恢复、存档和性能；
+3. 根据真实设备反馈修正安全区、UI 布局或可复现缺陷；物理参数保持冻结，除非用户实测明确暴露手感问题；
+4. ENG-00 全部硬门槛通过后，再按 Gate 1 → Gate 5 顺序整理和推进正式产品切片，不跨门槛堆内容。
 
 **核心判断标准：玩家因为自己的操作而理解世界回应了自己，并愿意再尝试一次。**
