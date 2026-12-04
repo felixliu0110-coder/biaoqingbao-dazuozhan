@@ -112,6 +112,21 @@ func _run_tests() -> void:
 		"valid backup remains recoverable after saving over a corrupt primary"
 	)
 
+	# A missing primary with a valid backup must recover the backup directly.
+	var primary_absent_backup_valid := repository.save_file_path + ".bak"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(repository.save_file_path))
+	var absent_primary_recovery := repository.load_snapshot()
+	_expect(
+		is_instance_valid(absent_primary_recovery)
+		and absent_primary_recovery.revision == first.revision,
+		"missing primary recovers a valid backup"
+	)
+	var restore_primary := FileAccess.open(repository.save_file_path, FileAccess.WRITE)
+	_expect(is_instance_valid(restore_primary), "test can restore a primary file before double-corruption checks")
+	if is_instance_valid(restore_primary):
+		restore_primary.store_string("{\\"schema_version\\":999}")
+		restore_primary.close()
+
 	var corrupt_primary := FileAccess.open(repository.save_file_path, FileAccess.WRITE)
 	_expect(is_instance_valid(corrupt_primary), "test can create a doubly-corrupt primary save")
 	if is_instance_valid(corrupt_primary):
