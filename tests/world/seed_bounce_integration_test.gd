@@ -206,6 +206,19 @@ func _run_tests() -> void:
 		"wrong-support rejection leaves the seed BounceReady"
 	)
 
+	# Physically leave the enlarged Gate volume before beginning the independent side-entry case.
+	motor.set_move_direction(Vector3.LEFT)
+	for _index in range(60):
+		await physics_frame
+		if player.global_position.x <= -2.0:
+			break
+	motor.stop_horizontal_motion()
+	await _wait_frames(3)
+	_expect(
+		not contact_gate._active_contacts.has(player.get_instance_id()),
+		"wrong-support probe fully exits ContactGate before the next contact lifecycle"
+	)
+
 	# Case 2: enter ContactGate from the side while already grounded. No new landing edge exists.
 	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-2.0, 0.6, 0.0)))
 	await _wait_frames(5)
