@@ -68,6 +68,31 @@ func _run_tests() -> void:
 		"valid backup remains recoverable after saving over a corrupt primary"
 	)
 
+	var corrupt_primary := FileAccess.open(repository.save_file_path, FileAccess.WRITE)
+	_expect(is_instance_valid(corrupt_primary), "test can create a doubly-corrupt primary save")
+	if is_instance_valid(corrupt_primary):
+		corrupt_primary.store_string("not-json")
+		corrupt_primary.close()
+	var corrupt_backup := FileAccess.open(repository.save_file_path + ".bak", FileAccess.WRITE)
+	_expect(is_instance_valid(corrupt_backup), "test can create a doubly-corrupt backup save")
+	if is_instance_valid(corrupt_backup):
+		corrupt_backup.store_string("{\\"schema_version\\":999}")
+		corrupt_backup.close()
+
+	var load_failures: Array[StringName] = []
+	repository.load_failed.connect(
+		func(reason: StringName): load_failures.append(reason)
+	)
+	var no_recovery := repository.load_snapshot()
+	_expect(
+		not is_instance_valid(no_recovery),
+		"when both primary and backup are invalid, repository returns no snapshot instead of inventing progress"
+	)
+	_expect(
+		load_failures.has(&"primary_and_backup_invalid"),
+		"double corruption emits an explicit load failure reason"
+	)
+
 	_expect(repository.delete_snapshot(), "test save artifacts can be cleaned up")
 	print("")
 	print("Progress repository tests: %d passed, %d failed" % [_passed, _failed])
