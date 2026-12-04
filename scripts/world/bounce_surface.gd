@@ -11,17 +11,20 @@ signal bounce_rejected(contact_token: StringName, reason: StringName)
 
 @export var seed_path: NodePath
 @export var motor_path: NodePath
+@export var valid_floor_body_path: NodePath
 @export var bounce_impulse: Vector3 = Vector3(0.0, 13.0, 0.0)
 @export_range(0.5, 1.0, 0.01) var minimum_floor_normal_dot: float = 0.82
 @export_range(0.0, 2.0, 0.05) var maximum_upward_speed: float = 0.35
 
 var _seed: ResonanceSeed
 var _motor: CharacterMotor
+var _valid_floor_body: PhysicsBody3D
 
 
 func _ready() -> void:
 	_seed = get_node_or_null(seed_path) as ResonanceSeed
 	_motor = get_node_or_null(motor_path) as CharacterMotor
+	_valid_floor_body = get_node_or_null(valid_floor_body_path) as PhysicsBody3D
 
 
 func get_landed_event_id() -> int:
@@ -56,6 +59,9 @@ func try_contact(
 		return false
 	if not player.is_on_floor():
 		return false
+	if not _has_valid_floor_contact(player):
+		bounce_rejected.emit(contact_token, &"wrong_floor_collider")
+		return false
 
 	var surface_up := global_basis.y.normalized()
 	if player.get_floor_normal().normalized().dot(surface_up) < minimum_floor_normal_dot:
@@ -80,3 +86,12 @@ func try_contact(
 
 	bounce_accepted.emit(contact_token, _seed.get_activation_token(), player)
 	return true
+
+
+func is_valid_floor_collider(collider: Object) -> bool:
+	return is_instance_valid(_valid_floor_body) and collider == _valid_floor_body
+
+
+func _has_valid_floor_contact(player: CharacterBody3D) -> bool:
+	var floor_collision := player.get_floor_collision()
+	return is_instance_valid(floor_collision) and is_valid_floor_collider(floor_collision.get_collider())
