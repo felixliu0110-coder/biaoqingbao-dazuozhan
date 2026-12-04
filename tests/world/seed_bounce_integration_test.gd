@@ -38,15 +38,16 @@ func _run_tests() -> void:
 	wrong_floor_body.name = "WrongFloor"
 	var wrong_floor_shape := CollisionShape3D.new()
 	var wrong_floor_box := BoxShape3D.new()
-	wrong_floor_box.size = Vector3(1.0, 1.0, 1.2)
+	wrong_floor_box.size = Vector3(1.0, 1.0, 0.6)
 	wrong_floor_shape.shape = wrong_floor_box
 	wrong_floor_body.add_child(wrong_floor_shape)
-	wrong_floor_body.position = Vector3(0.55, 1.0, 0.0)
+	wrong_floor_body.position = Vector3(0.55, 1.0, 0.8)
 	world.add_child(wrong_floor_body)
 
 	var landing_zone := SeedLandingZone.new()
 	landing_zone.name = "LandingZone"
 	landing_zone.collision_mask = 2
+	landing_zone.valid_floor_body_path = NodePath("../Floor")
 	var zone_shape := CollisionShape3D.new()
 	var zone_box := BoxShape3D.new()
 	zone_box.size = Vector3(1.8, 1.6, 1.8)
@@ -136,7 +137,7 @@ func _run_tests() -> void:
 	motor.set_motion_locked(false)
 
 	# Case 1: entering the gate while falling onto the wrong horizontal body must not bounce.
-	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.4, 5.0, 0.0)))
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.55, 5.0, 0.8)))
 	var wrong_floor_landed := false
 	for _index in range(120):
 		await physics_frame
