@@ -23,8 +23,8 @@
 - 蘑菇：由菌柄与菌盖组成的静态碰撞体，菌盖顶部承接种子与玩家。
 - 共振种子：表达目标，使用 Dormant / Launched / Settling / BounceReady / Cooldown / Returning 状态机。
 - SeedLandingZone：只确认真实接地、速度/法线和稳定 tick 满足要求的有效落地。
-- BounceSurface / ContactGate：只消费玩家进入后的新落地事实；一次接触只接受一个 ContactToken。
-- 高台 / CompletionZone：完成传感器略覆盖平台边缘以捕获边缘探测，但玩家中心必须处于顶面有效 footprint 内，且真实稳定接地才完成；完成后 HUD 显示“抵达高台！世界回应了你的欢笑。”
+- BounceSurface / ContactGate：只消费玩家进入后的新落地事实；一次接触只接受一个 ContactToken。BounceSurface 还必须确认玩家当前 floor collision 的 collider 就是 MushroomCap，不能仅凭区域、落地事件与法线判定。
+- 高台 / CompletionZone：完成传感器略覆盖平台边缘以捕获边缘探测，但玩家中心必须处于顶面有效 footprint 内，当前 floor collision 必须来自 HighPlatform，且真实稳定接地才完成；完成后 HUD 显示“抵达高台！世界回应了你的欢笑。”
 - Checkpoint / LevelFlow / SaveRepository：保存已确认里程碑；临时飞行/蓄力状态不写入存档。
 
 ## 3. 玩家输入
@@ -99,7 +99,7 @@ Checkpoint
 - 种子落到蘑菇并进入 BounceReady；
 - 重生根据已确认里程碑重建种子；
 - 越界自动重生；
-- 高台侧壁/footprint 外部探测不完成；
+- 高台侧壁/footprint 外部探测不完成；弹跳与通关分别拒绝错误的 floor collider；
 - 玩家从检查点自行移动到蘑菇、主动跳上蘑菇、触发唯一弹跳冲量、空中转向并抵达高台；
 - 只有高台稳定顶面接触才写入完成里程碑；场景重载后完成状态、种子恢复状态与 HUD 完成提示均从存档重建。
 
@@ -107,7 +107,7 @@ GitHub Actions Godot 4.7.2 Stable 最新验证：
 - InputRouter：36 passed
 - Player runtime：60 passed
 - Seed/bounce integration：17 passed
-- First encounter scene：43 passed
+- First encounter scene：47 passed
 - Progress repository：10 passed
 
 CI 使用 `scripts/ci/run-godot-checked.sh`，除了检查进程退出码，还会把 Godot 自身输出的 `SCRIPT ERROR` / `ERROR` 视为失败，避免引擎在脚本解析失败时返回零退出码造成假绿。
