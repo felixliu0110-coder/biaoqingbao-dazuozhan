@@ -78,6 +78,50 @@
 - 不修改移动、跳跃、相机、欢笑脉冲和种子弹跳物理参数，直到当前灰盒在 iQOO 13 上获得真实手感记录。
 - 不把旧技术灰盒描述成正式产品完成，不把自动化结果描述成玩家体验通过。
 
+
+## 8. 首关显示与触控只读审查（2026-12-04）
+
+本轮只读检查了 `project.godot`、`scenes/first_encounter_graybox.tscn`、`scripts/input/touch_controls.gd` 和 `scripts/input/input_adapter.gd`，没有修改运行时代码或显示参数。
+
+### 项目显示设置
+
+- `project.godot` 当前只显式设置应用名称、默认主场景和 Mobile Renderer。
+- 未显式写入 viewport 宽高、stretch mode/aspect、Handheld Orientation、Android frame pacing 或高刷新策略；这些项目当前继承 Godot 4.7.2 默认值。
+- Godot 4.7 的 `SCREEN_LANDSCAPE` 枚举值为 0，且 Handheld Orientation 默认值为 0，因此当前没有显式设置时默认方向是横屏；仍需在导出 APK 后核实设备实际方向和系统旋转锁行为。
+- 根目录当前没有 `export_presets.cfg`。这不阻止 Android Editor 里建立本地导出预设，但当前仓库没有可回读的正式 Android 导出配置。
+
+### 当前触控布局
+
+`TouchControls._layout_regions()` 按 390×844 参考尺寸计算，缩放系数为 `clamp(min(width/390, height/844), 0.78, 1.35)`：
+
+- 摇杆区域：172×172 基准，左下角；
+- 跳跃/欢笑按钮：88×88 基准，右下角并排；
+- 情境交互按钮：在跳跃按钮上方；
+- LOOK 区域：屏幕右侧 58%，覆盖全高；
+- 按钮优先级高于 LOOK；摇杆优先级高于 LOOK；交互按钮优先级最高。
+
+按 915×412 的横屏逻辑视口静态计算，缩放会触及 0.78 下限，摇杆约 134×134、动作按钮约 69×69，所有区域仍落在视口内，左右操作区没有矩形重叠。该计算只是布局几何审查，不代表触控目标在真实屏幕上足够大或手感合格。
+
+### 已识别风险
+
+1. 当前布局没有调用 `DisplayServer.get_display_safe_area()`，也没有按安全区域偏移摇杆、右侧按钮和左上角说明文字。Godot API 可返回 Android/iOS 上未被遮挡的显示区域，但返回坐标是物理屏幕坐标，不能未经坐标转换就直接当作 CanvasLayer 局部坐标使用。
+2. 竖屏尺寸下，摇杆矩形与欢笑按钮矩形可能发生约十余逻辑像素重叠；由于欢笑按钮优先级更高，重叠处会由欢笑区域取得触点。当前默认目标为横屏，因此先记录为旋转/非目标方向风险，不在没有产品方向变更时调整。
+3. HUD Instructions 使用固定左上偏移 22 px，未考虑系统 cutout / safe inset。
+4. 当前触控区域由屏幕尺寸比例缩放，没有按设备 DPI、手掌覆盖、系统手势边缘区做实机校准。
+5. 没有明确的 viewport/stretch 配置，当前在不同宽高比设备上的 3D 视野、HUD 逻辑尺寸和安全区表现仍需设备截图确认。
+
+### 本轮决定
+
+- 不改移动、跳跃、相机、欢笑脉冲和种子弹跳参数。
+- 不在静态审查阶段直接写 safe-area 坐标转换或改屏幕比例；先在 iQOO 13 的实际 APK 中确认可用视口、系统栏/挖孔安全区、横屏方向和触控命中位置。
+- 设备验收若证实按钮落入不安全区域，再采用单一的 safe-area 映射入口统一调整 HUD 与触控命中区，避免只移动绘制、不移动命中区域。
+- 若实机证明横屏下按钮可达、无系统手势冲突，再冻结首版横屏布局并补充自动化几何测试。
+
+参考官方文档：
+- [Godot 4.7 Android Editor](https://docs.godotengine.org/en/4.7/tutorials/editor/using_the_android_editor.html)
+- [Godot 4.7 Project Settings](https://docs.godotengine.org/en/4.7/tutorials/editor/project_settings.html)
+- [Godot DisplayServer safe area API](https://docs.godotengine.org/en/4.7/classes/class_displayserver.html)
+
 ## 7. 下一步
 
 1. 先完成根目录工程、默认主场景、HUD/触控布局和 Android 显示设置的只读审查。
