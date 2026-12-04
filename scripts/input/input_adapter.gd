@@ -549,7 +549,9 @@ func _calculate_move_vector(record: Dictionary, position: Vector2) -> Vector2:
 	var local_position := (
 		control.get_global_transform_with_canvas().affine_inverse() * position
 	)
-	var center := (record.get("start_position", Vector2.ZERO) as Vector2) if bool(record.get("dynamic_origin", false)) else control.size * 0.5
+	var center := control.size * 0.5
+	if bool(record.get("dynamic_origin", false)):
+		center = _get_record_local_start(record)
 	var radius := float(record.get("dynamic_radius", 0.0)) if bool(record.get("dynamic_origin", false)) else minf(control.size.x, control.size.y) * 0.5
 	if radius <= 0.0:
 		return Vector2.ZERO
