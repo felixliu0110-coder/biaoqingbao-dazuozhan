@@ -5,6 +5,7 @@ class_name CompletionZone
 signal player_reached_high_platform(player: CharacterBody3D)
 
 @export var motor_path: NodePath
+@export var valid_floor_body_path: NodePath
 @export_range(0.5, 1.0, 0.01) var minimum_floor_normal_dot: float = 0.86
 @export_range(0.1, 2.0, 0.05) var maximum_horizontal_speed: float = 0.85
 @export_range(0.1, 2.0, 0.05) var maximum_vertical_speed: float = 0.8
@@ -13,6 +14,7 @@ signal player_reached_high_platform(player: CharacterBody3D)
 @export_range(1, 60, 1) var required_stable_ticks: int = 10
 
 var _motor: CharacterMotor
+var _valid_floor_body: PhysicsBody3D
 var _active_player: CharacterBody3D
 var _stable_ticks: int = 0
 var _completed: bool = false
@@ -20,6 +22,7 @@ var _completed: bool = false
 
 func _ready() -> void:
 	_motor = get_node_or_null(motor_path) as CharacterMotor
+	_valid_floor_body = get_node_or_null(valid_floor_body_path) as PhysicsBody3D
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -30,6 +33,9 @@ func _physics_process(_delta: float) -> void:
 
 	var snapshot := _motor.get_snapshot()
 	if not snapshot.grounded or not _active_player.is_on_floor():
+		_stable_ticks = 0
+		return
+	if not _has_valid_floor_contact(_active_player):
 		_stable_ticks = 0
 		return
 
@@ -70,6 +76,15 @@ func is_player_center_over_top_surface(player: Node3D) -> bool:
 		absf(local_player_position.x) <= top_surface_half_extents.x
 		and absf(local_player_position.z) <= top_surface_half_extents.y
 	)
+
+
+func is_valid_floor_collider(collider: Object) -> bool:
+	return is_instance_valid(_valid_floor_body) and collider == _valid_floor_body
+
+
+func _has_valid_floor_contact(player: CharacterBody3D) -> bool:
+	var floor_collision := player.get_floor_collision()
+	return is_instance_valid(floor_collision) and is_valid_floor_collider(floor_collision.get_collider())
 
 
 func mark_completed() -> void:
