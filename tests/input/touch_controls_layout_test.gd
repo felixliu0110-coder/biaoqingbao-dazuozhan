@@ -74,6 +74,7 @@ func _test_landscape_touch_layout() -> void:
 		_expect(_inside(move_rect, bounds), "dynamic MOVE capture remains inside landscape viewport %s" % viewport_size)
 		_expect(move_rect.position.x > 0.0 and move_rect.position.y + 0.1 >= viewport_size.y * 0.48, "dynamic MOVE capture is restricted to the inset lower-left area")
 		_expect(move_rect.end.x <= viewport_size.x * 0.42, "dynamic MOVE capture never enters the right-side LOOK/action area")
+		_expect(move_rect.end.x + float(controls.get("_move_radius")) <= look_rect.position.x + 0.1, "dynamic joystick visual radius stays left of LOOK")
 		_expect(not controls.get("_move_visible"), "joystick stays hidden without an active MOVE pointer")
 		_expect(_inside(look_rect, bounds), "look region remains inside landscape viewport %s" % viewport_size)
 		_expect(_inside(jump_rect, bounds), "jump button remains inside landscape viewport %s" % viewport_size)
