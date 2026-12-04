@@ -178,15 +178,24 @@ func _run_tests() -> void:
 	)
 	_expect(motor.request_jump(776), "wrong-support probe creates a genuine jump")
 	motor.set_move_direction(Vector3.RIGHT)
+	for _index in range(30):
+		await physics_frame
+		if player.global_position.x >= 0.1:
+			break
+	motor.stop_horizontal_motion()
 	var wrong_floor_landed := false
 	for _index in range(120):
 		await physics_frame
 		if motor.get_snapshot().grounded and motor.get_snapshot().landed_event_id > wrong_support_baseline:
 			wrong_floor_landed = true
 			break
-	motor.stop_horizontal_motion()
 	await _wait_frames(2)
+	var landed_on_wrong_floor := false
+	for collision_index in player.get_slide_collision_count():
+		if player.get_slide_collision(collision_index).get_collider() == wrong_floor_body:
+			landed_on_wrong_floor = true
 	_expect(wrong_floor_landed, "wrong-support probe reaches a real post-jump landing")
+	_expect(landed_on_wrong_floor, "wrong-support probe physically lands on WrongFloor")
 	_expect(
 		_bounce_rejection_reasons.has(&"wrong_floor_collider"),
 		"landing on a different horizontal body inside ContactGate is rejected"
