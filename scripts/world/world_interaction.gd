@@ -28,14 +28,12 @@ enum Status {
 @export_range(0.5, 12.0, 0.1) var pulse_max_range: float = 5.0
 @export_range(1.0, 89.0, 1.0) var pulse_max_angle_degrees: float = 42.0
 @export_range(0.1, 2.5, 0.1) var eye_height: float = 1.35
-@export_range(8, 1024, 1) var ledger_capacity: int = 256
 
 var _resolver: TargetResolver
 var _expression_system: ExpressionSystem
 var _actor: Node3D
 var _camera_controller: Node
-var _ledger: Dictionary = {}
-var _ledger_order: Array[StringName] = []
+var _ledger: Dictionary = {} # Retained until clear_session_ledger(): pulse tokens are session-lifetime idempotency keys.
 
 
 func _ready() -> void:
@@ -84,7 +82,6 @@ func settle_resolution_result(
 		"target": null,
 		"expression_id": expression_id,
 	}
-	_remember_token(pulse_token)
 
 	if not is_instance_valid(resolve_result) or resolve_result.pulse_token != pulse_token:
 		return _finalize(pulse_token, Status.REJECTED, &"invalid_resolve_result", null)
@@ -126,7 +123,6 @@ func get_result(pulse_token: StringName) -> Dictionary:
 
 func clear_session_ledger() -> void:
 	_ledger.clear()
-	_ledger_order.clear()
 	if is_instance_valid(_resolver):
 		_resolver.clear_resolution_cache()
 
@@ -172,8 +168,6 @@ func _finalize(
 	if _ledger.has(pulse_token):
 		var previous: Dictionary = _ledger[pulse_token]
 		expression_id = previous.get("expression_id", &"")
-	else:
-		_ledger_order.append(pulse_token)
 
 	var record := {
 		"status": status,
@@ -182,9 +176,6 @@ func _finalize(
 		"expression_id": expression_id,
 	}
 	_ledger[pulse_token] = record
-	while _ledger_order.size() > ledger_capacity:
-		var expired: StringName = _ledger_order.pop_front()
-		_ledger.erase(expired)
 
 	interaction_result.emit(pulse_token, status, reason, target)
 	if status == Status.ACCEPTED:
@@ -198,13 +189,6 @@ func _make_result(status: int, reason: StringName, target: Node3D) -> Dictionary
 		"reason": reason,
 		"target": target,
 	}
-
-
-func _remember_token(pulse_token: StringName) -> void:
-	_ledger_order.append(pulse_token)
-	while _ledger_order.size() > ledger_capacity:
-		var expired: StringName = _ledger_order.pop_front()
-		_ledger.erase(expired)
 
 
 func _failure_code_to_reason(failure_code: int) -> StringName:
