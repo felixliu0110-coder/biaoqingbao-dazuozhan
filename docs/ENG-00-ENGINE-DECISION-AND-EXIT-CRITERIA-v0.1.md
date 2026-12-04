@@ -116,6 +116,31 @@ Godot 4.7 官方 Android 导出文档确认 Android Editor 导出不需要另装
 
 用户确认已在当前独立 APK 中完成欢笑脉冲→种子落到蘑菇→主动跳上蘑菇→触发弹跳→空中调整方向→抵达高台，并看到对应左上角提示文字。故 ENG-00G 的核心路线可玩性获得首轮用户真机通过证据。用户同时发现提示文字有一部分被屏幕边缘遮挡。
 
-已新增 Android HUD safe-area 标签脚本并接入首关 HUD/Instructions。脚本读取 DisplayServer.get_display_safe_area()，把物理屏幕坐标经 Viewport screen transform 转为视口坐标，再定位提示文字并约束可用宽度；非 Android 环境使用视口矩形回退。修改不触及 TouchControls 的触控命中区和冻结的物理参数。首关场景测试增加 3 项边界断言，等待 CI 与修复 APK 真机复测。
+已新增 Android HUD safe-area 标签脚本并接入首关 HUD/Instructions。脚本读取 DisplayServer.get_display_safe_area()，把物理屏幕坐标经 Viewport screen transform 转为视口坐标，再定位提示文字并约束可用宽度；非 Android 环境使用视口矩形回退。修改不触及 TouchControls 的触控命中区和冻结的物理参数。首关场景测试增加 3 项边界断言；后续 Godot 4.7.2 CI Run 47268521685 已全部通过（801/801）。用户明确表示无需为这次文字遮挡修复再次进行手机复测。
 
 ENG-00G 尚未整体关闭：完成里程碑退出重进持久化、失败/越界检查点恢复和暂停恢复专项证据仍待补齐。
+
+## 10. 2026-12-04 HUD 修复与自动化回归结论
+
+HUD safe-area 标签已接入首关 `HUD/Instructions`。Android 通过 `DisplayServer.get_display_safe_area()` 获取无遮挡区域，并使用 Viewport screen transform 转换物理屏幕坐标；非 Android 使用视口回退。该修复不改变 TouchControls、触控命中区域和冻结的移动/跳跃/相机/脉冲/弹跳参数。
+
+Godot 4.7.2 Stable Runtime Validation Run **47268521685**：completed / success，commit `77e740cf2e0f11a97b3cc4a7ffdfbc3033f2acbd`。总计 **801/801 assertions passed，0 failed**：
+- InputRouter 41
+- TouchControls layout 49
+- Player runtime 79
+- Seed bounce integration 483
+- First encounter scene 76（含 HUD 安全区域断言）
+- Completion zone physics 18
+- Progress repository 30
+- LevelFlow save transaction 25
+
+自动化首关场景已实际跑通欢笑激活、种子落地、玩家主动跳跃、蘑菇弹跳、高台完成、SaveRepository 读回，以及完整场景卸载/重载后完成状态和阿笑记忆恢复。存档专项和完成区域边界专项均重新执行并通过。
+
+注意：此前 HUD 边界测试使用 Godot headless 默认 64×64 窗口，导致错误失败。现已将测试根窗口设置为 915×412 横屏逻辑尺寸，并对真实 Viewport.size 做边界断言；修正后的完整 CI 通过。旧失败是测试环境尺寸错误，不是运行时代码回归。
+
+证据分层：
+- 已有用户真机证据：APK 安装/首次启动/退出重启/横屏/后台恢复；首关核心玩法路线。
+- 本次自动化证据：HUD 布局边界、完整首关、完成区物理边界、存档仓库和 LevelFlow save transaction。
+- 尚缺真实设备证据：彻底结束 APK 进程后的完成进度恢复、失败/越界恢复、暂停恢复触控与存档、帧时间/温度/长时间运行，以及从 GitHub 干净恢复后的导入和导出。
+
+用户已明确免除 HUD 文字修复后的再次手机复测。不得因此把未测的 Android 具体 safe inset 表现、进程重启持久化或性能数据写成实机通过。ENG-00J 仍未通过，继续按 Android-first 计划推进。
