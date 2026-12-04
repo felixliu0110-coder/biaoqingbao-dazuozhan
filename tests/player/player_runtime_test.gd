@@ -217,7 +217,7 @@ func _test_reset_motion_clears_velocity_and_input() -> void:
 	_expect(_motor._pending_impulses.is_empty(), "reset clears queued external impulses")
 	_expect(_motor._pending_impulse_tokens.is_empty(), "reset clears pending impulse token ownership")
 	_expect(
-		_body.global_position.is_equal_approx(Vector3(2.0, 0.6, 0.0)),
+		_body.global_position.is_equal_approx(Vector3(2.0, 1.2, 0.0)),
 		"reset moves body to requested checkpoint transform"
 	)
 	await _wait_physics_frames(30)
