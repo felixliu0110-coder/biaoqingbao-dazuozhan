@@ -48,19 +48,20 @@
 - 核心角色：阿笑、小怂；模仿者、吓人团与空壳承担不同的挑战和主题功能。
 - 章节体验：探索森林、认识生命、学习表达能力、完成环境挑战与表达驱动对抗，逐步发现失真现象和模仿者的秘密。
 
-## 当前开发状态（2026-12-03）
+## 当前开发状态（2026-12-04）
 
-- **产品方向：** 3D 手游重设计已写入本分支正式设计文档。
-- **引擎：** Unity 6 + URP 与 Godot 4.x 均为候选，尚未冻结。Godot Android Editor 4.8 RC1 已完成部分 iQOO 13 实机验证，但手机端复杂编辑与跨脚本运行时调试未完成；桌面环境下的同场景引擎对照尚未进行。
-- **Gate 0：** 最小 Godot 验证工程已在 iQOO 13 上完成部分导入、运行、触控、APK 导出/安装和恢复测试；不等于正式工程或完整 Gate 0 通过。
-- **正式 3D 工程：** 尚未创建；工程实施任务见 [工程实施基线与任务拆解](docs/ENGINEERING-IMPLEMENTATION-BACKLOG-v0.1.md)。
-- **仓库根目录 Godot 工程：** 仅作为 InputIntent / InputAdapter / InputRouter 的逻辑验证工程，不含正式游戏主场景；独立于 `prototype/godot-gate0/`。运行方法见 [输入系统验证说明](INPUT-VALIDATION.md)。 当前 Godot 4.7.2 Stable 已通过脚本导入、Input Lab 场景无头实例化和 **32/32 逻辑回归**；桌面手动输入与 Android 真机触控仍未完成。
-- **3D 可玩切片：** 尚未实现。
+- **产品方向：** 3D 卡通奇幻冒险手游；正式设计与第一章流程已写入本分支文档。
+- **引擎：** 已冻结 Godot 4.7.2 Stable + GDScript + Android Mobile Renderer；按 Android-first 路线使用 iQOO 13 / Godot Android Editor 推进，不要求先恢复 Windows PC。4.8 RC1 仅为历史 Gate 0 实验样本。
+- **Gate 0：** 4.8 RC1 独立最小工程已有部分手机实测记录；当前工作分支工程在 4.7.2 Stable 的 CI 自动化通过，但当前工程尚未完成 Android Editor 导入、运行、APK 导出/安装和完整真机闭环验收。
+- **正式 3D 工程：** 正式产品工程骨架仍未完成；工程实施任务见 [工程实施基线与任务拆解](docs/ENGINEERING-IMPLEMENTATION-BACKLOG-v0.1.md)。
+- **仓库根目录 Godot 工程：** 是当前技术验证工程，默认主场景为 `scenes/first_encounter_graybox.tscn`，另含 `scenes/input_lab.tscn`、`scenes/player_runtime_lab.tscn`；首关灰盒已集成玩家运动/镜头、触控输入、欢笑表达、目标解析、共振种子、蘑菇弹跳、阿笑、检查点、完成区和本地存档。它是可供自动化与后续真机验收的技术灰盒，不是正式美术完成的产品切片。独立最小 Gate 0 工程仍位于 `prototype/godot-gate0/`。运行方法见 [输入系统验证说明](INPUT-VALIDATION.md)。
+- **自动化：** Godot 4.7.2 Stable 最新精确代码提交 `5937ab06a1157984c16ce5f1e88abdc4b6ee394a` 的 GitHub Actions Run `47250149865` 通过，735/735 断言；该结果不替代 Android 真机验收。
+- **3D 可玩切片：** 技术灰盒存在；正式产品级可玩切片尚未通过 ENG-00 与玩家验收。
 - **正式角色模型、动画、场景：** 尚未制作。
 - **旧 Prototype 4.1-R：** 作为历史机制实验保留，不再作为正式游戏或 Phase 4 产品验收对象。
 - **GitHub Pages：** 旧二维试玩入口将改为方向说明页，不再把旧网页原型呈现为正式游戏。
 - **main：** 保持原始 Design Baseline v0.1，不在本次重设计中修改。
-- **当前阻塞：** 缺少已确认可用的桌面/远程桌面开发与构建环境；手机端仅承担基础编辑与真机验证，不作为唯一长期生产环境。
+- **当前阻塞：** 当前分支工程尚未在 iQOO 13 / Godot Android Editor 4.7.2 Stable 完成导入、运行、非 Gradle APK、独立启动和完整玩法闭环实测；手机编辑器的复杂场景操作效率有限，批量代码修改由助手通过 GitHub 工作分支完成。
 
 ## Git 工作规则
 
