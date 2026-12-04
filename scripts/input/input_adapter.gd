@@ -21,11 +21,39 @@ var _next_region_id: int = 1
 var _next_sequence: int = 1
 var _input_enabled: bool = true
 var _viewport_size: Vector2 = Vector2.ZERO
+var _viewport: Viewport
+var _has_completed_ready: bool = false
 
 
 func _ready() -> void:
-	_viewport_size = get_viewport().get_visible_rect().size
-	get_viewport().size_changed.connect(_on_viewport_size_changed)
+	_has_completed_ready = true
+	_connect_viewport_size_changed()
+
+
+func _enter_tree() -> void:
+	if _has_completed_ready:
+		call_deferred("_connect_viewport_after_enter_tree")
+
+
+func _exit_tree() -> void:
+	cancel_all(InputIntent.CancelReason.INPUT_DISABLED)
+	if is_instance_valid(_viewport):
+		if _viewport.size_changed.is_connected(_on_viewport_size_changed):
+			_viewport.size_changed.disconnect(_on_viewport_size_changed)
+
+
+func _connect_viewport_after_enter_tree() -> void:
+	if is_inside_tree():
+		_connect_viewport_size_changed()
+
+
+func _connect_viewport_size_changed() -> void:
+	_viewport = get_viewport()
+	if not is_instance_valid(_viewport):
+		return
+	_viewport_size = _viewport.get_visible_rect().size
+	if not _viewport.size_changed.is_connected(_on_viewport_size_changed):
+		_viewport.size_changed.connect(_on_viewport_size_changed)
 
 
 ## 注册一个触控命中区域。
