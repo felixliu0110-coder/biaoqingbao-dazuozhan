@@ -244,3 +244,49 @@ GitHub Actions Run `47238490644` 已完成：
 - `aafef2f862a8b2c4f08b86be1515b83ed2304096`：增加主档与备份双重损坏测试。
 
 随后发现并修正了新增损坏备份 fixture 的 JSON 字符串转义：`6de5adfd3aa25f896e6fbf547550a0d5a3872ddc`。本节审查文档提交为 `4a1f41c0e2777234a01da83578b3f3b45e50a2cf`，转义修复后当前分支 HEAD 为 `6de5adfd3aa25f896e6fbf547550a0d5a3872ddc`。截至本次核对，相关代码提交均未返回对应的 push workflow run。当前没有本地 Godot 4.7.2 可执行环境，因此上述新增测试仍待 CI 实际运行；不标记为通过。
+
+## 13. 种子令牌终身幂等修复（2026-12-04）
+
+### 13.1 发现的问题
+
+`ResonanceSeed` 原先以 128 项 FIFO 缓存保存表达 pulse 结果和已消费 ContactToken。超过容量后，旧令牌会被驱逐；若旧请求再次到达，可能被当作新请求处理。这违反 pulse_token / contact_token 在对象生命周期内幂等的契约。
+
+### 13.2 修复与回归覆盖
+
+- `scripts/world/resonance_seed.gd`：移除有界 FIFO 驱逐，表达结果与已消费接触令牌在种子实例生命周期内持续保留。
+- `tests/world/seed_bounce_integration_test.gd`：在超过旧容量（140 个额外令牌）后，重放旧的已接受表达令牌，要求返回原结果但不得再次启动种子；再创建 140 个新接触周期后，旧 ContactToken 仍不得消费新一轮 BounceReady。
+- 该机制以实例生命周期为边界；场景卸载后对象销毁，记录随实例一起释放。当前首关的令牌规模有限，优先保证幂等语义，不做静默淘汰。
+
+### 13.3 当前验证状态
+
+代码提交：
+- `f199c8e8d066695bdfba8da76917fa14e68ad9f1`：种子令牌去重不再驱逐。
+- `88780d46f74641013d40900cbb6e888348cfc156`：增加超过旧缓存容量的回归测试。
+
+以上 SHA 尚未获得对应的 GitHub Actions push run；新增测试待 Godot 4.7.2 实际执行。
+
+## 14. 存档输入边界收紧（2026-12-04）
+
+### 14.1 已补齐的解析约束
+
+`ProgressSnapshot.from_dictionary()` 现在严格拒绝：
+- 非整数或不匹配当前版本的 schema_version；
+- 空 checkpoint_id、非整数/负 revision；
+- 缺失、非数值、非有限的 Transform 向量分量；
+- 行列式接近零的奇异 checkpoint basis；
+- 非字符串、空字符串或不在已知白名单中的 milestone。
+
+`ProgressSnapshot.confirm_milestone()` 与 `LevelFlow` 共用同一份已知里程碑白名单，避免运行时确认和存档恢复规则分叉。
+
+### 14.2 新增回归测试
+
+`tests/world/progress_repository_test.gd` 增加未知里程碑、奇异 Transform basis、非整数 schema version 的拒绝测试。恢复后再次保存的用例改用真实已知里程碑，确保仍实际覆盖备份轮换逻辑。
+
+### 14.3 当前验证状态
+
+代码提交：
+- `e5d2f223039a3f59733e8da98236ddfddbd776d5`：严格校验存档结构、里程碑与 Transform。
+- `9fbbfd316845516114fd25e722d154399a34ccff`：增加存档非法输入测试。
+- `59bae679a8672c2cfdb18d0923aba7c29cd26678`：LevelFlow 改为复用快照白名单。
+
+当前工作分支 HEAD：`59bae679a8672c2cfdb18d0923aba7c29cd26678`。截至记录时，相关精确 SHA 均没有返回对应 push workflow run；当前环境没有 Godot 4.7.2 可执行程序。因此以上测试均标记为待 CI，不声称通过。
