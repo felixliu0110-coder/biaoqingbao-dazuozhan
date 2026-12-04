@@ -243,4 +243,4 @@ GitHub Actions Run `47238490644` 已完成：
 - `3fc4de2a0c83ad78f8a009fdf21fb52e06deb46a`：校准重生位置断言。
 - `aafef2f862a8b2c4f08b86be1515b83ed2304096`：增加主档与备份双重损坏测试。
 
-分支 HEAD 已核对为 `aafef2f862a8b2c4f08b86be1515b83ed2304096`。截至本次核对，这两个精确 SHA 均未返回对应的 push workflow run。当前没有本地 Godot 4.7.2 可执行环境，因此上述新增测试仍待 CI 实际运行；不标记为通过。
+随后发现并修正了新增损坏备份 fixture 的 JSON 字符串转义：`6de5adfd3aa25f896e6fbf547550a0d5a3872ddc`。本节审查文档提交为 `4a1f41c0e2777234a01da83578b3f3b45e50a2cf`，转义修复后当前分支 HEAD 为 `6de5adfd3aa25f896e6fbf547550a0d5a3872ddc`。截至本次核对，相关代码提交均未返回对应的 push workflow run。当前没有本地 Godot 4.7.2 可执行环境，因此上述新增测试仍待 CI 实际运行；不标记为通过。
