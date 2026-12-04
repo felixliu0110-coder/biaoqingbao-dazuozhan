@@ -78,6 +78,11 @@ func _run_tests() -> void:
 		world_interaction.interaction_result.connect(_on_world_interaction_result)
 		var a_xiao_reactions: Array[StringName] = []
 		var a_xiao_reaction_lines: Array[String] = []
+		var observed_pulse_tokens: Array[StringName] = []
+		expression.pulse_released.connect(
+			func(token: StringName, _expression_id: StringName, _sequence: int):
+				observed_pulse_tokens.append(token)
+		)
 		a_xiao.reacted_to_expression.connect(func(expression_id: StringName): a_xiao_reactions.append(expression_id))
 		a_xiao.spoke.connect(func(line: String, _count: int): a_xiao_reaction_lines.append(line))
 		expression.release_cooldown_seconds = 0.0
@@ -93,6 +98,8 @@ func _run_tests() -> void:
 		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED), "LevelFlow persists the accepted seed activation fact")
 		_expect(a_xiao_reactions == [&"laugh"], "A-Xiao reacts to laughter without changing the world target result")
 		_expect(a_xiao_reaction_lines.size() == 1 and a_xiao_reaction_lines[0].contains("心情不错"), "A-Xiao initially misreads laughter as a happy mood")
+		a_xiao._on_player_expression(observed_pulse_tokens[0], &"laugh", 102)
+		_expect(a_xiao_reaction_lines.size() == 1, "duplicate pulse tokens cannot advance A-Xiao's memory")
 		# Two further distinct releases complete A-Xiao's learning beat.
 		expression.handle_expression_intent(_make_intent(InputIntent.Phase.BEGIN, 103))
 		expression.handle_expression_intent(_make_intent(InputIntent.Phase.END, 104))
@@ -245,6 +252,17 @@ func _run_tests() -> void:
 	_expect(restored_flow.is_level_completed(), "completed milestone survives a full scene reload")
 	_expect(restored_seed.get_state() == ResonanceSeed.State.BOUNCE_READY, "scene reload reconstructs the confirmed seed landing state")
 	_expect(restored_label.visible and restored_label.text.contains("抵达高台"), "completion feedback is restored from persisted progress")
+	var restored_a_xiao := restored_scene.get_node("AXiao") as AXiaoCompanion
+	var restored_player := restored_scene.get_node("Player") as CharacterBody3D
+	var restored_a_xiao_lines: Array[String] = []
+	restored_a_xiao.spoke.connect(
+		func(line: String, _count: int): restored_a_xiao_lines.append(line)
+	)
+	_expect(restored_a_xiao.request_interaction(restored_player, 503), "restored A-Xiao accepts interaction after scene reload")
+	_expect(
+		restored_a_xiao_lines.size() == 1 and restored_a_xiao_lines[0].contains("这次我先听你说"),
+		"A-Xiao's changed understanding survives a full scene reload"
+	)
 	restored_repository.delete_snapshot()
 	restored_scene.queue_free()
 	await process_frame
