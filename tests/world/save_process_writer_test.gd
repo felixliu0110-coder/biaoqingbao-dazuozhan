@@ -3,6 +3,10 @@ extends SceneTree
 const SAVE_PATH := "user://cross_process_persistence_validation.json"
 
 
+var _passed: int = 0
+var _failed: int = 0
+
+
 func _initialize() -> void:
 	call_deferred("_run_test")
 
@@ -26,11 +30,6 @@ func _run_test() -> void:
 	print("")
 	print("Cross-process persistence writer: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
-
-
-var _passed: int = 0
-var _failed: int = 0
-
 
 func _expect(condition: bool, message: String) -> void:
 	if condition:
