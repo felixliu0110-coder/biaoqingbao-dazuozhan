@@ -360,6 +360,10 @@ func _run_tests() -> void:
 			"restoring a pre-completion snapshot clears the current completion state"
 		)
 		_expect(
+			not completion_label.text.contains("抵达高台"),
+			"restoring pre-completion progress also clears stale completion HUD feedback"
+		)
+		_expect(
 			level_flow.confirm_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM),
 			"the same level can be completed again after progress rollback"
 		)
