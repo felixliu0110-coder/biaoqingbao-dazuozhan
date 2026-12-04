@@ -476,3 +476,9 @@ Reservation 是同步临界区：Motor 成功路径不发出可重入业务信�
 - 35f6fa7801235c69fbed53d5f3431e93f75578b4：增加 reservation 回滚与独占测试。
 
 Run 47247199950（head SHA 35f6fa7801235c69fbed53d5f3431e93f75578b4）已 completed / success。SeedBounce 从 472 增至 478 条断言；全部测试组通过：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 478/478、FirstEncounter 70/70、CompletionZone 18/18、ProgressRepository 21/21、LevelFlowSaveTransaction 15/15，合计 708 条断言。无 SCRIPT ERROR / ERROR 或资源泄漏。
+
+### 17.2 重生时主动表达的手势取消
+
+连续重生复核确认：Motor reset 会立即清空移动、跳跃、待处理冲量与速度；LevelFlow 在恢复检查点前先调用 InputAdapter.cancel_all；InputRouter 的 CANCEL_ALL 即使没有具体触点终止事件，也会通过 cancel_all_requested 通知 PlayerInputBridge；Bridge 再调用 ExpressionSystem.cancel_input。这样不会把仍按住的表达误判为有效 END，也不会生成 PulseToken。
+
+新增 FirstEncounter 测试：在真实 LevelFlow.respawn() 前人为保持一个有效表达 BEGIN，确认重生后 active expression 清空、恰好发出一次 expression_cancelled，且没有 pulse_released。测试提交 b5857a6c4f9bc6535b85cd18944295f1cfb4645d，等待该精确 SHA 的 CI 验证。
