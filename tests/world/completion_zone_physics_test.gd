@@ -21,7 +21,7 @@ func _run_tests() -> void:
 
 	_expect(_zone.is_player_center_over_top_surface(_player), "wrong-support probe is horizontally inside the valid top footprint")
 	_expect(not _zone.is_valid_floor_collider(_wrong_floor), "completion zone rejects the wrong support collider")
-	_expect(not _zone.is_valid_floor_collider(_high_platform) == false, "completion zone recognizes its configured high-platform collider")
+	_expect(_zone.is_valid_floor_collider(_high_platform), "completion zone recognizes its configured high-platform collider")
 	await _wait_physics_frames(15)
 	_expect(not _zone.is_completed(), "standing on a different support body inside the footprint never completes the level")
 	_expect(_completion_events == 0, "wrong support body emits no completion fact")
@@ -72,7 +72,6 @@ func _run_tests() -> void:
 func _create_fixture() -> void:
 	_world = Node3D.new()
 	_world.name = "CompletionZonePhysicsWorld"
-	root.add_child(_world)
 
 	_high_platform = _make_box_body(
 		"HighPlatform",
@@ -117,6 +116,9 @@ func _create_fixture() -> void:
 	_motor = CharacterMotor.new()
 	_motor.name = "CharacterMotor"
 	_player.add_child(_motor)
+
+	# Enter the tree only after all NodePaths and collision shapes are assembled.
+	root.add_child(_world)
 
 
 func _make_box_body(body_name: String, body_position: Vector3, box_size: Vector3) -> StaticBody3D:
