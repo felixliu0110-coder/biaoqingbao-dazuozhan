@@ -82,7 +82,9 @@ func _physics_process(delta: float) -> void:
 	var left_ground_now := not grounded and was_grounded
 	if landed_now:
 		_landed_event_id += 1
-	_suppress_next_landed_event = false
+	# Keep suppression active while airborne; clear it only after the first real post-reset contact.
+	if grounded and _suppress_next_landed_event:
+		_suppress_next_landed_event = false
 	_previous_grounded = grounded
 	_snapshot = _build_snapshot(landed_now)
 
