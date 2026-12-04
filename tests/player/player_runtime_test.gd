@@ -685,6 +685,11 @@ func _test_formal_scene_wiring() -> void:
 		)
 		instance.add_child(bridge)
 		await process_frame
+		await process_frame
+		_expect(
+			router.move_intent_changed.is_connected(bridge._on_move_intent),
+			"re-entered PlayerInputBridge restores its router signal subscription"
+		)
 		router._on_intent_emitted(InputIntent.new(
 			InputIntent.Action.MOVE,
 			InputIntent.Phase.UPDATE,
