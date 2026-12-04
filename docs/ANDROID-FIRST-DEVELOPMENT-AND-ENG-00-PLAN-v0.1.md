@@ -41,8 +41,8 @@
 - 输入验证场景：`scenes/input_lab.tscn`。
 - 玩家运行时验证场景：`scenes/player_runtime_lab.tscn`。
 - 已有 CharacterMotor、PlayerState、CameraController、InputAdapter/Router、欢笑表达、目标解析、共振种子、受控弹跳、阿笑、检查点、完成区和本地存档的技术实现。
-- 最新已验证代码/CI 提交：`f9ccd35bbf45ccc815edac3899145aaed27e5998`。
-- 精确 GitHub Actions：Run `47251041013`，Godot 4.7.2 Stable，768/768 自动化断言通过；其中新增横屏触控布局测试 33/33。
+- 较早横屏触控布局基线提交：`f9ccd35bbf45ccc815edac3899145aaed27e5998`（768/768）；当前最新控制回归见第 9 节及本次 798/798 记录。
+- 历史 GitHub Actions：Run `47251041013`，Godot 4.7.2 Stable，768/768 自动化断言通过；其中新增横屏触控布局测试 33/33。
 
 这些内容属于**技术灰盒与自动化验证资产**，不等于已经完成正式美术、正式关卡体验、完整第一章或 Android 真机验收。此前 Godot 4.8 RC1 的 Gate 0 最小工程 APK 证据，只适用于当时的独立最小工程和 4.8 RC1；不能替代当前分支、Godot 4.7.2 Stable 的实机验证。
 
@@ -141,8 +141,8 @@
 - 方向映射修正为摇杆上推对应相机水平前向，下推对应相机水平后向。
 
 验证证据：
-- 方向修复与回归测试精确提交：`3f07ca96fc52cd5b091ca52029e5479b652ec504`。
-- Godot 4.7.2 Stable CI Run `47259910512`：completed / success，**792/792 自动化断言通过**。
+- 方向修复与回归测试精确提交：`f16a0938ed4190f651a4db7ab6baca5f498edaf0`。
+- Godot 4.7.2 Stable CI Run `47264520393`：completed / success，**798/798 自动化断言通过**。
 - 当前工作分支 HEAD：`930c08c9529097808184322504d98694438ebafc`；其后续提交仅为文档更新。
 
 真机状态：用户此前确认其余摇杆/镜头行为正常，但方向修复后尚未回报手机复测结果。因此 ENG-00D 仍未完全通过；当前只需复测摇杆上/下和斜向移动，不要求重复此前已正常的相机、跳跃、欢笑等基础操作。APK 导出/独立安装、safe-area、暂停恢复、性能和温度仍未验收。
