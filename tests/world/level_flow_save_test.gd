@@ -21,7 +21,9 @@ func _initialize() -> void:
 func _run_tests() -> void:
 	var flow := LevelFlow.new()
 	flow._snapshot = ProgressSnapshot.new()
-	flow._save_repository = RejectingSaveRepository.new()
+	var rejecting_repository := RejectingSaveRepository.new()
+	var accepting_repository := AcceptingSaveRepository.new()
+	flow._save_repository = rejecting_repository
 	var failures: Array[StringName] = []
 	var completion_events: Array[int] = []
 	var saved_events: Array[int] = []
@@ -40,7 +42,7 @@ func _run_tests() -> void:
 	_expect(completion_events.size() == 1, "current-run completion is announced exactly once")
 	_expect(saved_events.is_empty(), "failed save emits no persisted-completion event")
 
-	flow._save_repository = AcceptingSaveRepository.new()
+	flow._save_repository = accepting_repository
 	_expect(flow.retry_save_progress(), "dirty completion can be persisted by an explicit retry")
 	_expect(not flow.is_progress_dirty(), "successful retry clears dirty progress")
 	_expect(flow.is_level_completion_saved(), "successful retry marks completion as persisted")
@@ -52,6 +54,13 @@ func _run_tests() -> void:
 		"duplicate completion fact is rejected"
 	)
 	_expect(completion_events.size() == 1, "duplicate completion fact cannot announce completion twice")
+
+	flow._save_repository = null
+	flow._snapshot = null
+	flow.free()
+	rejecting_repository.free()
+	accepting_repository.free()
+	await process_frame
 
 	print("")
 	print("LevelFlow save transaction tests: %d passed, %d failed" % [_passed, _failed])
