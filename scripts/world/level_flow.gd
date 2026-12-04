@@ -33,6 +33,11 @@ var _completion_saved: bool = false
 var _completion_announced: bool = false
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and _progress_dirty:
+		call_deferred("retry_save_progress")
+
+
 func _ready() -> void:
 	_seed = get_node_or_null(seed_path) as ResonanceSeed
 	_completion_zone = get_node_or_null(completion_zone_path) as CompletionZone
