@@ -290,3 +290,6 @@ GitHub Actions Run `47238490644` 已完成：
 - `59bae679a8672c2cfdb18d0923aba7c29cd26678`：LevelFlow 改为复用快照白名单。
 
 当前工作分支 HEAD：`59bae679a8672c2cfdb18d0923aba7c29cd26678`。截至记录时，相关精确 SHA 均没有返回对应 push workflow run；当前环境没有 Godot 4.7.2 可执行程序。因此以上测试均标记为待 CI，不声称通过。
+### 14.4 文档同步
+
+本节内容随后由提交 `b3dcedb93aeaae17c93dffea512c13c69df4c18e` 写入审查文档。该提交是文档变更，不触发运行时代码验证。当前分支 HEAD 因此更新为 `b3dcedb93aeaae17c93dffea512c13c69df4c18e`；此精确 SHA 同样没有对应的 push workflow run。
