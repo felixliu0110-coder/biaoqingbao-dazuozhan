@@ -475,4 +475,4 @@ Reservation 是同步临界区：Motor 成功路径不发出可重入业务信�
 - 319d0da9b216447370abb129548651d122e4ac27：BounceSurface 使用两阶段结算。
 - 35f6fa7801235c69fbed53d5f3431e93f75578b4：增加 reservation 回滚与独占测试。
 
-Run 47247199950（head SHA 35f6fa7801235c69fbed53d5f3431e93f75578b4）当前 in_progress。此前 702 条断言成功基线不覆盖这轮新增事务代码；必须等待此精确 SHA 的 Godot 4.7.2 workflow 结果。
+Run 47247199950（head SHA 35f6fa7801235c69fbed53d5f3431e93f75578b4）已 completed / success。SeedBounce 从 472 增至 478 条断言；全部测试组通过：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 478/478、FirstEncounter 70/70、CompletionZone 18/18、ProgressRepository 21/21、LevelFlowSaveTransaction 15/15，合计 708 条断言。无 SCRIPT ERROR / ERROR 或资源泄漏。
