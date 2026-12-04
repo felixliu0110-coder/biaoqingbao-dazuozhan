@@ -106,9 +106,9 @@ func _run_tests() -> void:
 	contact_gate.collision_mask = 1
 	var gate_shape := CollisionShape3D.new()
 	var gate_box := BoxShape3D.new()
-	gate_box.size = Vector3(2.0, 1.5, 2.0)
+	gate_box.size = Vector3(2.0, 3.0, 2.0)
 	gate_shape.shape = gate_box
-	gate_shape.position = Vector3(0.0, 0.75, 0.0)
+	gate_shape.position = Vector3(0.0, 1.5, 0.0)
 	contact_gate.add_child(gate_shape)
 	bounce_surface.add_child(contact_gate)
 	contact_gate.contact_accepted.connect(_on_contact_accepted)
