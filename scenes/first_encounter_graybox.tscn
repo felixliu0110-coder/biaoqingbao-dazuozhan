@@ -183,6 +183,7 @@ position = Vector3(0, 3.0, -3.8)
 collision_mask = 1
 script = ExtResource("20_completion_zone")
 motor_path = NodePath("../../Player/CharacterMotor")
+valid_floor_body_path = NodePath("../HighPlatform")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/CompletionZone"]
 shape = SubResource("BoxShape_completion_zone")
@@ -220,6 +221,7 @@ position = Vector3(0, 0.995, 0)
 script = ExtResource("13_bounce_surface")
 seed_path = NodePath("../ResonanceSeed")
 motor_path = NodePath("../../Player/CharacterMotor")
+valid_floor_body_path = NodePath("../MushroomCap")
 bounce_impulse = Vector3(0, 13, 0)
 
 [node name="ContactGate" type="Area3D" parent="World/BounceSurface"]
