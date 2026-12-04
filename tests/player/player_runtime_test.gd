@@ -28,7 +28,7 @@ func _run_tests() -> void:
 	await _test_vertical_impulse_is_not_rejected_by_horizontal_limit()
 	_test_impulse_token_is_idempotent()
 	_test_horizontal_impulse_limit()
-	_test_reset_motion_clears_velocity_and_input()
+	await _test_reset_motion_clears_velocity_and_input()
 	await _test_fall_boundary_fact()
 	await _test_formal_scene_wiring()
 
