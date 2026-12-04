@@ -317,3 +317,6 @@ GitHub Actions Run `47238490644` 已完成：
 - `89f79ecc2782c03ca0f3e99107d62472d007ec60`：补充未知与篡改检查点恢复测试。
 
 当前工作分支 HEAD：`89f79ecc2782c03ca0f3e99107d62472d007ec60`。相关精确 SHA 尚无对应 GitHub Actions push run；当前没有 Godot 4.7.2 执行环境，所有新测试均待 CI 验证。
+### 15.5 文档同步
+
+本节审查记录由提交 `b5a48fa48542b7905f449f3dd8afb60af95f875f` 写入。文档更新后，当前工作分支 HEAD 为 `b5a48fa48542b7905f449f3dd8afb60af95f875f`。该 SHA 没有对应的 push workflow run；此前成功的旧 SHA 不覆盖本轮代码。
