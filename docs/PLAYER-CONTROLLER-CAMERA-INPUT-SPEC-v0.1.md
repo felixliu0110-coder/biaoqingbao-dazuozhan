@@ -194,3 +194,14 @@ Animation Presenter 读取 Motor 与 Player State 的状态参数：
 ## 11. 当前状态声明
 
 本文提供实现规格和初始调参值。尚未实现 Motor、Camera Rig 或触控 UI；没有引擎工程、Android 构建、自动化测试、真机测试或玩家手感验收。所有参数均需在真实灰盒场景中验证。
+
+
+## 12. 2026-12-04 实现状态补充
+
+本节优先于第 11 节中“尚未实现 Motor、Camera Rig 或触控 UI”的历史状态声明。当前根目录 Godot 4.7.2 Stable 技术灰盒已经实现 CharacterMotor、PlayerState、CameraController、InputAdapter/Router 和统一触控 HUD。
+
+当前输入方案已由固定中心摇杆调整为动态摇杆：静止时隐藏；左下允许区域内按下时在触点位置出现；本次手势期间底盘固定、摇杆帽跟随；松开/取消后隐藏并归零。MOVE/LOOK 按触点起始区域锁定归属，支持左右多指并行。玩家转向不再继承到 CameraRig yaw，右侧 LOOK 是唯一镜头旋转入口。
+
+PlayerState 的移动方向映射已修正为屏幕摇杆向上对应相机水平前向、向下对应相机水平后向。当前 Godot 4.7.2 Stable CI 基线为 Run `47259910512`，验证提交 `3f07ca96fc52cd5b091ca52029e5479b652ec504`，792/792 断言通过。
+
+本规格中的速度、加速度、跳跃、转向、镜头灵敏度和物理数值仍是待实机校准的冻结参数；不因本次方向映射修复而调整。用户已确认此前其他触控行为正常，方向修复后的上下/斜向移动仍待 iQOO 13 复测。Android APK、safe-area、性能和玩家手感验收不能由 headless CI 替代。
