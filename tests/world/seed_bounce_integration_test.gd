@@ -1,3 +1,4 @@
+# Validation trigger for Godot 4.7.2 physics-boundary regression suite.
 extends SceneTree
 
 var _passed: int = 0
