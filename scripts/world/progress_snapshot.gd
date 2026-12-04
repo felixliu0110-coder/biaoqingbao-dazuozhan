@@ -3,6 +3,13 @@ class_name ProgressSnapshot
 ## 可持久化的已确认进度；不包含种子飞行、蓄力等临时状态。
 
 const CURRENT_VERSION: int = 1
+const KNOWN_MILESTONES := [
+	&"met_a_xiao",
+	&"a_xiao_learned_not_to_assume",
+	&"seed_activated",
+	&"seed_landed_valid",
+	&"player_reached_high_platform",
+]
 
 @export var schema_version: int = CURRENT_VERSION
 @export var checkpoint_id: StringName = &"start"
@@ -16,7 +23,7 @@ func has_milestone(milestone_id: StringName) -> bool:
 
 
 func confirm_milestone(milestone_id: StringName) -> bool:
-	if milestone_id.is_empty() or has_milestone(milestone_id):
+	if milestone_id.is_empty() or not KNOWN_MILESTONES.has(milestone_id) or has_milestone(milestone_id):
 		return false
 	confirmed_milestones.append(String(milestone_id))
 	revision += 1
@@ -24,6 +31,8 @@ func confirm_milestone(milestone_id: StringName) -> bool:
 
 
 func set_checkpoint(new_checkpoint_id: StringName, transform: Transform3D) -> void:
+	if new_checkpoint_id.is_empty() or not _is_valid_transform(transform):
+		return
 	checkpoint_id = new_checkpoint_id
 	checkpoint_transform = transform
 	revision += 1
@@ -57,53 +66,79 @@ func to_dictionary() -> Dictionary:
 
 
 static func from_dictionary(data: Dictionary) -> ProgressSnapshot:
-	if int(data.get("schema_version", 0)) != CURRENT_VERSION:
+	var schema_value: Variant = data.get("schema_version", null)
+	if typeof(schema_value) != TYPE_INT or schema_value != CURRENT_VERSION:
+		return null
+
+	var checkpoint_value: Variant = data.get("checkpoint_id", null)
+	if typeof(checkpoint_value) != TYPE_STRING or str(checkpoint_value).is_empty():
+		return null
+
+	var revision_value: Variant = data.get("revision", 0)
+	if typeof(revision_value) != TYPE_INT or int(revision_value) < 0:
 		return null
 
 	var transform_data: Variant = data.get("checkpoint_transform", {})
 	if not transform_data is Dictionary:
 		return null
+	for vector_key in ["basis_x", "basis_y", "basis_z", "origin"]:
+		if not _is_valid_vector3_array(transform_data.get(vector_key, null)):
+			return null
 
-	var basis_x := _vector3_from_array(transform_data.get("basis_x", []))
-	var basis_y := _vector3_from_array(transform_data.get("basis_y", []))
-	var basis_z := _vector3_from_array(transform_data.get("basis_z", []))
-	var origin := _vector3_from_array(transform_data.get("origin", []))
-	if (
-		basis_x == Vector3.ZERO
-		or basis_y == Vector3.ZERO
-		or basis_z == Vector3.ZERO
-	):
+	var basis_x := _vector3_from_array(transform_data["basis_x"])
+	var basis_y := _vector3_from_array(transform_data["basis_y"])
+	var basis_z := _vector3_from_array(transform_data["basis_z"])
+	var origin := _vector3_from_array(transform_data["origin"])
+	var basis := Basis(basis_x, basis_y, basis_z)
+	var determinant := basis.determinant()
+	if not is_finite(determinant) or absf(determinant) < 0.0001:
 		return null
-
-	var snapshot := ProgressSnapshot.new()
-	snapshot.schema_version = CURRENT_VERSION
-	snapshot.checkpoint_id = StringName(str(data.get("checkpoint_id", "start")))
-	snapshot.checkpoint_transform = Transform3D(
-		Basis(basis_x, basis_y, basis_z),
-		origin
-	)
-	snapshot.revision = maxi(0, int(data.get("revision", 0)))
 
 	var milestones: Variant = data.get("confirmed_milestones", [])
 	if not milestones is Array and not milestones is PackedStringArray:
 		return null
+
+	var snapshot := ProgressSnapshot.new()
+	snapshot.schema_version = CURRENT_VERSION
+	snapshot.checkpoint_id = StringName(checkpoint_value)
+	snapshot.checkpoint_transform = Transform3D(basis, origin)
+	snapshot.revision = int(revision_value)
+
 	for milestone in milestones:
-		var milestone_id := str(milestone)
-		if not milestone_id.is_empty() and not snapshot.confirmed_milestones.has(milestone_id):
-			snapshot.confirmed_milestones.append(milestone_id)
+		if typeof(milestone) != TYPE_STRING:
+			return null
+		var milestone_id := StringName(milestone)
+		if milestone_id.is_empty() or not KNOWN_MILESTONES.has(milestone_id):
+			return null
+		if not snapshot.confirmed_milestones.has(String(milestone_id)):
+			snapshot.confirmed_milestones.append(String(milestone_id))
 	return snapshot
 
 
-static func _vector3_from_array(value: Variant) -> Vector3:
+static func _is_valid_vector3_array(value: Variant) -> bool:
 	if not value is Array and not value is PackedFloat32Array and not value is PackedFloat64Array:
-		return Vector3.ZERO
+		return false
 	if value.size() != 3:
-		return Vector3.ZERO
-	var vector := Vector3(
-		float(value[0]),
-		float(value[1]),
-		float(value[2])
+		return false
+	for component in value:
+		if typeof(component) != TYPE_INT and typeof(component) != TYPE_FLOAT:
+			return false
+		if not is_finite(float(component)):
+			return false
+	return true
+
+
+static func _vector3_from_array(value: Variant) -> Vector3:
+	return Vector3(float(value[0]), float(value[1]), float(value[2]))
+
+
+static func _is_valid_transform(transform: Transform3D) -> bool:
+	var basis := transform.basis
+	var determinant := basis.determinant()
+	return (
+		is_finite(transform.origin.x)
+		and is_finite(transform.origin.y)
+		and is_finite(transform.origin.z)
+		and is_finite(determinant)
+		and absf(determinant) >= 0.0001
 	)
-	if not is_finite(vector.x) or not is_finite(vector.y) or not is_finite(vector.z):
-		return Vector3.ZERO
-	return vector
