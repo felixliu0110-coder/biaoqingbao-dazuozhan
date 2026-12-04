@@ -41,8 +41,8 @@
 - 输入验证场景：`scenes/input_lab.tscn`。
 - 玩家运行时验证场景：`scenes/player_runtime_lab.tscn`。
 - 已有 CharacterMotor、PlayerState、CameraController、InputAdapter/Router、欢笑表达、目标解析、共振种子、受控弹跳、阿笑、检查点、完成区和本地存档的技术实现。
-- 最新已验证代码提交：`5937ab06a1157984c16ce5f1e88abdc4b6ee394a`。
-- 精确 GitHub Actions：Run `47250149865`，Godot 4.7.2 Stable，735/735 自动化断言通过。
+- 最新已验证代码/CI 提交：`f9ccd35bbf45ccc815edac3899145aaed27e5998`。
+- 精确 GitHub Actions：Run `47251041013`，Godot 4.7.2 Stable，768/768 自动化断言通过；其中新增横屏触控布局测试 33/33。
 
 这些内容属于**技术灰盒与自动化验证资产**，不等于已经完成正式美术、正式关卡体验、完整第一章或 Android 真机验收。此前 Godot 4.8 RC1 的 Gate 0 最小工程 APK 证据，只适用于当时的独立最小工程和 4.8 RC1；不能替代当前分支、Godot 4.7.2 Stable 的实机验证。
 
