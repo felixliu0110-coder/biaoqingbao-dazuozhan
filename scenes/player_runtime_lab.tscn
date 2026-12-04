@@ -50,6 +50,7 @@ script = ExtResource("4_state")
 [node name="VisualRoot" type="Node3D" parent="Player"]
 
 [node name="CameraRig" type="Node3D" parent="Player"]
+top_level = true
 
 [node name="CameraController" type="Node3D" parent="Player/CameraRig"]
 script = ExtResource("5_camera")
