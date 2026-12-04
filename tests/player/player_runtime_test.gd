@@ -215,6 +215,11 @@ func _test_immediate_impulse_commit_is_atomic() -> void:
 		_motor.get_snapshot().velocity_snapshot.is_equal_approx(committed_velocity),
 		"duplicate immediate commit cannot add a second impulse"
 	)
+	_motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 1.2, 0.0)))
+	_expect(
+		not _motor.try_apply_external_impulse(Vector3(0.0, 9.0, 0.0), &"immediate_commit_probe"),
+		"reset does not make a committed impulse token reusable"
+	)
 
 
 func _test_impulse_token_is_idempotent() -> void:
