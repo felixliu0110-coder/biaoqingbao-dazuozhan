@@ -293,3 +293,27 @@ GitHub Actions Run `47238490644` 已完成：
 ### 14.4 文档同步
 
 本节内容随后由提交 `b3dcedb93aeaae17c93dffea512c13c69df4c18e` 写入审查文档。该提交是文档变更，不触发运行时代码验证。当前分支 HEAD 因此更新为 `b3dcedb93aeaae17c93dffea512c13c69df4c18e`；此精确 SHA 同样没有对应的 push workflow run。
+## 15. 内存快照校验与检查点权威恢复（2026-12-04）
+
+### 15.1 内存快照统一校验
+
+`ProgressSnapshot.is_valid()` 成为运行时快照准入检查。`SaveRepository.save_snapshot()` 不再只检查 schema_version，而是在写临时档前拒绝无效 Transform、未知里程碑、空 checkpoint_id、负 revision 或错误版本的快照。`LevelFlow.restore_from_snapshot()` 同样只接受完整有效的快照。
+
+### 15.2 检查点不能由存档任意指定
+
+当前首关只有一个已注册的场景检查点。恢复时，存档中的 checkpoint_id 和 Transform 必须与该检查点的场景权威值一致；未知 ID 或被修改的 Transform 会被修正为场景检查点，并将修正后的快照重新保存。该规则明确限定于当前单检查点切片；将来引入多个检查点时，应改为按 checkpoint_id 查询场景注册表，而不是放宽为信任存档坐标。
+
+### 15.3 新增测试
+
+- 存档仓库拒绝含奇异 basis 的内存快照。
+- 首关场景测试覆盖未知 checkpoint_id 与同 ID 但被篡改的 Transform，两者均不得把玩家移动到伪造位置，并检查快照被校正。
+
+### 15.4 本轮提交与验证状态
+
+- `554a0a7b427b5c2bb0668e503cffc028d792f761`：增加统一内存快照有效性检查。
+- `8577dfe9f8e3b5a29811773e01eb80c37d4bc993`：存档写入前拒绝无效快照。
+- `20d487ec50f653d27b0b058a8fed5f897fc9f821`：首关恢复只信任场景中已注册的检查点。
+- `59c2065fdc77c390d4911257c3c63aecb7e257ff`：补充内存快照拒绝测试。
+- `89f79ecc2782c03ca0f3e99107d62472d007ec60`：补充未知与篡改检查点恢复测试。
+
+当前工作分支 HEAD：`89f79ecc2782c03ca0f3e99107d62472d007ec60`。相关精确 SHA 尚无对应 GitHub Actions push run；当前没有 Godot 4.7.2 执行环境，所有新测试均待 CI 验证。
