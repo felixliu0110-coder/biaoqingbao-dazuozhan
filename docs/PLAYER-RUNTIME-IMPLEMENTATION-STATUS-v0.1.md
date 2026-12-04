@@ -18,7 +18,7 @@
 | `scripts/player/player_input_bridge.gd` | Router 到玩家模块的语义接线 | 已实现首版 |
 | `scripts/player/expression_system.gd` | 表达 BEGIN/END/CANCEL 与 pulse_token | 已实现首版 |
 | `scripts/player/interaction_system.gd` | 普通交互候选、视线/方向筛选、显式焦点与请求结算 | 已实现首版 |
-| `scripts/characters/a_xiao_companion.gd` | 阿笑自主待机、观察旅者、回应欢笑、交谈与首次相遇记忆 | 已实现灰盒首版 |
+| `scripts/characters/a_xiao_companion.gd` | 阿笑自主待机、观察旅者、回应欢笑、交谈与可持久化的表达理解记忆 | 已实现，待 CI 回归 |
 | `scripts/ci/run-godot-checked.sh` | 检测 Godot 零退出码下隐藏的脚本/运行时错误 | 已接入 CI |
 | `scripts/world/target_handle.gd` / `target_resolve_result.gd` | 短期目标句柄、解析结果与 generation 校验 | 已实现首版 |
 | `scripts/world/target_resolver.gd` | 单 token 一次性目标解析、视线遮挡与稳定排序 | 已实现首版 |
@@ -90,16 +90,14 @@ sequence 仍用于请求去重、诊断和追踪。PlayerState 保存 Jump BEGIN
 
 ## 3. 自动化验证
 
-GitHub Actions：
+GitHub Actions 验证记录：
 
-- Run：`47217765598`
-- 结果：success
-- 引擎：Godot 4.7.2 Stable
-- 输入回归：36 passed / 0 failed
-- 玩家运行时：60 passed / 0 failed
-- 种子/弹跳集成：17 passed / 0 failed
-- 首关灰盒场景：43 passed / 0 failed
-- 进度存档：10 passed / 0 failed
+- 最近一次全绿基线：Run `47217765598`，commit `fc8518c093314bb8f327586ccee8fcca538c08fa`，166/166 passed；早于本轮碰撞体身份校验和阿笑持久记忆改动。
+- 本轮最近一次实际 CI：Run `47236888221`，结果 failure。
+- 已通过：InputRouter 36/36、Player runtime 60/60。
+- 失败点：Seed/bounce integration 的合法顶部接触未产生 CharacterMotor 冲量。原因是集成测试夹具没有绑定新增的有效支撑碰撞体；已修复夹具绑定，但修复后的代码尚未取得新 CI 结果。
+- 阿笑记忆实现、pulse_token 去重、场景重载断言以及当前首关 52 条断言均等待下一次 CI 验证。
+
 
 玩家运行时测试覆盖：
 - 物理接地与 VerticalPhase；
