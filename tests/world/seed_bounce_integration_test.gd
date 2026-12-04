@@ -3,6 +3,7 @@ extends SceneTree
 var _passed: int = 0
 var _failed: int = 0
 var _contact_tokens: Array[StringName] = []
+var _bounce_rejection_reasons: Array[StringName] = []
 var _landed_tokens: Array[StringName] = []
 var _watchdog: Timer
 
@@ -31,6 +32,17 @@ func _run_tests() -> void:
 	floor_body.add_child(floor_shape)
 	floor_body.position = Vector3(0.0, -0.5, 0.0)
 	world.add_child(floor_body)
+
+	# A raised, deliberately invalid support surface inside the ContactGate footprint.
+	var wrong_floor_body := StaticBody3D.new()
+	wrong_floor_body.name = "WrongFloor"
+	var wrong_floor_shape := CollisionShape3D.new()
+	var wrong_floor_box := BoxShape3D.new()
+	wrong_floor_box.size = Vector3(1.2, 1.0, 1.2)
+	wrong_floor_shape.shape = wrong_floor_box
+	wrong_floor_body.add_child(wrong_floor_shape)
+	wrong_floor_body.position = Vector3(0.4, 1.0, 0.0)
+	world.add_child(wrong_floor_body)
 
 	var landing_zone := SeedLandingZone.new()
 	landing_zone.name = "LandingZone"
@@ -99,6 +111,7 @@ func _run_tests() -> void:
 	contact_gate.add_child(gate_shape)
 	bounce_surface.add_child(contact_gate)
 	contact_gate.contact_accepted.connect(_on_contact_accepted)
+	bounce_surface.bounce_rejected.connect(_on_bounce_rejected)
 
 	print("SEED TEST: fixture ready")
 	await _wait_frames(3)
@@ -121,27 +134,106 @@ func _run_tests() -> void:
 
 	print("SEED TEST: BounceReady wait complete state=%d" % seed.get_state())
 	motor.set_motion_locked(false)
-	print("SEED TEST: waiting for player bounce")
+
+	# Case 1: entering the gate while falling onto the wrong horizontal body must not bounce.
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.4, 5.0, 0.0)))
+	var wrong_floor_landed := false
+	for _index in range(120):
+		await physics_frame
+		if motor.get_snapshot().grounded and motor.get_snapshot().landed_event_id > 0:
+			wrong_floor_landed = true
+			break
+	await _wait_frames(2)
+	_expect(wrong_floor_landed, "wrong-support probe reaches a real grounded physics contact")
+	_expect(
+		_bounce_rejection_reasons.has(&"wrong_floor_collider"),
+		"landing on a different horizontal body inside ContactGate is rejected"
+	)
+	_expect(_contact_tokens.is_empty(), "wrong support never emits an accepted bounce contact")
+	_expect(
+		seed.get_state() == ResonanceSeed.State.BOUNCE_READY,
+		"wrong-support rejection leaves the seed BounceReady"
+	)
+
+	# Case 2: enter ContactGate from the side while already grounded. No new landing edge exists.
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-2.0, 0.6, 0.0)))
+	await _wait_frames(5)
+	motor.set_move_direction(Vector3.RIGHT)
+	for _index in range(60):
+		await physics_frame
+		if player.global_position.x >= -0.75:
+			break
+	motor.stop_horizontal_motion()
+	await _wait_frames(3)
+	_expect(
+		player.global_position.x > -1.0 and motor.get_snapshot().grounded,
+		"player walks into ContactGate from the side while remaining grounded"
+	)
+	_expect(
+		_contact_tokens.is_empty(),
+		"side entry without a new landed event cannot trigger a bounce"
+	)
+	_expect(
+		seed.get_state() == ResonanceSeed.State.BOUNCE_READY,
+		"side-entry rejection leaves the seed BounceReady"
+	)
+
+	print("SEED TEST: waiting for a genuine landing after side entry")
+	_expect(motor.request_jump(777), "player can jump after entering ContactGate from the side")
 	var bounced := await _wait_for_player_bounce(motor, 120)
-	_expect(bounced, "top contact produces a CharacterMotor vertical impulse")
+	_expect(bounced, "a new physical landing inside the gate produces a CharacterMotor bounce impulse")
 	if not bounced:
 		quit(1)
 		return
-	_expect(_contact_tokens.size() == 1, "one continuous top contact produces one ContactToken")
+	_expect(_contact_tokens.size() == 1, "one continuous valid contact produces exactly one ContactToken")
 	_expect(
 		seed.get_state() == ResonanceSeed.State.COOLDOWN,
 		"successful bounce moves seed into Cooldown"
 	)
-	if not _contact_tokens.is_empty():
-		_expect(
-			not seed.consume_bounce(_contact_tokens[0]),
-			"same contact token cannot consume the seed twice"
-		)
+	var first_contact_token := _contact_tokens[0]
+	_expect(
+		not seed.consume_bounce(first_contact_token),
+		"same contact token cannot consume the seed twice"
+	)
 
 	print("SEED TEST: player bounce wait complete velocity=%s seed_state=%d" % [str(motor.get_snapshot().velocity_snapshot), seed.get_state()])
 	var returned := await _wait_for_seed_state(seed, ResonanceSeed.State.DORMANT, 120)
 	_expect(returned, "seed returns from Cooldown to Dormant")
 	if not returned:
+		quit(1)
+		return
+
+	# Leave the gate, restore a fresh seed cycle, and prove re-entry receives a new token.
+	_expect(seed.restore_bounce_ready(), "test can restore a fresh BounceReady seed cycle")
+	_expect(
+		not seed.consume_bounce(first_contact_token),
+		"an old ContactToken cannot consume a later BounceReady seed cycle"
+	)
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-2.0, 0.6, 0.0)))
+	await _wait_frames(5)
+	motor.set_move_direction(Vector3.RIGHT)
+	for _index in range(60):
+		await physics_frame
+		if player.global_position.x >= -0.75:
+			break
+	motor.stop_horizontal_motion()
+	await _wait_frames(3)
+	var active_contact: Dictionary = contact_gate._active_contacts.get(player.get_instance_id(), {})
+	var second_contact_token: StringName = active_contact.get("token", &"")
+	_expect(
+		not second_contact_token.is_empty() and second_contact_token != first_contact_token,
+		"leaving and re-entering ContactGate creates a new ContactToken"
+	)
+	_expect(motor.request_jump(778), "player can create a new landing after gate re-entry")
+	var bounced_again := await _wait_for_player_bounce(motor, 120)
+	_expect(bounced_again, "new contact lifecycle can trigger the restored seed")
+	_expect(
+		_contact_tokens.size() == 2 and _contact_tokens[1] == second_contact_token,
+		"re-entry settles exactly once with its new ContactToken"
+	)
+	var returned_again := await _wait_for_seed_state(seed, ResonanceSeed.State.DORMANT, 120)
+	_expect(returned_again, "seed returns normally after the second contact lifecycle")
+	if not returned_again:
 		quit(1)
 		return
 	_expect(
@@ -225,6 +317,10 @@ func _on_seed_landed_valid(activation_token: StringName) -> void:
 
 func _on_contact_accepted(contact_token: StringName, _body: Node3D) -> void:
 	_contact_tokens.append(contact_token)
+
+
+func _on_bounce_rejected(_contact_token: StringName, reason: StringName) -> void:
+	_bounce_rejection_reasons.append(reason)
 
 
 func _expect(condition: bool, description: String) -> void:
