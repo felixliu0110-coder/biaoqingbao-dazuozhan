@@ -93,10 +93,10 @@ func _layout_regions() -> void:
 
 	# MOVE may begin anywhere in the inset lower-left quadrant; the joystick itself
 	# appears at that touch's origin and remains owned by that pointer until release.
-	_move_zone.position = Vector2(margin, size.y * 0.48)
+	_move_zone.position = Vector2(margin + _move_radius, size.y * 0.48)
 	_move_zone.size = Vector2(
-		maxf(1.0, size.x * 0.42 - margin * 2.0),
-		maxf(1.0, size.y * 0.52 - margin * 2.0)
+		maxf(1.0, size.x * 0.42 - _move_radius - margin * 2.0),
+		maxf(1.0, size.y * 0.52 - _move_radius - margin)
 	)
 	_look_zone.position = Vector2(size.x * 0.42, 0.0)
 	_look_zone.size = Vector2(size.x * 0.58, size.y)
