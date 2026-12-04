@@ -604,33 +604,14 @@ func _test_formal_scene_wiring() -> void:
 			expression_target.queue_free()
 			await process_frame
 
-		router._on_intent_emitted(InputIntent.new(
-			InputIntent.Action.MOVE,
-			InputIntent.Phase.UPDATE,
-			Vector2(0.0, 1.0),
-			920,
-			InputIntent.Source.SYSTEM,
-			0,
-			InputIntent.INVALID_POINTER_ID,
-			Time.get_ticks_usec()
-		))
-		await _wait_physics_frames(1)
+		var scene_state := instance.get_node("Player/PlayerState") as PlayerState
 		var camera_forward := camera.get_flat_forward()
+		scene_state.submit_move_intent(Vector2(0.0, 1.0), 920)
 		_expect(
 			scene_motor._move_direction.dot(camera_forward) > 0.9,
 			"joystick UP maps to camera-forward world movement"
 		)
-		router._on_intent_emitted(InputIntent.new(
-			InputIntent.Action.MOVE,
-			InputIntent.Phase.UPDATE,
-			Vector2(0.0, -1.0),
-			921,
-			InputIntent.Source.SYSTEM,
-			0,
-			InputIntent.INVALID_POINTER_ID,
-			Time.get_ticks_usec()
-		))
-		await _wait_physics_frames(1)
+		scene_state.submit_move_intent(Vector2(0.0, -1.0), 921)
 		_expect(
 			scene_motor._move_direction.dot(camera_forward) < -0.9,
 			"joystick DOWN maps to camera-backward world movement"
