@@ -144,3 +144,12 @@ Godot 4.7.2 Stable Runtime Validation Run **47268521685**：completed / success�
 - 尚缺真实设备证据：彻底结束 APK 进程后的完成进度恢复、失败/越界恢复、暂停恢复触控与存档、帧时间/温度/长时间运行，以及从 GitHub 干净恢复后的导入和导出。
 
 用户已明确免除 HUD 文字修复后的再次手机复测。不得因此把未测的 Android 具体 safe inset 表现、进程重启持久化或性能数据写成实机通过。ENG-00J 仍未通过，继续按 Android-first 计划推进。
+
+
+## 11. 2026-12-04 存档跨进程自动化增强
+
+新增两个独立 Godot 进程测试：writer 进程提交已完成关卡快照；随后 reader 进程重新启动并从相同 `user://` 目录读取快照，验证 revision、checkpoint、完成里程碑与种子有效落地里程碑。
+
+Godot 4.7.2 Stable CI Run **47268924137**：completed / success，commit `0c81617ff883f6e97c2a1fa5333c7073449220f7`，总计 **810/810 assertions passed，0 failed**。新增跨进程 writer 2/2、reader 7/7。
+
+该证据证明 Linux CI 下磁盘存档能跨 Godot 进程重启保留；不能等同于 Android 系统杀进程/应用冷启动实测。ENG-00J 仍未通过，仍需真实设备验证完成高台后的冷启动恢复、失败/越界恢复、暂停恢复和性能。
