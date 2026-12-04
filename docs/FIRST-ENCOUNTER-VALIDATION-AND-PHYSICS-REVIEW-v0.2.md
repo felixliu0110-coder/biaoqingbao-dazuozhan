@@ -439,4 +439,4 @@ Run 47246402223（SHA 3c30cfa7449d7c1a8f26fa60acb41e9d00fb0251）中，所有功
 
 已在测试结束前解除 LevelFlow 对仓库和快照的引用，显式释放 LevelFlow 与两个 fake repository，并等待一帧完成清理。此修改只影响测试夹具，不改变运行时逻辑。
 
-修复提交：01f7b56c4d8811e79b154f365de42f5bead3860e。对应 Run 47246543535 当前 in_progress；需确认退出时不再出现资源泄漏日志，才能将 workflow 标记为通过。
+修复提交：01f7b56c4d8811e79b154f365de42f5bead3860e。精确 SHA 对应 Run 47246543535 已 completed / success。Godot 4.7.2 完整 workflow 最终结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 466/466、FirstEncounter 70/70、CompletionZone 18/18、ProgressRepository 21/21、LevelFlowSaveTransaction 15/15，合计 696 条断言全部通过；退出时不再报告测试资源泄漏或解析错误。此次成功结果只证明 SHA 01f7b56... 及其祖先代码，不自动覆盖后续任何代码改动。
