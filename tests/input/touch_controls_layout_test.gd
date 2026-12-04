@@ -71,15 +71,18 @@ func _test_landscape_touch_layout() -> void:
 		var expression_rect := _control_rect(expression_zone)
 		var interact_rect := _control_rect(interact_zone)
 
-		_expect(_inside(move_rect, bounds), "move region remains inside landscape viewport %s" % viewport_size)
+		_expect(_inside(move_rect, bounds), "dynamic MOVE capture remains inside landscape viewport %s" % viewport_size)
+		_expect(move_rect.position.x > 0.0 and move_rect.position.y >= viewport_size.y * 0.48, "dynamic MOVE capture is restricted to the inset lower-left area")
+		_expect(move_rect.end.x <= viewport_size.x * 0.42, "dynamic MOVE capture never enters the right-side LOOK/action area")
+		_expect(not controls.get("_move_visible"), "joystick stays hidden without an active MOVE pointer")
 		_expect(_inside(look_rect, bounds), "look region remains inside landscape viewport %s" % viewport_size)
 		_expect(_inside(jump_rect, bounds), "jump button remains inside landscape viewport %s" % viewport_size)
 		_expect(_inside(expression_rect, bounds), "expression button remains inside landscape viewport %s" % viewport_size)
 		_expect(_inside(interact_rect, bounds), "interaction button remains inside landscape viewport %s" % viewport_size)
 
 		_expect(
-			not move_rect.intersects(jump_rect) and not move_rect.intersects(expression_rect),
-			"left movement region does not overlap right action buttons at %s" % viewport_size
+			move_rect.end.x <= look_rect.position.x,
+			"dynamic MOVE capture never overlaps LOOK at %s" % viewport_size
 		)
 		_expect(
 			not jump_rect.intersects(expression_rect),
