@@ -615,8 +615,9 @@ func _test_formal_scene_wiring() -> void:
 			Time.get_ticks_usec()
 		))
 		await _wait_physics_frames(1)
+		var camera_forward := camera.get_flat_forward()
 		_expect(
-			scene_motor._move_direction.z < -0.9,
+			scene_motor._move_direction.dot(camera_forward) > 0.9,
 			"joystick UP maps to camera-forward world movement"
 		)
 		router._on_intent_emitted(InputIntent.new(
@@ -631,7 +632,7 @@ func _test_formal_scene_wiring() -> void:
 		))
 		await _wait_physics_frames(1)
 		_expect(
-			scene_motor._move_direction.z > 0.9,
+			scene_motor._move_direction.dot(camera_forward) < -0.9,
 			"joystick DOWN maps to camera-backward world movement"
 		)
 		router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
