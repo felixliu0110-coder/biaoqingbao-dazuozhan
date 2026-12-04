@@ -116,6 +116,8 @@ func _run_tests() -> void:
 
 	print("SEED TEST: fixture ready")
 	await _wait_frames(3)
+	_expect(landing_zone.is_valid_floor_collider(floor_body), "seed landing zone accepts its designated support collider")
+	_expect(not landing_zone.is_valid_floor_collider(wrong_floor_body), "seed landing zone rejects a different horizontal support collider")
 	motor.set_motion_locked(true)
 
 	_test_seed_activation(seed)
