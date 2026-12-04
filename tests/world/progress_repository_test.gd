@@ -77,6 +77,31 @@ func _run_tests() -> void:
 		"repository refuses to write an invalid in-memory snapshot"
 	)
 
+	# Force the temporary-file open to fail while preserving an existing primary.
+	var blocked_temp_path := repository.save_file_path + ".tmp"
+	var blocked_temp_absolute := ProjectSettings.globalize_path(blocked_temp_path)
+	_expect(
+		DirAccess.make_dir_absolute(blocked_temp_absolute) == OK,
+		"test can block the temporary save path without touching the primary"
+	)
+	var failed_write_candidate := first.duplicate_snapshot()
+	failed_write_candidate.confirm_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
+	_expect(
+		not repository.save_snapshot(failed_write_candidate),
+		"temporary-file open failure rejects the new save"
+	)
+	var preserved_after_write_failure := repository.load_snapshot()
+	_expect(
+		is_instance_valid(preserved_after_write_failure)
+		and preserved_after_write_failure.revision == first.revision
+		and not preserved_after_write_failure.has_milestone(LevelFlow.MILESTONE_MET_A_XIAO),
+		"temporary write failure preserves the last valid primary snapshot"
+	)
+	_expect(
+		DirAccess.remove_absolute(blocked_temp_absolute) == OK,
+		"test removes the blocked temporary path before continuing"
+	)
+
 	var second := first.duplicate_snapshot()
 	second.confirm_milestone(LevelFlow.MILESTONE_SEED_LANDED_VALID)
 	_expect(repository.save_snapshot(second), "second save rotates previous primary to backup")
