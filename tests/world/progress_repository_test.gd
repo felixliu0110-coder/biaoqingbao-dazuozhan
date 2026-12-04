@@ -33,6 +33,31 @@ func _run_tests() -> void:
 		"checkpoint transform round-trips"
 	)
 
+	var unknown_milestone_data := first.to_dictionary()
+	unknown_milestone_data["confirmed_milestones"].append("unrecognized_future_milestone")
+	_expect(
+		not is_instance_valid(ProgressSnapshot.from_dictionary(unknown_milestone_data)),
+		"snapshot parser rejects unknown milestone identifiers instead of silently preserving them"
+	)
+	_expect(
+		not first.confirm_milestone(&"unrecognized_future_milestone"),
+		"runtime snapshot refuses to confirm an unknown milestone"
+	)
+
+	var degenerate_transform_data := first.to_dictionary()
+	degenerate_transform_data["checkpoint_transform"]["basis_z"] = degenerate_transform_data["checkpoint_transform"]["basis_x"].duplicate()
+	_expect(
+		not is_instance_valid(ProgressSnapshot.from_dictionary(degenerate_transform_data)),
+		"snapshot parser rejects a singular checkpoint basis"
+	)
+
+	var fractional_schema_data := first.to_dictionary()
+	fractional_schema_data["schema_version"] = 1.5
+	_expect(
+		not is_instance_valid(ProgressSnapshot.from_dictionary(fractional_schema_data)),
+		"snapshot parser rejects a non-integer schema version"
+	)
+
 	var second := first.duplicate_snapshot()
 	second.confirm_milestone(LevelFlow.MILESTONE_SEED_LANDED_VALID)
 	_expect(repository.save_snapshot(second), "second save rotates previous primary to backup")
@@ -53,7 +78,7 @@ func _run_tests() -> void:
 	)
 
 	var repaired := recovered.duplicate_snapshot()
-	repaired.confirm_milestone(&"post_recovery_save")
+	repaired.confirm_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
 	_expect(repository.save_snapshot(repaired), "saving after recovery does not rotate a corrupt primary over the valid backup")
 	var corrupt_again := FileAccess.open(repository.save_file_path, FileAccess.WRITE)
 	_expect(is_instance_valid(corrupt_again), "test can corrupt the repaired primary for a second recovery probe")
@@ -64,7 +89,7 @@ func _run_tests() -> void:
 	_expect(
 		is_instance_valid(recovered_again)
 		and recovered_again.revision == first.revision
-		and not recovered_again.has_milestone(&"post_recovery_save"),
+		and not recovered_again.has_milestone(LevelFlow.MILESTONE_MET_A_XIAO),
 		"valid backup remains recoverable after saving over a corrupt primary"
 	)
 
