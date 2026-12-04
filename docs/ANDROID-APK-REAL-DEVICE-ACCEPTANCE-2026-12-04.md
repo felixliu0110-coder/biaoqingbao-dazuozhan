@@ -45,6 +45,44 @@
 
 结论：ENG-00G 的**核心玩法路线**已有用户真机通过证据；本次不把存档持久化、退出重进后的完成状态、失败恢复或性能一并判为通过。当前明确发现 HUD 左上角提示未适配 Android 显示安全区域。
 
-已在工作分支加入 SafeAreaHudLabel：读取 Android DisplayServer.get_display_safe_area()，将物理屏幕坐标通过 Viewport screen transform 转换到 HUD 使用的视口坐标，再对提示标签进行安全区域定位和宽度约束。该调整只作用于左上角提示 Label，不改摇杆、按钮命中区域或玩家物理参数。场景测试增加了安全区域脚本挂载、非负位置和视口宽度边界断言；等待 Godot 4.7.2 CI 和用户新 APK 复测。
+已在工作分支加入 SafeAreaHudLabel：读取 Android DisplayServer.get_display_safe_area()，将物理屏幕坐标通过 Viewport screen transform 转换到 HUD 使用的视口坐标，再对提示标签进行安全区域定位和宽度约束。该调整只作用于左上角提示 Label，不改摇杆、按钮命中区域或玩家物理参数。场景测试增加了安全区域脚本挂载、非负位置和视口宽度边界断言。后续 Godot 4.7.2 CI 已于 Run 47268521685 全部通过；用户明确表示无需为这次文字遮挡修复再次进行手机复测。
 
 下一步：先验证 HUD 修复构建和真机显示；随后再单独完成完成进度退出重进持久化、检查点失败恢复和性能记录。
+
+
+## 5. ENG-00G HUD 修复与完整自动化回归（2026-12-04）
+
+用户明确授权：HUD 文字遮挡修复完成后无需再次安排手机复测，助手可继续推进后续工作。本节记录实现和自动化证据，不把它伪装成新增的 Android 真机截图验收。
+
+### 修复内容
+
+- 新增 `scripts/ui/safe_area_hud_label.gd`，挂载到 `HUD/Instructions`。
+- Android 平台读取 `DisplayServer.get_display_safe_area()`，通过 Viewport screen transform 将物理屏幕坐标转换为 HUD 视口坐标，再设置标签位置和宽度。
+- 非 Android 环境回退到视口矩形。
+- 不修改 TouchControls、摇杆/动作按钮命中区域、MOVE/LOOK 路由或任何冻结的角色物理参数。
+
+### CI 结果
+
+- Workflow：Godot Runtime Validation
+- Run：47268521685
+- Commit：`77e740cf2e0f11a97b3cc4a7ffdfbc3033f2acbd`
+- 结果：completed / success
+- 总计：**801/801 断言通过，0 失败**
+
+分项：
+- InputRouter：41/41
+- TouchControls layout：49/49
+- Player runtime：79/79
+- Seed bounce integration：483/483
+- First encounter scene：76/76（包含 HUD 安全区域 3 项断言）
+- Completion zone physics：18/18
+- Progress repository：30/30
+- LevelFlow save transaction：25/25
+
+首关完整场景测试还验证了高台完成里程碑写入 SaveRepository、完整场景卸载/重载后完成状态恢复、种子有效落地状态重建，以及阿笑学习记忆恢复。
+
+### 证据边界与后续
+
+本轮自动化已验证代码导入、首关场景、HUD 边界、玩法闭环和存档/场景重载逻辑。它不等于 Android 设备实际 safe inset、系统栏/挖孔坐标转换的新增实机复测；用户已明确免除此项再次验收。此前用户已完成首关核心路线的 APK 真机操作，但退出整个 APK 后重启的持久化、失败/越界恢复和设备性能仍未获得真机证据。
+
+下一步由助手继续做存档与恢复边界审查、干净恢复流程和性能验收准备；只在确实需要用户操作设备时再通知。
