@@ -616,6 +616,46 @@ func _test_formal_scene_wiring() -> void:
 			scene_motor._move_direction.dot(camera_forward) < -0.9,
 			"joystick DOWN maps to camera-backward world movement"
 		)
+
+		var camera_right := camera.get_flat_right()
+		scene_state.submit_move_intent(Vector2(1.0, 0.0), 922)
+		_expect(
+			scene_motor._move_direction.dot(camera_right) > 0.9,
+			"joystick RIGHT maps to camera-right world movement"
+		)
+		scene_state.submit_move_intent(Vector2(-1.0, 0.0), 923)
+		_expect(
+			scene_motor._move_direction.dot(camera_right) < -0.9,
+			"joystick LEFT maps to camera-left world movement"
+		)
+		var diagonal_forward_right := (camera_forward + camera_right).normalized()
+		scene_state.submit_move_intent(Vector2(1.0, 1.0), 924)
+		_expect(
+			scene_motor._move_direction.dot(diagonal_forward_right) > 0.99
+			and scene_motor._move_direction.length() <= 1.001,
+			"diagonal forward-right movement is normalized and camera-relative"
+		)
+		var diagonal_forward_left := (camera_forward - camera_right).normalized()
+		scene_state.submit_move_intent(Vector2(-1.0, 1.0), 925)
+		_expect(
+			scene_motor._move_direction.dot(diagonal_forward_left) > 0.99
+			and scene_motor._move_direction.length() <= 1.001,
+			"diagonal forward-left movement is normalized and camera-relative"
+		)
+		var diagonal_back_right := (-camera_forward + camera_right).normalized()
+		scene_state.submit_move_intent(Vector2(1.0, -1.0), 926)
+		_expect(
+			scene_motor._move_direction.dot(diagonal_back_right) > 0.99
+			and scene_motor._move_direction.length() <= 1.001,
+			"diagonal backward-right movement is normalized and camera-relative"
+		)
+		var diagonal_back_left := (-camera_forward - camera_right).normalized()
+		scene_state.submit_move_intent(Vector2(-1.0, -1.0), 927)
+		_expect(
+			scene_motor._move_direction.dot(diagonal_back_left) > 0.99
+			and scene_motor._move_direction.length() <= 1.001,
+			"diagonal backward-left movement is normalized and camera-relative"
+		)
 		router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
 		await _wait_physics_frames(2)
 		_expect(
