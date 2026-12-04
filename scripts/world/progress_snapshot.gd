@@ -18,6 +18,21 @@ const KNOWN_MILESTONES := [
 @export var revision: int = 0
 
 
+func is_valid() -> bool:
+	if (
+		schema_version != CURRENT_VERSION
+		or checkpoint_id.is_empty()
+		or revision < 0
+		or not _is_valid_transform(checkpoint_transform)
+	):
+		return false
+	for milestone in confirmed_milestones:
+		var milestone_id := StringName(milestone)
+		if milestone_id.is_empty() or not KNOWN_MILESTONES.has(milestone_id):
+			return false
+	return true
+
+
 func has_milestone(milestone_id: StringName) -> bool:
 	return confirmed_milestones.has(String(milestone_id))
 
@@ -112,7 +127,7 @@ static func from_dictionary(data: Dictionary) -> ProgressSnapshot:
 			return null
 		if not snapshot.confirmed_milestones.has(String(milestone_id)):
 			snapshot.confirmed_milestones.append(String(milestone_id))
-	return snapshot
+	return snapshot if snapshot.is_valid() else null
 
 
 static func _is_valid_vector3_array(value: Variant) -> bool:
