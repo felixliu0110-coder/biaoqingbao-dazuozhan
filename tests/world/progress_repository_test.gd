@@ -58,6 +58,17 @@ func _run_tests() -> void:
 		"snapshot parser rejects a non-integer schema version"
 	)
 
+	var invalid_runtime_snapshot := first.duplicate_snapshot()
+	invalid_runtime_snapshot.checkpoint_transform = Transform3D(
+		Basis(Vector3.RIGHT, Vector3.UP, Vector3.RIGHT),
+		Vector3.ZERO
+	)
+	_expect(not invalid_runtime_snapshot.is_valid(), "in-memory snapshot rejects a singular checkpoint transform")
+	_expect(
+		not repository.save_snapshot(invalid_runtime_snapshot),
+		"repository refuses to write an invalid in-memory snapshot"
+	)
+
 	var second := first.duplicate_snapshot()
 	second.confirm_milestone(LevelFlow.MILESTONE_SEED_LANDED_VALID)
 	_expect(repository.save_snapshot(second), "second save rotates previous primary to backup")
