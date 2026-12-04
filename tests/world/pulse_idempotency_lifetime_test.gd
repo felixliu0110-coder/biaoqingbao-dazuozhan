@@ -58,7 +58,8 @@ func _run_tests() -> void:
 	)
 
 	const TOKEN_COUNT: int = 270
-	var first_token := StringName("pulse_000")
+	const FIRST_TOKEN: StringName = &"pulse_000"
+	var all_unique_tokens_succeeded := true
 	for index in TOKEN_COUNT:
 		var token := StringName("pulse_%03d" % index)
 		var result := resolver.resolve_request(
@@ -70,20 +71,28 @@ func _run_tests() -> void:
 			42.0,
 			actor
 		)
-		_expect(result.is_resolved(), "unique pulse %d resolves" % index)
+		if not result.is_resolved():
+			all_unique_tokens_succeeded = false
+			break
 		var settled := interaction.settle_resolution_result(token, &"laugh", result)
-		_expect(
-			int(settled.get("status", -1)) == WorldInteraction.Status.ACCEPTED,
-			"unique pulse %d settles once" % index
-		)
+		if int(settled.get("status", -1)) != WorldInteraction.Status.ACCEPTED:
+			all_unique_tokens_succeeded = false
+			break
 
-	_expect(target.receive_count == TOKEN_COUNT, "all unique pulse tokens reach the target exactly once")
+	_expect(
+		all_unique_tokens_succeeded,
+		"270 unique pulse tokens resolve and settle beyond the former 256-entry limits"
+	)
+	_expect(
+		target.receive_count == TOKEN_COUNT,
+		"all unique pulse tokens reach the target exactly once"
+	)
 
 	# Move the target out of range. Replaying the oldest token must return the
 	# original resolution and settlement, not perform a fresh world query.
 	target.position = Vector3(100.0, 0.0, 0.0)
 	var replayed_resolution := resolver.resolve_request(
-		first_token,
+		FIRST_TOKEN,
 		&"laugh",
 		Vector3(0.0, 1.0, 0.0),
 		Vector3.FORWARD,
@@ -93,21 +102,27 @@ func _run_tests() -> void:
 	)
 	_expect(
 		replayed_resolution.is_resolved(),
-		"oldest pulse resolution remains stable beyond the former 256-entry cache limit"
+		"oldest pulse resolution remains stable after 270 later pulses"
 	)
 	var replayed_settlement := interaction.settle_resolution_result(
-		first_token,
+		FIRST_TOKEN,
 		&"laugh",
 		replayed_resolution
 	)
 	_expect(
 		int(replayed_settlement.get("status", -1)) == WorldInteraction.Status.ACCEPTED,
-		"oldest pulse settlement remains accepted after more than 256 later pulses"
+		"oldest pulse settlement remains accepted after 270 later pulses"
 	)
 	_expect(
 		target.receive_count == TOKEN_COUNT,
 		"replaying an old pulse never invokes the target a second time"
 	)
+
+	interaction.clear_session_ledger()
+	interaction.free()
+	root.remove_child(world)
+	world.free()
+	await process_frame
 
 	print("PULSE IDEMPOTENCY LIFETIME: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
