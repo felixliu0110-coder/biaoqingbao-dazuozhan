@@ -93,7 +93,7 @@ func respawn() -> void:
 
 
 func restore_from_snapshot(snapshot: ProgressSnapshot) -> void:
-	if not is_instance_valid(snapshot) or snapshot.schema_version != ProgressSnapshot.CURRENT_VERSION:
+	if not is_instance_valid(snapshot) or not snapshot.is_valid():
 		_snapshot = ProgressSnapshot.new()
 		if is_instance_valid(_checkpoint):
 			_snapshot.set_checkpoint(_checkpoint.checkpoint_id, _checkpoint.global_transform)
@@ -105,11 +105,22 @@ func restore_from_snapshot(snapshot: ProgressSnapshot) -> void:
 		_input_adapter.call("cancel_all", InputIntent.CancelReason.INPUT_DISABLED)
 
 	var spawn_transform := _snapshot.checkpoint_transform
-	if (
-		is_instance_valid(_checkpoint)
-		and _snapshot.checkpoint_id != _checkpoint.checkpoint_id
-	):
-		spawn_transform = _checkpoint.global_transform
+	if is_instance_valid(_checkpoint):
+		var authored_transform := _checkpoint.global_transform
+		var saved_transform := _snapshot.checkpoint_transform
+		var checkpoint_matches := (
+			_snapshot.checkpoint_id == _checkpoint.checkpoint_id
+			and saved_transform.origin.is_equal_approx(authored_transform.origin)
+			and saved_transform.basis.x.is_equal_approx(authored_transform.basis.x)
+			and saved_transform.basis.y.is_equal_approx(authored_transform.basis.y)
+			and saved_transform.basis.z.is_equal_approx(authored_transform.basis.z)
+		)
+		if not checkpoint_matches:
+			# This first slice has one authored checkpoint. Never trust an unknown
+			# checkpoint ID or a modified transform from a local save file.
+			_snapshot.set_checkpoint(_checkpoint.checkpoint_id, authored_transform)
+			spawn_transform = authored_transform
+			_save_progress()
 
 	if is_instance_valid(_motor):
 		_motor.reset_motion(spawn_transform)
