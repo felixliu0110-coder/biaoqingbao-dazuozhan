@@ -567,3 +567,19 @@ LevelFlowSaveTransaction 新增暂停通知测试，验证失败后的脏进度�
 精确代码提交：`5937ab06a1157984c16ce5f1e88abdc4b6ee394a`。GitHub Actions Run `47250149865` 已 completed / success，Godot 4.7.2 Stable 全套结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 483/483、FirstEncounter 73/73、CompletionZone 18/18、ProgressRepository 30/30、LevelFlowSaveTransaction 25/25，合计 **735 条断言全部通过**。无 SCRIPT ERROR / ERROR 或资源泄漏；仍有两个非阻断 WARNING：仓库内独立 `prototype/godot-gate0/project.godot` 被 Godot 忽略，以及 GitHub Actions 提示 `actions/checkout@v4` 当前 Node.js 20 运行时弃用、将被强制切换到 Node.js 24。后者是 CI action 维护提示，不是 Godot 测试失败。
 
 本轮还复核了输入生命周期：`InputAdapter` 在 `NOTIFICATION_APPLICATION_PAUSED` 和 `NOTIFICATION_APPLICATION_FOCUS_OUT` 时调用 `cancel_all()`，清空触点与 action owner 并发出全局取消；`InputRouter` 收到后清空待处理离散事件、移动与 look 缓存并通知消费者。`LevelFlow.restore_from_snapshot()` 在重生时也会再次取消输入。当前无需重复增加暂停输入逻辑。真实 Android 暂停/恢复、进程回收、触控恢复、帧率/温度与独立 APK 验收仍待 iQOO 13 实机验证；移动、跳跃、相机与弹跳参数继续冻结。
+
+### 17.15 横屏触控布局几何回归
+
+新增 `tests/input/touch_controls_layout_test.gd`，并纳入 `.github/workflows/godot-input-validation.yml`。测试通过真实 `TouchControls`、`InputAdapter`、`InputRouter` 脚本构建运行时节点，不复制一份独立公式；对 915×412、844×390、640×360、1280×720 四种横屏逻辑视口逐一检查：
+
+- 摇杆、LOOK、跳跃、欢笑和情境交互区域全部位于视口内；
+- 左侧移动区域不与右侧跳跃/欢笑按钮矩形重叠；
+- 跳跃和欢笑保持独立命中区域；
+- 情境交互按钮不与跳跃/欢笑命中区域重叠；
+- LOOK 区域保持作者定义的右侧 58% 边界。
+
+新增测试 **33/33 通过**。完整 Godot 4.7.2 Stable CI 精确提交 `f9ccd35bbf45ccc815edac3899145aaed27e5998`，Run `47251041013` completed / success；总计 **768/768 断言通过**：InputRouter 36、TouchControls Layout 33、PlayerRuntime 70、SeedBounce 483、FirstEncounter 73、CompletionZone 18、ProgressRepository 30、LevelFlowSaveTransaction 25。
+
+本测试只证明所列横屏逻辑视口中的矩形布局关系，不证明真实设备触控目标大小、手掌遮挡、系统手势冲突、挖孔/系统栏安全区或帧率表现。竖屏存在摇杆与欢笑按钮矩形重叠风险，当前产品默认横屏，不将竖屏列为首版目标。Android safe-area API 的物理屏幕坐标转换尚未实现，也不应直接把物理屏幕 Rect 当作 CanvasLayer 局部坐标。真实 iQOO 13 实测后，若确认有安全区侵入，再统一调整视觉与命中区域。
+
+本轮只新增布局测试和 CI 步骤，没有修改 `TouchControls` 运行时布局、项目显示设置或任何运动/跳跃/相机/脉冲/弹跳参数。设备验收仍待执行。
