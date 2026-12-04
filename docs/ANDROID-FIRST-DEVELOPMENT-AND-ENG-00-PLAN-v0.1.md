@@ -347,3 +347,36 @@ Godot 4.7.2 Stable CI Run **47269291558**（commit `cafde3836cb02ca56f17652c1a11
 - Android 真机失败/越界恢复：仍待验收。
 - 设备性能/温度/长时间运行：仍待验收。
 - ENG-00J：未准入；ENG-01 不启动。
+
+
+## 19. ENG-00H 手机干净恢复执行卡（准备就绪）
+
+本步骤只验收“从当前 GitHub HEAD 取得完整工程后，Android Editor 能否独立导入、运行并重新导出”。旧工程必须保留，不覆盖、不删除。
+
+### 获取最新工程
+
+1. 在手机浏览器打开当前工作分支：  
+   `https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/tree/reconstructed/prototype-4.1-r-phase7-k`
+2. 点击绿色 **Code → Download ZIP**。
+3. 在手机文件管理器中将 ZIP 解压到全新目录，例如 `Godot-Gate0-Clean`；不要解压覆盖旧工程。
+4. 确认新目录内直接存在 `project.godot`，而不是多套一层目录后才找到它。
+5. 在 Godot Android Editor 4.7.2 Stable 的项目管理器中打开/导入这个新目录，等待首次资源扫描完成。
+
+### 导入与运行
+
+1. 打开根目录 `project.godot`。
+2. 等待导入/全局类扫描结束。
+3. 运行项目默认主场景，确认首关灰盒可以进入。
+4. 只检查是否成功导入、是否有脚本/资源错误、主场景是否启动；不重复摇杆、跳跃、首关路线或存档冷启动验收。
+
+### 重新导出
+
+1. 新副本不会包含本机 `export_presets.cfg`（该文件按规则被 Git 忽略，且可能包含签名凭据）；这是预期行为，不是仓库缺文件。
+2. 在新副本中重新建立 Android Export Preset，沿用旧工程已经验证过的设置：APK、ARM64、非 Gradle/Custom Build 关闭、Debug 导出，不创建 Release keystore。
+3. Package/Unique Name 沿用旧工程当前已验证的标识，不在本轮改变应用身份。
+4. 导出到新文件名，例如 `Download/biaoqingbao-clean-head.apk`。本轮只确认导出成功，不要求安装覆盖现有 APK。
+5. 不把 `export_presets.cfg` 上传 GitHub，也不要删除旧工程或旧 APK。
+
+### 回报内容
+
+只需反馈三个结果：**新副本导入是否成功、默认首关能否运行、Debug APK 是否导出成功**。任何失败提供屏幕报错截图即可；无需重新测试已通过的玩法控制和完成存档冷启动。
