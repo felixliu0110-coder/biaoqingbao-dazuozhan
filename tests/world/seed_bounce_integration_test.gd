@@ -41,7 +41,7 @@ func _run_tests() -> void:
 	wrong_floor_box.size = Vector3(1.4, 0.5, 1.4)
 	wrong_floor_shape.shape = wrong_floor_box
 	wrong_floor_body.add_child(wrong_floor_shape)
-	wrong_floor_body.position = Vector3(0.45, 0.25, 0.8)
+	wrong_floor_body.position = Vector3(0.45, 0.25, 1.4)
 	world.add_child(wrong_floor_body)
 
 	var landing_zone := SeedLandingZone.new()
@@ -106,7 +106,7 @@ func _run_tests() -> void:
 	contact_gate.collision_mask = 1
 	var gate_shape := CollisionShape3D.new()
 	var gate_box := BoxShape3D.new()
-	gate_box.size = Vector3(2.0, 3.0, 2.0)
+	gate_box.size = Vector3(2.0, 3.0, 3.0)
 	gate_shape.shape = gate_box
 	gate_shape.position = Vector3(0.0, 1.5, 0.0)
 	contact_gate.add_child(gate_shape)
@@ -162,7 +162,7 @@ func _run_tests() -> void:
 	# Case 1: enter the gate while grounded, then jump and land on the wrong support.
 	# This creates a genuine post-jump landing edge rather than using the suppressed
 	# first landing event after reset_motion().
-	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-2.0, 0.6, 0.8)))
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-2.0, 0.6, 1.4)))
 	await _wait_frames(5)
 	motor.set_move_direction(Vector3.RIGHT)
 	for _index in range(60):
