@@ -38,10 +38,10 @@ func _run_tests() -> void:
 	wrong_floor_body.name = "WrongFloor"
 	var wrong_floor_shape := CollisionShape3D.new()
 	var wrong_floor_box := BoxShape3D.new()
-	wrong_floor_box.size = Vector3(1.2, 1.0, 1.2)
+	wrong_floor_box.size = Vector3(1.0, 1.0, 1.2)
 	wrong_floor_shape.shape = wrong_floor_box
 	wrong_floor_body.add_child(wrong_floor_shape)
-	wrong_floor_body.position = Vector3(0.4, 1.0, 0.0)
+	wrong_floor_body.position = Vector3(0.55, 1.0, 0.0)
 	world.add_child(wrong_floor_body)
 
 	var landing_zone := SeedLandingZone.new()
