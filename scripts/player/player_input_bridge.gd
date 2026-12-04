@@ -51,7 +51,12 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
-	cancel_all(InputIntent.CancelReason.INPUT_DISABLED)
+	if is_instance_valid(_router):
+		# Clear queued intents before detaching; otherwise a pending MOVE or
+		# discrete action could be delivered to a later bridge incarnation.
+		_router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
+	else:
+		cancel_all(InputIntent.CancelReason.INPUT_DISABLED)
 	_disconnect_router_signals()
 
 
