@@ -1,4 +1,5 @@
 extends SceneTree
+# CI validation branch: execute current support-collider guard and companion-memory changes.
 
 var _passed: int = 0
 var _failed: int = 0
