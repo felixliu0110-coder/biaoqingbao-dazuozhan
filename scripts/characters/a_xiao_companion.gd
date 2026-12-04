@@ -28,7 +28,6 @@ var _reaction_time_left: float = 0.0
 var _interaction_count: int = 0
 var _laugh_reaction_count: int = 0
 var _seen_laugh_pulse_tokens: Dictionary = {}
-var _seen_laugh_pulse_order: Array[StringName] = []
 var _base_visual_position: Vector3
 
 
@@ -149,10 +148,6 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 		return
 
 	_seen_laugh_pulse_tokens[pulse_token] = true
-	_seen_laugh_pulse_order.append(pulse_token)
-	while _seen_laugh_pulse_order.size() > 64:
-		var expired_token: StringName = _seen_laugh_pulse_order.pop_front()
-		_seen_laugh_pulse_tokens.erase(expired_token)
 
 	_reaction_time_left = 0.72
 	reacted_to_expression.emit(expression_id)
