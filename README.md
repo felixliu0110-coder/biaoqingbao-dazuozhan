@@ -59,10 +59,11 @@
 - **仓库根目录 Godot 工程：** 是当前技术验证工程，默认主场景为 `scenes/first_encounter_graybox.tscn`，另含 `scenes/input_lab.tscn`、`scenes/player_runtime_lab.tscn`；首关灰盒已集成玩家运动/镜头、触控输入、欢笑表达、目标解析、共振种子、蘑菇弹跳、阿笑、检查点、完成区和本地存档。它是可供自动化与后续真机验收的技术灰盒，不是正式美术完成的产品切片。独立最小 Gate 0 工程仍位于 `prototype/godot-gate0/`。运行方法见 [输入系统验证说明](INPUT-VALIDATION.md)。
 - **正式 3D 工程：** 正式产品工程整理仍受 ENG-00J 准入门槛约束；当前根目录工程是技术灰盒，不应描述为正式生产工程已完成。
 - **正式角色模型、动画、场景：** 尚未制作。
+- **最新代码审查修复（2026-12-04）：** 修复 TargetResolver / WorldInteraction 在 256 条记录后淘汰 PulseToken 幂等记录的问题；新增 270 token 重放回归，Godot 4.7.2 Stable CI Run `47279501901` completed / success，当前自动化总计 **821/821 assertions passed，0 failed**。
 - **旧 Prototype 4.1-R：** 作为历史机制实验保留，不再作为正式游戏或 Phase 4 产品验收对象。
 - **GitHub Pages：** 旧二维试玩入口将改为方向说明页，不再把旧网页原型呈现为正式游戏。
 - **main：** 保持原始 Design Baseline v0.1；本轮持续只写工作分支，未修改 main。
-- **当前工作重点：** 完成 ENG-00 剩余的设备恢复、干净恢复与性能证据；在适用证据齐全并通过 ENG-00J 前，不启动 ENG-01。
+- **当前工作重点：** Android-first 核心灰盒的关键真机闭环已通过；ENG-00I 量化性能采样按用户意愿暂停，ENG-00J 正式准入审查仍未签核，因此不启动 ENG-01。当前继续做代码边界审查、自动化质量和正式内容接入前的架构收敛。
 ## Git 工作规则
 
 - 当前工作只在 `reconstructed/prototype-4.1-r-phase7-k` 开发分支进行。
