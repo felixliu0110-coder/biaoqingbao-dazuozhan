@@ -333,3 +333,26 @@
 2. 不因 ENG-00I 量化采样暂停而继续要求用户操作手机；若后续出现卡顿或发热问题再恢复针对性测量。
 3. ENG-00J 尚未签核前，不启动正式 ENG-01；可继续进行设计审查、代码审查、测试质量与不改变已冻结玩法参数的安全修复。
 4. 不将技术灰盒工作包状态等同于正式产品交付；每个模块仍须区分技术实现、自动化、真机和玩家体验证据。
+
+
+## 12. PulseToken 会话级幂等记录修复（2026-12-04）
+
+### 审查发现
+
+此前 TargetResolver 的 resolution cache 与 WorldInteraction 的 settlement ledger 都采用 256 条 FIFO 淘汰策略。超过容量后，旧 PulseToken 的解析结果和结算记录会被删除；如果同一 token 被重放，系统可能重新解析当前世界状态，甚至再次调用目标效果。这与“一个 PulseToken 在同一会话中只解析、结算一次”的核心契约冲突。
+
+### 修复
+
+- TargetResolver 不再按条数淘汰解析记录；每个 token 的原始 TargetResolveResult 在会话期间保留。
+- WorldInteraction 不再按条数淘汰结算记录；同一 token 重放始终返回第一次结算结果。
+- 明确的会话边界仍由 `WorldInteraction.clear_session_ledger()` 清理 ledger 与 resolver cache；场景/会话销毁也会释放对象。
+- 新增 `tests/world/pulse_idempotency_lifetime_test.gd`：生成 270 个唯一 token（超过原 256 容量），再移动目标并重放最早 token，验证解析结果仍是原结果、结算仍为原结果、目标接收次数不增加。
+- CI 新增独立回归步骤，使用 Godot 4.7.2 Stable 执行该测试。
+
+### 资源边界
+
+记录量现在随单次会话内有效表达次数线性增长，而不是固定 256 条。首关单次游玩规模很小；如未来引入长时间无缝世界或高频表达，需要基于实际会话生命周期设计分段/持久化幂等键方案，不能简单恢复 FIFO 淘汰而破坏契约。
+
+### 验证状态
+
+代码与测试已提交到当前工作分支；等待 GitHub Actions 在干净 Godot 4.7.2 环境中执行。提交本身不代表测试已通过。
