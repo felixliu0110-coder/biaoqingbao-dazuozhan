@@ -465,3 +465,31 @@ Godot 4.7.2 Stable CI Run **47269291558**（commit `cafde3836cb02ca56f17652c1a11
 
 - 方案已准备；尚无本轮设备 FPS、帧时间、温度或长时间运行实测数据。
 - 不因方案完成而标记 ENG-00I 通过；ENG-00J 仍未准入，ENG-01 不启动。
+
+
+## 23. ENG-00I 无系统性能面板时的后备方案与证据边界（2026-12-04）
+
+用户已检查 iQOO 13 / Android 16 的游戏侧边栏，确认当前没有可用的「性能面板」入口。因此第 22 节的系统面板采样路径在当前设备固件上不可用；不要求用户继续寻找隐藏入口，也不安装 Shizuku、第三方 FPS/温度悬浮窗或其他监控软件。
+
+### Godot Android Editor Debugger 的适用范围
+
+Godot 4.7 编辑器提供 Debugger Monitors、Profiler 和 Visual Profiler，可在项目由编辑器启动并保持调试会话时观察 FPS、内存、节点数量及 CPU/GPU 渲染相关耗时。官方文档：
+- Debugger panel：https://docs.godotengine.org/en/4.7/tutorials/scripting/debug/debugger_panel.html
+- Godot 4.7 Android Editor：https://docs.godotengine.org/en/4.7/tutorials/editor/using_the_android_editor.html
+
+但该路径有明确限制：
+1. 采样对象是 Android Editor 启动的调试运行实例，不是用户已独立安装的 APK 运行实例。
+2. 编辑器、调试通信和 Profiler 会占用额外设备资源，采样结果可能高于或低于独立 APK 的实际负载；不能直接作为 APK 的正式 FPS/帧时间基线。
+3. Debugger Monitors 可用于发现明显的运行时异常或粗略瓶颈；Profiler/Visual Profiler 属于诊断工具，不应在本轮被包装成无干扰性能验收。
+4. 该工具不能提供可信的机身表面温度、电池温度或 SoC 温度，因此不能补齐本轮温度证据。
+
+### 当前决定
+
+- 不为了得到一个数字而让用户重复导入工程、重新运行编辑器或进行复杂设置。
+- 不新增游戏内 HUD、常驻日志、性能采样插件或改变渲染/帧率/物理参数。
+- 只有后续确实出现性能问题，或用户已自然打开 Android Editor 进行其他开发工作时，才考虑用 Debugger Monitors 做一次诊断性观察；报告中必须标记为「Editor 调试运行数据」，不得标记为「独立 APK 性能通过」。
+- 独立 APK 的温度和持续运行证据目前没有低干扰、无需额外工具且可信的采集来源。暂时保留为未采集，不以刷新率代替 FPS，不以编辑器数据代替 APK 数据，也不凭主观“运行流畅”推断帧时间。
+
+### ENG-00I 状态
+
+**待验 / 设备面板路径不可用 / 暂无合格替代采样。** 这不是游戏性能失败，也不是性能通过；只是当前缺少可接受的独立 APK 量化证据。ENG-00J 仍未准入，ENG-01 不启动。
