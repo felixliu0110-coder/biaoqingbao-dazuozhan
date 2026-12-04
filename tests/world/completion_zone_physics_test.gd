@@ -98,7 +98,7 @@ func _create_fixture() -> void:
 	_zone.top_surface_half_extents = Vector2(1.2, 1.2)
 	_zone.required_stable_ticks = 10
 	_world.add_child(_zone)
-	_zone.position = Vector3(0.0, 0.8, 0.0)
+	_zone.position = Vector3(0.0, 0.7, 0.0)
 	_zone.add_child(zone_collision)
 
 	_player = CharacterBody3D.new()
