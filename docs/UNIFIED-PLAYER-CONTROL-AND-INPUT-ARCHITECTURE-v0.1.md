@@ -293,4 +293,4 @@ World facts -> LevelFlow -> SaveRepository
 - 玩家身体转向不带动相机观察 yaw，只有 LOOK 改变镜头方向；
 - 上推映射相机水平前向，下推映射相机水平后向。
 
-Godot 4.7.2 Stable 当前完整 CI 基线：Run `47259910512`，验证提交 `3f07ca96fc52cd5b091ca52029e5479b652ec504`，792/792 断言通过。桌面 GUI、Android 导出/独立安装、目标手机方向修复复测、safe-area、暂停恢复和性能仍未完成。架构实现状态不得被误读为 ENG-00 或玩家体验验收通过。
+Godot 4.7.2 Stable 当前完整 CI 基线：Run `47264520393`，验证提交 `f16a0938ed4190f651a4db7ab6baca5f498edaf0`，798/798 断言通过。桌面 GUI、Android 导出/独立安装、目标手机方向修复复测、safe-area、暂停恢复和性能仍未完成。架构实现状态不得被误读为 ENG-00 或玩家体验验收通过。
