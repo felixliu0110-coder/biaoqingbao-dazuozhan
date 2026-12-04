@@ -102,6 +102,31 @@ func _run_tests() -> void:
 		"test removes the blocked temporary path before continuing"
 	)
 
+	# A directory occupying the backup filename forces the primary-to-backup rename to fail.
+	var blocked_backup_path := repository.save_file_path + ".bak"
+	var blocked_backup_absolute := ProjectSettings.globalize_path(blocked_backup_path)
+	_expect(
+		DirAccess.make_dir_absolute(blocked_backup_absolute) == OK,
+		"test can block the backup destination without touching the primary"
+	)
+	var failed_rotation_candidate := first.duplicate_snapshot()
+	failed_rotation_candidate.confirm_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
+	_expect(
+		not repository.save_snapshot(failed_rotation_candidate),
+		"backup rename failure rejects rotation before replacing the primary"
+	)
+	var preserved_after_rotation_failure := repository.load_snapshot()
+	_expect(
+		is_instance_valid(preserved_after_rotation_failure)
+		and preserved_after_rotation_failure.revision == first.revision
+		and not preserved_after_rotation_failure.has_milestone(LevelFlow.MILESTONE_MET_A_XIAO),
+		"backup rename failure preserves the last valid primary snapshot"
+	)
+	_expect(
+		DirAccess.remove_absolute(blocked_backup_absolute) == OK,
+		"test removes the blocked backup destination before continuing"
+	)
+
 	var second := first.duplicate_snapshot()
 	second.confirm_milestone(LevelFlow.MILESTONE_SEED_LANDED_VALID)
 	_expect(repository.save_snapshot(second), "second save rotates previous primary to backup")
