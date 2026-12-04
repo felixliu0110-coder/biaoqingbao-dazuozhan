@@ -85,3 +85,28 @@ Android Editor 仍处于 early access，手机端 UX 未充分适配；不支持
 5. ENG-00 全部通过后，才启动正式 ENG-01 生产工程整理与后续 Gate。
 
 **当前状态：Godot 4.7.2 Stable 单引擎决策已完成；Android-first 执行路线已确定；正式工程 ENG-00 尚未通过。**
+
+
+## 8. 2026-12-04 真机控制验收与下一门槛
+
+用户已在 iQOO 13 / Godot Android Editor 4.7.2 Stable 上运行当前工作分支首关灰盒，并确认本轮控制问题已无异常：
+- 动态摇杆按下出现、松开隐藏；
+- 左侧 MOVE 不再带动镜头；
+- 右侧 LOOK 独立控制镜头；
+- 摇杆上/下方向正确，左右与斜向移动无异常；
+- 跳跃、欢笑和其他此前已正常的操作未出现新问题。
+
+因此 ENG-00D（当前首关控制触控）标记为用户真机验收通过。该结论只覆盖本次实际操作的控制范围，不外推到 APK 独立运行、完整关卡闭环、存档恢复、后台恢复或性能。
+
+下一阶段转入 ENG-00E：匹配 Godot 4.7.2 Stable 的 Android 预构建导出模板、Android Export Preset 与非 Gradle Debug APK。执行约束：
+1. 仅创建 Debug APK，不创建 Release 签名，不生成/提交 keystore。
+2. 仅启用 ARM64（iQOO 13 目标设备）；APK 先用于本机测试。
+3. Package/Unique Name 使用临时且稳定的反向域名标识；确认最终正式包名之前，不把它当作发布包名。
+4. Export Preset 在 Android Editor 本机创建。export_presets.cfg 可能包含签名凭据，禁止提交到公开 GitHub 仓库。
+5. 不启用 Gradle/Custom Build，不安装 Android Studio、JDK、SDK、NDK 或 GABE。
+6. 导出成功后才进入 ENG-00F：独立安装、启动、退出和重启。
+
+Godot 4.7 官方 Android 导出文档确认 Android Editor 导出不需要另装 OpenJDK/Android SDK；预构建 APK 模板与 Gradle 是不同路径。官方亦说明 Android 包名使用反向域名格式，导出 preset 应谨慎保管。
+参考：
+- https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html
+- https://docs.godotengine.org/en/4.7/classes/class_editorexportplatformandroid.html
