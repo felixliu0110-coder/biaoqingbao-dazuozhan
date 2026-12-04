@@ -106,6 +106,7 @@ reset_motion(destination) 必须清空 velocity、移动请求、跳跃/冲量�
 3. 移动方向使用水平投影后的 forward/right，不将 pitch 混入地面移动。
 4. 相机旋转不写 Player 位置/速度。
 5. 单独转镜头不强迫角色转向；角色仅在有效移动或明确动作规则下转向。
+6. CameraRig 必须与 Player 的朝向变换解耦：可保留为 Player 子节点以便生命周期管理，但必须启用 Node3D.top_level；CameraController 通过 follow_target 的全局位置跟随玩家，yaw/pitch 使用独立世界朝向。玩家移动时 CharacterMotor 可以转动 Player，不能连带转动镜头。
 6. 首版不加入惯性甩镜头；Look END/CANCEL 清除残余 delta。
 7. 镜头碰撞与遮挡恢复不得改变玩家物理位置。
 
