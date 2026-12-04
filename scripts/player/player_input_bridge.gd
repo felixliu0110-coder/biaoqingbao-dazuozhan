@@ -38,12 +38,75 @@ func _ready() -> void:
 		return
 
 	_player_state.bind_runtime(_motor, _camera_controller)
-	_router.move_intent_changed.connect(_on_move_intent)
-	_router.look_delta_ready.connect(_on_look_delta)
-	_router.jump_phase_received.connect(_on_jump_phase)
-	_router.interact_requested.connect(_on_interact_requested)
-	_router.expression_phase_received.connect(_on_expression_phase)
-	_router.cancel_all_requested.connect(_on_cancel_all)
+	_connect_router_signals()
+
+
+func _enter_tree() -> void:
+	# _ready() is one-shot for a Node instance. A detached bridge must rebind
+	# after it re-enters the tree, once its sibling services are available.
+	if is_node_ready():
+		call_deferred("_rebind_after_enter_tree")
+
+
+func _exit_tree() -> void:
+	cancel_all(InputIntent.CancelReason.INPUT_DISABLED)
+	_disconnect_router_signals()
+
+
+func _rebind_after_enter_tree() -> void:
+	if not is_inside_tree():
+		return
+	_router = _resolve_node(router_path) as InputRouter
+	_player_state = _resolve_node(player_state_path) as PlayerState
+	_camera_controller = _resolve_node(camera_controller_path)
+	_motor = _resolve_node(motor_path) as CharacterMotor
+	_interaction_system = _resolve_node(interaction_system_path)
+	_expression_system = _resolve_node(expression_system_path)
+	if not is_instance_valid(_router):
+		_diagnostic(&"router_missing", {"path": str(router_path)})
+		return
+	if not is_instance_valid(_player_state) or not is_instance_valid(_motor):
+		_diagnostic(&"player_runtime_missing", {
+			"player_state": is_instance_valid(_player_state),
+			"motor": is_instance_valid(_motor),
+		})
+		return
+	_player_state.bind_runtime(_motor, _camera_controller)
+	_connect_router_signals()
+
+
+func _connect_router_signals() -> void:
+	if not is_instance_valid(_router):
+		return
+	if not _router.move_intent_changed.is_connected(_on_move_intent):
+		_router.move_intent_changed.connect(_on_move_intent)
+	if not _router.look_delta_ready.is_connected(_on_look_delta):
+		_router.look_delta_ready.connect(_on_look_delta)
+	if not _router.jump_phase_received.is_connected(_on_jump_phase):
+		_router.jump_phase_received.connect(_on_jump_phase)
+	if not _router.interact_requested.is_connected(_on_interact_requested):
+		_router.interact_requested.connect(_on_interact_requested)
+	if not _router.expression_phase_received.is_connected(_on_expression_phase):
+		_router.expression_phase_received.connect(_on_expression_phase)
+	if not _router.cancel_all_requested.is_connected(_on_cancel_all):
+		_router.cancel_all_requested.connect(_on_cancel_all)
+
+
+func _disconnect_router_signals() -> void:
+	if not is_instance_valid(_router):
+		return
+	if _router.move_intent_changed.is_connected(_on_move_intent):
+		_router.move_intent_changed.disconnect(_on_move_intent)
+	if _router.look_delta_ready.is_connected(_on_look_delta):
+		_router.look_delta_ready.disconnect(_on_look_delta)
+	if _router.jump_phase_received.is_connected(_on_jump_phase):
+		_router.jump_phase_received.disconnect(_on_jump_phase)
+	if _router.interact_requested.is_connected(_on_interact_requested):
+		_router.interact_requested.disconnect(_on_interact_requested)
+	if _router.expression_phase_received.is_connected(_on_expression_phase):
+		_router.expression_phase_received.disconnect(_on_expression_phase)
+	if _router.cancel_all_requested.is_connected(_on_cancel_all):
+		_router.cancel_all_requested.disconnect(_on_cancel_all)
 
 
 func cancel_all(reason: int) -> void:
