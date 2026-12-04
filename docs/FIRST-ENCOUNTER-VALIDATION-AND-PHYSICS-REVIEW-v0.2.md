@@ -398,3 +398,23 @@ Run 47245053570（SHA f00e8fb6c6123835a7a761b9c0d7d313ef7dcfa8）验证了 Wrong
 已增加真实离开步骤：玩家先从 WrongFloor 区域向左移动，直到完全离开 Gate，再开始独立的侧面进入用例；并检查 ContactGate 已移除该玩家的活动接触记录。没有手工清除 Gate 状态。
 
 修正提交：e0206acde957f8e2d7bd28ebf7cd0a3bd5f7d7df。对应 GitHub Actions Run 47245233687 当前 in_progress。该轮尚无最终结论；WrongFloor 与 side-entry 两项必须同时通过，才算这组接触边界测试完成。
+
+### 16.7 JSON 整数元数据解析修复
+
+Run 47245587637 的诊断日志确认 SaveRepository 临时文件内容有效，revision 也与内存快照一致，但 JSON.parse_string() 将 JSON 数字 2 解析为数值类型 2.0。ProgressSnapshot.from_dictionary() 原先只接受 TYPE_INT，因此把所有真实 JSON round-trip 都判为无效，导致 SaveRepository.save_snapshot() 在 temporary_verify_failed 处拒绝写入。
+
+修复：
+- schema_version 与 revision 改为接受整数类型，或数值上严格等于整数的有限浮点数。
+- 仍拒绝 1.5 等非整数 schema_version、负 revision、非数值和非有限值。
+- progress_repository_test 新增 schema_version=1.0、revision=整数浮点值的 round-trip 准入测试。
+- 移除临时 SAVE_VERIFY_DEBUG 日志。
+
+Run 47245836728（SHA 7df10336e612cad9b5604ccc77e71c3c45e655e8）已验证保存与完整场景重载恢复问题消失；当轮唯一失败是测试在检查检查点位置之前多等待了三个物理帧，玩家已开始下落导致位置断言不再是即时值。已将等待移到即时位置断言之后，并在 HUD 断言前显式刷新一次 InteractionSystem 焦点。
+
+修复提交：
+- 19b4b57455587b21580c1a57fbe76a2a21111304：允许整数值 JSON 数字。
+- 7ff1f5e685057a4bb3423fd4109b56a8a059b887：补充整数值浮点 JSON 测试。
+- 13895e5cbb1d16e48722be3ccbfcc18e11662bf1：移除临时诊断日志。
+- 3cb85036d3a6ebdce16eb6efb118d135509dde75：校准检查点即时断言与 HUD 焦点刷新时序。
+
+最新精确测试 SHA 3cb85036d3a6ebdce16eb6efb118d135509dde75 对应 Run 47245968492，目前 in_progress。该轮结果出来前，不能将首关完整 workflow 或新增 LevelFlow 保存事务测试标记为通过。
