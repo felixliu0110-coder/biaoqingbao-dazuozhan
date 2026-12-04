@@ -500,3 +500,34 @@ Run 47247199950（head SHA 35f6fa7801235c69fbed53d5f3431e93f75578b4）已 comple
 精确 head SHA 2df7d3517e85a5f87fd62e7061a7082b0cfca74a 对应 Run 47247585621 completed / success。Godot 4.7.2 Stable 全套结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 478/478、FirstEncounter 73/73、CompletionZone 18/18、ProgressRepository 21/21、LevelFlowSaveTransaction 19/19，合计 715 条断言全部通过。新增应用恢复通知自动重试用例通过；未发现 SCRIPT ERROR / ERROR 或资源泄漏。唯一 WARNING 仍为仓库内独立 prototype/godot-gate0 项目被忽略，不影响根项目测试。
 
 最新审查文档随后更新提交，不改变上述已验证代码。当前 Android 暂停/恢复真实生命周期仍待 iQOO 13 实机验证。
+
+
+### 17.6 重生时 ContactGate 接触生命周期失效
+
+复审发现：LevelFlow 重生会重置 CharacterMotor 和种子，但此前没有显式失效 ContactGate 的活动接触记录。当前首关检查点在蘑菇接触区外，正常流程通常会由 body_exited 清理记录；但若未来检查点落在接触区内，或重生发生在 Area 接触仍有效时，旧 ContactToken 可能跨越重生生命周期。
+
+现增加 ContactGate.invalidate_body_contact(body)：
+- 立即删除该玩家的活动接触记录。
+- 若玩家此刻仍在 Area 的 overlapping bodies 中，登记 suppress-until-exit。
+- 在真实 body_exited 到来时同时清除 suppression；只有后续真实 body_entered 才能产生新 token。
+- LevelFlow.restore_from_snapshot 在 Motor.reset_motion 前调用该接口；首关场景显式绑定 ContactGate 路径。
+
+SeedBounce 集成测试覆盖活动 token 失效、仍重叠期间禁止重新建 token、物理离开解除 suppression、重新进入产生不同 token，以及新 token 仍可正常触发弹跳。Run 47249405768 中 SeedBounce 483/483 通过。
+
+### 17.7 存档备份缺失主档恢复边界
+
+补充 ProgressRepository 用例：删除主档但保留有效 .bak，load_snapshot 必须直接恢复备份；主档与备份都损坏时返回无快照并发出 primary_and_backup_invalid，不虚构进度。当前保存实现还遵守：有效主档才可轮换覆盖旧备份；损坏主档归档为 .corrupt，不得覆盖可能有效的 .bak。
+
+Run 47249405768 中 ProgressRepository 22/22 通过，覆盖有效主档/备份轮换、主档损坏恢复、主档缺失恢复、双档损坏安全回退。
+
+### 17.8 Android application-resumed 自动重试
+
+查阅 Godot 4.7 Node 通知文档后确认：NOTIFICATION_APPLICATION_RESUMED（2014）是 Android/iOS 应用恢复通知；NOTIFICATION_APPLICATION_FOCUS_IN（2016）是桌面和移动平台的焦点恢复通知，两者语义不同。LevelFlow 现在对这两种通知都在 progress_dirty 时 defer 调用 retry_save_progress。两种通知都到达时，第二次调用因 dirty 已清除而成为幂等 no-op。
+
+LevelFlowSaveTransaction 新增 Android application-resumed 测试，验证保存失败后收到该通知能自动重试、清除 dirty，并保留新确认的 seed_landed_valid 里程碑。Run 47249405768 中 LevelFlowSaveTransaction 22/22 通过。
+
+### 17.9 最新完整自动化验证基线
+
+精确 head SHA：3e38ab616cf3df45bedfc21a0ee596d61ba8fd19。GitHub Actions Run 47249405768 已 completed / success，Godot 4.7.2 Stable 全套结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 483/483、FirstEncounter 73/73、CompletionZone 18/18、ProgressRepository 22/22、LevelFlowSaveTransaction 22/22，合计 724 条断言全部通过。无 SCRIPT ERROR / ERROR 或资源泄漏；唯一 WARNING 仍是仓库内独立 prototype/godot-gate0 项目被 Godot 忽略，不影响根项目测试。
+
+本基线已覆盖 ContactGate 重生失效、有效备份恢复、Android focus/resumed 双通知重试。仍未完成 iQOO 13 真机触控、暂停/恢复、帧率/温度和独立 APK 验收；运动/跳跃/相机/弹跳参数继续冻结。
