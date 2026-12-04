@@ -346,6 +346,27 @@ func _run_tests() -> void:
 			level_flow.is_level_completion_saved(),
 			"LevelFlow marks completion saved only after SaveRepository succeeds"
 		)
+		var repeated_completion_events: Array[ProgressSnapshot] = []
+		level_flow.level_completed.connect(
+			func(snapshot: ProgressSnapshot): repeated_completion_events.append(snapshot)
+		)
+		var rolled_back_progress := level_flow.get_progress_snapshot()
+		rolled_back_progress.confirmed_milestones.erase(
+			String(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM)
+		)
+		level_flow.restore_from_snapshot(rolled_back_progress)
+		_expect(
+			not level_flow.is_level_completed(),
+			"restoring a pre-completion snapshot clears the current completion state"
+		)
+		_expect(
+			level_flow.confirm_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM),
+			"the same level can be completed again after progress rollback"
+		)
+		_expect(
+			repeated_completion_events.size() == 1,
+			"a new completion after rollback emits exactly one fresh completion event"
+		)
 		if not _save_failures.is_empty():
 			print("Observed save failures: %s" % str(_save_failures))
 		print("Observed save success revisions: %s" % str(_save_success_revisions))
