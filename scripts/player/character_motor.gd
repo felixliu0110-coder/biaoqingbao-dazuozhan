@@ -177,7 +177,6 @@ func try_apply_external_impulse(impulse: Vector3, source_token: StringName) -> b
 
 	_body.velocity += impulse
 	_remember_consumed_token(source_token)
-	_snapshot = _build_snapshot(false)
 	return true
 
 
