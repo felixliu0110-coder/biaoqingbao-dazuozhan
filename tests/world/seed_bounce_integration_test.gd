@@ -136,6 +136,27 @@ func _run_tests() -> void:
 	)
 
 	print("SEED TEST: BounceReady wait complete state=%d" % seed.get_state())
+
+	# A Motor rejection must leave both the seed and player motion untouched.
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, 0.0)))
+	await _wait_frames(3)
+	var velocity_before_rejected_bounce := player.velocity
+	_expect(
+		not bounce_surface.try_contact(player, &"motor_locked_reject_probe", -1),
+		"locked Motor rejects a otherwise valid bounce contact"
+	)
+	_expect(
+		seed.get_state() == ResonanceSeed.State.BOUNCE_READY,
+		"Motor rejection leaves the seed BounceReady and retryable"
+	)
+	_expect(
+		player.velocity.is_equal_approx(velocity_before_rejected_bounce),
+		"Motor rejection does not apply a partial player impulse"
+	)
+	_expect(
+		_bounce_rejection_reasons.has(&"motor_rejected"),
+		"Motor rejection reports an explicit bounce rejection reason"
+	)
 	motor.set_motion_locked(false)
 
 	# Case 1: entering the gate while falling onto the wrong horizontal body must not bounce.
