@@ -186,13 +186,13 @@ func _test_vertical_impulse_is_not_rejected_by_horizontal_limit() -> void:
 
 func _test_immediate_impulse_commit_is_atomic() -> void:
 	_motor.set_motion_locked(true)
-	var locked_velocity := _motor.get_snapshot().velocity_snapshot
+	var locked_velocity := _body.velocity
 	_expect(
 		not _motor.try_apply_external_impulse(Vector3(0.0, 9.0, 0.0), &"immediate_locked_probe"),
 		"immediate impulse commit rejects a locked Motor"
 	)
 	_expect(
-		_motor.get_snapshot().velocity_snapshot.is_equal_approx(locked_velocity),
+		_body.velocity.is_equal_approx(locked_velocity),
 		"rejected immediate impulse leaves velocity unchanged"
 	)
 	_motor.set_motion_locked(false)
@@ -202,7 +202,7 @@ func _test_immediate_impulse_commit_is_atomic() -> void:
 		_motor.try_apply_external_impulse(Vector3(0.0, 9.0, 0.0), &"immediate_commit_probe"),
 		"immediate impulse commit accepts a valid source token"
 	)
-	var committed_velocity := _motor.get_snapshot().velocity_snapshot
+	var committed_velocity := _body.velocity
 	_expect(
 		committed_velocity.y > 8.0,
 		"successful immediate commit updates Motor velocity before returning"
@@ -212,7 +212,7 @@ func _test_immediate_impulse_commit_is_atomic() -> void:
 		"immediate impulse token cannot be committed twice"
 	)
 	_expect(
-		_motor.get_snapshot().velocity_snapshot.is_equal_approx(committed_velocity),
+		_body.velocity.is_equal_approx(committed_velocity),
 		"duplicate immediate commit cannot add a second impulse"
 	)
 	_motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 1.2, 0.0)))
