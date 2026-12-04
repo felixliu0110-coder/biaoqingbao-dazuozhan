@@ -440,3 +440,12 @@ Run 47246402223（SHA 3c30cfa7449d7c1a8f26fa60acb41e9d00fb0251）中，所有功
 已在测试结束前解除 LevelFlow 对仓库和快照的引用，显式释放 LevelFlow 与两个 fake repository，并等待一帧完成清理。此修改只影响测试夹具，不改变运行时逻辑。
 
 修复提交：01f7b56c4d8811e79b154f365de42f5bead3860e。精确 SHA 对应 Run 47246543535 已 completed / success。Godot 4.7.2 完整 workflow 最终结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 466/466、FirstEncounter 70/70、CompletionZone 18/18、ProgressRepository 21/21、LevelFlowSaveTransaction 15/15，合计 696 条断言全部通过；退出时不再报告测试资源泄漏或解析错误。此次成功结果只证明 SHA 01f7b56... 及其祖先代码，不自动覆盖后续任何代码改动。
+
+### 16.11 弹跳拒绝后的同 token 重试与成功后重放
+
+在完整 workflow Run 47246543535（SHA 01f7b56c4d8811e79b154f365de42f5bead3860e）成功、696 条断言全部通过后，继续补强 BounceSurface 事务测试：
+- Motor 锁定时同一 contact token 被拒绝，种子保持 BounceReady、玩家不获得部分冲量。
+- 解锁 Motor 后，使用完全相同的 contact token 再试，必须成功提交冲量并让种子进入 Cooldown。
+- 随后恢复种子到 BounceReady，再次重放这个已成功提交的 token，必须被拒绝，不能再次弹跳。
+
+新增测试提交：0e4923428636ec625e27843174443f1a79a2aa94。对应 Run 47246730556 当前 in_progress。此提交只增加测试覆盖，前述运行时代码不变；仍以该精确 SHA 的 CI 结果作为最终验收依据。
