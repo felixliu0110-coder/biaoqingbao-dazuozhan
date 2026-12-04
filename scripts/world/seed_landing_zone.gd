@@ -10,11 +10,14 @@ signal seed_exited(seed: Node3D)
 @export_range(0.1, 4.0, 0.1) var maximum_vertical_speed: float = 1.4
 @export_range(1, 30, 1) var required_stable_ticks: int = 5
 @export var seed_resting_offset: Vector3 = Vector3(0.0, -0.53, 0.0)
+@export var valid_floor_body_path: NodePath
 
+var _valid_floor_body: PhysicsBody3D
 var _overlapping_seed_ids: Dictionary = {}
 
 
 func _ready() -> void:
+	_valid_floor_body = get_node_or_null(valid_floor_body_path) as PhysicsBody3D
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -26,7 +29,7 @@ func get_seed_resting_transform() -> Transform3D:
 func is_valid_landing_contact(seed: CharacterBody3D) -> bool:
 	if not is_instance_valid(seed) or not _overlapping_seed_ids.has(seed.get_instance_id()):
 		return false
-	if not seed.is_on_floor():
+	if not seed.is_on_floor() or not _has_valid_floor_contact(seed):
 		return false
 
 	var zone_up := global_basis.y.normalized()
@@ -41,6 +44,23 @@ func is_valid_landing_contact(seed: CharacterBody3D) -> bool:
 	if absf(vertical_speed) > maximum_vertical_speed:
 		return false
 	return true
+
+
+func is_valid_floor_collider(collider: Object) -> bool:
+	return is_instance_valid(_valid_floor_body) and collider == _valid_floor_body
+
+
+func _has_valid_floor_contact(seed: CharacterBody3D) -> bool:
+	if not is_instance_valid(_valid_floor_body):
+		return false
+	var expected_floor_normal := seed.get_floor_normal().normalized()
+	for index in seed.get_slide_collision_count():
+		var collision := seed.get_slide_collision(index)
+		if not is_valid_floor_collider(collision.get_collider()):
+			continue
+		if collision.get_normal().normalized().dot(expected_floor_normal) >= 0.9:
+			return true
+	return false
 
 
 func _on_body_entered(body: Node3D) -> void:
