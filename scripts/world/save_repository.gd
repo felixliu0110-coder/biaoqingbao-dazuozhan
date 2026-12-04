@@ -11,10 +11,7 @@ signal backup_recovered
 
 
 func save_snapshot(snapshot: ProgressSnapshot) -> bool:
-	if (
-		not is_instance_valid(snapshot)
-		or snapshot.schema_version != ProgressSnapshot.CURRENT_VERSION
-	):
+	if not is_instance_valid(snapshot) or not snapshot.is_valid():
 		save_failed.emit(&"invalid_snapshot")
 		return false
 
