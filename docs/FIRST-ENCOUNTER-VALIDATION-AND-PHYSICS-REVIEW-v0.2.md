@@ -185,3 +185,29 @@ GitHub Actions Run `47238490644` 已完成：
 ### 10.3 验证状态
 
 本次运行时代码和回归测试已写入工作分支并完成逐文件回读核对；尚未获得这两个新提交 SHA 对应的 Godot 4.7.2 CI 结果。没有本地 Godot 运行环境，因此不得标记为测试通过。旧 Run `47238490644` 仍只证明其原始 SHA `adf9941a57a3d6a9b906e7ea3c45ab0a0ef8083b` 通过，不覆盖本次修复。
+
+
+## 11. 高台完成区独立物理边界测试（2026-12-04）
+
+### 11.1 新增测试夹具
+
+新增 `tests/world/completion_zone_physics_test.gd`，构造独立的真实物理场景：
+- 正式 HighPlatform 支撑体；
+- 位于完成区水平 footprint 内、但身份错误且高度不同的 WrongFloor；
+- 真实 CharacterBody3D + CharacterMotor；
+- 真实 CompletionZone Area3D 与碰撞体。
+
+新增验证：
+1. 玩家中心位于有效 footprint 内，但实际站在 WrongFloor 上，不得完成。
+2. 玩家站在正确 HighPlatform 上高速水平移动时，稳定窗口持续清零；停止移动后重新累计并完成。
+3. 玩家仍可站在平台物理表面，但中心越出配置 footprint 时不得完成。
+4. 稳定窗口尚未满足就离开 Area，重新进入后不得沿用此前累计 tick；完整稳定窗口后才完成。
+5. 每次有效稳定完成只发出一次完成事实。
+
+### 11.2 CI 接入
+
+`.github/workflows/godot-input-validation.yml` 已增加独立步骤，使用现有 `run-godot-checked.sh` 在 Godot 4.7.2 Stable 下运行该测试。
+
+### 11.3 当前验证边界
+
+测试脚本、workflow 与本审查文档已写入工作分支并完成回读核对。当前环境没有 Godot 4.7.2 可执行程序，且 GitHub Actions 没有为本轮 SHA 自动产生新运行记录；因此所有新增高台物理测试仍标记为待 CI，不声称通过。测试 fixture 的实际物理几何与时序必须以首次 Godot 4.7.2 CI 日志为准，若失败再根据日志修正。
