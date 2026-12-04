@@ -153,3 +153,12 @@ Godot 4.7.2 Stable Runtime Validation Run **47268521685**：completed / success�
 Godot 4.7.2 Stable CI Run **47268924137**：completed / success，commit `0c81617ff883f6e97c2a1fa5333c7073449220f7`，总计 **810/810 assertions passed，0 failed**。新增跨进程 writer 2/2、reader 7/7。
 
 该证据证明 Linux CI 下磁盘存档能跨 Godot 进程重启保留；不能等同于 Android 系统杀进程/应用冷启动实测。ENG-00J 仍未通过，仍需真实设备验证完成高台后的冷启动恢复、失败/越界恢复、暂停恢复和性能。
+
+
+## 12. 2026-12-04 首关完整状态冷进程恢复通过
+
+跨进程持久化自动化已升级为真实首关场景 + LevelFlow 的完整恢复测试。Writer 进程通过 LevelFlow 保存种子激活、有效落地和高台完成；Reader 进程重新启动并实例化首关场景，验证完成状态、已保存标志、无 dirty、种子 BounceReady、三项里程碑及“进度已保存”HUD 均正确恢复。
+
+Godot 4.7.2 Stable CI Run **47269291558**：completed / success，commit `cafde3836cb02ca56f17652c1a11826156d388da`，总计 **815/815 assertions passed，0 failed**。跨进程 Writer 6/6、Reader 8/8。
+
+这证明 Linux CI 下完整 LevelFlow 状态可跨 Godot 进程重启恢复，但不是 Android APK 的系统杀进程实机证据。ENG-00G 的自动化持久化证据已充分；仍需在真实设备上针对性确认一次完成高台后彻底结束 APK、重新启动时完成状态保留。HUD 遮挡修复已按用户授权不再安排单独手机复测。ENG-00J 仍未通过。
