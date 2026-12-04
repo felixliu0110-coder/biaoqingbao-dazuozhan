@@ -93,6 +93,19 @@ func _run_tests() -> void:
 		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED), "LevelFlow persists the accepted seed activation fact")
 		_expect(a_xiao_reactions == [&"laugh"], "A-Xiao reacts to laughter without changing the world target result")
 		_expect(a_xiao_reaction_lines.size() == 1 and a_xiao_reaction_lines[0].contains("心情不错"), "A-Xiao initially misreads laughter as a happy mood")
+		# Two further distinct releases complete A-Xiao's learning beat.
+		expression.handle_expression_intent(_make_intent(InputIntent.Phase.BEGIN, 103))
+		expression.handle_expression_intent(_make_intent(InputIntent.Phase.END, 104))
+		expression.handle_expression_intent(_make_intent(InputIntent.Phase.BEGIN, 105))
+		expression.handle_expression_intent(_make_intent(InputIntent.Phase.END, 106))
+		_expect(
+			level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME),
+			"three distinct nearby laughs persist A-Xiao's change in understanding"
+		)
+		_expect(
+			a_xiao_reaction_lines.size() == 3 and a_xiao_reaction_lines[2].contains("猜得太快"),
+			"A-Xiao acknowledges that laughter does not always mean happiness"
+		)
 		_expect(
 			not _world_results.is_empty()
 			and _world_results[-1]["status"] == WorldInteraction.Status.ACCEPTED,
