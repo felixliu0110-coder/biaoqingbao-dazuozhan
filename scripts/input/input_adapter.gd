@@ -569,7 +569,8 @@ func _get_record_local_start(record: Dictionary) -> Vector2:
 	var control := control_ref.get_ref() as Control
 	if not is_instance_valid(control):
 		return Vector2.ZERO
-	return control.get_global_transform_with_canvas().affine_inverse() * (record.get("start_position", Vector2.ZERO) as Vector2)
+	var start_position: Vector2 = record.get("start_position", Vector2.ZERO)
+	return control.get_global_transform_with_canvas().affine_inverse() * start_position
 
 
 func _normalize_screen_delta(delta: Vector2) -> Vector2:
