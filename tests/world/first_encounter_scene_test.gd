@@ -52,7 +52,7 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(controls), "graybox contains the unified touch HUD")
 	_expect(completion_label is SafeAreaHudLabel, "top-left HUD status label applies display safe-area positioning")
 	_expect(completion_label.position.x >= 0.0 and completion_label.position.y >= 0.0, "HUD status label remains inside non-negative viewport coordinates")
-	_expect(completion_label.position.x + completion_label.size.x <= get_root().size.x + 0.1, "HUD status label width stays within the viewport")
+	_expect(completion_label.position.x + completion_label.size.x <= scene.get_viewport_rect().size.x + 0.1, "HUD status label width stays within the viewport")
 	_expect(is_instance_valid(seed), "graybox contains the resonance seed")
 	_expect(bounce_surface.is_valid_floor_collider(mushroom_cap), "bounce surface accepts only the mushroom cap as its support collider")
 	_expect(not bounce_surface.is_valid_floor_collider(high_platform), "bounce surface rejects a different horizontal platform collider")
@@ -117,8 +117,7 @@ func _run_tests() -> void:
 	if is_instance_valid(expression) and is_instance_valid(seed) and is_instance_valid(world_interaction) and is_instance_valid(a_xiao):
 		_world_results.clear()
 		world_interaction.interaction_result.connect(_on_world_interaction_result)
-		var a_xiao_reactions: Array[StringName] = []
-		var a_xiao_reaction_lines: Array[String] = []
+		var a_xiao_reactions: Array[StringName] = []		var a_xiao_reaction_lines: Array[String] = []
 		var observed_pulse_tokens: Array[StringName] = []
 		expression.pulse_released.connect(
 			func(token: StringName, _expression_id: StringName, _sequence: int):
@@ -237,8 +236,7 @@ func _run_tests() -> void:
 			)
 			_expect(
 				motor.get_snapshot().landed_event_id == landed_event_id_before_fall,
-				"out-of-bounds recovery %d does not fabricate a landing edge" % (respawn_index + 1)
-			)
+				"out-of-bounds recovery %d does not fabricate a landing edge" % (respawn_index + 1)			)
 
 
 	if is_instance_valid(interaction_system) and is_instance_valid(a_xiao):
@@ -357,8 +355,7 @@ func _run_tests() -> void:
 	restored_repository.save_file_path = "user://first_encounter_scene_validation.json"
 	root.add_child(restored_scene)
 	for _index in range(3):
-		await physics_frame
-	var restored_flow := restored_scene.get_node("LevelFlow") as LevelFlow
+		await physics_frame	var restored_flow := restored_scene.get_node("LevelFlow") as LevelFlow
 	var restored_seed := restored_scene.get_node("World/ResonanceSeed") as ResonanceSeed
 	var restored_label := restored_scene.get_node("HUD/Instructions") as Label
 	_expect(restored_flow.is_level_completed(), "completed milestone survives a full scene reload")
