@@ -44,9 +44,19 @@ func _ready() -> void:
 	if is_instance_valid(_speech_label):
 		_speech_label.visible = false
 
+	_register_scene_hooks()
+
+
+func _enter_tree() -> void:
+	# _ready() runs only once unless request_ready() is called. Rebind external
+	# scene services here when this companion is reparented into an active scene.
+	_register_scene_hooks()
+
+
+func _register_scene_hooks() -> void:
 	if is_instance_valid(_interaction_system):
 		_interaction_system.register_interactable(self, 20, &"交谈")
-	else:
+	elif is_node_ready():
 		push_error("AXiaoCompanion requires an InteractionSystem.")
 
 	if is_instance_valid(_expression_system):
