@@ -193,7 +193,25 @@ func _run_tests() -> void:
 			"respawn probe queues a pending external impulse"
 		)
 		var landed_event_id_before_respawn := motor.get_snapshot().landed_event_id
+		var cancelled_expression_sequences: Array[int] = []
+		expression.expression_cancelled.connect(
+			func(_expression_id: StringName, sequence: int, _reason: int):
+				cancelled_expression_sequences.append(sequence)
+		)
+		expression.handle_expression_intent(_make_intent(InputIntent.Phase.BEGIN, 8801))
+		_expect(
+			expression._active_input_sequence == 8801,
+			"respawn probe starts with an active held expression"
+		)
 		level_flow.respawn()
+		_expect(
+			expression._active_input_sequence == 0,
+			"respawn cancels an expression that was still being held"
+		)
+		_expect(
+			cancelled_expression_sequences == [8801],
+			"respawn emits one explicit cancellation instead of releasing a pulse"
+		)
 		_expect(seed.get_state() == ResonanceSeed.State.BOUNCE_READY, "respawn rebuilds the seed from the confirmed landing milestone")
 		_expect(player.global_position.is_equal_approx(checkpoint.global_position), "respawn returns the player to the confirmed checkpoint")
 		_expect(motor._move_direction.is_zero_approx(), "respawn clears held movement direction")
