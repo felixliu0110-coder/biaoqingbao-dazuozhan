@@ -329,6 +329,36 @@ func _test_formal_scene_wiring() -> void:
 			scene_motor._move_direction.x > 0.9,
 			"PlayerInputBridge converts camera-relative MOVE into world direction"
 		)
+		router._on_intent_emitted(InputIntent.new(
+			InputIntent.Action.MOVE,
+			InputIntent.Phase.UPDATE,
+			Vector2(0.0, 1.0),
+			902,
+			InputIntent.Source.SYSTEM,
+			0,
+			InputIntent.INVALID_POINTER_ID,
+			Time.get_ticks_usec()
+		))
+		await _wait_physics_frames(1)
+		_expect(
+			scene_motor._move_direction.z < -0.9,
+			"joystick UP maps to camera-forward world movement"
+		)
+		router._on_intent_emitted(InputIntent.new(
+			InputIntent.Action.MOVE,
+			InputIntent.Phase.UPDATE,
+			Vector2(0.0, -1.0),
+			903,
+			InputIntent.Source.SYSTEM,
+			0,
+			InputIntent.INVALID_POINTER_ID,
+			Time.get_ticks_usec()
+		))
+		await _wait_physics_frames(1)
+		_expect(
+			scene_motor._move_direction.z > 0.9,
+			"joystick DOWN maps to camera-backward world movement"
+		)
 		_expect(
 			(instance.get_node("Player") as CharacterBody3D).rotation.y < -0.5,
 			"CharacterMotor owns player facing rotation while moving"
