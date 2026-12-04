@@ -55,7 +55,7 @@
 - **引擎：** 已冻结 Godot 4.7.2 Stable + GDScript + Android Mobile Renderer；按 Android-first 路线使用 iQOO 13 / Godot Android Editor 推进，不要求先恢复 Windows PC。4.8 RC1 仅为历史 Gate 0 实验样本。
 - **ENG-00 设备验收：** 当前工作分支工程已在 iQOO 13 / Godot Android Editor 4.7.2 Stable 完成首次导入与运行、Debug APK 导出、独立安装和启动；用户真机完成首关核心路线，并在 Android 系统设置强行停止 APK 后重新启动，确认完成状态与“进度已保存”仍然存在。
 - **ENG-00 自动化：** Godot 4.7.2 Stable Runtime Validation 基线 Run `47269291558` 为 **815/815 assertions passed，0 failed**；最新 CI 路径规则修复 Run `47274767518` completed / success，确认工程导入、主场景与 Input Lab 实例化、全部回归及独立进程存档测试步骤均通过。
-- **ENG-00 剩余门槛：** 最新 GitHub HEAD 已在手机新目录成功干净恢复、导入、运行首关并导出、安装和启动 Debug APK；Android 真机失败/越界后的检查点恢复已通过（角色掉出地面后自动回到出生点）。iQOO 13 游戏侧边栏没有可用性能面板；Godot Android Editor Debugger 只能提供编辑器调试运行数据，不能替代独立 APK 的性能/温度基线，因此 ENG-00I 仍待验，当前没有合格的低干扰替代采样来源。未安装第三方监控软件，也未添加运行时调试 HUD。ENG-00J 尚未准入，ENG-01 不启动。
+- **ENG-00 剩余门槛：** 最新 GitHub HEAD 已在手机新目录成功干净恢复、导入、运行首关并导出、安装和启动 Debug APK；Android 真机失败/越界后的检查点恢复已通过（角色掉出地面后自动回到出生点）。iQOO 13 游戏侧边栏没有可用性能面板；用户反馈当前实际游玩时手机温度正常，并明确暂时不需要性能测试，因此 ENG-00I 主动采样已暂停，不再要求用户额外操作手机。独立 APK 的 FPS/帧时间与温度量化数据仍未采集，不把温度正常外推为性能通过；该项暂不作为当前工作阻塞项，后续若出现卡顿或发热问题再恢复测量。未安装第三方监控软件，也未添加运行时调试 HUD。ENG-00J 尚未准入，ENG-01 不启动。
 - **仓库根目录 Godot 工程：** 是当前技术验证工程，默认主场景为 `scenes/first_encounter_graybox.tscn`，另含 `scenes/input_lab.tscn`、`scenes/player_runtime_lab.tscn`；首关灰盒已集成玩家运动/镜头、触控输入、欢笑表达、目标解析、共振种子、蘑菇弹跳、阿笑、检查点、完成区和本地存档。它是可供自动化与后续真机验收的技术灰盒，不是正式美术完成的产品切片。独立最小 Gate 0 工程仍位于 `prototype/godot-gate0/`。运行方法见 [输入系统验证说明](INPUT-VALIDATION.md)。
 - **正式 3D 工程：** 正式产品工程整理仍受 ENG-00J 准入门槛约束；当前根目录工程是技术灰盒，不应描述为正式生产工程已完成。
 - **正式角色模型、动画、场景：** 尚未制作。
