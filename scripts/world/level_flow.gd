@@ -36,6 +36,10 @@ var _completion_announced: bool = false
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED and _progress_dirty:
+		# Last synchronous chance to persist a previously failed write before suspension.
+		retry_save_progress()
+		return
 	if (
 		what == NOTIFICATION_APPLICATION_FOCUS_IN
 		or what == NOTIFICATION_APPLICATION_RESUMED
