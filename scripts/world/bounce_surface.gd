@@ -72,16 +72,19 @@ func try_contact(
 		return false
 	if player.velocity.dot(surface_up) > maximum_upward_speed:
 		return false
-	if not _seed.can_consume_bounce(contact_token):
+	if not _seed.reserve_bounce_contact(contact_token):
 		return false
 
 	var world_impulse := global_basis * bounce_impulse
 	if not _motor.try_apply_external_impulse(world_impulse, contact_token):
+		_seed.release_bounce_reservation(contact_token)
 		bounce_rejected.emit(contact_token, &"motor_rejected")
 		return false
-	if not _seed.consume_bounce(contact_token):
-		push_error("BounceSurface committed a Motor impulse but the reserved seed contact could not be consumed.")
-		bounce_rejected.emit(contact_token, &"seed_consume_failed")
+
+	# Reservation was acquired before Motor mutation. No await or signal callback
+	# runs between these operations, so commit is guaranteed for this same token.
+	if not _seed.commit_bounce_reservation(contact_token):
+		push_error("BounceSurface invariant violated: a reserved seed contact failed to commit.")
 		return false
 
 	bounce_accepted.emit(contact_token, _seed.get_activation_token(), player)
