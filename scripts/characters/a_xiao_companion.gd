@@ -50,12 +50,16 @@ func _ready() -> void:
 		push_error("AXiaoCompanion requires an InteractionSystem.")
 
 	if is_instance_valid(_expression_system):
-		_expression_system.pulse_released.connect(_on_player_expression)
+		if not _expression_system.pulse_released.is_connected(_on_player_expression):
+			_expression_system.pulse_released.connect(_on_player_expression)
 
 
 func _exit_tree() -> void:
 	if is_instance_valid(_interaction_system):
 		_interaction_system.unregister_interactable(self)
+	if is_instance_valid(_expression_system):
+		if _expression_system.pulse_released.is_connected(_on_player_expression):
+			_expression_system.pulse_released.disconnect(_on_player_expression)
 
 
 func _process(delta: float) -> void:
