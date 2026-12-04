@@ -84,15 +84,16 @@ func _run_tests() -> void:
 		Vector3(500.0, 500.0, 500.0)
 	)
 	level_flow.restore_from_snapshot(forged_checkpoint_transform)
-	# Let the physics-driven interaction focus refresh after the checkpoint teleports.
-	for _index in range(3):
-		await physics_frame
 	_expect(
 		player.global_position.is_equal_approx(checkpoint.global_position),
 		"modified transforms cannot override the registered checkpoint even when the ID matches"
 	)
 	_expect(is_instance_valid(a_xiao), "first encounter contains the A-Xiao companion")
 	_expect(is_instance_valid(a_xiao) and a_xiao in interaction_system._registered.values().map(func(entry): return entry.get("target")), "A-Xiao registers as a normal interaction target")
+	# Let the physics-driven interaction focus refresh after the checkpoint teleports.
+	for _index in range(3):
+		await physics_frame
+	interaction_system._update_focus()
 	_expect(controls._interact_available, "contextual interaction button appears for A-Xiao")
 	_expect(controls._interact_label == "交谈", "A-Xiao supplies the contextual talk label")
 
