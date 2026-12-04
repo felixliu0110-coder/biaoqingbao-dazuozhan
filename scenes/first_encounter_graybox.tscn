@@ -255,6 +255,7 @@ mesh = SubResource("CapsuleMesh_player")
 material_override = SubResource("Material_player")
 
 [node name="CameraRig" type="Node3D" parent="Player"]
+top_level = true
 
 [node name="CameraController" type="Node3D" parent="Player/CameraRig"]
 script = ExtResource("5_camera")
