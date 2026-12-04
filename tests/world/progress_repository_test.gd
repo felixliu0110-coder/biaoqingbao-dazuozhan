@@ -76,7 +76,7 @@ func _run_tests() -> void:
 	var corrupt_backup := FileAccess.open(repository.save_file_path + ".bak", FileAccess.WRITE)
 	_expect(is_instance_valid(corrupt_backup), "test can create a doubly-corrupt backup save")
 	if is_instance_valid(corrupt_backup):
-		corrupt_backup.store_string("{\\"schema_version\\":999}")
+		corrupt_backup.store_string("{\"schema_version\":999}")
 		corrupt_backup.close()
 
 	var load_failures: Array[StringName] = []
