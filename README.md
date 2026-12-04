@@ -53,17 +53,16 @@
 
 - **产品方向：** 3D 卡通奇幻冒险手游；正式设计与第一章流程已写入本分支文档。
 - **引擎：** 已冻结 Godot 4.7.2 Stable + GDScript + Android Mobile Renderer；按 Android-first 路线使用 iQOO 13 / Godot Android Editor 推进，不要求先恢复 Windows PC。4.8 RC1 仅为历史 Gate 0 实验样本。
-- **Gate 0：** 4.8 RC1 独立最小工程已有部分手机实测记录；当前工作分支工程在 4.7.2 Stable 的 CI 自动化通过，但当前工程尚未完成 Android Editor 导入、运行、APK 导出/安装和完整真机闭环验收。
-- **正式 3D 工程：** 正式产品工程骨架仍未完成；工程实施任务见 [工程实施基线与任务拆解](docs/ENGINEERING-IMPLEMENTATION-BACKLOG-v0.1.md)。
+- **ENG-00 设备验收：** 当前工作分支工程已在 iQOO 13 / Godot Android Editor 4.7.2 Stable 完成首次导入与运行、Debug APK 导出、独立安装和启动；用户真机完成首关核心路线，并在 Android 系统设置强行停止 APK 后重新启动，确认完成状态与“进度已保存”仍然存在。
+- **ENG-00 自动化：** Godot 4.7.2 Stable Runtime Validation 基线 Run `47269291558` 为 **815/815 assertions passed，0 failed**；最新 CI 路径规则修复 Run `47274767518` completed / success，确认工程导入、主场景与 Input Lab 实例化、全部回归及独立进程存档测试步骤均通过。
+- **ENG-00 剩余门槛：** Android 真机失败/越界后的检查点恢复；从 GitHub 最新 HEAD 在手机干净恢复、重新导入和导出；iQOO 13 帧时间/FPS、温度和长时间运行数据。ENG-00J 尚未准入，ENG-01 不启动。
 - **仓库根目录 Godot 工程：** 是当前技术验证工程，默认主场景为 `scenes/first_encounter_graybox.tscn`，另含 `scenes/input_lab.tscn`、`scenes/player_runtime_lab.tscn`；首关灰盒已集成玩家运动/镜头、触控输入、欢笑表达、目标解析、共振种子、蘑菇弹跳、阿笑、检查点、完成区和本地存档。它是可供自动化与后续真机验收的技术灰盒，不是正式美术完成的产品切片。独立最小 Gate 0 工程仍位于 `prototype/godot-gate0/`。运行方法见 [输入系统验证说明](INPUT-VALIDATION.md)。
-- **自动化：** Godot 4.7.2 Stable 最新控制回归精确提交 `f16a0938ed4190f651a4db7ab6baca5f498edaf0` 的 GitHub Actions Run `47264520393` 通过，798/798 断言；新增覆盖摇杆上/下/左/右与四个斜向方向及斜向归一化。该结果不替代 Android 真机验收。
-- **3D 可玩切片：** 技术灰盒存在；正式产品级可玩切片尚未通过 ENG-00 与玩家验收。
+- **正式 3D 工程：** 正式产品工程整理仍受 ENG-00J 准入门槛约束；当前根目录工程是技术灰盒，不应描述为正式生产工程已完成。
 - **正式角色模型、动画、场景：** 尚未制作。
 - **旧 Prototype 4.1-R：** 作为历史机制实验保留，不再作为正式游戏或 Phase 4 产品验收对象。
 - **GitHub Pages：** 旧二维试玩入口将改为方向说明页，不再把旧网页原型呈现为正式游戏。
-- **main：** 保持原始 Design Baseline v0.1，不在本次重设计中修改。
-- **当前阻塞：** 当前分支工程尚未在 iQOO 13 / Godot Android Editor 4.7.2 Stable 完成导入、运行、非 Gradle APK、独立启动和完整玩法闭环实测；手机编辑器的复杂场景操作效率有限，批量代码修改由助手通过 GitHub 工作分支完成。
-
+- **main：** 保持原始 Design Baseline v0.1；本轮持续只写工作分支，未修改 main。
+- **当前工作重点：** 完成 ENG-00 剩余的设备恢复、干净恢复与性能证据；在适用证据齐全并通过 ENG-00J 前，不启动 ENG-01。
 ## Git 工作规则
 
 - 当前工作只在 `reconstructed/prototype-4.1-r-phase7-k` 开发分支进行。
