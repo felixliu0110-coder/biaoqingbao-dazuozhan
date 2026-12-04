@@ -233,3 +233,19 @@
 ## 13. 当前状态声明
 
 本文完成的是系统设计规格。没有创建 Unity/Godot 工程，没有实现角色控制器、摄像机、触控 UI、物理交互或存档，也没有运行自动化测试、Android 构建或真机验收。所有性能和手感指标均待实测。
+
+
+
+## 13. 2026-12-04 引擎冻结与技术灰盒实现状态校正
+
+本文开头“Unity / Godot 尚未冻结”及“尚未实现、构建或真机验证”属于 2026-12-02 的设计阶段状态，现已被后续正式决策与实机证据取代。当前唯一生产引擎为 Godot 4.7.2 Stable + GDScript + Android Mobile Renderer；Android-first 执行环境为 iQOO 13 / Godot Android Editor 4.7.2 Stable。
+
+仓库根目录已实现本架构中首切片所需的核心模块：Input Adapter/Router、Player State、Character Motor、Camera Controller、Expression System、Target Resolver、World Interaction、Resonance Seed、Bounce Surface、Contact Gate、Level Flow、Progress Snapshot、Save Repository 与 UI Presenter。它们组成可运行技术灰盒，不代表正式美术、完整章节或所有后续表达能力已经完成。
+
+当前验证证据：Godot 4.7.2 Stable CI Run 47269291558 为 815/815 assertions passed；完整工作流路径修复 Run 47274767518 completed / success。目标设备上已通过基础控制、首关核心路线、完成状态 APK 强停冷启动恢复、越界后回出生点恢复，以及最新 HEAD 干净恢复/导入/运行/导出/安装/启动。
+
+仍需遵守：
+- 角色运动唯一写入权仍由 CharacterMotor 拥有；表达目标解析与世界结算分离；种子状态机与弹跳接触事务继续按验收基线执行。
+- 已通过的运动、镜头、脉冲、种子弹跳参数冻结，不因本次文档更新调整。
+- ENG-00I 量化性能采样按用户意愿暂停；温度正常是用户实际使用观察，不是量化性能证据。
+- ENG-00J 尚未签核，正式 ENG-01 尚未启动；本文架构图是已实现技术灰盒与后续正式工程的职责参考，不应把架构文档存在等同于生产工程完成。
