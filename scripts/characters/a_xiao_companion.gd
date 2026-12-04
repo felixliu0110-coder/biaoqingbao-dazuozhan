@@ -27,6 +27,8 @@ var _speech_time_left: float = 0.0
 var _reaction_time_left: float = 0.0
 var _interaction_count: int = 0
 var _laugh_reaction_count: int = 0
+var _seen_laugh_pulse_tokens: Dictionary = {}
+var _seen_laugh_pulse_order: Array[StringName] = []
 var _base_visual_position: Vector3
 
 
@@ -109,7 +111,15 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 		is_instance_valid(_level_flow)
 		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
 	)
-	if _interaction_count == 1 and has_met_before:
+	var has_learned_not_to_assume := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME
+		)
+	)
+	if _interaction_count == 1 and has_learned_not_to_assume:
+		line = "我还记得上次我把你的笑理解成开心。\n这次我先听你说，不急着猜。"
+	elif _interaction_count == 1 and has_met_before:
 		line = "你又来了！\n上次我好像接得太快了，这次我先听你说。"
 	elif _interaction_count == 1:
 		line = "嘿！你来了！\n你为什么笑？"
@@ -130,24 +140,44 @@ func get_interaction_count() -> int:
 	return _interaction_count
 
 
-func _on_player_expression(_pulse_token: StringName, expression_id: StringName, _sequence: int) -> void:
-	if expression_id != &"laugh" or not is_instance_valid(_player):
+func _on_player_expression(pulse_token: StringName, expression_id: StringName, _sequence: int) -> void:
+	if expression_id != &"laugh" or pulse_token.is_empty() or not is_instance_valid(_player):
 		return
 	if _player.global_position.distance_to(global_position) > reaction_range:
 		return
+	if _seen_laugh_pulse_tokens.has(pulse_token):
+		return
+
+	_seen_laugh_pulse_tokens[pulse_token] = true
+	_seen_laugh_pulse_order.append(pulse_token)
+	while _seen_laugh_pulse_order.size() > 64:
+		var expired_token: StringName = _seen_laugh_pulse_order.pop_front()
+		_seen_laugh_pulse_tokens.erase(expired_token)
+
 	_reaction_time_left = 0.72
 	reacted_to_expression.emit(expression_id)
-	if _speech_time_left <= 0.0:
-		_laugh_reaction_count += 1
-		match _laugh_reaction_count:
-			1:
-				_show_speech("哈哈！\n你看起来心情不错！")
-			2:
-				_show_speech("你又笑了……\n我是不是理解得太快了？")
-			3:
-				_show_speech("等一下，你是在笑我，\n还是在提醒我什么？")
-			_:
-				_show_speech("好，我先不乱猜了。")
+	var has_learned_not_to_assume := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME
+		)
+	)
+	if has_learned_not_to_assume:
+		_show_speech("我记住了。\n笑也可能有很多意思，我先听你说。")
+		return
+
+	_laugh_reaction_count += 1
+	match _laugh_reaction_count:
+		1:
+			_show_speech("哈哈！\n你看起来心情不错！")
+		2:
+			_show_speech("你又笑了……\n我是不是把事情想得太简单了？")
+		3:
+			if is_instance_valid(_level_flow):
+				_level_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME)
+			_show_speech("原来笑也可能有很多意思。\n刚才是我猜得太快了。")
+		_:
+			_show_speech("好，我先不乱猜了。")
 
 
 func _show_speech(line: String) -> void:
