@@ -142,7 +142,7 @@ func _run_tests() -> void:
 		a_xiao.spoke.connect(func(line: String, _count: int): a_xiao_lines.append(line))
 		interaction_system.request_interaction(501)
 		_expect(a_xiao.get_interaction_count() == 1, "talk interaction advances A-Xiao's first-meeting response")
-		_expect(a_xiao_lines.size() == 1 and a_xiao_lines[0].contains("你为什么笑"), "first meeting opens with A-Xiao's defining question")
+		_expect(a_xiao_lines.size() == 1 and a_xiao_lines[0].contains("上次我把你的笑理解成开心"), "first conversation reflects A-Xiao's already formed learning memory")
 		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO), "first meeting is stored as a persistent relationship milestone")
 		var returning_a_xiao := AXiaoCompanion.new()
 		returning_a_xiao.position = a_xiao.position
@@ -160,7 +160,7 @@ func _run_tests() -> void:
 		var return_lines: Array[String] = []
 		returning_a_xiao.spoke.connect(func(line: String, _count: int): return_lines.append(line))
 		_expect(returning_a_xiao.request_interaction(player, 502), "returning A-Xiao instance accepts a later encounter")
-		_expect(return_lines.size() == 1 and return_lines[0].contains("你又来了"), "A-Xiao recognizes the persisted first-meeting milestone")
+		_expect(return_lines.size() == 1 and return_lines[0].contains("这次我先听你说"), "A-Xiao restores her changed listening behavior from persisted memory")
 		returning_a_xiao.queue_free()
 
 	if is_instance_valid(motor) and is_instance_valid(level_flow):
