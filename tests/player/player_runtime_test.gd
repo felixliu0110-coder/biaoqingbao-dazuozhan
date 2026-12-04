@@ -707,6 +707,50 @@ func _test_formal_scene_wiring() -> void:
 		)
 		router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
 
+		var input_system := instance.get_node("InputSystem")
+		var adapter := instance.get_node("InputSystem/InputAdapter") as InputAdapter
+		input_system.remove_child(router)
+		_expect(
+			not adapter.intent_emitted.is_connected(router._on_intent_emitted),
+			"InputRouter disconnects its InputAdapter signal when leaving the scene tree"
+		)
+		adapter.intent_emitted.emit(InputIntent.new(
+			InputIntent.Action.MOVE,
+			InputIntent.Phase.UPDATE,
+			Vector2(1.0, 0.0),
+			932,
+			InputIntent.Source.SYSTEM,
+			0,
+			InputIntent.INVALID_POINTER_ID,
+			Time.get_ticks_usec()
+		))
+		_expect(
+			router._move_dirty == false,
+			"detached InputRouter does not receive adapter intents"
+		)
+		input_system.add_child(router)
+		await process_frame
+		await process_frame
+		_expect(
+			adapter.intent_emitted.is_connected(router._on_intent_emitted),
+			"re-entered InputRouter restores its InputAdapter subscription"
+		)
+		adapter.intent_emitted.emit(InputIntent.new(
+			InputIntent.Action.MOVE,
+			InputIntent.Phase.UPDATE,
+			Vector2(1.0, 0.0),
+			933,
+			InputIntent.Source.SYSTEM,
+			0,
+			InputIntent.INVALID_POINTER_ID,
+			Time.get_ticks_usec()
+		))
+		await _wait_physics_frames(3)
+		_expect(
+			scene_motor._move_direction.x > 0.9,
+			"re-entered InputRouter routes fresh adapter input to the player"
+		)
+
 	instance.queue_free()
 	await process_frame
 
