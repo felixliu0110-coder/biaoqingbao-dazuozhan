@@ -56,7 +56,7 @@
 - **Gate 0：** 4.8 RC1 独立最小工程已有部分手机实测记录；当前工作分支工程在 4.7.2 Stable 的 CI 自动化通过，但当前工程尚未完成 Android Editor 导入、运行、APK 导出/安装和完整真机闭环验收。
 - **正式 3D 工程：** 正式产品工程骨架仍未完成；工程实施任务见 [工程实施基线与任务拆解](docs/ENGINEERING-IMPLEMENTATION-BACKLOG-v0.1.md)。
 - **仓库根目录 Godot 工程：** 是当前技术验证工程，默认主场景为 `scenes/first_encounter_graybox.tscn`，另含 `scenes/input_lab.tscn`、`scenes/player_runtime_lab.tscn`；首关灰盒已集成玩家运动/镜头、触控输入、欢笑表达、目标解析、共振种子、蘑菇弹跳、阿笑、检查点、完成区和本地存档。它是可供自动化与后续真机验收的技术灰盒，不是正式美术完成的产品切片。独立最小 Gate 0 工程仍位于 `prototype/godot-gate0/`。运行方法见 [输入系统验证说明](INPUT-VALIDATION.md)。
-- **自动化：** Godot 4.7.2 Stable 最新精确代码提交 `5937ab06a1157984c16ce5f1e88abdc4b6ee394a` 的 GitHub Actions Run `47250149865` 通过，735/735 断言；该结果不替代 Android 真机验收。
+- **自动化：** Godot 4.7.2 Stable 最新精确 CI 提交 `f9ccd35bbf45ccc815edac3899145aaed27e5998` 的 GitHub Actions Run `47251041013` 通过，768/768 断言（含新增横屏触控布局 33 条）；该结果不替代 Android 真机验收。
 - **3D 可玩切片：** 技术灰盒存在；正式产品级可玩切片尚未通过 ENG-00 与玩家验收。
 - **正式角色模型、动画、场景：** 尚未制作。
 - **旧 Prototype 4.1-R：** 作为历史机制实验保留，不再作为正式游戏或 Phase 4 产品验收对象。
