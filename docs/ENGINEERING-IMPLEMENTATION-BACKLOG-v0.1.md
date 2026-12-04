@@ -269,3 +269,37 @@
 - 若文档发生冲突，以项目总纲的产品方向为准；实现细节必须在编码前更新相关规格，不得静默偏离。
 
 **工程的第一个成功不是写出很多代码，而是在目标手机上稳定跑通一个真正可玩的、可恢复的核心闭环。**
+
+
+## 10. 2026-12-04 当前实现状态校正
+
+本节用于校正本文早期“工程准备规格；正式工程与本文任务仍未实现/运行”等历史表述。当前仓库根目录已经存在 Godot 4.7.2 Stable 技术灰盒工程，不能再把 ENG-03 至 ENG-11 全部描述为尚未实现；但技术实现和 ENG-00 生产准入/真机验收仍须分开。
+
+### 已进入根工程并通过自动化验证的部分
+
+- CharacterMotor、PlayerState、CameraController、InputAdapter、InputRouter、PlayerInputBridge；
+- 动态触控摇杆、LOOK、跳跃、欢笑、情境交互输入；
+- ExpressionSystem、TargetResolver、WorldInteraction；
+- ResonanceSeed、SeedLandingZone、BounceSurface、ContactGate；
+- Checkpoint、LevelFlow、CompletionZone、ProgressSnapshot、SaveRepository；
+- 阿笑首版反馈/交互；
+- 首关灰盒集成场景与输入/玩家运行时验证场景。
+
+### 当前控制问题收敛状态
+
+- 动态摇杆已实现：按下显示、松开/取消隐藏，触点位置作为本次摇杆中心。
+- MOVE/LOOK 触点归属隔离及左右多指并行已有自动化回归。
+- 玩家转向与 CameraRig yaw 解耦。
+- 摇杆上下方向映射已修正，方向回归测试纳入完整 CI。
+- Godot 4.7.2 Stable 完整 CI：Run `47259910512`，精确验证提交 `3f07ca96fc52cd5b091ca52029e5479b652ec504`，**792/792 断言通过**。
+- 当前分支 HEAD `930c08c9529097808184322504d98694438ebafc`；其后续提交只更新文档。
+
+### ENG-00 仍未通过的硬门槛
+
+1. 当前分支在 iQOO 13 / Godot Android Editor 4.7.2 Stable 的干净导入、运行与重开；
+2. 方向修复后的手机复测（用户此前确认其他触控行为正常，当前只待摇杆上下/斜向方向确认）；
+3. 当前工程非 Gradle APK 导出、独立安装和重启；
+4. 真机完成核心首关闭环与失败恢复；
+5. safe-area、Android 暂停/恢复、帧率/帧时间、温度与长时间稳定性证据。
+
+因此，代码模块已经实现或自动化通过，不代表 ENG-00 生产准入已经通过；也不允许提前宣布正式产品切片完成。运动、跳跃、镜头、表达和种子弹跳参数继续冻结，直到目标设备手感验收完成。
