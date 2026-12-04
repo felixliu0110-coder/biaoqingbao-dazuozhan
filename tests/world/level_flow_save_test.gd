@@ -55,6 +55,24 @@ func _run_tests() -> void:
 	)
 	_expect(completion_events.size() == 1, "duplicate completion fact cannot announce completion twice")
 
+	flow._save_repository = rejecting_repository
+	_expect(
+		flow.confirm_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED),
+		"a later confirmed milestone remains in memory when its save fails"
+	)
+	_expect(flow.is_progress_dirty(), "later save failure marks the complete snapshot dirty")
+	flow._save_repository = accepting_repository
+	flow._notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	await process_frame
+	_expect(
+		not flow.is_progress_dirty(),
+		"returning application focus automatically retries the dirty snapshot"
+	)
+	_expect(
+		flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED),
+		"focus-triggered save retry retains all confirmed milestones"
+	)
+
 	flow._save_repository = null
 	flow._snapshot = null
 	flow.free()
