@@ -33,15 +33,6 @@ func save_snapshot(snapshot: ProgressSnapshot) -> bool:
 
 	var verified := _read_snapshot(temporary_path)
 	if not is_instance_valid(verified) or verified.revision != snapshot.revision:
-		var raw_debug := FileAccess.get_file_as_string(temporary_path)
-		var parsed_debug: Variant = JSON.parse_string(raw_debug)
-		var parsed_revision := "unavailable"
-		if parsed_debug is Dictionary:
-			parsed_revision = str(parsed_debug.get("revision", "missing"))
-		print(
-			"SAVE_VERIFY_DEBUG valid=%s expected_revision=%d parsed_revision=%s raw=%s"
-			% [str(is_instance_valid(verified)), snapshot.revision, parsed_revision, raw_debug]
-		)
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(temporary_path))
 		save_failed.emit(&"temporary_verify_failed")
 		return false
