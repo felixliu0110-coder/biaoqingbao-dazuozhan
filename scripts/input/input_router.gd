@@ -38,12 +38,13 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	if is_instance_valid(_adapter):
-		# Cancel captured pointers while the adapter signal is still connected,
-		# then detach so this router cannot receive events outside its scene.
+		# Cancel captured pointers while the adapter signal is still connected;
+		# the emitted CANCEL_ALL performs the router reset exactly once.
 		_adapter.cancel_all(InputIntent.CancelReason.INPUT_DISABLED)
 		if _adapter.intent_emitted.is_connected(_on_intent_emitted):
 			_adapter.intent_emitted.disconnect(_on_intent_emitted)
-	reset_router(InputIntent.CancelReason.INPUT_DISABLED)
+	else:
+		reset_router(InputIntent.CancelReason.INPUT_DISABLED)
 
 
 func _bind_adapter_after_enter_tree() -> void:
