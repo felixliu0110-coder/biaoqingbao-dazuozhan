@@ -83,3 +83,6 @@ jobs:
 
       - name: Run progress repository tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/progress_repository_test.gd
+
+      - name: Run LevelFlow save transaction tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/level_flow_save_test.gd
