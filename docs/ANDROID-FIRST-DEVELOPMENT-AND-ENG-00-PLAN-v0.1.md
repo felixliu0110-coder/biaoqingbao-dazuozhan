@@ -293,7 +293,57 @@ Godot 4.7.2 Stable CI Run **47269291558**（commit `cafde3836cb02ca56f17652c1a11
 ### 后续顺序
 
 1. 完成 GitHub 工程结构/依赖/导入边界只读审查。
-2. 修正 CI 路径过滤遗漏并验证工作流仍能完整执行。
+2. CI 路径过滤遗漏已修复并完成完整工作流验证（Run 47274767518）。
 3. 准备一次合并式手机验收：最新 HEAD 干净恢复；在同一轮合适时机再做一次明确的失败/越界恢复操作。
 4. 单独采集真实设备性能与温度；在需要用户操作前先把步骤压缩为最少动作。
 5. 证据齐全后才进行 ENG-00J，不提前启动 ENG-01。
+
+
+## 18. 工程导入边界与 CI 路径过滤审查（2026-12-04）
+
+### 仓库与导入边界只读审查
+
+审查对象为当前工作分支 HEAD 的完整 Git tree（非本机缓存）：
+
+- Git tree 未被截断，共 131 个文件。
+- 根目录 `project.godot` 指向 `scenes/first_encounter_graybox.tscn`。
+- 首关依赖的 GDScript、场景和资源均位于仓库内；当前灰盒不依赖外部运行时插件、外置二进制资源包或本机绝对路径。
+- `.gitignore` 排除 `.godot/`、`.import/`、`export.cfg`、`export_presets.cfg` 和 Android build 输出；本机 Android 导出预设继续不进入公开仓库。
+- 当前工程使用 Godot 4.7 功能标记和 Mobile Renderer；与 Android-first 引擎决策一致。
+- 本次只读审查未发现需要为干净导入新增的运行时依赖。该结论仍不替代 ENG-00H 在 iQOO 13 上从 GitHub 最新 HEAD 实际重新导入和导出。
+
+### 发现并修复的 CI 路径遗漏
+
+原 `godot-input-validation.yml` 的 push 路径过滤已包含 `scripts/ci/**`，但 pull_request 路径过滤未包含该目录；同时，工作流实际会实例化 `scenes/input_lab.tscn`，原过滤却只列出两个特定场景。因此，某些只修改输入实验场景或 CI 检查脚本的 PR 可能跳过完整验证。
+
+已修复：
+- push 与 pull_request 均统一使用 `scenes/**`。
+- push 与 pull_request 均包含 `scripts/ci/**`。
+- 两种事件继续覆盖项目配置、输入/玩家/世界/UI 脚本、测试目录和验证工作流本身。
+
+验证：
+- 修复后的工作流文件 blob SHA：`d4d4f030e3ed768776178517a0869219039ff71b`。
+- Godot Runtime Validation Run **47274767518**，commit `e1cd7b15910b6be9564b01b4047885c5a05ba194`：completed / success。
+- Job 中以下步骤全部 success：Godot 4.7.2 安装与版本核验、干净 checkout 后项目导入与全局类扫描、首关主场景实例化、Input Lab 场景实例化、输入/触控/玩家/种子/首关/完成区/存档/LevelFlow 全部回归、独立进程写入与读取。
+- 这次工作流路径修复只改变 CI 触发范围，不改变运行时代码或 APK 内容。
+
+### 存档实现审查
+
+只读复核 `SaveRepository`、`ProgressSnapshot`、`LevelFlow` 与相关测试：
+
+- JSON schema/version、整数 revision、已知里程碑白名单和有限数值 transform 均经过校验。
+- 保存先写临时文件、flush、关闭并重新解析验证，再轮换有效主档为备份并替换主档。
+- 损坏主档不会覆盖有效备份；主档缺失/损坏时尝试恢复备份；主备均无效时明确报告失败，不凭空创建进度。
+- 保存失败保留 dirty 状态；pause 尝试同步保存，resume/focus-in 对 dirty 快照进行延迟重试。
+- 现有回归已覆盖临时文件无法打开、备份轮换失败、主档损坏恢复、损坏主档后再次保存、主档缺失、主备双损坏、暂停/恢复重试，以及首关跨独立进程恢复。
+
+结论：当前静态审查未发现应立即修改的存档 P0/P1 问题；不据此声称 Android 真机失败/越界恢复或设备性能通过。
+
+### 当前门槛
+
+- 工程仓库结构与 CI 干净 checkout 自动导入：CI 通过。
+- CI 路径过滤完整性：已修复并通过。
+- Android 最新 HEAD 干净恢复：仍待用户手机验收。
+- Android 真机失败/越界恢复：仍待验收。
+- 设备性能/温度/长时间运行：仍待验收。
+- ENG-00J：未准入；ENG-01 不启动。
