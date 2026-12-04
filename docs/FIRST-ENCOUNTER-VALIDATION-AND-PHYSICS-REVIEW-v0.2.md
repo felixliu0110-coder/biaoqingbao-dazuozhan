@@ -493,4 +493,10 @@ Run 47247199950（head SHA 35f6fa7801235c69fbed53d5f3431e93f75578b4）已 comple
 
 补充 LevelFlow 保存事务覆盖：第一次保存失败后保留 dirty snapshot；切换到可写仓库后模拟 `NOTIFICATION_APPLICATION_FOCUS_IN`，等待 deferred retry 执行，验证 dirty 状态清除且此前确认的里程碑仍完整保留。这覆盖 Android 从后台恢复前台时自动重试的代码路径，不等同于真机暂停/恢复验收。
 
-测试提交 2df7d3517e85a5f87fd62e7061a7082b0cfca74a，精确 SHA 的 Godot 4.7.2 workflow 待执行验证。
+测试提交 2df7d3517e85a5f87fd62e7061a7082b0cfca74a，对应 Run 47247585621 completed / success。LevelFlowSaveTransaction 从 15 增至 19 条断言，应用恢复通知触发的自动重试通过。
+
+### 17.5 当前存档恢复自动重试验证基线
+
+精确 head SHA 2df7d3517e85a5f87fd62e7061a7082b0cfca74a 对应 Run 47247585621 completed / success。Godot 4.7.2 Stable 全套结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 478/478、FirstEncounter 73/73、CompletionZone 18/18、ProgressRepository 21/21、LevelFlowSaveTransaction 19/19，合计 715 条断言全部通过。新增应用恢复通知自动重试用例通过；未发现 SCRIPT ERROR / ERROR 或资源泄漏。唯一 WARNING 仍为仓库内独立 prototype/godot-gate0 项目被忽略，不影响根项目测试。
+
+最新审查文档随后更新提交，不改变上述已验证代码。当前 Android 暂停/恢复真实生命周期仍待 iQOO 13 实机验证。
