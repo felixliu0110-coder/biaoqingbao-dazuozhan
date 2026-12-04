@@ -110,3 +110,12 @@ Godot 4.7 官方 Android 导出文档确认 Android Editor 导出不需要另装
 参考：
 - https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html
 - https://docs.godotengine.org/en/4.7/classes/class_editorexportplatformandroid.html
+
+
+## 9. 2026-12-04 ENG-00G 核心路线实机反馈与 HUD 修复
+
+用户确认已在当前独立 APK 中完成欢笑脉冲→种子落到蘑菇→主动跳上蘑菇→触发弹跳→空中调整方向→抵达高台，并看到对应左上角提示文字。故 ENG-00G 的核心路线可玩性获得首轮用户真机通过证据。用户同时发现提示文字有一部分被屏幕边缘遮挡。
+
+已新增 Android HUD safe-area 标签脚本并接入首关 HUD/Instructions。脚本读取 DisplayServer.get_display_safe_area()，把物理屏幕坐标经 Viewport screen transform 转为视口坐标，再定位提示文字并约束可用宽度；非 Android 环境使用视口矩形回退。修改不触及 TouchControls 的触控命中区和冻结的物理参数。首关场景测试增加 3 项边界断言，等待 CI 与修复 APK 真机复测。
+
+ENG-00G 尚未整体关闭：完成里程碑退出重进持久化、失败/越界检查点恢复和暂停恢复专项证据仍待补齐。
