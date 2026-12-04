@@ -342,8 +342,7 @@ func _test_dynamic_move_origin_never_routes_look() -> void:
 	_expect(_adapter_intents.size() == 2, "dynamic MOVE pointer emits BEGIN and UPDATE")
 	if _adapter_intents.size() == 2:
 		_expect(_adapter_intents[0].action == InputIntent.Action.MOVE and _adapter_intents[1].action == InputIntent.Action.MOVE, "dynamic MOVE pointer never emits LOOK while crossing its own touch vector")
-		print("DEBUG dynamic move vector: ", _adapter_intents[1].vector2, " start=", Vector2(120.0, 300.0), " drag=", Vector2(160.0, 300.0))
-		_expect(_adapter_intents[1].vector2.x > 0.45, "dynamic joystick vector is measured from the initial touch position; actual=%s" % _adapter_intents[1].vector2)
+		_expect(_adapter_intents[1].vector2.x > 0.45, "dynamic joystick vector is measured from the initial touch position")
 
 	var look_key := adapter._make_pointer_key(InputIntent.Source.TOUCH, 0, 62)
 	adapter._begin_pointer(look_key, 62, InputIntent.Source.TOUCH, 0, Vector2(600.0, 200.0))
