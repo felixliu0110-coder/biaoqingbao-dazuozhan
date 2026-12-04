@@ -355,4 +355,4 @@
 
 ### 验证状态
 
-代码与测试已提交到当前工作分支；等待 GitHub Actions 在干净 Godot 4.7.2 环境中执行。提交本身不代表测试已通过。
+GitHub Actions Run `47279501901`（commit `4c893d1913720b3af13542fcdd70f9699b90fcd4`）已 completed / success。新回归 6/6 通过；原有 InputRouter 41、TouchControls 49、Player Runtime 79、Seed Bounce 483、First Encounter 76、Completion Zone 18、Progress Repository 30、LevelFlow Save 25 均通过；Writer/Reader 跨进程存档测试步骤也成功。完整断言数在原 815 基线上新增 6 项，为 **821/821，0 failed**。测试清理修正后未再出现 ObjectDB/resource 泄漏警告。
