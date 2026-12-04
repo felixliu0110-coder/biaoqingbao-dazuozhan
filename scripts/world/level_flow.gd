@@ -144,6 +144,11 @@ func restore_from_snapshot(snapshot: ProgressSnapshot) -> void:
 	else:
 		_snapshot = snapshot.duplicate_snapshot()
 
+	# Completion announcements belong to the current completed run. If a restore
+	# rolls progress back before completion, a later completion is a new event.
+	if not _snapshot.has_milestone(MILESTONE_PLAYER_REACHED_HIGH_PLATFORM):
+		_completion_announced = false
+
 	# 先取消所有当前手势，再恢复已确认里程碑并重建临时对象。
 	if is_instance_valid(_input_adapter) and _input_adapter.has_method("cancel_all"):
 		_input_adapter.call("cancel_all", InputIntent.CancelReason.INPUT_DISABLED)
