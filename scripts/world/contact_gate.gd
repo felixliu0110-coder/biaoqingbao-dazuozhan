@@ -10,6 +10,7 @@ signal contact_rejected(contact_token: StringName, body: Node3D, reason: StringN
 
 var _bounce_surface: BounceSurface
 var _active_contacts: Dictionary = {}
+var _suppressed_until_exit: Dictionary = {}
 var _contact_serial: int = 0
 
 
@@ -44,6 +45,8 @@ func _on_body_entered(body: Node3D) -> void:
 	if not is_instance_valid(_bounce_surface) or not _bounce_surface.is_player_body(body):
 		return
 	var body_id := body.get_instance_id()
+	if _suppressed_until_exit.has(body_id):
+		return
 	if _active_contacts.has(body_id):
 		return
 
@@ -62,4 +65,17 @@ func _on_body_entered(body: Node3D) -> void:
 func _on_body_exited(body: Node3D) -> void:
 	if not is_instance_valid(body):
 		return
-	_active_contacts.erase(body.get_instance_id())
+	var body_id := body.get_instance_id()
+	_active_contacts.erase(body_id)
+	_suppressed_until_exit.erase(body_id)
+
+
+func invalidate_body_contact(body: Node3D) -> void:
+	if not is_instance_valid(body):
+		return
+	var body_id := body.get_instance_id()
+	_active_contacts.erase(body_id)
+	# If the body is still inside this Area, do not mint a replacement token
+	# until a real exit followed by a new enter has occurred.
+	if get_overlapping_bodies().has(body):
+		_suppressed_until_exit[body_id] = true
