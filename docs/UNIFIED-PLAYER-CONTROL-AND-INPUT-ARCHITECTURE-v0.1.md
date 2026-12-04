@@ -280,3 +280,17 @@ World facts -> LevelFlow -> SaveRepository
 ### 状态声明
 
 本文件是已记录的设计决策，不代表代码已实现。尚未完成 Godot 脚本解析、场景集成、Android 导出、真机多指测试或玩家可用性测试。所有按钮尺寸、位置、手势方案均需在实际设备验证。
+
+
+## 14. 2026-12-04 实现与验收状态校正
+
+本节校正第 13 节末尾“尚未完成 Godot 脚本解析、场景集成”的历史状态声明。当前根目录工程已实现并接入 InputIntent、InputAdapter、InputRouter、PlayerInputBridge、PlayerState、CharacterMotor、CameraController 与 TouchControls；首关灰盒已接线。
+
+当前触控语义：
+- 左下动态摇杆，默认隐藏，触点按下出现，松开/取消隐藏；
+- MOVE/LOOK 触点归属由 BEGIN 时的起始区域决定，手势中不跨区抢占；
+- MOVE 与 LOOK 可由左右不同触点同时操作；
+- 玩家身体转向不带动相机观察 yaw，只有 LOOK 改变镜头方向；
+- 上推映射相机水平前向，下推映射相机水平后向。
+
+Godot 4.7.2 Stable 当前完整 CI 基线：Run `47259910512`，验证提交 `3f07ca96fc52cd5b091ca52029e5479b652ec504`，792/792 断言通过。桌面 GUI、Android 导出/独立安装、目标手机方向修复复测、safe-area、暂停恢复和性能仍未完成。架构实现状态不得被误读为 ENG-00 或玩家体验验收通过。
