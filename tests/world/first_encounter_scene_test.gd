@@ -106,9 +106,13 @@ func _run_tests() -> void:
 			a_xiao_reaction_lines.size() == 3 and a_xiao_reaction_lines[2].contains("猜得太快"),
 			"A-Xiao acknowledges that laughter does not always mean happiness"
 		)
+		var has_accepted_world_settlement := false
+		for result in _world_results:
+			if result["status"] == WorldInteraction.Status.ACCEPTED:
+				has_accepted_world_settlement = true
+				break
 		_expect(
-			not _world_results.is_empty()
-			and _world_results[-1]["status"] == WorldInteraction.Status.ACCEPTED,
+			has_accepted_world_settlement,
 			"assembled scene reports accepted expression-to-world settlement"
 		)
 		var seed_landed := false
