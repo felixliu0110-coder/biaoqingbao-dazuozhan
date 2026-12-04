@@ -455,3 +455,24 @@ Run 47246402223（SHA 3c30cfa7449d7c1a8f26fa60acb41e9d00fb0251）中，所有功
 最新完整 Godot 4.7.2 Stable workflow：Run 47246730556，head SHA 0e4923428636ec625e27843174443f1a79a2aa94，结论 success。各组结果：InputRouter 36/36、PlayerRuntime 70/70、SeedBounce 472/472、FirstEncounter 70/70、CompletionZone 18/18、ProgressRepository 21/21、LevelFlowSaveTransaction 15/15，合计 702 条断言全部通过。workflow 没有 SCRIPT ERROR / ERROR，也没有资源泄漏退出错误。
 
 该 SHA 是当前已验证运行时代码与测试基线。后续只要再修改代码或测试，必须重新核对新 SHA 的 Actions 结果；不得把本次成功结果延伸到未来提交。手机上的真实操作、触控手感、帧率/温度和独立 APK 验收仍未完成，参数继续冻结，待 iQOO 13 实测。
+
+### 17.1 弹跳跨对象事务改为两阶段 reservation
+
+复审 BounceSurface 后发现此前实现虽然先调用 `seed.can_consume_bounce()`，但随后先让 CharacterMotor 写入速度并登记 Motor token，再调用 `seed.consume_bounce()`。这两个步骤之间没有 await，但它仍把跨对象不变量建立在“第二步必然成功”的隐含假设上；一旦种子状态在未来扩展中被同步回调改变，就会出现玩家已弹起、种子未消费的部分提交。
+
+现改为显式两阶段：
+1. ResonanceSeed.reserve_bounce_contact(token)：检查 BounceReady/令牌未消费并独占 reservation，不改变 FSM。
+2. CharacterMotor.try_apply_external_impulse(...)：校验通过后同步写入玩家速度并登记该 Motor token。
+3. ResonanceSeed.commit_bounce_reservation(token)：提交 reservation、登记 contact token、进入 Cooldown 并发出消费事实。
+4. Motor 拒绝时调用 release_bounce_reservation(token)，种子回到可重试状态，同 token 可重试。
+
+Reservation 是同步临界区：Motor 成功路径不发出可重入业务信号，步骤间没有 await；在此条件下，成功取得的 reservation 不会被其他接触抢占。force_reset 会清空未提交 reservation，但保留已消费令牌，避免重生后重放旧接触。
+
+新增断言覆盖 reservation 独占、重复 reserve 拒绝、竞争路径 consume 拒绝、显式 release、Motor 拒绝后的 reservation 回滚、相同 token 重试成功、成功 token 在种子恢复后仍不能重放。
+
+代码提交：
+- 33c25c9824d4fdd4a9ea271f8052e5a4c95ca71e：Seed reservation / commit / release API。
+- 319d0da9b216447370abb129548651d122e4ac27：BounceSurface 使用两阶段结算。
+- 35f6fa7801235c69fbed53d5f3431e93f75578b4：增加 reservation 回滚与独占测试。
+
+Run 47247199950（head SHA 35f6fa7801235c69fbed53d5f3431e93f75578b4）当前 in_progress。此前 702 条断言成功基线不覆盖这轮新增事务代码；必须等待此精确 SHA 的 Godot 4.7.2 workflow 结果。
