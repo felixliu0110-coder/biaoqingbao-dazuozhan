@@ -3,6 +3,8 @@ extends SceneTree
 var _passed: int = 0
 var _failed: int = 0
 var _world_results: Array[Dictionary] = []
+var _save_failures: Array[StringName] = []
+var _save_success_revisions: Array[int] = []
 
 
 func _initialize() -> void:
@@ -20,6 +22,8 @@ func _run_tests() -> void:
 	var save_repository := scene.get_node("SaveRepository") as SaveRepository
 	save_repository.save_file_path = "user://first_encounter_scene_validation.json"
 	save_repository.delete_snapshot()
+	save_repository.save_failed.connect(func(reason: StringName): _save_failures.append(reason))
+	save_repository.save_succeeded.connect(func(revision: int): _save_success_revisions.append(revision))
 	root.add_child(scene)
 	for _index in range(3):
 		await physics_frame
@@ -306,6 +310,19 @@ func _run_tests() -> void:
 			level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM),
 			"high-platform completion is stored as a confirmed milestone"
 		)
+		var persisted_completion := save_repository.load_snapshot()
+		_expect(
+			is_instance_valid(persisted_completion)
+			and persisted_completion.has_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM),
+			"completed milestone can be read back from SaveRepository before scene unload"
+		)
+		_expect(
+			level_flow.is_level_completion_saved(),
+			"LevelFlow marks completion saved only after SaveRepository succeeds"
+		)
+		if not _save_failures.is_empty():
+			print("Observed save failures: %s" % str(_save_failures))
+		print("Observed save success revisions: %s" % str(_save_success_revisions))
 
 	scene.queue_free()
 	await process_frame
