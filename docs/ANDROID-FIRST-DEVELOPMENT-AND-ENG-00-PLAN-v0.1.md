@@ -185,3 +185,40 @@
 根因定位：首关 HUD/Instructions 原先使用固定左上偏移，未读取 Android safe area。现已新增 scripts/ui/safe_area_hud_label.gd，只对状态提示 Label 使用 DisplayServer.get_display_safe_area()，并将物理屏幕坐标经 Viewport screen transform 转换后再定位。触控按钮、动态摇杆、输入命中区、移动/跳跃/相机/弹跳参数均未改变。
 
 场景集成测试新增 3 项 HUD 安全边界断言；待 Godot 4.7.2 CI 结果确认。用户下一次只需验证更新 APK 左上角提示是否完整可见，不重复完整基础控制测试。
+
+
+## 12. 2026-12-04 HUD 安全区域回归通过与后续 ENG-00 安排
+
+### HUD 修复回归
+
+首关 `HUD/Instructions` 已接入 `SafeAreaHudLabel`。Android 平台通过 DisplayServer safe area 与 Viewport screen transform 计算安全区域；桌面/CI 使用视口回退。该改动只作用于左上角状态文字，不改变 TouchControls 和物理参数。
+
+Godot 4.7.2 Stable CI Run **47268521685** 已 completed / success，提交 `77e740cf2e0f11a97b3cc4a7ffdfbc3033f2acbd`，总计 **801/801**：
+- InputRouter 41/41
+- TouchControls layout 49/49
+- Player runtime 79/79
+- Seed bounce integration 483/483
+- First encounter scene 76/76
+- Completion zone physics 18/18
+- Progress repository 30/30
+- LevelFlow save transaction 25/25
+
+本轮第一次 HUD 测试曾错误使用 CI 默认 64×64 headless 窗口作为边界，已将首关场景测试窗口明确设为 915×412 横屏逻辑尺寸；该测试环境修正后全量回归通过。不得把先前错误窗口导致的失败视为产品 HUD 失败。
+
+用户明确免除本次 HUD 修复的再次手机复测。记录上保持证据区分：自动化回归通过；Android safe inset 在更新 APK 上未追加单独的实机截图验证。
+
+### 当前 ENG-00 证据更新
+
+- ENG-00D：用户此前已确认摇杆、镜头隔离、方向、跳跃和欢笑正常。
+- ENG-00E / ENG-00F：用户已确认 Android Editor 4.7.2 Stable 导出 APK、独立安装、首次启动、退出重启、横屏和后台恢复正常。
+- ENG-00G：用户已完成 APK 首关核心玩法路线；自动化现已覆盖高台完成、SaveRepository 写入和完整场景卸载/重载后的完成状态恢复。APK 进程彻底退出后的持久化、失败/越界恢复和性能仍需单独实机证据。
+- ENG-00H：GitHub 干净恢复、重新导入和重新导出待执行。
+- ENG-00I：设备帧时间、温度、长时间运行、暂停恢复和后台杀进程恢复数据待采集。
+- ENG-00J：不提前关闭；待所有适用硬门槛具备证据后审查。
+
+### 助手继续执行顺序
+
+1. 审查 SaveRepository / ProgressSnapshot / LevelFlow 的异常、损坏档、备份回滚和进程重启边界。
+2. 检查 CI 工作流是否覆盖干净导入、资源扫描、主场景实例化与存档专项；必要时补齐自动化。
+3. 整理 ENG-00H 的最小真机步骤，避免要求用户重复已通过的基础控制测试。
+4. 设备性能测试只在需要真实设备数据时通知用户；不凭 CI 推测 FPS、温度或帧时间。
