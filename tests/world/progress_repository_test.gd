@@ -58,6 +58,14 @@ func _run_tests() -> void:
 		"snapshot parser rejects a non-integer schema version"
 	)
 
+	var integral_float_data := first.to_dictionary()
+	integral_float_data["schema_version"] = 1.0
+	integral_float_data["revision"] = float(first.revision)
+	_expect(
+		is_instance_valid(ProgressSnapshot.from_dictionary(integral_float_data)),
+		"snapshot parser accepts JSON numbers that are mathematically integral"
+	)
+
 	var invalid_runtime_snapshot := first.duplicate_snapshot()
 	invalid_runtime_snapshot.checkpoint_transform = Transform3D(
 		Basis(Vector3.RIGHT, Vector3.UP, Vector3.RIGHT),
