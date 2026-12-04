@@ -17,6 +17,7 @@ const MILESTONE_PLAYER_REACHED_HIGH_PLATFORM: StringName = &"player_reached_high
 @export var seed_path: NodePath
 @export var completion_zone_path: NodePath
 @export var character_motor_path: NodePath
+@export var contact_gate_path: NodePath
 @export var input_adapter_path: NodePath
 @export var checkpoint_path: NodePath
 @export var save_repository_path: NodePath
@@ -24,6 +25,7 @@ const MILESTONE_PLAYER_REACHED_HIGH_PLATFORM: StringName = &"player_reached_high
 var _seed: ResonanceSeed
 var _completion_zone: CompletionZone
 var _motor: CharacterMotor
+var _contact_gate: ContactGate
 var _input_adapter: Node
 var _checkpoint: Checkpoint
 var _save_repository: Node
@@ -42,6 +44,7 @@ func _ready() -> void:
 	_seed = get_node_or_null(seed_path) as ResonanceSeed
 	_completion_zone = get_node_or_null(completion_zone_path) as CompletionZone
 	_motor = get_node_or_null(character_motor_path) as CharacterMotor
+	_contact_gate = get_node_or_null(contact_gate_path) as ContactGate
 	_input_adapter = get_node_or_null(input_adapter_path)
 	_checkpoint = get_node_or_null(checkpoint_path) as Checkpoint
 	_save_repository = get_node_or_null(save_repository_path)
@@ -156,6 +159,10 @@ func restore_from_snapshot(snapshot: ProgressSnapshot) -> void:
 			spawn_transform = authored_transform
 			_progress_dirty = true
 			_save_progress()
+
+	if is_instance_valid(_contact_gate) and is_instance_valid(_motor):
+		var player_body := _motor.get_parent() as Node3D
+		_contact_gate.invalidate_body_contact(player_body)
 
 	if is_instance_valid(_motor):
 		_motor.reset_motion(spawn_transform)
