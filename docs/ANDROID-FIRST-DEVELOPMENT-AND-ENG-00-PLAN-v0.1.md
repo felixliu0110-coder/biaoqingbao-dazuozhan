@@ -146,3 +146,33 @@
 - 当前工作分支 HEAD：`930c08c9529097808184322504d98694438ebafc`；其后续提交仅为文档更新。
 
 真机状态：用户此前确认其余摇杆/镜头行为正常，但方向修复后尚未回报手机复测结果。因此 ENG-00D 仍未完全通过；当前只需复测摇杆上/下和斜向移动，不要求重复此前已正常的相机、跳跃、欢笑等基础操作。APK 导出/独立安装、safe-area、暂停恢复、性能和温度仍未验收。
+
+
+## 10. 2026-12-04 iQOO 13 控制验收结果与 APK 导出准备
+
+用户已确认当前工作分支首关灰盒在 iQOO 13 / Godot Android Editor 4.7.2 Stable 上，动态摇杆、MOVE/LOOK 隔离、上下/左右/斜向方向、跳跃和欢笑操作均正常。本轮 ENG-00D 控制验收通过。自动化证据为 Godot 4.7.2 Stable Run 47264520393（798/798）；对应运行时代码/测试 SHA f16a0938ed4190f651a4db7ab6baca5f498edaf0。当前分支后续仅有文档更新，不改变该测试代码。
+
+### 下一步：ENG-00E 非 Gradle Debug APK
+
+只使用 Godot Android Editor 4.7.2 Stable 的预构建 Android 导出模板，不启用 Gradle/Custom Build。
+
+1. 在编辑器中检查 Export Template Manager，确保安装与当前编辑器版本完全匹配的 4.7.2 Stable 导出模板。
+2. Project → Export → Add → Android，创建本机 Android Export Preset。
+3. Export Format 选 APK；Use Gradle Build / Custom Build 保持关闭。
+4. Architecture 仅保留 arm64-v8a，与目标 iQOO 13 匹配。
+5. 设置一个临时稳定的反向域名 Package/Unique Name，供开发测试安装；最终发布前再由产品正式确定。
+6. 不配置 Release Keystore、不创建发布签名，只导出 Debug APK。
+7. 不把本机 export_presets.cfg 提交到 GitHub；Android 官方文档明确提示该文件可能含 keystore credentials。
+8. 先导出到手机可访问目录。导出成功后再进行 ENG-00F 独立安装、首次启动、退出和重启测试。
+
+重要说明：Android Editor 导出 Android 项目不需要额外安装 OpenJDK 或 Android SDK；这是预构建模板路径。Gradle 是另一条路线，本项目当前不采用。Godot 官方文档：
+- https://docs.godotengine.org/en/4.7/tutorials/export/exporting_for_android.html
+- https://docs.godotengine.org/en/4.7/classes/class_editorexportplatformandroid.html
+
+### 当前状态更新
+
+- ENG-00D：真机控制验收通过（用户明确反馈当前没有问题）。
+- ENG-00E：待用户在手机检查/安装匹配的导出模板并创建本地 preset。
+- ENG-00F：待 APK 导出后独立安装验收。
+- ENG-00G：待独立 APK 上完成欢笑→种子→蘑菇→弹跳→高台、失败恢复与存档重载。
+- ENG-00H / 00I：干净恢复、暂停恢复、性能/温度记录待测。
