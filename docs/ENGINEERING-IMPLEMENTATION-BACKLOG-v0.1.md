@@ -7,7 +7,7 @@
 ## 0. 当前工程决策
 
 1. 正式产品是第三人称 3D 卡通奇幻动作冒险手游；旧网页 Prototype 4.1-R 只作为历史机制实验，不迁移为正式客户端。
-2. 已根据项目玩法范围、已知电脑环境、官方资料与相似开源项目参照，选择 Godot 4.7.2 Stable + GDScript + Android Mobile Renderer；不再制作 Unity 对照工程。选型依据见 [ENGINE-DECISION-GODOT-4.7.2-v0.1.md](ENGINE-DECISION-GODOT-4.7.2-v0.1.md)。
+2. 根据项目玩法范围、官方资料、相似开源项目参照与当前设备资源约束，选择 Godot 4.7.2 Stable + GDScript + Android Mobile Renderer；不再制作 Unity 对照工程。选型依据见 [ENGINE-DECISION-GODOT-4.7.2-v0.1.md](ENGINE-DECISION-GODOT-4.7.2-v0.1.md)。
 3. iQOO 13 已证明可运行 Gate 0 最小工程 APK，但这不等于正式游戏工程或正式控制器通过。
 4. 当前执行约束为 Android-first：用户主要使用 iQOO 13 手机；不把 Windows PC 作为开工前置条件。复杂代码修改由助手在 GitHub 工作分支完成，手机承担工程导入、运行、APK 导出和真机验收。
 5. 按 Android-first ENG-00 流程验证 Godot Android Editor 4.7.2 Stable、当前工程导入/运行、非 Gradle APK 导出和 iQOO 13 真机闭环；在硬门槛完成前，不宣称生产链路通过。
