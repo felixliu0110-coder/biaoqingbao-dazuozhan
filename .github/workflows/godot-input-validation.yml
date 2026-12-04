@@ -69,6 +69,9 @@ jobs:
       - name: Run input regression tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/input/input_router_test.gd
 
+      - name: Run landscape touch layout tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/input/touch_controls_layout_test.gd
+
       - name: Run player runtime physics tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/player_runtime_test.gd
 
