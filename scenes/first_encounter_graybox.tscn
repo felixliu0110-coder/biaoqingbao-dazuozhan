@@ -192,6 +192,7 @@ shape = SubResource("BoxShape_completion_zone")
 position = Vector3(0, 1.745, 0)
 collision_mask = 2
 script = ExtResource("12_landing_zone")
+valid_floor_body_path = NodePath("../MushroomCap")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/SeedLandingZone"]
 shape = SubResource("BoxShape_landing_zone")
