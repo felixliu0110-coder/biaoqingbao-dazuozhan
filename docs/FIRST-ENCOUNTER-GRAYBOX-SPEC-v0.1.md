@@ -47,6 +47,7 @@
 - 玩家释放欢笑时，阿笑只改变自己的动作/气泡表现；种子是否被激活仍由 TargetResolver 与 WorldInteraction 决定。
 - 第一次交谈记录 `met_a_xiao` 里程碑。
 - 新场景再次相遇时，阿笑会给出回访问候，而不是重新播放完全相同的初见台词。
+- 玩家在阿笑附近完成三次不同的有效欢笑后，阿笑会形成“不要擅自把笑理解成开心”的持久记忆；之后重载场景仍会以先听后猜的方式回应。
 - 第一次听见欢笑时，阿笑会把它理解为“玩家心情不错”；连续重复欢笑时回应逐步改变。
 - 当前记忆只覆盖“见过阿笑”这一关系事实；尚未保存具体共同经历、误解反转结果或长程日程。
 
@@ -93,7 +94,7 @@ Checkpoint
 当前首关场景测试覆盖：
 
 - 场景资源与模块接线；
-- 阿笑注册、普通交谈、首次相遇持久标记与回访问候；
+- 阿笑注册、普通交谈、首次相遇持久标记与回访问候；三次不同近距离欢笑形成持久学习事实；
 - 阿笑响应欢笑但不替代世界目标结算；
 - 玩家欢笑后种子真实进入 Launched；
 - 种子落到蘑菇并进入 BounceReady；
@@ -107,7 +108,7 @@ GitHub Actions Godot 4.7.2 Stable 最新验证：
 - InputRouter：36 passed
 - Player runtime：60 passed
 - Seed/bounce integration：17 passed
-- First encounter scene：47 passed
+- First encounter scene：49 passed
 - Progress repository：10 passed
 
 CI 使用 `scripts/ci/run-godot-checked.sh`，除了检查进程退出码，还会把 Godot 自身输出的 `SCRIPT ERROR` / `ERROR` 视为失败，避免引擎在脚本解析失败时返回零退出码造成假绿。
