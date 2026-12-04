@@ -155,6 +155,28 @@ func _run_tests() -> void:
 			a_xiao_reaction_lines.size() == 3 and a_xiao_reaction_lines[2].contains("猜得太快"),
 			"A-Xiao acknowledges that laughter does not always mean happiness"
 		)
+		var reactions_before_detach := a_xiao_reactions.size()
+		scene.remove_child(a_xiao)
+		_expect(
+			not expression.pulse_released.is_connected(a_xiao._on_player_expression),
+			"A-Xiao disconnects expression events while outside the scene tree"
+		)
+		expression.pulse_released.emit(&"detached_a_xiao_probe", &"laugh", 107)
+		_expect(
+			a_xiao_reactions.size() == reactions_before_detach,
+			"detached A-Xiao does not react to player expression events"
+		)
+		scene.add_child(a_xiao)
+		await process_frame
+		_expect(
+			expression.pulse_released.is_connected(a_xiao._on_player_expression),
+			"A-Xiao reconnects its expression event when re-entering the scene tree"
+		)
+		expression.pulse_released.emit(&"reattached_a_xiao_probe", &"laugh", 108)
+		_expect(
+			a_xiao_reactions.size() == reactions_before_detach + 1,
+			"reattached A-Xiao receives one expression event exactly once"
+		)
 		var has_accepted_world_settlement := false
 		for result in _world_results:
 			if result["status"] == WorldInteraction.Status.ACCEPTED:
