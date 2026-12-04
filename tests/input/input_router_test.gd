@@ -28,6 +28,7 @@ func _run_tests() -> void:
 	_test_look_delta_is_discarded_on_reset()
 	_test_look_delta_carries_latest_sequence()
 	_test_adapter_owner_is_stable_across_regions()
+	_test_dynamic_move_origin_never_routes_look()
 	_test_adapter_rejects_second_same_action_owner()
 	_test_adapter_region_removal_cancels_owner()
 
@@ -313,6 +314,48 @@ func _test_adapter_owner_is_stable_across_regions() -> void:
 		"second pointer can independently acquire LOOK"
 	)
 
+	adapter._finish_pointer(move_key, InputIntent.Phase.END)
+	adapter._finish_pointer(look_key, InputIntent.Phase.END)
+	adapter.free()
+	move_zone.free()
+	look_zone.free()
+
+
+func _test_dynamic_move_origin_never_routes_look() -> void:
+	_adapter_intents.clear()
+	var adapter := _new_adapter()
+	adapter.intent_emitted.connect(_on_adapter_intent)
+	var move_zone := _new_control(Vector2(20.0, 180.0), Vector2(360.0, 220.0))
+	var look_zone := _new_control(Vector2(420.0, 0.0), Vector2(480.0, 400.0))
+	adapter.register_region(InputIntent.Action.MOVE, move_zone, 10, false, true, 80.0)
+	adapter.register_region(InputIntent.Action.LOOK, look_zone, 0)
+
+	var move_key := adapter._make_pointer_key(InputIntent.Source.TOUCH, 0, 61)
+	adapter._begin_pointer(move_key, 61, InputIntent.Source.TOUCH, 0, Vector2(120.0, 300.0))
+	var drag_move := InputEventScreenDrag.new()
+	drag_move.device = 0
+	drag_move.index = 61
+	drag_move.position = Vector2(160.0, 300.0)
+	drag_move.screen_relative = Vector2(40.0, 0.0)
+	adapter._handle_screen_drag(drag_move)
+
+	_expect(_adapter_intents.size() == 2, "dynamic MOVE pointer emits BEGIN and UPDATE")
+	if _adapter_intents.size() == 2:
+		_expect(_adapter_intents[0].action == InputIntent.Action.MOVE and _adapter_intents[1].action == InputIntent.Action.MOVE, "dynamic MOVE pointer never emits LOOK while crossing its own touch vector")
+		_expect(_adapter_intents[1].vector2.x > 0.45, "dynamic joystick vector is measured from the initial touch position")
+
+	var look_key := adapter._make_pointer_key(InputIntent.Source.TOUCH, 0, 62)
+	adapter._begin_pointer(look_key, 62, InputIntent.Source.TOUCH, 0, Vector2(600.0, 200.0))
+	var drag_look := InputEventScreenDrag.new()
+	drag_look.device = 0
+	drag_look.index = 62
+	drag_look.position = Vector2(630.0, 200.0)
+	drag_look.screen_relative = Vector2(30.0, 0.0)
+	adapter._handle_screen_drag(drag_look)
+
+	_expect(_adapter_intents.size() == 4, "second pointer independently emits LOOK BEGIN and UPDATE")
+	if _adapter_intents.size() == 4:
+		_expect(_adapter_intents[2].action == InputIntent.Action.LOOK and _adapter_intents[3].action == InputIntent.Action.LOOK, "right-side pointer remains LOOK")
 	adapter._finish_pointer(move_key, InputIntent.Phase.END)
 	adapter._finish_pointer(look_key, InputIntent.Phase.END)
 	adapter.free()
