@@ -154,7 +154,7 @@ func _resolve_world_move(direction: Vector2) -> Vector3:
 	right.y = 0.0
 	forward = forward.normalized()
 	right = right.normalized()
-	var world_direction := right * direction.x + forward * -direction.y
+	var world_direction := right * direction.x + forward * direction.y
 	return world_direction.limit_length(1.0)
 
 
