@@ -1,5 +1,9 @@
 # ENG-00A 电脑开发环境盘点 Runbook v0.1
 
+> **已被 2026-12-04 Android-first 路线取代，不再是当前执行手册。**
+> 当前不要求用户使用 Windows PC；请改用 [Android-first 开发路线与 ENG-00 执行计划](ANDROID-FIRST-DEVELOPMENT-AND-ENG-00-PLAN-v0.1.md)。
+> 本文件仅保留历史 PC 环境盘点脚本和未来桌面环境恢复时的只读检查方法；其中 Unity/Godot 双引擎比较、PC 主开发环境等安排已废止。
+
 > 日期：2026-12-03  
 > 状态：执行手册；盘点脚本已提交，尚未在用户电脑执行。  
 > 目标：确认电脑是否具备运行 Godot Stable、Unity 6 + URP、Git 和 Android 构建链路的基础条件。  
