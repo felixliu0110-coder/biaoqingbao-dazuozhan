@@ -90,6 +90,22 @@ func _run_tests() -> void:
 		"resume-triggered retry retains the newly confirmed seed milestone"
 	)
 
+	flow._save_repository = rejecting_repository
+	_expect(
+		flow.confirm_milestone(LevelFlow.MILESTONE_MET_A_XIAO),
+		"application-pause probe records a confirmed milestone before persistence fails"
+	)
+	flow._save_repository = accepting_repository
+	flow._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	_expect(
+		not flow.is_progress_dirty(),
+		"Android application-paused notification synchronously retries dirty progress"
+	)
+	_expect(
+		flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO),
+		"pause-triggered save retains the newly confirmed relationship milestone"
+	)
+
 	flow._save_repository = null
 	flow._snapshot = null
 	flow.free()
