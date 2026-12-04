@@ -236,7 +236,7 @@ func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 		var move_vector := _calculate_move_vector(record, event.position)
 		_emit_from_record(record, InputIntent.Phase.UPDATE, move_vector)
 		if bool(record.get("dynamic_origin", false)):
-			move_pointer_visual_changed.emit(InputIntent.Phase.UPDATE, _get_record_local_start(record), move_vector, int(record.get("pointer_id", InputIntent.INVALID_POINTER_ID)))
+			move_pointer_visual_changed.emit(InputIntent.Phase.UPDATE, (record.get("start_position", Vector2.ZERO) as Vector2), move_vector, int(record.get("pointer_id", InputIntent.INVALID_POINTER_ID)))
 	elif action == InputIntent.Action.LOOK:
 		var look_delta := _normalize_screen_delta(event.screen_relative)
 		_emit_from_record(record, InputIntent.Phase.UPDATE, look_delta)
@@ -384,7 +384,7 @@ func _begin_pointer(
 		var move_vector := _calculate_move_vector(_pointers[pointer_key], position)
 		_emit_from_record(_pointers[pointer_key], InputIntent.Phase.BEGIN, move_vector)
 		if dynamic_origin:
-			move_pointer_visual_changed.emit(InputIntent.Phase.BEGIN, _get_record_local_start(_pointers[pointer_key]), move_vector, pointer_id)
+			move_pointer_visual_changed.emit(InputIntent.Phase.BEGIN, (_pointers[pointer_key].get("start_position", Vector2.ZERO) as Vector2), move_vector, pointer_id)
 	elif action == InputIntent.Action.LOOK:
 		_emit_from_record(
 			_pointers[pointer_key],
@@ -446,7 +446,7 @@ func _finish_pointer(
 		if action != InputIntent.Action.INTERACT:
 			_emit_from_record(record, phase, vector, cancel_reason)
 		if action == InputIntent.Action.MOVE and bool(record.get("dynamic_origin", false)):
-			move_pointer_visual_changed.emit(phase, _get_record_local_start(record), Vector2.ZERO, int(record.get("pointer_id", InputIntent.INVALID_POINTER_ID)))
+			move_pointer_visual_changed.emit(phase, (record.get("start_position", Vector2.ZERO) as Vector2), Vector2.ZERO, int(record.get("pointer_id", InputIntent.INVALID_POINTER_ID)))
 
 		if _action_owners.get(action, "") == pointer_key:
 			_action_owners.erase(action)
@@ -549,7 +549,7 @@ func _calculate_move_vector(record: Dictionary, position: Vector2) -> Vector2:
 	var local_position := (
 		control.get_global_transform_with_canvas().affine_inverse() * position
 	)
-	var center := _get_record_local_start(record) if bool(record.get("dynamic_origin", false)) else control.size * 0.5
+	var center := (record.get("start_position", Vector2.ZERO) as Vector2) if bool(record.get("dynamic_origin", false)) else control.size * 0.5
 	var radius := float(record.get("dynamic_radius", 0.0)) if bool(record.get("dynamic_origin", false)) else minf(control.size.x, control.size.y) * 0.5
 	if radius <= 0.0:
 		return Vector2.ZERO
