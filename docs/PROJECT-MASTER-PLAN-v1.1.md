@@ -79,7 +79,7 @@
 
 ## 7. 技术路线
 
-正式引擎已选择 **Godot 4.7.2 Stable + GDScript + Android Mobile Renderer**。该决策基于当前第三人称轻量 3D 核心玩法、已知 PC 环境、官方能力/许可资料与相似开源项目参照；不再制作 Unity 6 + URP 对照工程。Godot 4.8 RC1 仅保留为 iQOO 13 历史实验样本，不作为生产版本。引擎选择已完成，但桌面编辑器启动、工程导入、Android 构建、真机性能与核心玩法验收仍未完成。完整理由和风险见 [Godot 单引擎技术决策](ENGINE-DECISION-GODOT-4.7.2-v0.1.md) 与 [ENG-00 单引擎准入](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)。
+正式引擎已选择 **Godot 4.7.2 Stable + GDScript + Android Mobile Renderer**，当前按 Android-first 路线使用 Godot Android Editor 进行开发与 iQOO 13 真机验证；不把 Windows PC、桌面编辑器、Android Studio、JDK、SDK 或 NDK 设为当前开工前置条件，也不制作 Unity 对照工程。Godot 4.8 RC1 仅保留为历史手机实验样本，不作为生产版本。Android Editor 仍有 early access 与手机 UX 限制，因此以 GitHub 远端代码维护和自动化验证补足手机端编辑效率。引擎选择已完成，正式工程的导入、运行、Android APK 与核心玩法实机验收仍未完成。执行依据见 [Android-first 开发路线与 ENG-00 执行计划](ANDROID-FIRST-DEVELOPMENT-AND-ENG-00-PLAN-v0.1.md)、[Godot 单引擎技术决策](ENGINE-DECISION-GODOT-4.7.2-v0.1.md) 与 [ENG-00 单引擎准入](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md)。
 
 开发先灰盒后美术。先验证角色控制、摄像机、表达能力和挑战，再投入正式模型、动画、场景和音效。
 
@@ -94,14 +94,14 @@
 
 完成门槛：设计文档互相一致；玩家身份、操作、表达、挑战、成长和首章目标清楚。
 
-### Phase B — 技术验证（Godot 已选型，生产准入进行中）
-- 已完成 iQOO 13 + Godot Android Editor 4.8 RC1 的部分 Gate 0 实机验证；该样本仅作历史实验，不作为生产版本；
-- 已完成 Windows PC 环境盘点，项目迁移至 D 盘并确认关键预检脚本存在；
+### Phase B — 技术验证（Godot 已选型，Android-first 准入进行中）
+- iQOO 13 + Godot Android Editor 4.8 RC1 的部分 Gate 0 实机结果保留为历史证据，不作为生产版本；
 - 已选择 Godot 4.7.2 Stable + GDScript + Android Mobile Renderer，不再执行 Unity/Godot 双引擎对照；
-- 待完成 Godot 桌面编辑器启动、Mobile 渲染初始化、最小工程导入/运行/重开；
-- 随后完成正式工程骨架、Android 导出链路、iQOO 13 真机回归、核心玩法与性能稳定性验证。
+- 当前不要求用户使用 Windows PC；以 Android Editor 4.7.2 Stable 进行当前工程导入、运行、非 Gradle APK 导出与真机验收；
+- GitHub 工作分支、代码审查和 CI 自动化用于补足手机端批量编辑能力；
+- 随后完成正式工程整理、iQOO 13 真机回归、核心玩法与性能稳定性验证。
 
-完成门槛：Godot 桌面工程可从干净 Git 工作区导入/运行；Android APK 可重复构建并在目标设备启动；核心玩法、性能、存档和恢复有真实证据。引擎方向已选定不代表 ENG-00 已通过。
+完成门槛：当前分支工程可在 Godot Android Editor 4.7.2 Stable 从干净目录导入/运行；Android APK 可重复构建并在目标设备启动；核心玩法、性能、存档和恢复有真实证据。引擎方向已选定不代表 ENG-00 已通过。
 
 ### Phase C — 3D 灰盒核心原型
 - 玩家控制器和第三人称摄像机；
@@ -197,10 +197,10 @@
 
 ## 12. 下一步工作
 
-1. Gate 0 手机端基础验证已完成一部分，后续不再要求用户继续用手机排查复杂 Reparent 或跨脚本运行入口；未完成项留待电脑环境。
+1. 按 [Android-first 开发路线与 ENG-00 执行计划](ANDROID-FIRST-DEVELOPMENT-AND-ENG-00-PLAN-v0.1.md)，使用 Godot Android Editor 4.7.2 Stable 在 iQOO 13 上导入当前工作分支；不要求用户先恢复 Windows PC。
 2. 当前持续推进工程准备：按 [工程实施基线与任务拆解](ENGINEERING-IMPLEMENTATION-BACKLOG-v0.1.md) 固定目录原则、模块所有权、对象契约、存档边界和 ENG-00 至 ENG-13 任务依赖。
-3. 现在按 [Godot 单引擎技术决策](ENGINE-DECISION-GODOT-4.7.2-v0.1.md) 准备 Godot 4.7.2 Stable 桌面版，完成编辑器启动、渲染初始化、最小工程导入/运行/重开。
-4. 随后按 [ENG-00 单引擎准入](ENG-00-ENGINE-DECISION-AND-EXIT-CRITERIA-v0.1.md) 配置 Android 导出、完成 iQOO 13 真机回归和核心闭环验证；ENG-00 全部硬门槛通过后再启动正式 ENG-01，并按 Gate 1 移动手感 → Gate 2 蘑菇与落点 → Gate 3 欢笑与种子 → Gate 4 完成路线 → Gate 5 阿笑与体验观察推进。
+3. 先完成当前工程的编辑器运行、触控、非 Gradle APK 导出、独立安装和干净恢复验证；旧 4.8 RC1 最小工程证据不代替 4.7.2 当前工程验收。
+4. 随后完成 iQOO 13 核心闭环、存档/失败恢复和性能验证；ENG-00 全部硬门槛通过后再启动正式 ENG-01，并按 Gate 1 移动手感 → Gate 2 蘑菇与落点 → Gate 3 欢笑与种子 → Gate 4 完成路线 → Gate 5 阿笑与体验观察推进。
 5. 核心闭环通过后，再加入喜爱连接与小怂最小行为；随后加入怀疑验证和坚定短风压段。
 6. 核心玩法切片通过后，再扩展回声树林、吓人团营地和古树之心；每个遭遇先验证两种策略，再决定是否增加第三种。
 7. 在真实 Android 设备记录性能、触屏冲突、失败恢复与玩家自发发现，再决定内容扩展。
