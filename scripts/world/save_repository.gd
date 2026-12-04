@@ -129,7 +129,11 @@ func _read_snapshot(path: String) -> ProgressSnapshot:
 	var text := file.get_as_text()
 	file.close()
 
-	var parsed: Variant = JSON.parse_string(text)
+	var parser := JSON.new()
+	var parse_error := parser.parse(text)
+	if parse_error != OK:
+		return null
+	var parsed: Variant = parser.data
 	if not parsed is Dictionary:
 		return null
 	return ProgressSnapshot.from_dictionary(parsed)
