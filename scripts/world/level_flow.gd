@@ -36,7 +36,10 @@ var _completion_announced: bool = false
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_IN and _progress_dirty:
+	if (
+		what == NOTIFICATION_APPLICATION_FOCUS_IN
+		or what == NOTIFICATION_APPLICATION_RESUMED
+	) and _progress_dirty:
 		call_deferred("retry_save_progress")
 
 
