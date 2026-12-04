@@ -89,3 +89,9 @@ jobs:
 
       - name: Run LevelFlow save transaction tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/level_flow_save_test.gd
+
+      - name: Write progress in first Godot process
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/save_process_writer_test.gd
+
+      - name: Read progress in fresh Godot process
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/save_process_reader_test.gd
