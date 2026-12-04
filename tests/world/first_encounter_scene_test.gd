@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 
 func _run_tests() -> void:
+	root.size = Vector2i(915, 412)
 	var packed := load("res://scenes/first_encounter_graybox.tscn") as PackedScene
 	_expect(is_instance_valid(packed), "first encounter graybox scene resource loads")
 	if not is_instance_valid(packed):
@@ -52,7 +53,6 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(controls), "graybox contains the unified touch HUD")
 	_expect(completion_label is SafeAreaHudLabel, "top-left HUD status label applies display safe-area positioning")
 	_expect(completion_label.position.x >= 0.0 and completion_label.position.y >= 0.0, "HUD status label remains inside non-negative viewport coordinates")
-	print("HUD bounds probe: position=%s size=%s viewport=%s" % [str(completion_label.position), str(completion_label.size), str(scene.get_viewport().size)])
 	_expect(completion_label.position.x + completion_label.size.x <= scene.get_viewport().size.x + 0.1, "HUD status label width stays within the viewport")
 	_expect(is_instance_valid(seed), "graybox contains the resonance seed")
 	_expect(bounce_surface.is_valid_floor_collider(mushroom_cap), "bounce surface accepts only the mushroom cap as its support collider")
