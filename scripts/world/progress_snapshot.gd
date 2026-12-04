@@ -82,7 +82,7 @@ func to_dictionary() -> Dictionary:
 
 static func from_dictionary(data: Dictionary) -> ProgressSnapshot:
 	var schema_value: Variant = data.get("schema_version", null)
-	if typeof(schema_value) != TYPE_INT or schema_value != CURRENT_VERSION:
+	if not _is_integer_number(schema_value) or int(schema_value) != CURRENT_VERSION:
 		return null
 
 	var checkpoint_value: Variant = data.get("checkpoint_id", null)
@@ -90,7 +90,7 @@ static func from_dictionary(data: Dictionary) -> ProgressSnapshot:
 		return null
 
 	var revision_value: Variant = data.get("revision", 0)
-	if typeof(revision_value) != TYPE_INT or int(revision_value) < 0:
+	if not _is_integer_number(revision_value) or int(revision_value) < 0:
 		return null
 
 	var transform_data: Variant = data.get("checkpoint_transform", {})
@@ -128,6 +128,14 @@ static func from_dictionary(data: Dictionary) -> ProgressSnapshot:
 		if not snapshot.confirmed_milestones.has(String(milestone_id)):
 			snapshot.confirmed_milestones.append(String(milestone_id))
 	return snapshot if snapshot.is_valid() else null
+
+
+static func _is_integer_number(value: Variant) -> bool:
+	if typeof(value) == TYPE_INT:
+		return true
+	if typeof(value) != TYPE_FLOAT or not is_finite(float(value)):
+		return false
+	return is_equal_approx(float(value), float(round(float(value))))
 
 
 static func _is_valid_vector3_array(value: Variant) -> bool:
