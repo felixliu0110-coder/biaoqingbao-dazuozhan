@@ -38,10 +38,10 @@ func _run_tests() -> void:
 	wrong_floor_body.name = "WrongFloor"
 	var wrong_floor_shape := CollisionShape3D.new()
 	var wrong_floor_box := BoxShape3D.new()
-	wrong_floor_box.size = Vector3(1.0, 1.0, 0.6)
+	wrong_floor_box.size = Vector3(1.4, 0.5, 1.4)
 	wrong_floor_shape.shape = wrong_floor_box
 	wrong_floor_body.add_child(wrong_floor_shape)
-	wrong_floor_body.position = Vector3(0.55, 1.0, 0.8)
+	wrong_floor_body.position = Vector3(0.45, 0.25, 0.8)
 	world.add_child(wrong_floor_body)
 
 	var landing_zone := SeedLandingZone.new()
@@ -159,16 +159,34 @@ func _run_tests() -> void:
 	)
 	motor.set_motion_locked(false)
 
-	# Case 1: entering the gate while falling onto the wrong horizontal body must not bounce.
-	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.55, 5.0, 0.8)))
+	# Case 1: enter the gate while grounded, then jump and land on the wrong support.
+	# This creates a genuine post-jump landing edge rather than using the suppressed
+	# first landing event after reset_motion().
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-2.0, 0.6, 0.8)))
+	await _wait_frames(5)
+	motor.set_move_direction(Vector3.RIGHT)
+	for _index in range(60):
+		await physics_frame
+		if player.global_position.x >= -0.75:
+			break
+	motor.stop_horizontal_motion()
+	await _wait_frames(2)
+	var wrong_support_baseline := motor.get_snapshot().landed_event_id
+	_expect(
+		motor.get_snapshot().grounded and player.global_position.x >= -0.75,
+		"wrong-support probe enters ContactGate while grounded"
+	)
+	_expect(motor.request_jump(776), "wrong-support probe creates a genuine jump")
+	motor.set_move_direction(Vector3.RIGHT)
 	var wrong_floor_landed := false
 	for _index in range(120):
 		await physics_frame
-		if motor.get_snapshot().grounded and motor.get_snapshot().landed_event_id > 0:
+		if motor.get_snapshot().grounded and motor.get_snapshot().landed_event_id > wrong_support_baseline:
 			wrong_floor_landed = true
 			break
+	motor.stop_horizontal_motion()
 	await _wait_frames(2)
-	_expect(wrong_floor_landed, "wrong-support probe reaches a real grounded physics contact")
+	_expect(wrong_floor_landed, "wrong-support probe reaches a real post-jump landing")
 	_expect(
 		_bounce_rejection_reasons.has(&"wrong_floor_collider"),
 		"landing on a different horizontal body inside ContactGate is rejected"
