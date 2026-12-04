@@ -725,7 +725,7 @@ func _test_formal_scene_wiring() -> void:
 			Time.get_ticks_usec()
 		))
 		_expect(
-			router._move_dirty == false,
+			router._last_received_sequence == 931,
 			"detached InputRouter does not receive adapter intents"
 		)
 		input_system.add_child(router)
