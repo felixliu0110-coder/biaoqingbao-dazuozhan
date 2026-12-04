@@ -209,7 +209,7 @@ func _test_reset_motion_clears_velocity_and_input() -> void:
 		_motor.request_external_impulse(Vector3(2.0, 4.0, 0.0), &"test_pending_reset_impulse"),
 		"reset probe queues a pending external impulse before respawn"
 	)
-	_motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(2.0, 0.6, 0.0)))
+	_motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(2.0, 1.2, 0.0)))
 	var snapshot := _motor.get_snapshot()
 	_expect(snapshot.velocity_snapshot.is_zero_approx(), "reset clears velocity immediately")
 	_expect(_motor._move_direction.is_zero_approx(), "reset clears cached movement input")
@@ -220,8 +220,8 @@ func _test_reset_motion_clears_velocity_and_input() -> void:
 		_body.global_position.is_equal_approx(Vector3(2.0, 0.6, 0.0)),
 		"reset moves body to requested checkpoint transform"
 	)
-	await _wait_physics_frames(4)
-	_expect(_motor.get_snapshot().grounded, "reset body settles on the physical floor")
+	await _wait_physics_frames(30)
+	_expect(_motor.get_snapshot().grounded, "reset body settles on the physical floor after a multi-frame fall")
 	_expect(
 		_motor.get_snapshot().landed_event_id == landed_event_id_before_reset,
 		"first post-reset floor contact does not increment landed_event_id"
