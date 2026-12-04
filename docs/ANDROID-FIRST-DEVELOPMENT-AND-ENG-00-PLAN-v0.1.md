@@ -233,3 +233,16 @@ CI Run **47268924137**（commit `0c81617ff883f6e97c2a1fa5333c7073449220f7`）com
 这增强了磁盘持久化的自动化证据，但仅代表 CI/Linux 环境跨进程读取成功，不代替 Android APK 的后台进程终止/冷启动真机验收。ENG-00G 仍需区分：
 - 自动化：完整首关、存档事务、场景重载和独立 Godot 进程重启均通过。
 - 真机：用户已完成核心玩法路线、一般 APK 重启和后台恢复；完成高台后彻底结束 APK 进程并确认完成状态保留，仍待一次有针对性的设备验收。
+
+
+## 14. 2026-12-04 首关完整状态跨进程恢复验证
+
+跨进程测试现已从单纯 SaveRepository 读写升级为完整场景冷启动恢复：
+
+1. Writer Godot 进程实例化首关场景，通过 LevelFlow 确认 seed_activated、seed_landed_valid、player_reached_high_platform 三项里程碑，并确认写入成功、dirty 清空后退出。
+2. Reader 在新的 Godot 进程重新实例化首关场景。
+3. Reader 验证 LevelFlow 完成状态、已保存状态、无 dirty、种子 BounceReady、三个里程碑和“进度已保存”HUD 均恢复。
+
+Godot 4.7.2 Stable CI Run **47269291558**（commit `cafde3836cb02ca56f17652c1a11826156d388da`）completed / success，**815/815 assertions passed，0 failed**。新 writer 6/6，reader 8/8；其余所有既有测试保持通过。
+
+该结果证明完整首关状态可在 Linux CI 的独立 Godot 进程间恢复，显著强于同进程场景重载测试；仍不能代替 Android 系统终止 APK 进程后的实机验证。用户未来需要执行的手机步骤已缩减为一项：完成高台后彻底结束 APK、重新启动并确认完成状态仍在。HUD 文字修复不再单独要求复测。
