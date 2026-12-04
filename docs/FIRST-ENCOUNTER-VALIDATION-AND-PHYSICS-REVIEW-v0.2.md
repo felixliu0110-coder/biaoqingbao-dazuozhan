@@ -378,3 +378,15 @@ GitHub Actions Run `47238490644` 已完成：
 - 73a609e0f10be4452acea134c28049ba0e245452：将保存事务测试接入 CI。
 
 截至文档写入前，最新代码/测试 SHA b482102e13e2edf3399c31bf1d79de9b0a5deac1 已触发 GitHub Actions Run 47244429305，状态为 in_progress。此前 Run 47243002909 对应旧 SHA 89f79... 的两条 Gate 测试失败已定位并修正，但不能把修正后的结果提前标记为通过。当前仍无本地 Godot 4.7.2 执行环境；所有新代码以精确 SHA 的 CI 结果为准。
+
+### 16.5 WrongFloor 物理夹具的第二轮校准
+
+Godot 4.7.2 Run 47244927961（SHA a03516468b368926c848cd9915410acf65e08afb）中，种子原本的稳定落地、BounceReady 与 Motor 拒绝路径均通过；错误支撑体用例仍有一条失败。日志确认玩家已产生真实 post-jump landing，但没有命中预期 wrong_floor_collider 拒绝分支。
+
+继续核对后发现测试角色在跳起后持续保持向右移动，可能越过目标平台后才落地。现将测试移动限制为到达平台水平范围后立即停止，并新增 slide collision 身份断言，明确要求该次落地确实来自 WrongFloor。错误平台与种子飞行轨迹保持 Z 轴隔离，避免测试夹具反过来干扰种子的正式落地路径。
+
+修正提交：
+- a03516468b368926c848cd9915410acf65e08afb：隔离错误支撑体与种子飞行轨迹。
+- f00e8fb6c6123835a7a761b9c0d7d313ef7dcfa8：限制玩家跳跃探针位移，并断言实际 slide collider 身份。
+
+最新精确代码 SHA f00e8fb6c6123835a7a761b9c0d7d313ef7dcfa8 对应 GitHub Actions Run 47245053570，当前状态 in_progress。此前 SHA a035... 的结果为 463 passed / 1 failed；不能将其标记为全通过。LevelFlow 保存事务测试因前序 seed 脚本失败而尚未在该轮 workflow 中执行，仍需等整条工作流完成。
