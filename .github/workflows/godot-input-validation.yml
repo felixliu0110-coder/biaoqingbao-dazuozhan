@@ -78,5 +78,8 @@ jobs:
       - name: Run first encounter scene smoke test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_scene_test.gd
 
+      - name: Run completion zone physics boundary tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/completion_zone_physics_test.gd
+
       - name: Run progress repository tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/progress_repository_test.gd
