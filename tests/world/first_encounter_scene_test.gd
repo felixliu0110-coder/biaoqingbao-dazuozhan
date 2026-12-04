@@ -1,3 +1,4 @@
+# CI trigger: validate the working-branch physics boundary suite.
 extends SceneTree
 
 var _passed: int = 0
