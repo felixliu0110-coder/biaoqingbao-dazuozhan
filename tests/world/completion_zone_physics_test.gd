@@ -119,6 +119,11 @@ func _create_fixture() -> void:
 
 	# Enter the tree only after all NodePaths and collision shapes are assembled.
 	root.add_child(_world)
+	_zone.player_reached_high_platform.connect(_on_player_reached_high_platform)
+
+
+func _on_player_reached_high_platform(_player_body: CharacterBody3D) -> void:
+	_completion_events += 1
 
 
 func _make_box_body(body_name: String, body_position: Vector3, box_size: Vector3) -> StaticBody3D:
