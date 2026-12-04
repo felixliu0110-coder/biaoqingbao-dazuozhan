@@ -93,5 +93,11 @@ func is_valid_floor_collider(collider: Object) -> bool:
 
 
 func _has_valid_floor_contact(player: CharacterBody3D) -> bool:
-	var floor_collision := player.get_floor_collision()
-	return is_instance_valid(floor_collision) and is_valid_floor_collider(floor_collision.get_collider())
+	var expected_floor_normal := player.get_floor_normal().normalized()
+	for index in player.get_slide_collision_count():
+		var collision := player.get_slide_collision(index)
+		if not is_valid_floor_collider(collision.get_collider()):
+			continue
+		if collision.get_normal().normalized().dot(expected_floor_normal) >= 0.9:
+			return true
+	return false
