@@ -97,8 +97,8 @@ position = Vector3(0, 0, -0.5)
 mesh = SubResource("BoxMesh_blockout")
 
 [node name="EastLanding" type="StaticBody3D" parent="Geometry"]
-position = Vector3(0, -0.8, -22)
-scale = Vector3(6, 1, 4)
+position = Vector3(0, -0.5, -22)
+scale = Vector3(6, 1, 5)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/EastLanding"]
 shape = SubResource("BoxShape_blockout")
