@@ -62,3 +62,17 @@ CI 与 Android 真机结果必须分别记录；本文件不把待运行 CI 或�
 - 首章整体首通时长与玩家理解度。
 
 在上述 CI 通过后，再按设备准入门槛安排真机整合体验；不得把自动化场景组合测试等同于设备验收。
+
+
+## CI 验收结果（2026-12-05）
+
+- Godot 版本：4.7.2 Stable。
+- Workflow Run：[`47501840664`](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47501840664)。
+- 对应代码提交：`702e8bc26c3046f64013085d52c6abc0a6701758`。
+- 结果：completed / success。
+- 测试套件：25。
+- 断言：1361 passed，0 failed。
+- 新增章节共享运行时整合测试：37 passed，0 failed。
+- 主场景导入、主场景实例化、既有输入/牵念/遭遇/路线/桥体/存档回归均通过。
+
+本次 CI 只证明 Godot headless 自动化与场景组合测试通过；不证明连续路线的实际手感、真实触屏边界、Android Safe Area 返回值或动态桥面真机碰撞稳定性。代码提交之后的文档更新提交不改变本次 CI 所覆盖的运行时代码。
