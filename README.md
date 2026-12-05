@@ -32,8 +32,6 @@
 
 1. [游戏设计总纲 GDD](docs/GDD.md)
 2. [世界观与世界结构](docs/WORLD.md)
-3. [世界观总纲 v0.4（整合草案）](docs/WORLD-BIBLE-v0.4-DRAFT.md)
-4. [第一章故事与玩家吸引力重构提案](docs/CHAPTER-01-STORY-AND-PLAYER-HOOK-REDESIGN-v0.1.md)
 3. [核心玩法与表达能力系统](docs/GAMEPLAY.md)
 4. [角色设计](docs/CHARACTERS.md)
 5. [视觉圣经](docs/VISUAL-BIBLE.md)
@@ -44,6 +42,11 @@
 10. [Android-first 开发路线与 ENG-00 执行计划](docs/ANDROID-FIRST-DEVELOPMENT-AND-ENG-00-PLAN-v0.1.md)
 11. [旧 Prototype 4.1-R 归档说明](docs/LEGACY-PROTOTYPE-4.1-R.md)
 12. [玩家经历记录与表情簿架构决策](docs/EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)
+
+## 近期设计提案（尚未成为正史或已验证体验）
+
+- [世界观总纲 v0.4（整合草案）](docs/WORLD-BIBLE-v0.4-DRAFT.md)
+- [第一章故事与玩家吸引力重构提案](docs/CHAPTER-01-STORY-AND-PLAYER-HOOK-REDESIGN-v0.1.md)
 
 ## 第一章
 
