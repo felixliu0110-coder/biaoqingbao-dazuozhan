@@ -64,8 +64,7 @@ func _run_tests() -> void:
 	_expect(not first_run.is_empty() and controller.is_run_active(), "begin_run creates an active encounter context")
 	_expect(first_run == tether_context(tether), "encounter run context is installed in tether authority")
 	_expect(bridge.get_run_id() == first_run, "root bridge receives the same encounter run identity")
-	for frame_index in range(2):
-		for frame_index in range(2):
+	for frame_unstable_index in range(2):
 		await physics_frame
 	_expect(bridge_motion.get_motion_amplitude_degrees() > bridge_motion.stable_sway_degrees, "unstable passage gives the physical bridge a larger wind-driven motion envelope")
 	_expect(controller.get_selected_route_id().is_empty(), "route remains unselected before physical gate evidence")
@@ -95,13 +94,14 @@ func _run_tests() -> void:
 	_expect(companion.is_on_floor(), "little timid remains grounded across the connected root platforms")
 	_expect(companion.is_anchor_fact_active(), "little timid reaches the authored anchor and confirms a settled fixed state")
 	_expect(bridge.is_passage_stable(), "player tension + behavior-confirmed companion anchor + safe weak wind opens passage")
-	for frame_index in range(2):
+	for frame_stable_index in range(2):
 		await physics_frame
 	_expect(bridge_motion.get_motion_amplitude_degrees() == bridge_motion.stable_sway_degrees, "stable passage damps bridge motion to its low residual sway")
 	wind.advance_cycle(0.2)
 	_expect(wind.get_phase_id() == &"GUST", "wind cycle advances weak → building → gust")
 	_expect(bridge.get_state() == RootBridgeController.State.RECOVERING, "unsafe gust closes stable passage")
-	await physics_frame
+	for frame_gust_index in range(2):
+		await physics_frame
 	_expect(bridge_motion.get_motion_amplitude_degrees() > bridge_motion.stable_sway_degrees, "gust increases physical bridge motion after passage stability is lost")
 	_expect(not companion.set_player_tether_active(false, &"stale_run"), "companion rejects player tether facts from stale run")
 	wind.advance_cycle(0.2)
@@ -118,7 +118,7 @@ func _run_tests() -> void:
 	_expect(not companion.is_anchor_fact_active(), "aborting run revokes the companion contribution")
 	_expect(not controller.is_run_active(), "abort_run closes encounter run")
 	_expect(bridge.get_state() == RootBridgeController.State.UNSTABLE, "aborting run resets bridge rule state")
-	for frame_index in range(2):
+	for frame_reset_index in range(2):
 		await physics_frame
 	_expect(bridge_motion.get_motion_amplitude_degrees() == 0.0, "ending the encounter restores the bridge motion envelope")
 	_expect(tether.get_state() == TetherSessionController.State.IDLE, "aborting encounter immediately cancels active tether session")
