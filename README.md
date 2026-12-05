@@ -92,7 +92,7 @@ CharacterMotor 已显式声明移动平台契约：检测全部地板碰撞层�
 
 ### 小怂双路线正向挑战闭环（最新状态，2026-12-05）
 
-Godot 4.7.2 Stable CI Run [47486127469](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47486127469)（run #437）completed / success：**1173 assertions passed，0 failed**；23 个测试套件全部通过，其中 Encounter route physical **39/39**。
+双路线挑战基线 Run [47486127469](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47486127469)（run #437）为 1173 assertions；随后触摸链路专项接入后的最新完整复验见下方 Run #442。
 
 - `direct_bridge` 已由真实 CharacterMotor 完成动态 BridgeDeck 跨越，并在有效 TETHER、小怂固定贡献和安全风压成立时成功结算。
 - `observation_detour` 现也通过真实 CharacterMotor 完成：ObservationSlope → LowRootBranch → AnchorSidePlatform → 侧跳 BridgeDeck → EastLanding → EastExit。
@@ -101,4 +101,12 @@ Godot 4.7.2 Stable CI Run [47486127469](https://github.com/felixliu0110-coder/bi
 - 移动桥面玩家承载专项 Run [47484181008](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47484181008) 已验证稳定微摆、GUST、桥面复位、跳离平台速度继承和 Motor 重置（21/21）。
 
 **验收边界：** 以上是 CI 中真实 CharacterMotor 物理帧与遭遇运行时事实的自动化闭环，不是 Android 真机触屏端到端验收。LOOK/TETHER 多指并发、实际手机镜头/操作手感、桥体长时间承载、灰盒尺寸和正式美术表现仍待后续验证。详见[场景与模块职责拆分](docs/LITTLE-TIMID-ENCOUNTER-SCENE-AND-MODULE-BREAKDOWN-v0.1.md)、[双路线灰盒规格](docs/LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)和[经历记录 ADR](docs/EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
+
+### 真实触摸链路与三指并发验证（2026-12-05）
+
+新增 TETHER runtime lab 输入集成测试：通过实际 `TouchControls` 触摸区域与 `InputAdapter` 输入事件，验证 `InputRouter → PlayerInputBridge → TetherSessionController` 完整链路。覆盖 MOVE、LOOK、TETHER 三个独立触点同时工作；第二根手指不能抢占 TETHER owner；能力区域从 TETHER 切回 EXPRESSION 时，对原 owner 发出 CANCEL 并关闭 session；重新切回 TETHER 后，真实触摸释放发出 END 并关闭对应 session。测试采用 1152×648 横屏视口，避免 headless CI 的默认 64×64 视口让 LOOK 触点落在控件外。
+
+Godot 4.7.2 Stable CI Run [47487072940](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47487072940)（run #442）completed / success：**1184 assertions passed，0 failed**；23 个测试套件全部通过。TETHER runtime lab **18/18**，双路线遭遇物理 **39/39**，移动桥面承载 **21/21**，跨进程存档 writer/reader **14/14**。
+
+**边界：** 这是真实触摸事件对象经过游戏输入组件的自动化验证，不是 Android 设备的真实手指触控验收；仍需在 iQOO 13 上验证操作区域、三指同时触控、系统手势冲突、实际镜头灵敏度与 TETHER 切换手感。
 
