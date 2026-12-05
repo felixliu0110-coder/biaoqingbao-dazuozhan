@@ -46,6 +46,9 @@ func _run_tests() -> void:
 	await process_frame
 	await process_frame
 	_expect(is_instance_valid(controls.get("_expression_zone")), "runtime lab creates the shared ability touch region")
+	controller.session_state_changed.connect(func(state: int, _session_id: StringName) -> void:
+		controls.set_tether_active(state == TetherSessionController.State.ACTIVE)
+	)
 
 	var tether_phases: Array[int] = []
 	var tether_pointers: Array[int] = []
@@ -119,11 +122,18 @@ func _run_tests() -> void:
 	_expect(controller.get_state() == TetherSessionController.State.ACTIVE, "TETHER can begin again after a mode-switch cancellation")
 	_send_touch(adapter, 5, ability_center, false)
 	router._physics_process(0.016)
-	_expect(controller.get_state() == TetherSessionController.State.IDLE, "actual touch release emits END and closes the matching TETHER owner")
-	_expect(tether_phases.size() == 4 and tether_phases[2] == InputIntent.Phase.BEGIN and tether_phases[3] == InputIntent.Phase.END and tether_pointers[2] == 5 and tether_pointers[3] == 5, "fresh touch session preserves pointer identity across BEGIN and END")
+	_expect(controller.get_state() == TetherSessionController.State.ACTIVE, "actual touch release emits END but preserves the established world tether")
+	_expect(controls.get("_ability_label") == "断开", "ability button clearly changes to 断开 while the world tether is active")
+	_expect(tether_phases.size() == 4 and tether_phases[2] == InputIntent.Phase.BEGIN and tether_phases[3] == InputIntent.Phase.END and tether_pointers[2] == 5 and tether_pointers[3] == 5, "fresh touch tap preserves pointer identity across BEGIN and END")
+	_send_touch(adapter, 8, ability_center, true)
+	router._physics_process(0.016)
+	_send_touch(adapter, 8, ability_center, false)
+	router._physics_process(0.016)
+	_expect(controller.get_state() == TetherSessionController.State.IDLE, "a second touch tap explicitly toggles the world tether off")
+	_expect(controls.get("_ability_label") == "牵念", "ability button returns to 牵念 after explicit disconnect")
 
 	# A viewport resize (including a device orientation change) invalidates the
-	# captured coordinate system and must cancel every active touch owner.
+	# captured coordinate system and must cancel an active world connection.
 	ability_zone = controls.get("_expression_zone") as Control
 	ability_center = ability_zone.get_global_transform_with_canvas() * (ability_zone.size * 0.5)
 	_send_touch(adapter, 6, ability_center, true)
@@ -134,8 +144,8 @@ func _run_tests() -> void:
 	await process_frame
 	router._physics_process(0.016)
 	_expect(controller.get_state() == TetherSessionController.State.IDLE, "viewport resize cancels active TETHER session")
-	_expect(tether_phases.size() == 6 and tether_phases[4] == InputIntent.Phase.BEGIN and tether_phases[5] == InputIntent.Phase.CANCEL and tether_pointers[4] == 6 and tether_pointers[5] == 6, "viewport resize sends CANCEL to the exact captured pointer")
-	_expect(tether_cancel_reasons.size() == 6 and tether_cancel_reasons[5] == InputIntent.CancelReason.VIEWPORT_RESIZED, "viewport resize cancellation carries VIEWPORT_RESIZED reason")
+	_expect(tether_phases.size() == 8 and tether_phases[6] == InputIntent.Phase.BEGIN and tether_phases[7] == InputIntent.Phase.CANCEL and tether_pointers[6] == 6 and tether_pointers[7] == 6, "viewport resize sends CANCEL to the exact captured pointer")
+	_expect(tether_cancel_reasons.size() == 8 and tether_cancel_reasons[7] == InputIntent.CancelReason.VIEWPORT_RESIZED, "viewport resize cancellation carries VIEWPORT_RESIZED reason")
 
 	# Backgrounding the app must invalidate a held TETHER owner even when the
 	# operating system does not deliver a normal touch-release event.
@@ -147,8 +157,8 @@ func _run_tests() -> void:
 	adapter._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	router._physics_process(0.016)
 	_expect(controller.get_state() == TetherSessionController.State.IDLE, "application pause cancels active TETHER session")
-	_expect(tether_phases.size() == 8 and tether_phases[6] == InputIntent.Phase.BEGIN and tether_phases[7] == InputIntent.Phase.CANCEL and tether_pointers[6] == 7 and tether_pointers[7] == 7, "application pause cancels the exact held pointer")
-	_expect(tether_cancel_reasons.size() == 8 and tether_cancel_reasons[7] == InputIntent.CancelReason.APP_PAUSED, "application pause cancellation carries APP_PAUSED reason")
+	_expect(tether_phases.size() == 10 and tether_phases[8] == InputIntent.Phase.BEGIN and tether_phases[9] == InputIntent.Phase.CANCEL and tether_pointers[8] == 7 and tether_pointers[9] == 7, "application pause cancels the exact active pointer")
+	_expect(tether_cancel_reasons.size() == 10 and tether_cancel_reasons[9] == InputIntent.CancelReason.APP_PAUSED, "application pause cancellation carries APP_PAUSED reason")
 
 	scene.free()
 	print("")
