@@ -45,6 +45,8 @@ func _run_tests() -> void:
 	_expect(companion.is_anchor_fact_active(), "wind changes do not falsify the companion's physical holding fact")
 	companion.end_run(run_id)
 	_expect(not companion.is_anchor_fact_active(), "run end revokes temporary companion contribution")
+	encounter.queue_free()
+	await process_frame
 	_expect(not companion.set_player_tether_active(true, run_id), "ended run rejects late tether input")
 
 	var runtime_host_scene := load("res://scenes/player_runtime_lab.tscn") as PackedScene
@@ -58,7 +60,7 @@ func _run_tests() -> void:
 	var player := runtime_host.get_node("Player") as Node3D
 	var motor := runtime_host.get_node("Player/CharacterMotor") as CharacterMotor
 	var encounter2 := packed.instantiate()
-	runtime_host.add_child(encounter2)
+	root.add_child(encounter2)
 	await process_frame
 	await physics_frame
 	var controller2 := encounter2.get_node("RouteEvidence/EncounterController") as LittleTimidEncounterController
@@ -91,8 +93,8 @@ func _run_tests() -> void:
 	controller2.abort_run(&"integration_cleanup")
 	_expect(not companion2.is_anchor_fact_active(), "encounter abort revokes integrated companion fact")
 	_expect(bridge2.get_state() == RootBridgeController.State.UNSTABLE, "encounter abort closes bridge state")
+	encounter2.free()
 	runtime_host.free()
-	encounter.free()
 	print("")
 	print("Little Timid companion behavior tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
