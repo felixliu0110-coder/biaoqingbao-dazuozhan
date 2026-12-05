@@ -1,7 +1,7 @@
 # 小怂行为状态机与伙伴贡献来源审查
 
 > 日期：2026-12-05
-> 状态：首版运行时行为骨架已实现；Godot 4.7.2 Stable CI Run 47463953888 completed/success，完整回归 985 assertions passed，0 failed。当前角色移动仍是 waypoint blockout，不是带碰撞/导航的正式 NPC 移动。
+> 状态：小怂已升级为 CharacterBody3D 物理移动首版；Godot 4.7.2 Stable CI Run 47465091123 completed/success，完整回归 994 assertions passed，0 failed。当前是带碰撞的作者路径灰盒，不是 NavMesh 寻路或正式 NPC。
 
 ## 1. 本轮解决的问题
 
@@ -29,14 +29,14 @@
 
 ## 3. 权威边界
 
-- LittleTimidCompanion：只拥有自己的行为状态与 blockout 位置，不写玩家运动、桥体、存档。
+- LittleTimidCompanion：只拥有自己的行为状态、CharacterBody3D 速度与位置，不写玩家运动、桥体、存档。
 - LittleTimidEncounterController：将 Tether 快照/风周期输入送给伙伴；只接受当前伙伴实例与当前 run 的伙伴事实，再转交桥体规则。
 - RootBridgeController：只接受已绑定伙伴实例发出的事实，并与玩家牵念张力、风压组合；不接受任意调用方伪造伙伴贡献。
 - Presentation：仍不能成为行为或固定事实的权威。
 
 ## 4. 明确未完成
 
-- 当前 waypoint 移动直接作用于占位 Node3D，不是 CharacterBody3D 导航/碰撞移动；路径高度、平台边缘和落脚可靠性尚未物理验证。
+- 当前使用 CharacterBody3D + CapsuleShape3D + move_and_slide()，按作者配置的 encounter-local waypoint 移动；不是 NavMesh 或动态寻路。已通过自动化物理帧验证观察坡台→低矮根枝→固定端侧台的连续地面通行。
 - 尚无小怂骨骼动画、面向/视线、受惊躲藏与环境风提示表现。
 - 尚无 DirectedRouteGate、桥面动态碰撞、真实藤蔓受力或正式关卡接线。
 - 不扩展 ProgressSnapshot，不写经历或表情簿。
@@ -51,9 +51,9 @@
 
 ## 6. CI 验证记录
 
-- Workflow Run：47463953888（Godot 4.7.2 Stable，completed / success）。
-- 小怂遭遇运行时：35/35。
-- 小怂行为状态机：20/20。
-- 完整回归：985 assertions passed，0 failed。
+- Workflow Run：47465091123（Godot 4.7.2 Stable，completed / success）。
+- 小怂遭遇运行时：37/37。
+- 小怂行为状态机：27/27。
+- 完整回归：994 assertions passed，0 failed。
 - 无 GDScript SCRIPT ERROR / load error；唯一 warning 是仓库内嵌套 prototype/godot-gate0 工程被根工程扫描忽略。
-- 该 CI 不包含 Android 真机 NPC 碰撞导航或触屏体验验收。
+- 该 CI 包含 NPC 碰撞移动的自动化物理帧验证，但不包含 Android 真机 NPC 操控、动画、NavMesh 寻路或触屏体验验收。

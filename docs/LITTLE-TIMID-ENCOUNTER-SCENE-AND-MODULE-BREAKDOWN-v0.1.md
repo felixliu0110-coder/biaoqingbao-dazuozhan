@@ -1,6 +1,6 @@
 # 小怂断根风道：Godot 场景树与模块职责拆分 v0.1
 
-> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建 `scenes/encounters/little_timid_root_gorge.tscn`、基础空间方块、两枚 TetherableAnchor 和 LittleTimidEncounterController run/context 生命周期；14 项遭遇运行时集成断言通过。风周期与桥体规则控制器已实现并通过自动化；小怂行为状态机首版已实现；DirectedRouteGate、正式 NPC 碰撞导航、真实桥体受力表现和完整玩法仍未实现。
+> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建 `scenes/encounters/little_timid_root_gorge.tscn`、基础空间方块、两枚 TetherableAnchor 和 LittleTimidEncounterController run/context 生命周期；14 项遭遇运行时集成断言通过。风周期与桥体规则控制器已实现并通过自动化；小怂行为状态机与 CharacterBody3D 作者路径碰撞移动首版已实现；DirectedRouteGate、NavMesh 寻路、真实桥体受力表现和完整玩法仍未实现。
 > 引擎基线：Godot 4.7.2 Stable / GDScript / Android Mobile Renderer。
 > 目标：把双路线灰盒规格映射成可维护的 Godot 场景结构，复用现有玩家/输入/交互/存档权威，不复制它们。
 > 上位规格：[双路线灰盒空间规格](LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)、[经历记录与表情簿 ADR](EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
@@ -404,4 +404,17 @@ Godot 4.7.2 Stable CI Run `47462037518` completed / success；完整回归 **944
 
 LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id，再传递给 RootBridgeController。RootBridgeController 通过 bind_companion_authority 绑定唯一伙伴实例，不再接受任意来源伪造固定贡献。固定完成后伙伴事实可独立持续；玩家松开 TETHER 只清除玩家侧张力，风压仍可关闭桥体通行。
 
-当前角色位置是 Node3D waypoint blockout 移动，没有 CharacterBody3D 碰撞/导航；不代表正式 NPC 物理移动、动画、路线证据或 Android 真机体验完成。自动化范围和剩余缺口见 [小怂行为状态机与伙伴贡献来源审查](LITTLE-TIMID-COMPANION-BEHAVIOR-AUDIT-2026-12-05.md)。
+当前角色已使用 CharacterBody3D、CapsuleShape3D 与 move_and_slide()，并通过物理帧测试验证观察坡台→低矮根枝→固定端侧台的作者路径连续接地；这不是 NavMesh 寻路，也不代表动画、路线证据或 Android 真机体验完成。自动化范围和剩余缺口见 [小怂行为状态机与伙伴贡献来源审查](LITTLE-TIMID-COMPANION-BEHAVIOR-AUDIT-2026-12-05.md)。
+
+
+## 18. 小怂物理移动首版（2026-12-05）
+
+小怂已从 Node3D 直接修改 global_position 的 waypoint 占位移动升级为 CharacterBody3D：
+- 根节点为 CharacterBody3D，CapsuleShape3D 胶囊碰撞体中心相对身体原点上移 0.5m；视觉胶囊独立放在 VisualRoot。
+- 使用 CharacterBody3D.velocity、重力、is_on_floor() 与 move_and_slide()；行为状态机只决定移动目标，物理系统决定实际位移和碰撞结果。
+- waypoint 使用遭遇父节点局部坐标；运行时转换为全局坐标，避免遭遇实例化到不同父节点时路径坐标错误。
+- 观察坡台、低矮根枝与固定端侧台几何已调整为连续接触的灰盒路径；根枝平台仍是窄平台，尺寸/手感未做玩家验收。
+- 固定端最后接近点位于锚点碰撞体外，但仍在 anchor_arrival_radius 内，避免 NPC 被锚点 StaticBody 阻挡而永远无法进入 ANCHORING。
+- 固定事实要求 NPC 真实处于地面接触、进入有效距离，并完成 settle duration；不能只靠路径索引或动画触发。
+
+自动化：小怂遭遇运行时 37/37；小怂行为状态机 27/27；完整 Godot 4.7.2 Stable CI Run 47465091123 completed / success，**994 assertions passed，0 failed**。该结果证明当前灰盒作者路径的自动化物理移动，不证明 NavMesh、动态避障、正式动画、完整玩家路线或 Android 真机体验。
