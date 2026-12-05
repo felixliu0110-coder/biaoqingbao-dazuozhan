@@ -247,4 +247,18 @@ RootBridgeController 自己组合：
 
 首版喜爱能力采用**按住维持、松开结束、系统异常取消**的持续连接模型。它有独立 TETHER 输入 action、独立 TetherSessionController、独立锚点句柄和每 Motor 物理 tick 的只读快照。它不属于欢笑脉冲系统，不写玩家运动，不直接控制小怂，也不直接写存档。
 
-本文件只冻结实现契约与边界；当前运行时代码仍不支持 TETHER。下一阶段才进入输入管线和会话状态机的分步实现。
+### 12.1 实现进度（2026-12-05）
+
+**阶段 1：输入管线接入已提交，等待本轮完整 CI。**
+
+- InputIntent 已增加独立 TETHER Action，沿用 BEGIN / END / CANCEL。
+- InputAdapter 已接受 TETHER 区域，并在区域注销/触点终止时发出 CANCEL / END。
+- InputRouter 已增加 tether_phase_received，纳入活动 owner 生命周期。
+- 离散队列达到软容量时拒绝新的非终止事件；END/CANCEL 仍入队，避免活动连接无法结束。
+- PlayerInputBridge 已增加可选 TetherSessionController 接口转发与 cancel_input 转发。
+- TouchControls 已增加 set_tether_mode(enabled)，同一能力按钮可切换“欢笑/牵念”，切换前先注销旧区域以取消活动触点。
+- 新增输入回归覆盖 TETHER intent、队列压力下 END 保留、全局取消清理和区域注销取消。
+
+**尚未实现：** TetherSessionController、TetherTargetResolver、generation handle、session_id、Motor tick 张力快照、藤蔓目标和桥体消费。当前不应在场景中启用牵念模式，除非注入真实控制器；否则桥接层会发出 controller missing 诊断。
+
+阶段 1 通过后，下一步实现独立会话状态机与可注入测试目标；不在本阶段接入真实锚点或桥体。

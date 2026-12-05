@@ -80,6 +80,6 @@
 
 小怂断根风道的 Godot 场景树、模块唯一写入权、风周期/桥体/伙伴/遭遇权威拆分，以及 Motor 物理 tick 路线采样与灰盒实现顺序，见[场景与模块职责拆分](docs/LITTLE-TIMID-ENCOUNTER-SCENE-AND-MODULE-BREAKDOWN-v0.1.md)。该规格是实现前设计，不代表小怂场景或运行时代码已创建。
 
-当前运行时表达系统只支持欢笑单次脉冲；喜爱牵念连结尚未实现。小怂断根风道的藤蔓连接属于后续独立工作包，已冻结持续连接的输入与会话契约，但尚未进入代码实现；不得复用 pulse 语义冒充已完成能力。
+当前运行时表达系统的世界交互仍只有欢笑单次脉冲；喜爱牵念已完成第一阶段 TETHER 输入管线接入（独立 Action、Router 信号、桥接接口、同一按钮模式切换及终止事件队列保护），但持续连接会话、目标解析和张力快照尚未实现；不得把输入接通描述成可连接物体。
 
-喜爱牵念连结首版采用按住维持、松开结束、系统异常取消的持续行动模型，拥有独立 TETHER 输入 action、锚点句柄、session 生命周期和 Motor tick 张力快照；不复用欢笑 pulse，不写玩家运动。当前仅冻结实现契约，尚未实现。详见[喜爱牵念连结运行时契约](docs/TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。
+喜爱牵念连结首版采用按住维持、松开结束、系统异常取消的持续行动模型，拥有独立 TETHER 输入 action、锚点句柄、session 生命周期和 Motor tick 张力快照；不复用欢笑 pulse，不写玩家运动。首阶段代码正在接受 Godot 4.7.2 CI 验证。完整实现状态和后续门槛见[喜爱牵念连结运行时契约](docs/TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。

@@ -384,3 +384,16 @@ GameRoot
 ### 状态声明
 
 本文件定义接口与验收规则。当前 InputIntent / InputAdapter / InputRouter 已交付首轮 GDScript；Godot 4.7.2 Stable headless 导入/全局类注册、首关与 Input Lab 场景实例化均通过。当前自动化结果：InputRouter 41/41、TouchControls Layout 49/49、Player Runtime 79/79、Seed Bounce 483/483、First Encounter 73/73、Completion Zone 18/18、Progress Repository 30/30、LevelFlow Save 25/25，合计 798/798。方向回归提交 `f16a0938ed4190f651a4db7ab6baca5f498edaf0` 对应 Run `47264520393`；桌面 GUI、Android 导出和目标手机方向复测仍未完成。正式输入系统必须完成这些设备阶段后，才可标记整体通过。
+
+
+## 14. TETHER 持续行动输入扩展（2026-12-05）
+
+首版持续连接输入新增独立 `InputIntent.Action.TETHER`，不复用 EXPRESSION：
+
+- InputAdapter 接受 TETHER 区域，仍按 BEGIN 时的 pointer/action owner 锁定归属；松开产生 END，触控取消/区域注销产生带原因 CANCEL。
+- InputRouter 将 TETHER 纳入离散活动生命周期，发出独立 `tether_phase_received`；不影响欢笑 `expression_phase_received`。
+- 队列容量现为软上限：容量满时拒绝新 BEGIN/普通离散事件，但保留 END/CANCEL，防止按住式动作无法结束。终止边沿可能使队列暂时超过配置容量。
+- PlayerInputBridge 支持可选 `tether_session_controller_path`，向其转发 `handle_tether_intent`，全局取消时转发 `cancel_input`。
+- TouchControls 通过 `set_tether_mode(enabled)` 在同一能力按钮切换 EXPRESSION/TETHER；切换先注销旧 region，确保活动 pointer 收到 CANCEL。
+
+本轮 Godot 4.7.2 CI 正在验证上述代码与现有全套回归。持续会话、目标解析、张力快照仍未实现；该扩展不代表喜爱能力已可在游戏中实际连接物体。
