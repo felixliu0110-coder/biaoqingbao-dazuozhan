@@ -278,6 +278,11 @@ func _sample_expected_route_gate(previous_position: Vector3, current_position: V
 			candidates.append(next_gate)
 	var crossed: Array[StringName] = []
 	for gate_id in candidates:
+		# Bridge gates are evidence of a valid crossing, not just geometry. Keep
+		# them unconsumed until this run has live tension, a real companion anchor,
+		# and safe wind so the player can retry after stabilizing the passage.
+		if gate_id in [&"bridge_commit", &"east_exit"] and not _has_valid_challenge_completion_facts(_run_id):
+			continue
 		var gate: DirectedRouteGate = _route_gates.get(gate_id)
 		var expected_floor_id: int = _route_floor_collider_ids.get(gate_id, 0)
 		if expected_floor_id > 0 and floor_collider_id == expected_floor_id and is_instance_valid(gate) and gate.sample_segment(previous_position, current_position, _run_id, physics_tick):
