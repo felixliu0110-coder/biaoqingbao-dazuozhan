@@ -292,3 +292,17 @@ RootBridgeController 自己组合：
 ### 12.3 重置通知的采样顺序约束（2026-12-05）
 
 `reset_motion()` 必须先发出 `motion_reset(snapshot)`，再发出 `snapshot_updated(snapshot)`。原因：未来 EncounterController 会在 `snapshot_updated` 回调中读取玩家位置并向 DirectedRouteGate 提交相邻物理 tick 线段；若先发布新位置快照、后通知 reset，消费者可能把重生前最后位置与检查点位置连接成一次虚假的 gate 穿越。因此 reset 生命周期通知先废弃 run/采样基线，随后才允许普通快照消费者观察重置后状态。自动化对信号顺序作明确断言。
+
+## 12.4 真实触屏控件到 TETHER 会话的并发输入验证（2026-12-05）
+
+此前第 12 节中的 Tether runtime lab 7/7 是 InputRouter / PlayerInputBridge / TetherSessionController 的语义集成测试；本节更新为真实 TouchControls → InputAdapter → InputRouter → PlayerInputBridge → TetherSessionController 的触屏事件链验证，不再把旧断言数当作当前状态。
+
+- 测试直接实例化 `scenes/player_runtime_lab.tscn`，并创建真实 `TouchControls` 控件，切换共享能力区域到“牵念”模式。
+- 注入三个独立触点：MOVE、LOOK、TETHER 同时持有。测试断言 MOVE 与 LOOK 持续收到非零更新，TETHER 进入 ACTIVE。
+- 第四个触点同时按在 TETHER 区域时被 action owner 仲裁拒绝，不能抢占第三个触点的所有权。
+- 按住 TETHER 时切换共享能力按钮到“欢笑”，原 TETHER owner 收到 CANCEL，会话回到 IDLE；控件恢复欢笑标签。
+- 再切回牵念后用新触点 BEGIN，松开同一触点发送 END，session 正常关闭；BEGIN/END pointer identity 一致。
+- 测试显式设置 1152×648 横屏测试窗口，避免 headless 默认 64×64 视口把 LOOK 区域缩成不具代表性的布局；这不是对手机分辨率或安全区的最终适配结论。
+- Godot 4.7.2 Stable CI Run `47487072940`（run #442）completed / success：Tether runtime lab **18/18**；完整回归 **1184 assertions passed，0 failed**，23 suites 全部通过。
+- 本测试使用真实 Godot 触屏事件对象和真实 UI/输入链，但事件由自动化测试注入；没有在 Android 设备上执行真实手指操作。因此只证明控件映射、并发 owner 仲裁、模式切换取消和释放语义，不代表 Android 多指触控、屏幕比例/刘海安全区、实际相机灵敏度或用户手感已验收。
+
