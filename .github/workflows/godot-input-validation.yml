@@ -98,6 +98,9 @@ jobs:
       - name: Run encounter route sampling tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/encounter_route_sampling_test.gd
 
+      - name: Run encounter route physical tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/encounter_route_physical_test.gd
+
       - name: Run little timid companion behavior tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/little_timid_companion_behavior_test.gd
 

@@ -1,6 +1,6 @@
 # 小怂断根风道：Godot 场景树与模块职责拆分 v0.1
 
-> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建小怂遭遇场景、风周期/桥体规则、小怂行为状态机和物理作者路径；DirectedRouteGate 几何原语 22/22、EncounterRouteSequence 路线顺序权威 32/32 自动化通过。两者尚未接入真实玩家物理采样、场景 gate 摆放和有效落脚结算；完整双路线玩法、NavMesh 寻路、真实桥体受力表现和 Android 真机体验仍未完成。
+> 状态：第一阶段运行时骨架与自动化路线证据已落地。已创建小怂遭遇场景、风周期/桥体规则、小怂物理行为状态机、MotorSnapshot 路线采样、七个有向 gate、floor collider 身份校验、双路线顺序和桥体/伙伴联合挑战结算。合成快照验证覆盖完整双路线；新增真实 CharacterMotor 物理位移跨越 direct_entry 的专项测试。完整玩家路线物理实走、动态桥体、NavMesh 寻路和 Android 真机体验仍未完成。
 > 引擎基线：Godot 4.7.2 Stable / GDScript / Android Mobile Renderer。
 > 目标：把双路线灰盒规格映射成可维护的 Godot 场景结构，复用现有玩家/输入/交互/存档权威，不复制它们。
 > 上位规格：[双路线灰盒空间规格](LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)、[经历记录与表情簿 ADR](EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
@@ -545,3 +545,11 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 测试通过当前 run 的有效 `TetherSnapshot` 信号驱动小怂进入 ALERTED → SIGNALING → APPROACHING_ANCHOR → ANCHORING → FIXED_ANCHOR_ACTIVE；小怂使用真实 CharacterBody3D + move_and_slide() 沿场景作者路径移动并完成固定沉降。
 - `anchor_fact_changed` 从小怂实际状态机发出，EncounterController 转交 RootBridge；RootBridge 同时消费有效 tether 和安全风压。只有真实伙伴事实、有效牵念与安全风压共同成立时，直接/观察路线的出口才会发出挑战完成。
 - 这证明小怂行为→RootBridge→挑战结算的自动化集成闭环；玩家路线位置样本仍为 MotorSnapshot 合成测试，不等于玩家真实移动完整路线或 Android 真机验收。
+
+
+## 31. 真实 CharacterMotor 物理位移专项测试（2026-12-05）
+
+- 新增独立 `encounter_route_physical_test.gd`，移除 PlayerRuntimeLab 的大面积测试地板，只保留小怂遭遇场景作者平台作为实际地面。
+- 玩家从 DirectApproach 上真实接地后，Controller 开始 run；通过 CharacterMotor 的 `set_move_direction` 驱动 CharacterBody3D 实际 `move_and_slide()`，由 Motor 自动发布物理快照。
+- 测试要求快照 floor collider ID 与 DirectApproach 实例一致，并由真实位移跨过 direct_entry 后锁定 direct_bridge；不手工发射 MotorSnapshot、不直接调用 gate.sample_segment。
+- 该测试只覆盖直接路线入口的真实物理穿越。完整路线其余 gate 仍由合成 MotorSnapshot 集成测试覆盖；跳跃跨距、完整两条路线和 Android 真机操作仍待后续物理验收。
