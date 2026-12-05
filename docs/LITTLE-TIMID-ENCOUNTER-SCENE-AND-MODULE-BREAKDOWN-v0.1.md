@@ -596,5 +596,8 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 新增 `RootBridgeMotionController`，挂载于 `Mechanisms/BridgeMotion`。它是 `Geometry/BridgeDeck` 的唯一 Transform 写入者；不修改 RootBridge 状态，不写玩家速度，不参与路线结算。
 - `BridgeDeck` 从静态居中 StaticBody3D 改为以近端为旋转支点的单体 AnimatableBody3D。碰撞形状与网格沿局部 -Z 偏置，保留原有桥面空间覆盖范围；`sync_to_physics = true`，由物理帧同步移动碰撞体。
 - 每个物理帧读取当前 RootBridge run_id、同 run WindCycle 压力和 passage stability。失稳时运动幅度随风压从较小基线增加到最大倾角；通行稳定时压低为低幅残余摆动；run 结束、run 不匹配或依赖失效时平滑回到作者初始姿态。
-- 首版采用单轴小幅正弦俯仰，避免多段刚体链、自由绳索求解或多个脚本争夺 Transform。当前参数仅为可调灰盒初值，不是最终难度或手感定值。
-- 遭遇运行时自动化新增检查：运动模块与作者桥面节点绑定、桥面为 physics-synced AnimatableBody3D、失稳幅度大于稳定残余幅度、阵风恢复失稳后幅度增大、run abort 后运动包络复位。真实玩家站在运动桥面上的碰撞稳定性、有效贡献下双路线物理通关及 Android 真机测试仍是下一道 Gate。
+- 首版采用单轴小幅正弦俯仰，最大倾角灰盒初值收敛为 3°，稳定残余摆幅 0.2°；避免多段刚体链、自由绳索求解或多个脚本争夺 Transform。参数仅为可调灰盒初值，不是最终难度或手感定值。
+- EastLanding 向桥下延伸，与 BridgeDeck 保持足够的水平重叠，避免运动桥面末端与东岸形成高度台阶/垂直碰撞墙；路线仍要求玩家实际由 EastLanding collider 承托后才可形成 east_exit 证据。
+- 遭遇运行时自动化新增检查：运动模块与作者桥面节点绑定、桥面为 physics-synced AnimatableBody3D、失稳幅度大于稳定残余幅度、阵风恢复失稳后幅度增大、run abort 后运动包络复位。
+- Godot 4.7.2 Stable CI Run `47478269286` completed / success；Little Timid encounter runtime **52/52**、Encounter route sampling **30/30**、Encounter route physical **26/26**，全套 **1121 assertions passed，0 failed**。真实 CharacterMotor 物理专项已覆盖 direct_bridge 与 observation_detour 在运动桥面上的跨越、未稳定时不消费 bridge gate，以及到达 EastLanding 时仍不伪造挑战完成。
+- 这仍不等于动态桥体玩法验收完成：有效牵念+小怂固定+安全风压条件下，玩家在真实移动桥面上完成两条路线的联合成功路径尚未专项实走；长时间站立/移动碰撞稳定性、Android 真机触控与实际手感仍是下一道 Gate。
