@@ -103,11 +103,11 @@ func begin_run() -> StringName:
 	if is_instance_valid(_root_bridge):
 		_root_bridge.begin_run(_run_id)
 	if is_instance_valid(_wind_cycle):
-		_wind_cycle.begin_run(_run_id)
+		# Wind timing begins with the player's first successful connection, not
+		# when the player merely enters the area and starts looking around.
+		_wind_cycle.end_run()
 	if is_instance_valid(_companion):
 		_companion.begin_run(_run_id)
-		if is_instance_valid(_wind_cycle):
-			_companion.set_wind_state(_wind_cycle.get_phase_id(), _wind_cycle.get_normalized_pressure(), _run_id)
 	run_started.emit(_run_id)
 	return _run_id
 
@@ -176,6 +176,8 @@ func _on_tether_snapshot_updated(snapshot: TetherSnapshot) -> void:
 			and snapshot.target_id in [&"little_timid_near_vine", &"little_timid_far_vine"]
 			and is_finite(snapshot.normalized_tension)
 		)
+		if valid_tether and is_instance_valid(_wind_cycle) and not _wind_cycle.is_active():
+			_wind_cycle.begin_run(_run_id)
 		_companion.set_player_tether_active(valid_tether, _run_id)
 
 
