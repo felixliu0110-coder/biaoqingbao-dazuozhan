@@ -29,28 +29,36 @@ var _interaction_count: int = 0
 var _laugh_reaction_count: int = 0
 var _seen_laugh_pulse_tokens: Dictionary = {}
 var _base_visual_position: Vector3
+var _initialized: bool = false
 
 
 func _ready() -> void:
+	_resolve_scene_references()
+	if is_instance_valid(_visual_root):
+		_base_visual_position = _visual_root.position
+	if is_instance_valid(_speech_label):
+		_speech_label.visible = false
+	_initialized = true
+	_register_scene_hooks()
+
+
+func _enter_tree() -> void:
+	# _ready() runs only once unless request_ready() is called. Re-resolve every
+	# exported NodePath so a replacement player/service is never left stale.
+	if _initialized:
+		_resolve_scene_references()
+		_register_scene_hooks()
+
+
+func _resolve_scene_references() -> void:
 	_player = get_node_or_null(player_path) as Node3D
 	_interaction_system = get_node_or_null(interaction_system_path) as InteractionSystem
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_visual_root = get_node_or_null(visual_root_path) as Node3D
 	_speech_label = get_node_or_null(speech_label_path) as Label3D
-
 	if is_instance_valid(_visual_root):
 		_base_visual_position = _visual_root.position
-	if is_instance_valid(_speech_label):
-		_speech_label.visible = false
-
-	_register_scene_hooks()
-
-
-func _enter_tree() -> void:
-	# _ready() runs only once unless request_ready() is called. Rebind external
-	# scene services here when this companion is reparented into an active scene.
-	_register_scene_hooks()
 
 
 func _register_scene_hooks() -> void:
