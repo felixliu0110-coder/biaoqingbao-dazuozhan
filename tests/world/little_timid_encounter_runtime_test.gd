@@ -71,7 +71,9 @@ func _run_tests() -> void:
 	tether.handle_tether_intent(intent)
 	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "active encounter allows tether BEGIN against its anchor")
 	_expect(bridge.get_state() == RootBridgeController.State.PLAYER_TENSIONED, "bridge consumes valid player tether snapshot")
-	_expect(not bridge.set_companion_anchor_active(true, first_run, Node.new()), "bridge rejects companion facts from unregistered sources")
+	var fake_source := Node.new()
+	_expect(not bridge.set_companion_anchor_active(true, first_run, fake_source), "bridge rejects companion facts from unregistered sources")
+	fake_source.free()
 	_expect(wind.get_phase_id() == &"WEAK", "new encounter starts in weak wind phase")
 	_expect(companion.get_state() == LittleTimidCompanion.State.ALERTED, "valid player tether makes little timid alert")
 	for i in range(100):
