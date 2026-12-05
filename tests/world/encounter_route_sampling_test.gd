@@ -70,14 +70,11 @@ func _run_tests() -> void:
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -13.0), tick + 12, bridge_floor)
 	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "bridge_commit advances only after BridgeDeck contact evidence")
 	_expect(controller.get_completed_route_id().is_empty(), "crossing bridge_commit alone cannot complete the route")
-	# Inject the already-verified companion fact and a live tether through their authorities.
+	# The companion must reach its anchor through its own physics behavior; no test-side fact injection.
 	var companion := encounter.get_node("Characters/LittleTimid") as LittleTimidCompanion
-	companion._anchor_fact_active = true
-	_expect(controller._root_bridge.set_companion_anchor_active(true, run_id, companion), "RootBridge accepts the current-run companion authority fact")
-	var tether_fact := TetherSnapshot.new(&"route_test_tether", run_id, &"little_timid_near_vine", true, 1, Vector3.ZERO, Vector3.ONE, 1.0, 0.5, Vector3.RIGHT, &"valid")
-	_expect(controller._root_bridge.consume_tether_snapshot(tether_fact), "RootBridge accepts the current-run valid tether fact")
-	_expect(controller._root_bridge.set_wind_state(&"WEAK", 0.1, run_id), "RootBridge accepts the current safe wind fact")
-	_expect(controller._root_bridge.is_passage_stable(), "bridge passage is stable only after tether, companion and wind facts agree")
+	var wind_cycle := encounter.get_node("Mechanisms/WindCycle") as WindCycleController
+	wind_cycle.set_process(false)
+	_expect(await _activate_companion_bridge(controller, tether, companion, run_id, 1000), "real companion behavior and tether snapshots establish a stable bridge in the current run")
 	# East exit is crossed only after landing on the authored EastLanding platform.
 	var east_floor := _floor_id(encounter, "EastLanding")
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -20.5), tick + 13, east_floor)
@@ -113,12 +110,7 @@ func _run_tests() -> void:
 	_expect(controller._route_sequence.get_next_gate_id() == &"bridge_commit", "anchor side arrival requires the authored side platform")
 	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -12.0), Vector3(0.0, 1.2, -13.0), observation_tick + 16, _floor_id(encounter, "BridgeDeck"))
 	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "observation route converges onto the shared bridge gate")
-	companion = encounter.get_node("Characters/LittleTimid") as LittleTimidCompanion
-	companion._anchor_fact_active = true
-	_expect(controller._root_bridge.set_companion_anchor_active(true, observation_run, companion), "observation run binds the current companion contribution")
-	var observation_tether := TetherSnapshot.new(&"observation_test_tether", observation_run, &"little_timid_far_vine", true, 2, Vector3.ZERO, Vector3.ONE, 1.0, 0.6, Vector3.RIGHT, &"valid")
-	_expect(controller._root_bridge.consume_tether_snapshot(observation_tether), "observation run receives valid tether evidence")
-	_expect(controller._root_bridge.set_wind_state(&"WEAK", 0.1, observation_run), "observation run receives safe wind evidence")
+	_expect(await _activate_companion_bridge(controller, tether, companion, observation_run, 2000), "observation route also requires the real companion behavior and live tether");
 	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -20.5), Vector3(0.0, 1.2, -21.5), observation_tick + 20, _floor_id(encounter, "EastLanding"))
 	_expect(controller.get_completed_route_id() == &"observation_detour", "observation route completes after its ordered path and shared bridge exit")
 	_expect(challenge_events.size() == 2 and challenge_events[1]["route"] == &"observation_detour", "observation route and companion contribution are preserved as independent completion dimensions")
@@ -133,6 +125,27 @@ func _run_tests() -> void:
 	print("")
 	print("Encounter route sampling tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+func _activate_companion_bridge(controller: LittleTimidEncounterController, tether: TetherSessionController, companion: LittleTimidCompanion, run_id: StringName, physics_tick: int) -> bool:
+	companion.approach_speed = 5.0
+	var snapshot := TetherSnapshot.new(
+		StringName("route_test_tether:%s" % run_id),
+		run_id,
+		&"little_timid_near_vine",
+		true,
+		physics_tick,
+		Vector3.ZERO,
+		Vector3(0.0, 1.35, -4.0),
+		4.0,
+		0.5,
+		Vector3.RIGHT,
+		&"valid"
+	)
+	tether.tether_snapshot_updated.emit(snapshot)
+	for index in range(180):
+		await physics_frame
+	return companion.is_anchor_fact_active() and controller._root_bridge.is_passage_stable()
 
 
 func _emit_gate_crossing(motor: CharacterMotor, player: CharacterBody3D, start_position: Vector3, end_position: Vector3, start_tick: int, floor_collider_id: int) -> void:
