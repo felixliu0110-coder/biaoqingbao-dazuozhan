@@ -9,6 +9,7 @@ const FAR_TARGET_ID: StringName = &"little_timid_far_vine"
 var _controller: TetherSessionController
 var _run_id: StringName = &""
 var _session_id: StringName = &""
+var _retired_session_ids: Dictionary = {}
 var _last_physics_tick: int = -1
 var _line_mesh: MeshInstance3D
 var _target_label: Label3D
@@ -41,6 +42,7 @@ func bind_controller(controller: TetherSessionController) -> void:
 
 func begin_run(run_id: StringName) -> void:
 	_clear_visuals()
+	_retired_session_ids.clear()
 	_run_id = run_id
 
 
@@ -48,6 +50,7 @@ func end_run(run_id: StringName = &"") -> void:
 	if not run_id.is_empty() and run_id != _run_id:
 		return
 	_clear_visuals()
+	_retired_session_ids.clear()
 	_run_id = &""
 
 
@@ -72,9 +75,12 @@ func _on_tether_snapshot_updated(snapshot: TetherSnapshot) -> void:
 		return
 	if snapshot.context_id != _run_id or snapshot.physics_tick < _last_physics_tick:
 		return
+	if _retired_session_ids.has(snapshot.session_id):
+		return
 	if not snapshot.active:
 		if not _session_id.is_empty() and snapshot.session_id == _session_id:
 			_last_physics_tick = snapshot.physics_tick
+			_retired_session_ids[_session_id] = true
 			_clear_visuals(false)
 		return
 	if snapshot.validity != &"valid" or snapshot.session_id.is_empty():
@@ -91,8 +97,10 @@ func _on_tether_snapshot_updated(snapshot: TetherSnapshot) -> void:
 		return
 	if not is_finite(snapshot.normalized_tension) or snapshot.normalized_tension < 0.0 or snapshot.normalized_tension > 1.0:
 		return
-	if not _session_id.is_empty() and snapshot.session_id != _session_id and snapshot.physics_tick <= _last_physics_tick:
-		return
+	if not _session_id.is_empty() and snapshot.session_id != _session_id:
+		if snapshot.physics_tick <= _last_physics_tick:
+			return
+		_retired_session_ids[_session_id] = true
 	_session_id = snapshot.session_id
 	_last_physics_tick = snapshot.physics_tick
 	_player_endpoint = snapshot.player_endpoint
