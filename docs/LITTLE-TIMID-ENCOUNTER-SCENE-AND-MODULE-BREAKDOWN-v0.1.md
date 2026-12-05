@@ -1,6 +1,6 @@
 # 小怂断根风道：Godot 场景树与模块职责拆分 v0.1
 
-> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建 `scenes/encounters/little_timid_root_gorge.tscn`、基础空间方块、两枚 TetherableAnchor 和 LittleTimidEncounterController run/context 生命周期；14 项遭遇运行时集成断言通过。小怂角色、风周期、桥体控制器、路线门和完整玩法仍未实现。
+> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建 `scenes/encounters/little_timid_root_gorge.tscn`、基础空间方块、两枚 TetherableAnchor 和 LittleTimidEncounterController run/context 生命周期；14 项遭遇运行时集成断言通过。风周期与桥体规则控制器已实现并通过自动化；小怂角色/行为状态机、路线门、真实桥体受力表现和完整玩法仍未实现。
 > 引擎基线：Godot 4.7.2 Stable / GDScript / Android Mobile Renderer。
 > 目标：把双路线灰盒规格映射成可维护的 Godot 场景结构，复用现有玩家/输入/交互/存档权威，不复制它们。
 > 上位规格：[双路线灰盒空间规格](LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)、[经历记录与表情簿 ADR](EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
@@ -63,7 +63,7 @@ LittleTimidRootGorge (Node3D)                         [scene root]
 ├── Mechanisms (Node3D)
 │   ├── WindCycle (Node)                              [WindCycleController]
 │   ├── RootBridge (Node)                             [RootBridgeController]
-│   ├── TetherSession (Node)                          [future sustained-action authority]
+│   ├── TetherSession (Node)                          [parent-owned TetherSessionController; injected]
 │   └── VineConnectionTargets (Node3D)
 │       ├── NearVineTarget (Node)                     [future interaction adapter]
 │       └── FarVineTarget (Node)                      [future interaction adapter]
@@ -171,7 +171,7 @@ LittleTimidRootGorge (Node3D)                         [scene root]
 - 固定状态失效时发出明确事实；不能只停播动画而让 BridgeController 继续认为贡献有效。
 - 小怂不能因为玩家失败而永久失去协作资格；失败后回到观察/警觉状态，等待下一次尝试。
 
-### 3.4 TetherSessionController（玩家侧已实现；遭遇消费仍待完成）
+### 3.4 TetherSessionController（玩家侧已实现；遭遇消费已接入）
 
 代码审查确认当前 `ExpressionSystem` 只允许装备 `laugh`：`set_equipped_expression()` 对其他 ID 返回 `unsupported_expression`，起手阶段也只接受 `laugh`。当前 `WorldInteraction` 虽然通过通用 `expression_id` 和目标接口结算，但它只能消费 `ExpressionSystem.pulse_released` 发出的单次释放脉冲。因此，当前代码**没有喜爱能力，也没有持续藤蔓连接会话**。
 
@@ -349,11 +349,11 @@ Presentation 可订阅以上事实；不能反向发出事实。
 实现顺序必须先验证输入终止事件可靠性、目标句柄生命周期和会话取消，再接藤蔓测试目标，最后接 RootBridgeController。当前代码仍没有 TETHER action 或连接会话；本节只引用实现契约，不代表已实现。
 
 
-## 12. 喜爱持续连接与小怂遭遇骨架阶段状态（2026-12-05）
+## 12. 喜爱持续连接与小怂遭遇机制阶段状态（2026-12-05）
 
 玩家侧持续连接核心现已实现：独立 TETHER 输入、generation-guarded 锚点解析、单活动 session 状态机、owner/context 生命周期，以及基于 CharacterMotor `physics_tick` 的只读张力快照。控制器不写玩家运动。对应自动化：TetherTargetResolver 14/14、TetherSessionController 15/15；完整 Godot 4.7.2 CI Run `47461162316` 成功。
 
-小怂遭遇场景现已存在，包含 StartSafeGround、DirectApproach、ObservationSlope、LowRootBranch、AnchorSidePlatform、静态 BridgeDeck、EastLanding、MossRecoveryGround，以及 NearVineTarget / FarVineTarget 两枚 TetherableAnchor。LittleTimidEncounterController 通过 bind_runtime 接收父场景 TetherSessionController、Resolver、Player 和 Motor；begin_run 创建唯一临时 run_id 并启用 tether context，abort/finish/scene_unload 立即取消连接。它没有复制玩家、输入、存档或全局服务。当前仍未创建小怂角色、WindCycleController、RootBridgeController、DirectedRouteGate，也未做 Android 真机双指测试。
+小怂遭遇场景现已存在，包含 StartSafeGround、DirectApproach、ObservationSlope、LowRootBranch、AnchorSidePlatform、静态 BridgeDeck、EastLanding、MossRecoveryGround，以及 NearVineTarget / FarVineTarget 两枚 TetherableAnchor。LittleTimidEncounterController 通过 bind_runtime 接收父场景 TetherSessionController、Resolver、Player 和 Motor；begin_run 创建唯一临时 run_id 并启用 tether context，abort/finish/scene_unload 立即取消连接。它没有复制玩家、输入、存档或全局服务。当前仍未创建小怂角色/行为状态机、DirectedRouteGate 和 Android 真机双指测试仍未完成。
 
 
 ## 13. TETHER 运行时验证场景（2026-12-05）
@@ -373,3 +373,26 @@ Presentation 可订阅以上事实；不能反向发出事实。
 自动化测试真实实例化 PlayerRuntimeLab + 小怂遭遇场景，注入父级 Player/Motor/Resolver/TetherController，验证两枚锚点注册、run context 生效、有效 run 内 BEGIN 成功、abort 立即取消活动 session 并发布 inactive 快照、重试使用新 run_id、finish 关闭活动连接。测试 14/14。
 
 Godot 4.7.2 Stable CI Run `47462037518` completed / success；完整回归 **944 assertions passed，0 failed**。这只证明遭遇场景骨架和 tether context 生命周期成立，不代表小怂、桥体受力、风周期、路线证据或玩家体验已经实现。
+
+
+## 15. 风周期与桥体通行规则（2026-12-05）
+
+新增 `WindCycleController`：
+- 仅属于当前遭遇 run；run 开始时从 `WEAK` 重置，run abort/finish 时停止。
+- 四阶段顺序固定为 `WEAK → BUILDING → GUST → EASING → WEAK`。
+- 输出 `phase_id`、`normalized_pressure`、`run_id`；不施加全局风力，不直接移动桥体或玩家。
+- 各阶段持续时间为可调导出参数；当前默认值和压力曲线只用于代码闭环/灰盒占位，不是最终手感定值。
+- `advance_cycle(delta)` 提供确定性推进入口，便于自动化验证；正常游戏由 `_process(delta)` 推进，场景树暂停时随 Godot pause 语义停止。
+
+新增 `RootBridgeController`：
+- 唯一负责桥体通行规则，不拥有桥面 Transform/碰撞体写入。
+- 只接受当前 run 的 TetherSnapshot、伙伴固定事实和风压事实。
+- TetherSnapshot 必须匹配 run_id，来自允许的藤端 target ID，session 有效、validity 为 valid、physics_tick 新鲜且 normalized_tension 达到阈值。
+- 状态：UNSTABLE / PLAYER_TENSIONED / COMPANION_ANCHORED / PASSAGE_STABLE / RECOVERING。
+- 只有玩家有效牵念 + 伙伴固定端有效 + 当前风压不超过安全阈值时，才进入 PASSAGE_STABLE。
+- 风压进入强风或连接/伙伴贡献失效时，通行状态关闭；下一次安全风窗且两项贡献仍有效时可恢复。
+- 同 physics_tick 的活动快照重复忽略；同 tick 对应活动 session 的 inactive 终止快照允许覆盖，避免 END 与取消发生在同一物理 tick 时残留张力。旧 session 的迟到快照不能清除新 session。
+
+`LittleTimidEncounterController` 现在将 Tether context、WindCycle 和 RootBridge 统一到同一个 run_id；run abort/finish 时先关闭 Tether context，再停止风周期并重置桥体规则。小怂真实行为状态机尚未实现，因此当前伙伴固定事实只通过受控接口注入测试，不是可玩的 NPC 行为。
+
+自动化：小怂遭遇运行时 30/30；完整 CI Run `47462614817` completed / success，完整回归 **960 assertions passed，0 failed**。桥面保持静态碰撞；没有真实绳索、桥体摆动、全局风场或 Android 真机体验验收。
