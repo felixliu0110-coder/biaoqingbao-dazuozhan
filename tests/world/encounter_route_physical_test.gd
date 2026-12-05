@@ -135,8 +135,11 @@ func _run_tests() -> void:
 	_expect(controller._route_sequence.get_next_gate_id() == &"root_branch_pass" and motor.get_snapshot().floor_collider_id == observation_platform.get_instance_id(), "real movement crosses observation_stand while ObservationSlope supports the player")
 
 	motor.set_move_direction(Vector3.RIGHT)
-	for index in range(20):
+	for index in range(60):
 		await physics_frame
+		if player.global_position.x >= -4.7:
+			break
+	motor.stop_horizontal_motion()
 	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
 	var root_branch := encounter.get_node("Geometry/LowRootBranch") as StaticBody3D
 	for index in range(60):
