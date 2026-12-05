@@ -242,6 +242,19 @@ func _run_tests() -> void:
 		motor.stop_horizontal_motion()
 		for index in range(4):
 			await physics_frame
+		# The gap transfer can carry the player past the exit plane before EastLanding
+		# contact is confirmed. Reposition by real grounded movement, never teleport.
+		if player.global_position.z <= -22.5:
+			motor.set_move_direction(Vector3(0.0, 0.0, 1.0))
+			for index in range(60):
+				await physics_frame
+				var snapshot := motor.get_snapshot()
+				if player.global_position.z > -21.5 and snapshot.grounded and snapshot.floor_collider_id == observation_east.get_instance_id():
+					break
+			motor.stop_horizontal_motion()
+			for index in range(4):
+				await physics_frame
+		_expect(player.global_position.z > -22.5 and motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == observation_east.get_instance_id(), "player is stably grounded on the entry side of EastExit before crossing")
 		motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
 		for index in range(100):
 			await physics_frame
