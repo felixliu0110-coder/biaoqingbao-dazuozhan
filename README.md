@@ -41,6 +41,7 @@
 9. [项目总纲与开发路线图](docs/PROJECT-MASTER-PLAN-v1.1.md)
 10. [Android-first 开发路线与 ENG-00 执行计划](docs/ANDROID-FIRST-DEVELOPMENT-AND-ENG-00-PLAN-v0.1.md)
 11. [旧 Prototype 4.1-R 归档说明](docs/LEGACY-PROTOTYPE-4.1-R.md)
+12. [玩家经历记录与表情簿架构决策](docs/EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)
 
 ## 第一章
 
@@ -61,6 +62,7 @@
 - **正式角色模型、动画、场景：** 尚未制作。
 - **最新代码审查修复（2026-12-05）：** 在此前阿笑记忆与场景服务重绑定修复基础上，本轮为 SaveRepository 增加进度版本冲突保护：旧运行时快照不得覆盖较新进度；相同 revision 只有内容完全一致才允许幂等成功，且不重复轮换备份；从有效备份恢复时，即使快照版本相同也会修复损坏主档。新增回归覆盖旧快照写入、同版本冲突、幂等重试、备份保留及损坏主档修复。Godot 4.7.2 Stable CI Run `47456463561` completed / success，当前自动化总计 **875/875 assertions passed，0 failed**；ProgressRepository 40/40、LevelFlow 保存事务 25/25、首关场景 108/108、跨进程存档 14/14 通过。审查记录：[存档旧快照写入保护](docs/PROGRESS-SNAPSHOT-STALE-WRITE-AUDIT-2026-12-05.md)、[阿笑记忆与服务重绑定](docs/AXIAO-MEMORY-SERVICE-REBIND-AUDIT-2026-12-05.md)、[阿笑表达理解记忆设计](docs/AXIAO-EXPRESSION-MEMORY-DESIGN-v0.1.md)、[普通交互与 HUD 生命周期](docs/ORDINARY-INTERACTION-HUD-LIFECYCLE-AUDIT-2026-12-05.md)、[世界交互与场景生命周期](docs/WORLD-INTERACTION-LIFECYCLE-AUDIT-2026-12-05.md)、[进度恢复一致性](docs/LEVEL-LIFECYCLE-CONSISTENCY-AUDIT-2026-12-04.md)、[阿笑场景生命周期](docs/COMPANION-SCENE-LIFECYCLE-AUDIT-2026-12-04.md)、[PlayerInputBridge 生命周期](docs/PLAYER-INPUT-BRIDGE-LIFECYCLE-AUDIT-2026-12-04.md)、[输入管线生命周期](docs/INPUT-PIPELINE-LIFECYCLE-AUDIT-2026-12-04.md)。
 - **章节进度边界决策（2026-12-05）：** 当前 `ProgressSnapshot` / `progress_v1.json` 只支持单章节：一个检查点、一个扁平里程碑集合。旧快照 revision 防覆盖不等于章节隔离；若第二章复用默认存档路径，当前 LevelFlow 会按当前场景修复检查点，造成章节间检查点互相覆盖。因此明确暂不接入第二章，不提前引入复杂 Campaign Save；第二章真正进入实现前，必须先完成 campaign-level 与 chapter-local 事实分类、章节独立快照、schema v1 迁移，以及 A→B→A 检查点隔离测试。详见[章节进度命名空间架构决策](docs/CHAPTER-PROGRESS-NAMESPACE-ADR-2026-12-05.md)。
+- **玩家经历与表情簿边界决策（2026-12-05）：** 现有里程碑只负责恢复进度，`WorldInteraction.accepted_fact` 只证明表达目标接受了一次表达，二者都不能直接充当经历条目。表情簿未来只记录由权威玩法事实证明、具有后续意义的已完成经历；记录稳定 `experience_id`、可验证的 `method_id` 和证据 ID，不保存每次输入/动画/失败流水，也不推断玩家情绪或性格。本轮仅形成架构决策，不扩展 schema v1、不增加经历服务或 UI。详见[玩家经历记录与表情簿架构决策](docs/EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
 - **旧 Prototype 4.1-R：** 作为历史机制实验保留，不再作为正式游戏或 Phase 4 产品验收对象。
 - **GitHub Pages：** 旧二维试玩入口将改为方向说明页，不再把旧网页原型呈现为正式游戏。
 - **main：** 保持原始 Design Baseline v0.1；本轮持续只写工作分支，未修改 main。
