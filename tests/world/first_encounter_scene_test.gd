@@ -101,6 +101,50 @@ func _run_tests() -> void:
 	_expect(controls._interact_available, "contextual interaction button appears for A-Xiao")
 	_expect(controls._interact_label == "交谈", "A-Xiao supplies the contextual talk label")
 
+	var interaction_presenter := scene.get_node("InteractionHudPresenter") as InteractionHudPresenter
+	scene.remove_child(interaction_presenter)
+	_expect(
+		not interaction_system.focus_changed.is_connected(interaction_presenter._on_focus_changed),
+		"interaction HUD presenter disconnects focus events while detached"
+	)
+	_expect(
+		not controls._interact_available,
+		"interaction HUD presenter clears the contextual button while detached"
+	)
+	interaction_system._set_focus(a_xiao, &"交谈")
+	_expect(
+		not controls._interact_available,
+		"detached HUD presenter cannot receive focus changes from the live interaction system"
+	)
+	scene.add_child(interaction_presenter)
+	await process_frame
+	_expect(
+		interaction_system.focus_changed.is_connected(interaction_presenter._on_focus_changed),
+		"interaction HUD presenter reconnects focus events after re-entry"
+	)
+	_expect(
+		controls._interact_available and controls._interact_label == "交谈",
+		"interaction HUD presenter restores the current focus instead of showing stale prompt state"
+	)
+
+	scene.remove_child(interaction_system)
+	_expect(
+		not is_instance_valid(interaction_system._actor)
+		and not is_instance_valid(interaction_system.get_focused_target()),
+		"ordinary interaction system clears actor and focus references while detached"
+	)
+	scene.add_child(interaction_system)
+	await process_frame
+	interaction_system._update_focus()
+	_expect(
+		interaction_system._actor == player,
+		"ordinary interaction system resolves the current actor after re-entry"
+	)
+	_expect(
+		interaction_system.get_focused_target() == a_xiao,
+		"ordinary interaction system recomputes focus from live registered targets after re-entry"
+	)
+
 	if is_instance_valid(player) and is_instance_valid(camera) and is_instance_valid(resolver):
 		var resolve_result := resolver.resolve_request(
 			&"first_scene_visibility_probe",
@@ -203,7 +247,13 @@ func _run_tests() -> void:
 			"A-Xiao acknowledges that laughter does not always mean happiness"
 		)
 		var reactions_before_detach := a_xiao_reactions.size()
+		var a_xiao_registration := interaction_system._registered.get(a_xiao.get_instance_id(), {})
+		var a_xiao_exit_callable: Callable = a_xiao_registration.get("exit_callable", Callable())
 		scene.remove_child(a_xiao)
+		_expect(
+			not a_xiao.tree_exiting.is_connected(a_xiao_exit_callable),
+			"ordinary interaction target exit hook is disconnected when the companion unregisters"
+		)
 		_expect(
 			not expression.pulse_released.is_connected(a_xiao._on_player_expression),
 			"A-Xiao disconnects expression events while outside the scene tree"
