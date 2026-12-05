@@ -126,3 +126,11 @@ Godot 4.7.2 Stable CI Run [47487315794](https://github.com/felixliu0110-coder/bi
 
 这不是 Android safe area 验收：刘海/圆角、系统手势区、厂商触控采样、真实旋转中输入取消和实际手感仍需 iQOO 13 实机验证。
 
+### 三指输入隔离回归补强（最新 CI，2026-12-05）
+
+在前一轮三指触摸测试基础上，再验证 TETHER 模式被取消/切回欢笑时，原有 MOVE 与 LOOK 触点仍保持各自捕获，不被共享能力区重注册影响；分别继续拖动后仍产生 MOVE/LOOK 更新。新增 2 条专项断言。
+
+Godot 4.7.2 Stable CI Run [47487366930](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47487366930)（run #444）completed / success：**1258 assertions passed，0 failed**；23 个测试套件全部通过。TouchControls layout **121/121**，TETHER runtime lab **20/20**，双路线遭遇物理 **39/39**，移动桥面承载 **21/21**，存档跨进程 writer/reader **14/14**。
+
+最新代码提交：`dd0868a4d2b96803881b2ba04895ed910b56e06b`。本次只增加输入隔离断言，没有修改产品运行时行为；文档记录提交随后更新。Android 真机触摸验收仍未完成。
+
