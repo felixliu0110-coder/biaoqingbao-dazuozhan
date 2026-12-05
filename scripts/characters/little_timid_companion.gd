@@ -136,8 +136,6 @@ func set_wind_state(phase_id: StringName, pressure: float, run_id: StringName) -
 		return false
 	_wind_phase = phase_id
 	_wind_pressure = clampf(pressure, 0.0, 1.0)
-	if _state == State.FIXED_ANCHOR_ACTIVE:
-		return true
 	return true
 
 
@@ -161,7 +159,8 @@ func advance_behavior(delta: float) -> void:
 		State.APPROACHING_ANCHOR:
 			pass # Movement and arrival are exclusively physics-driven.
 		State.ANCHORING:
-			_settle_elapsed += delta
+			var settle_speed_factor := lerpf(1.0, 0.58, clampf(_wind_pressure, 0.0, 1.0))
+			_settle_elapsed += delta * settle_speed_factor
 			if _settle_elapsed >= anchor_settle_duration:
 				if _is_at_anchor() and _player_tether_active:
 					_anchor_fact_active = true
