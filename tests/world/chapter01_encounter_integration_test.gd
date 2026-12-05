@@ -87,15 +87,15 @@ func _run_tests() -> void:
 
 	player.velocity = Vector3.ZERO
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -12.5))
-	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == main_ground.get_instance_id(), "player physically walks up to the chapter ground edge before the encounter")
+	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == main_ground.get_instance_id(), "player physics settles on the chapter ground before the encounter boundary")
 	_expect(not encounter.is_run_active() and controls._ability_action == InputIntent.Action.EXPRESSION, "laugh remains available before entering the encounter boundary")
 
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -18.0))
-	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == safe_ground.get_instance_id(), "player physically lands on the encounter start-safe platform")
+	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == safe_ground.get_instance_id(), "player physics confirms support from the encounter start-safe platform")
 	_expect(encounter.is_run_active() and controls._ability_action == InputIntent.Action.TETHER, "crossing into the encounter boundary starts its run and switches to tether")
 
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -24.0))
-	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == direct_approach.get_instance_id(), "player physically transfers from the safe platform onto the direct approach")
+	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == direct_approach.get_instance_id(), "player physics confirms the direct approach is the active floor collider")
 	_expect(encounter.is_run_active(), "the direct approach remains inside the same encounter run")
 
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, 4.0))
