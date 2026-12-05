@@ -287,3 +287,8 @@ RootBridgeController 自己组合：
 - 自动化新增重生中止闭环：当前 run → Motor.reset_motion → run 清空 → Tether inactive → 伙伴贡献撤销 → 新 run 使用新 ID 重启。
 - Godot 4.7.2 Stable CI Run `47468180353` completed / success；小怂遭遇运行时 43/43，完整回归 **1046 assertions passed，0 failed**。
 - 当前没有把玩家位置采样或 DirectedRouteGate 摆放接入 EncounterController；这次只证明重生/越界能使临时遭遇上下文失效，不能据此声称路线证据链已完成。
+
+
+### 12.3 重置通知的采样顺序约束（2026-12-05）
+
+`reset_motion()` 必须先发出 `motion_reset(snapshot)`，再发出 `snapshot_updated(snapshot)`。原因：未来 EncounterController 会在 `snapshot_updated` 回调中读取玩家位置并向 DirectedRouteGate 提交相邻物理 tick 线段；若先发布新位置快照、后通知 reset，消费者可能把重生前最后位置与检查点位置连接成一次虚假的 gate 穿越。因此 reset 生命周期通知先废弃 run/采样基线，随后才允许普通快照消费者观察重置后状态。自动化对信号顺序作明确断言。

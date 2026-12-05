@@ -229,8 +229,10 @@ func reset_motion(destination: Transform3D) -> void:
 		_physics_tick,
 		_landed_event_id
 	)
-	snapshot_updated.emit(_snapshot.duplicate_snapshot())
+	# Invalidate encounter sampling before publishing the reset snapshot; otherwise
+	# a consumer could join the pre-reset and post-reset positions into one segment.
 	motion_reset.emit(_snapshot.duplicate_snapshot())
+	snapshot_updated.emit(_snapshot.duplicate_snapshot())
 
 
 func get_snapshot() -> MotorSnapshot:

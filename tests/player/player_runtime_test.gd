@@ -248,7 +248,16 @@ func _test_reset_motion_clears_velocity_and_input() -> void:
 		_motor.request_external_impulse(Vector3(2.0, 4.0, 0.0), &"test_pending_reset_impulse"),
 		"reset probe queues a pending external impulse before respawn"
 	)
+	var reset_signal_order: Array[String] = []
+	_motor.motion_reset.connect(func(_value: MotorSnapshot): reset_signal_order.append("reset"))
+	_motor.snapshot_updated.connect(func(_value: MotorSnapshot): reset_signal_order.append("snapshot"))
 	_motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(2.0, 1.2, 0.0)))
+	_expect(
+		reset_signal_order.size() >= 2
+		and reset_signal_order[0] == "reset"
+		and reset_signal_order[1] == "snapshot",
+		"Motor reset invalidates encounter consumers before publishing the reset snapshot"
+	)
 	var snapshot := _motor.get_snapshot()
 	_expect(snapshot.velocity_snapshot.is_zero_approx(), "reset clears velocity immediately")
 	_expect(_motor._move_direction.is_zero_approx(), "reset clears cached movement input")
