@@ -28,6 +28,7 @@ var _companion_anchored: bool = false
 var _wind_phase: StringName = &"WEAK"
 var _wind_pressure: float = 0.0
 var _last_tether_tick: int = -1
+var _active_tether_session_id: StringName = &""
 var _state: int = State.UNSTABLE
 
 
@@ -55,6 +56,7 @@ func begin_run(run_id: StringName) -> void:
 	_wind_phase = &"WEAK"
 	_wind_pressure = 0.0
 	_last_tether_tick = -1
+	_active_tether_session_id = &""
 	_recompute_state()
 
 
@@ -69,6 +71,7 @@ func end_run() -> void:
 	_wind_phase = &"WEAK"
 	_wind_pressure = 0.0
 	_last_tether_tick = -1
+	_active_tether_session_id = &""
 	_set_state(State.UNSTABLE)
 	if not previous_id.is_empty():
 		passage_stability_changed.emit(false, previous_id)
@@ -98,10 +101,17 @@ func set_wind_state(phase_id: StringName, normalized_pressure: float, run_id: St
 func consume_tether_snapshot(snapshot: TetherSnapshot) -> bool:
 	if not _run_active or not is_instance_valid(snapshot):
 		return false
-	if snapshot.context_id != _run_id or snapshot.physics_tick <= _last_tether_tick:
+	if snapshot.context_id != _run_id or snapshot.physics_tick < _last_tether_tick:
 		return false
+	if snapshot.physics_tick == _last_tether_tick:
+		if snapshot.active or snapshot.session_id != _active_tether_session_id:
+			return false
 	_last_tether_tick = snapshot.physics_tick
 	var target_allowed := accepted_tether_target_ids.has(snapshot.target_id)
+	if snapshot.active:
+		_active_tether_session_id = snapshot.session_id
+	elif snapshot.session_id == _active_tether_session_id:
+		_active_tether_session_id = &""
 	_player_tensioned = (
 		snapshot.active
 		and snapshot.validity == &"valid"
