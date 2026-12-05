@@ -53,6 +53,8 @@ func _run_tests() -> void:
 	wind.gust_duration = 0.1
 	wind.easing_duration = 0.1
 	var first_run := controller.begin_run()
+	wind.set_process(false) # Keep this integration test deterministic; wind transitions are advanced explicitly below.
+	companion.approach_speed = 5.0
 	_expect(not first_run.is_empty() and controller.is_run_active(), "begin_run creates an active encounter context")
 	_expect(first_run == tether_context(tether), "encounter run context is installed in tether authority")
 	_expect(bridge.get_run_id() == first_run, "root bridge receives the same encounter run identity")
@@ -76,8 +78,10 @@ func _run_tests() -> void:
 	fake_source.free()
 	_expect(wind.get_phase_id() == &"WEAK", "new encounter starts in weak wind phase")
 	_expect(companion.get_state() == LittleTimidCompanion.State.ALERTED, "valid player tether makes little timid alert")
-	for i in range(100):
-		companion.advance_behavior(0.1)
+	for i in range(180):
+		await physics_frame
+	_expect(companion.get_waypoint_index() == companion.approach_waypoints.size(), "little timid physically traverses the authored approach waypoints")
+	_expect(companion.is_on_floor(), "little timid remains grounded across the connected root platforms")
 	_expect(companion.is_anchor_fact_active(), "little timid reaches the authored anchor and confirms a settled fixed state")
 	_expect(bridge.is_passage_stable(), "player tension + behavior-confirmed companion anchor + safe weak wind opens passage")
 	wind.advance_cycle(0.2)
