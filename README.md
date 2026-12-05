@@ -85,7 +85,7 @@
 - **旧 Prototype 4.1-R：** 作为历史机制实验保留，不再作为正式游戏或 Phase 4 产品验收对象。
 - **GitHub Pages：** 旧二维试玩入口将改为方向说明页，不再把旧网页原型呈现为正式游戏。
 - **main：** 保持原始 Design Baseline v0.1；本轮持续只写工作分支，未修改 main。
-- **当前工作重点（2026-12-05）：** 开发方向切换为玩法优先。先用独立灰盒“共振试验场”验证移动、镜头、跳跃、欢笑脉冲、环境反馈和双路线挑战；暂不扩写世界背景、完整剧情、四种表达或正式美术。玩法规格见[玩法优先推进章程](docs/GAMEPLAY-FIRST-PROTOTYPE-CHARTER-v0.1.md)与[共振试验场灰盒规格](docs/RESONANCE-PLAYGROUND-GRAYBOX-SPEC-v0.1.md)。当前仅完成设计与仓库资产核对，场景尚未实现；ENG-00I 量化性能采样仍按用户意愿暂停，ENG-00J 正式准入状态不因本轮设计变更而自动通过。
+- **当前工作重点（2026-12-05）：** 玩法优先原则继续有效，但开发验证已从抽象的“共振试验场”设计推进到可直接运行的小怂断根风道独立灰盒。当前已有真实 CharacterMotor 双路线物理闭环（直接跨桥、观察绕行）、小怂固定端贡献、风压/动态桥面、点按切换式持续牵念、实时连接线与近端/远端藤端标识；不要再重复创建共振试验场或第二套 HUD。下一阶段优先完成 iQOO 13 Android 真机体验验收：确认点按连接、松手后连接保持、移动/转镜头/跳跃期间连接持续、二次点按断开、超距/遮挡自动取消、连接线端点跟随、桥体提示与真实风势一致，并实际走完两条路线。CI 通过不等于真机通过；在该体验门槛完成前，不扩写世界背景、不扩展新表达能力、不制作正式美术，也不启动 ENG-01。ENG-00I 量化性能采样仍按用户意愿暂停，ENG-00J 正式准入状态不因本轮进展自动通过。
 ## Git 工作规则
 
 - 当前工作只在 `reconstructed/prototype-4.1-r-phase7-k` 开发分支进行。
@@ -165,7 +165,7 @@ Godot 4.7.2 Stable CI Run [47487588249](https://github.com/felixliu0110-coder/bi
 
 新增 `scenes/little_timid_encounter_playground.tscn`，作为独立可运行的设备体验入口，不替换项目默认主场景，也不改动第一遭遇的阿笑/种子流程。场景组合真实 CharacterMotor、CameraController、InputAdapter、InputRouter、PlayerInputBridge、TetherTargetResolver、TetherSessionController、TouchControls，以及完整 `little_timid_root_gorge.tscn`。进入场景后由 host 绑定真实服务、创建遭遇 run，并将共享能力按钮设为「牵念」；Near/Far 两个藤端与小怂、桥体都绑定同一个 run。
 
-**在 Godot Android Editor 中试跑：** 从文件系统打开 `scenes/little_timid_encounter_playground.tscn`，使用“运行当前场景”启动（不要改项目 Main Scene）。横屏操作：左下 MOVE、右侧拖动 LOOK、右下跳跃、右下第二能力区按住「牵念」。这是专用灰盒体验入口，不是正式章节 UI；当前不含能力装备/解锁界面和正式表现资源。
+**在 Godot Android Editor 中试跑：** 从文件系统打开 `scenes/little_timid_encounter_playground.tscn`，使用“运行当前场景”启动（不要改项目 Main Scene）。横屏操作：左下 MOVE、右侧拖动 LOOK、右下跳跃、右下能力区点按「牵念」建立连接；松开手指后连接保持，移动/观察/跳跃均不会主动断开；再次点按「断开」解除连接。这是专用灰盒体验入口，不是正式章节 UI；当前不含能力装备/解锁界面和正式表现资源。
 
 Godot 4.7.2 Stable CI Run [47487760928](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47487760928)（run #450）completed / success：**1316 assertions passed，0 failed**；24 个测试套件全部通过。新增 playground composition **10/10**，验证场景实例化、自动 begin_run、TETHER context 绑定、两个藤端、桥体/小怂 run_id 一致及默认触控能力模式。双路线物理 **39/39**、TETHER runtime **20/20**、移动桥面承载 **21/21** 同时回归通过。
 
