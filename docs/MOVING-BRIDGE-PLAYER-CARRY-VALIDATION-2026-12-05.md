@@ -27,3 +27,9 @@ Passing Godot 4.7.2 CI proves automated physics behavior in the authored graybox
 - Reset was checked immediately after `Motor.reset_motion()`, before gravity advanced another physics tick.
 
 The Motor now preserves the last confirmed floor collider ID across grounded ticks that contain no new slide-collision record, and clears that cached identity as soon as the body is no longer grounded. This makes the snapshot represent continuous confirmed support without inventing a new collider during airborne frames.
+
+## Clean rerun after removing temporary diagnostics
+
+- Final source commit `8c3c7a19d7e7ec5ebb9a44bf2fedaef80f10a584` was revalidated by Workflow Run `47484181008` (run #425): completed / success.
+- Full regression remained **1164 assertions passed, 0 failed** across 23 suites; moving bridge player carry remained **21/21 passed**.
+- The final test file contains no temporary velocity trace output. Godot import, scene instantiation, every automated suite, and cross-process persistence writer/reader all completed successfully.
