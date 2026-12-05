@@ -645,3 +645,11 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - CI headless 环境没有原生 Window size，默认 SubViewport 为 64×64；测试明确设为 1152×648 横屏尺寸，确保 LOOK 触点实际落在控件内。InputAdapter 归一化同时保留 viewport 尺寸 fallback，避免无原生窗口的环境将 LOOK delta 清零。
 - 这不是 Android 真机手指输入测试。屏幕安全区、真实触摸采样、系统边缘手势、摄像机灵敏度和三指并发体验仍需在 iQOO 13 上验证；正式能力装备/解锁 UI 驱动仍未接入。
 
+## 40. 三指输入 owner 隔离回归补强（2026-12-05）
+
+- 在共享能力区从 TETHER 切换为 EXPRESSION 时，必须只取消能力区当前 pointer owner；同时仍按住的 MOVE 与 LOOK 不应被区域重注册误取消。
+- 测试在切换后继续拖动 MOVE/LOOK，并确认二者仍输出更新，之后正常释放；TETHER session 独立收到 CANCEL 并回到 IDLE。
+- TETHER runtime lab **20/20**；TouchControls layout **121/121**。
+- Godot 4.7.2 Stable CI Run `47487366930`（run #444）completed / success：**1258 assertions passed，0 failed**，23 suites 全通过。
+- 这是自动化输入事件链路和 pointer owner 生命周期验证；Android 真机触控、系统手势和手感仍未验收。
+
