@@ -404,3 +404,10 @@ GameRoot
 当前 TETHER 已不止是输入占位：`TetherTargetHandle`、`TetherTargetResolver`、`TetherSnapshot` 与 `TetherSessionController` 已进入运行时代码。控制器按 Motor `snapshot_updated` 生成只读张力快照；END/CANCEL 和全局取消保证会话结束并清零张力。
 
 Godot 4.7.2 Stable CI Run `47461162316`：InputRouter 55/55、TetherTargetResolver 14/14、TetherSessionController 15/15；完整现有回归 918 assertions passed，0 failed。尚未将控制器配置进正式玩家场景，也没有正式环境锚点节点或 Android 真机牵念验收。详见[持续连接运行时契约](TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。
+
+
+## 16. TETHER 运行时集成验证（2026-12-05）
+
+新增 `TetherableAnchor` 环境端点组件，支持稳定 ID、可选独立连接点、busy/enabled 状态和 resolver generation 注册/注销。新增 `scenes/player_runtime_lab.tscn` 专用接线：TETHER 经 InputRouter → PlayerInputBridge → TetherSessionController → TetherTargetResolver → TetherableAnchor 完成 BEGIN/END 闭环。
+
+CI Run `47461595255` completed / success：InputRouter 55/55、Resolver 14/14、SessionController 15/15、Anchor 5/5、Runtime Lab 集成 7/7；全套 930 assertions passed，0 failed。该验证只证明运行时管线和独立验证场景成立；第一章正式关卡/小怂遭遇尚未接入，Android 真机触控尚未验收。

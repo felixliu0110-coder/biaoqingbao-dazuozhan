@@ -80,6 +80,6 @@
 
 小怂断根风道的 Godot 场景树、模块唯一写入权、风周期/桥体/伙伴/遭遇权威拆分，以及 Motor 物理 tick 路线采样与灰盒实现顺序，见[场景与模块职责拆分](docs/LITTLE-TIMID-ENCOUNTER-SCENE-AND-MODULE-BREAKDOWN-v0.1.md)。该规格是实现前设计，不代表小怂场景或运行时代码已创建。
 
-当前世界交互中的欢笑仍是单次脉冲；喜爱牵念已完成 TETHER 输入管线、独立 generation-safe 锚点解析、单活动会话状态机和 Motor tick 张力快照，并通过自动化测试。但正式玩家场景尚未配置控制器、正式 TetherableAnchor 节点和小怂桥体消费端尚未制作，Android 真机双指牵念仍待验证。不得把运行时核心完成描述成游戏场景已可玩。
+当前世界交互中的欢笑仍是单次脉冲；喜爱牵念已完成 TETHER 输入管线、独立 generation-safe 锚点解析、单活动会话状态机和 Motor tick 张力快照，并通过自动化测试。并已在独立 `player_runtime_lab.tscn` 中完成真实场景接线与 BEGIN/END 集成测试；但第一章正式关卡/小怂遭遇尚未配置这些服务和正式锚点，桥体消费端尚未制作，Android 真机双指牵念仍待验证。不得把运行时核心完成描述成游戏场景已可玩。
 
-喜爱牵念连结首版采用按住维持、松开结束、系统异常取消的持续行动模型，拥有独立 TETHER 输入 action、锚点句柄、session 生命周期和 Motor tick 张力快照；不复用欢笑 pulse，不写玩家运动。Godot 4.7.2 Stable CI Run `47461162316` completed / success；TetherTargetResolver 14/14、TetherSessionController 15/15，完整回归 918 assertions passed，0 failed。完整实现状态和剩余接线门槛见[喜爱牵念连结运行时契约](docs/TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。
+喜爱牵念连结首版采用按住维持、松开结束、系统异常取消的持续行动模型，拥有独立 TETHER 输入 action、锚点句柄、session 生命周期和 Motor tick 张力快照；不复用欢笑 pulse，不写玩家运动。Godot 4.7.2 Stable CI Run `47461595255` completed / success；Resolver 14/14、SessionController 15/15、TetherableAnchor 5/5、Runtime Lab 集成 7/7，完整回归 930 assertions passed，0 failed。完整实现状态和剩余接线门槛见[喜爱牵念连结运行时契约](docs/TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。

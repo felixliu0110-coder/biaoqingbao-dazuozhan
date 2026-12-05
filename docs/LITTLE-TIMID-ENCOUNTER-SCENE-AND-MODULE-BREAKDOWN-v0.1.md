@@ -354,3 +354,10 @@ Presentation 可订阅以上事实；不能反向发出事实。
 玩家侧持续连接核心现已实现：独立 TETHER 输入、generation-guarded 锚点解析、单活动 session 状态机、owner/context 生命周期，以及基于 CharacterMotor `physics_tick` 的只读张力快照。控制器不写玩家运动。对应自动化：TetherTargetResolver 14/14、TetherSessionController 15/15；完整 Godot 4.7.2 CI Run `47461162316` 成功。
 
 但小怂遭遇尚未接入这套能力：正式玩家场景尚未配置 `tether_session_controller_path`，尚无正式 `TetherableAnchor` 场景节点，尚无 RootBridgeController 消费快照，也未做 Android 真机双指测试。下一步先完成最小目标节点与真实场景接线，不直接跳到桥体运动。
+
+
+## 13. TETHER 运行时验证场景（2026-12-05）
+
+`scenes/player_runtime_lab.tscn` 已作为独立验证场景接入 TetherTargetResolver、TetherSessionController、TetherableAnchor 与 PlayerInputBridge。自动化测试真实实例化该场景，并通过 InputRouter 路由 TETHER BEGIN/END，验证会话确实进入 ACTIVE 并可靠回到 IDLE。
+
+此场景不属于第一章正式关卡，不把测试锚点视为小怂遭遇内容。正式遭遇仍需按本文件职责边界配置控制器、EncounterRun context、藤端和桥体状态。
