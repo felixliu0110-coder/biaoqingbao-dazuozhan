@@ -76,7 +76,7 @@ motor_path = NodePath("../Player/CharacterMotor")
 camera_controller_path = NodePath("../Player/CameraRig/CameraController")
 target_resolver_path = NodePath("../TetherTargetResolver")
 # Match the chapter route: the near-vine link must survive the full bridge approach.
-max_tether_distance = 14.0
+max_tether_distance = 20.0
 
 [node name="PlayerInputBridge" type="Node" parent="."]
 script = ExtResource("6_bridge")
