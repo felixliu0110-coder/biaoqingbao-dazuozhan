@@ -314,6 +314,8 @@ actor_path = NodePath("../Player")
 motor_path = NodePath("../Player/CharacterMotor")
 camera_controller_path = NodePath("../Player/CameraRig/CameraController")
 target_resolver_path = NodePath("../TetherTargetResolver")
+# The direct crossing must keep its initial vine link valid through bridge_commit.
+max_tether_distance = 14.0
 
 [node name="Checkpoint" type="Node3D" parent="."]
 position = Vector3(-2, 0.95, 4)
