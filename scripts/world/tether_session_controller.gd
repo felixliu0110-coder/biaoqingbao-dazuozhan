@@ -215,6 +215,9 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 	if not _resolver.validate_line_of_sight(_active_handle, origin, _actor):
 		_cancel_active(&"occluded")
 		return
+	if not _active_handle.target.has_method("supports_tether") or not bool(_active_handle.target.call("supports_tether")):
+		_cancel_active(&"target_unsupported")
+		return
 	if _active_handle.target.has_method("is_tether_busy"):
 		var busy_value: Variant = _active_handle.target.call("is_tether_busy")
 		if busy_value is bool and busy_value:
