@@ -45,6 +45,8 @@ func _run_tests() -> void:
 	_expect(grounded_snapshot.floor_collider_id == direct_platform.get_instance_id(), "Motor reports DirectApproach as the actual floor collider")
 
 	_expect(controller.bind_runtime(tether, resolver, player, motor), "encounter binds the real player Motor for physical route sampling")
+	var rejected_challenges: Array[Dictionary] = []
+	controller.challenge_completion_rejected.connect(func(route_id: StringName, rejected_run_id: StringName, reason: StringName): rejected_challenges.append({"route": route_id, "run": rejected_run_id, "reason": reason}))
 	var run_id := controller.begin_run()
 	_expect(not run_id.is_empty(), "physical route run begins")
 	for index in range(4):
@@ -95,7 +97,7 @@ func _run_tests() -> void:
 				await physics_frame
 				if not controller.is_run_active():
 					break
-			_expect(controller.get_completed_route_id() == &"direct_bridge", "real physical traversal reaches EastLanding and completes direct route evidence")
+			_expect(rejected_challenges.size() == 1 and rejected_challenges[0]["route"] == &"direct_bridge" and rejected_challenges[0]["reason"] == &"bridge_passage_not_stable", "real physical traversal reaches EastLanding and is rejected only because bridge contribution is absent")
 			_expect(not controller.is_run_active(), "route without live bridge contribution is rejected and closes the temporary run")
 	motor.stop_horizontal_motion()
 	controller.abort_run(&"physical_route_test_cleanup")
