@@ -125,6 +125,9 @@ jobs:
       - name: Run chapter one shared-runtime encounter integration test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/chapter01_encounter_integration_test.gd
 
+      - name: Run tether connection presentation lifecycle tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tether_connection_presentation_test.gd
+
       - name: Run completion zone physics boundary tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/completion_zone_physics_test.gd
 
