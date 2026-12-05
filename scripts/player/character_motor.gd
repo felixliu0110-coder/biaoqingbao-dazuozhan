@@ -36,6 +36,7 @@ var _landed_event_id: int = 0
 var _previous_grounded: bool = false
 var _suppress_next_landed_event: bool = false
 var _snapshot: MotorSnapshot = MotorSnapshot.new()
+var _last_floor_collider_id: int = 0
 
 
 func _ready() -> void:
@@ -221,6 +222,7 @@ func reset_motion(destination: Transform3D) -> void:
 	_body.global_transform = destination
 	_body.force_update_transform()
 	_previous_grounded = false
+	_last_floor_collider_id = 0
 	_suppress_next_landed_event = true
 	_snapshot = MotorSnapshot.new(
 		false,
@@ -303,6 +305,17 @@ func _build_snapshot(landed_now: bool) -> MotorSnapshot:
 		vertical_phase = MotorSnapshot.VerticalPhase.RISING
 
 	var floor_normal := _body.get_floor_normal() if grounded else Vector3.UP
+	var floor_collider_id := _get_floor_collider_id(grounded, floor_normal)
+	if grounded:
+		if floor_collider_id > 0:
+			_last_floor_collider_id = floor_collider_id
+		else:
+			# Godot can report a grounded body on a zero-motion tick without a new
+			# slide-collision record. Preserve the last confirmed support while
+			# grounded; clear it immediately when floor contact is lost.
+			floor_collider_id = _last_floor_collider_id
+	else:
+		_last_floor_collider_id = 0
 	return MotorSnapshot.new(
 		grounded,
 		vertical_phase,
@@ -313,7 +326,7 @@ func _build_snapshot(landed_now: bool) -> MotorSnapshot:
 		_motion_locked,
 		_physics_tick,
 		_landed_event_id,
-		_get_floor_collider_id(grounded, floor_normal)
+		floor_collider_id
 	)
 
 
