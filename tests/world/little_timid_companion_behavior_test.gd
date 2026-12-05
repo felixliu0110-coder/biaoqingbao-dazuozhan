@@ -40,7 +40,8 @@ func _run_tests() -> void:
 	_expect(not companion.is_anchor_fact_active(), "run end revokes temporary companion contribution")
 	_expect(not companion.set_player_tether_active(true, run_id), "ended run rejects late tether input")
 
-	var runtime_host := load("res://scenes/player_runtime_lab.tscn").instantiate()
+	var runtime_host_scene := load("res://scenes/player_runtime_lab.tscn") as PackedScene
+	var runtime_host := runtime_host_scene.instantiate()
 	root.add_child(runtime_host)
 	await process_frame
 	var resolver := runtime_host.get_node("TetherTargetResolver") as TetherTargetResolver
