@@ -6,6 +6,8 @@
 > 依据：[核心玩法方向与交互总纲 v1.0](GAMEPLAY-DIRECTION-AND-CORE-LOOP-v1.0.md)、[笑声抢拍遭遇规格 v0.1](ENCOUNTER-SPEC-LAUGH-OUT-OF-SYNC-v0.1.md)。
 > 注意：本规格不修改现有 TouchControls 代码，也不代表触屏手感已验收。
 
+> **统一交互裁决更新（2026-12-05）：** 本文仅保留欢笑/怀疑首切片的局部交互细节；四种表达的统一输入语义、三个快捷位、专注位配置与移动端 HUD 规则，以[全局玩家交互与表达配置 v0.2](PLAYER-INTERACTION-AND-EXPRESSION-LOADOUT-v0.2.md)为准。
+
 ---
 
 ## 1. 设计目标
