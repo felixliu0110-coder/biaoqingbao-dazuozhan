@@ -1,6 +1,6 @@
 # 小怂断根风道：Godot 场景树与模块职责拆分 v0.1
 
-> 状态：遭遇运行时骨架、双路线物理证据和首版桥体运动已落地。BridgeDeck 已改为单体 AnimatableBody3D，RootBridgeMotionController 根据当前 run 的风压与通行稳定事实驱动小幅确定性俯仰，并启用 physics sync；RootBridgeController 仍只负责规则。自动化验证覆盖失稳/稳定/阵风下运动幅度响应及 run 结束复位；直接路线已通过真实 CharacterMotor + TETHER + 小怂固定贡献在运动桥面上完成挑战闭环。观察路线的有效贡献动态物理成功、长时间碰撞稳定性和 Android 真机体验仍未完成。
+> 状态：遭遇运行时骨架、双路线物理证据和首版桥体运动已落地。BridgeDeck 已改为单体 AnimatableBody3D，RootBridgeMotionController 根据当前 run 的风压与通行稳定事实驱动小幅确定性俯仰，并启用 physics sync；RootBridgeController 仍只负责规则。自动化验证覆盖失稳/稳定/阵风下运动幅度响应及 run 结束复位；直接路线已通过真实 CharacterMotor + TETHER + 小怂固定贡献在运动桥面上完成挑战闭环。观察路线现已通过真实 CharacterMotor + 近端/远端 TETHER 会话交接 + 小怂固定贡献，在运动桥面上完成同 run 挑战闭环；长时间碰撞稳定性和 Android 真机体验仍未完成。
 > 引擎基线：Godot 4.7.2 Stable / GDScript / Android Mobile Renderer。
 > 目标：把双路线灰盒规格映射成可维护的 Godot 场景结构，复用现有玩家/输入/交互/存档权威，不复制它们。
 > 上位规格：[双路线灰盒空间规格](LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)、[经历记录与表情簿 ADR](EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
@@ -615,3 +615,24 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 新增独立测试 **17/17**；GitHub Actions Godot 4.7.2 Stable Run `47481242358` completed / success；完整回归 **1135 assertions passed，0 failed**，日志无 GDScript parse/runtime ERROR。
 - 本测试证明的是规则事实→运动幅度→AnimatableBody3D 物理载体 Transform→run 结束复位的自动化链路。它没有证明玩家长期站在运动桥面上不会滑移/抖动，也没有验证桥面倾斜时 CharacterBody3D 的跨帧平台速度继承、玩家跳离桥面的运动连续性、观察路线在有效贡献下的完整真实玩家物理成功，以及 Android 真机触控/帧率/手感。这些仍是下一阶段的专项验收门槛。
 - 当前 0.5°–3° 失稳倾角、0.2° 稳定残余摆幅与 0.28Hz 频率继续只是灰盒参数，不冻结为最终设计数值。
+
+## 37. 观察路线有效贡献下的真实物理挑战闭环（2026-12-05）
+
+- Godot 4.7.2 Stable CI Run `47485911031`（run #436）：completed / success；观察路线物理专项 **39/39**，完整回归 **1172 assertions passed，0 failed**。
+- 玩家从 ObservationSlope 上真实接地开始，使用 LOOK + TETHER 输入意图对准近端藤蔓；小怂收到同 run 的有效连接后，沿作者路径以 CharacterBody3D / move_and_slide() 移动并真实进入 `FIXED_ANCHOR_ACTIVE`。
+- 玩家随后按真实 Motor 位移完成 ObservationSlope → LowRootBranch → AnchorSidePlatform，并主动侧跳到运动中的 AnimatableBody3D BridgeDeck。
+- 小怂固定事实成立后，玩家结束近端藤蔓会话，并在 BridgeDeck 上重新对准远端藤蔓、建立新的 TETHER session。两个会话使用同一输入 owner，近端会话正确 END，远端会话正确 BEGIN；遭遇 run 与小怂固定贡献不重置。
+- 远端 TETHER 张力 + 同 run 小怂固定事实 + 安全风压重新使 RootBridge 达到 `PASSAGE_STABLE`。玩家在运动桥面上通过 `bridge_commit`，转移至 EastLanding，在正确平台稳定接地后穿过 `east_exit`。
+- EncounterController 最终发出 `challenge_completed`，确认 `route_id=observation_detour`、当前 observation run_id，以及 `contribution_ids=[little_timid_fixed_anchor]`；不把路线与贡献压成互斥选项。
+- 本测试不手工发射 MotorSnapshot、不直接调用 gate.sample_segment、不直接写小怂固定事实、不传送玩家位置。玩家位移由 CharacterMotor 实际物理帧完成。
+- 这证明 Godot CI 中观察路线的有效贡献正向闭环，不等于 Android 触屏端到端验收。当前 LOOK/TETHER 使用 InputIntent 测试注入，移动使用 Motor 测试驱动；实际屏幕控件、双指时序、摄像机手感、桥体长时间承载和灰盒尺寸仍需 iQOO 13 真机实走。
+
+## 38. 双路线动态桥面正向挑战与全量回归（2026-12-05）
+
+- Godot 4.7.2 Stable CI Run `47486127469`（run #437）：completed / success。
+- `Encounter route physical`：**39/39**；`Moving bridge player carry`：**21/21**；完整回归 **1173 assertions passed，0 failed**，23 个测试套件全部通过。
+- direct_bridge 与 observation_detour 均已在动态 BridgeDeck 上完成真实 CharacterMotor 物理位移，并在同 run 的真实 TETHER、小怂固定事实和安全风压共同成立时成功结算。
+- 移动桥面承载专项另外验证稳定微摆、GUST 强风、run 复位、离台平台速度继承和 Motor 重置。该专项不替代本路线专项；两者合并才覆盖动态桥面与挑战结算。
+- 观察路线的近端→远端 TETHER 会话交接是当前灰盒的有效协作步骤：近端连接使小怂启动并完成固定，玩家随后在桥面切换到远端连接以保持跨桥/东岸距离内的有效张力。实际触屏交互呈现和提示方式尚未冻结。
+- 尚未完成：Android 真机双指 LOOK/TETHER 与移动/跳跃的并发体验；桥体长期站立/反复跨越的物理稳定性与性能采样；正式美术/动画/音效；空间尺寸和数值手感校准；经历事实的持久化记录。当前仍不扩展 ProgressSnapshot schema v1，不创建 ExperienceRecorder 或表情簿 UI。
+
