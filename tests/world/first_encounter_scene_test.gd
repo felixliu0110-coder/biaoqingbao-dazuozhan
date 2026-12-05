@@ -312,6 +312,9 @@ func _run_tests() -> void:
 			"A-Xiao disconnects the obsolete expression source and subscribes to the replacement"
 		)
 		var reactions_before_replacement_event := a_xiao_reactions.size()
+		var learned_revision_before_repeat := level_flow.get_progress_snapshot().revision
+		var seed_state_before_companion_only_event := seed.get_state()
+		var player_velocity_before_companion_only_event := motor.get_snapshot().velocity_snapshot
 		replacement_expression_system.pulse_released.emit(
 			&"replacement_expression_service_probe",
 			&"laugh",
@@ -320,6 +323,30 @@ func _run_tests() -> void:
 		_expect(
 			a_xiao_reactions.size() == reactions_before_replacement_event + 1,
 			"A-Xiao continues reacting exactly once through the replacement expression service"
+		)
+		_expect(
+			a_xiao._laugh_reaction_count == 3
+			and a_xiao._laugh_reaction_count == 3
+			and level_flow.get_progress_snapshot().revision == learned_revision_before_repeat,
+			"post-learning laughter does not repeat or rewrite the persistent learning milestone"
+		)
+		_expect(
+			seed.get_state() == seed_state_before_companion_only_event
+			and motor.get_snapshot().velocity_snapshot.is_equal_approx(player_velocity_before_companion_only_event),
+			"A-Xiao's companion-only reaction cannot alter seed state or player motion"
+		)
+		var reactions_before_remote_event := a_xiao_reactions.size()
+		var player_position_before_remote_event := player.global_position
+		player.global_position += Vector3(100.0, 0.0, 0.0)
+		replacement_expression_system.pulse_released.emit(
+			&"remote_expression_service_probe",
+			&"laugh",
+			110
+		)
+		player.global_position = player_position_before_remote_event
+		_expect(
+			a_xiao_reactions.size() == reactions_before_remote_event,
+			"laughter outside A-Xiao's reaction range is ignored"
 		)
 		var has_accepted_world_settlement := false
 		for result in _world_results:
