@@ -184,4 +184,15 @@ CI 仍只代表 headless 自动化结果；风道完整路线的可达性、玩�
 
 新增 `tests/world/tether_connection_presentation_test.gd`，覆盖有效连接、近端/远端身份、端点更新、旧 tick、旧 run、旧 session 延迟快照、终止快照清理、run 切换清理；章节共享运行时集成测试同时验证 presenter 复用共享 Tether 服务并随 run 生命周期清理。
 
-本节代码与测试已经提交；CI 结果以对应 GitHub Actions 最新运行记录为准。Android 真机的连接线可读性、目标标签遮挡、不同屏幕比例下的视觉尺寸仍待设备体验验收。
+### CI 验收结果（连接表现层与生命周期）
+
+- Workflow Run：[`47515787862`](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47515787862)（#472）。
+- 对应运行时代码与测试提交：`e654ef516b82adba80057a32f8d8bb6934f3a792`。
+- Godot 4.7.2 Stable，完整 Runtime Validation 工作流成功。
+- 全部 35 个 job steps 成功；自动化断言日志汇总 1399 个 PASS、0 个 FAIL。
+- 新增牵念连接表现专项：19 passed，0 failed。
+- 第一章共享运行时整合测试：64 passed，0 failed。
+
+当前分支 HEAD 后续只有一笔文档提交 `07c6824a4bf8e0ceb22769b5b51b24bdc20e6bd4`；与 CI 代码提交比较确认差异仅为本文件 16 行文档记录，不改变运行时代码或测试行为。
+
+CI 已验证场景导入、呈现组件挂载、快照端点更新、近端/远端身份、旧 tick/run/session 防回滚、终止事件清理、run abort/complete 生命周期及全量既有回归。它不验证 Android GPU 上的实际线条可读性、标签遮挡、不同屏幕比例下的世界空间文字大小或真机帧时间；这些仍需目标设备体验验收。
