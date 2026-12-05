@@ -103,6 +103,31 @@ func clear_resolution_cache() -> void:
 	_resolution_cache.clear()
 
 
+func begin_new_session() -> void:
+	# Invalidate every handle from the previous session without dropping live targets.
+	_resolution_cache.clear()
+	for stable_id in _registered.keys():
+		var entry: Dictionary = _registered[stable_id]
+		var target: Node3D = entry.get("target") as Node3D
+		var previous_callable: Callable = entry.get("exit_callable", Callable())
+		if not is_instance_valid(target):
+			_registered.erase(stable_id)
+			continue
+		if target.tree_exiting.is_connected(previous_callable):
+			target.tree_exiting.disconnect(previous_callable)
+
+		var generation := int(_generation_counters.get(stable_id, 0)) + 1
+		_generation_counters[stable_id] = generation
+		var exit_callable := Callable(self, "_on_target_tree_exiting").bind(
+			stable_id,
+			generation
+		)
+		entry["generation"] = generation
+		entry["exit_callable"] = exit_callable
+		_registered[stable_id] = entry
+		target.tree_exiting.connect(exit_callable, CONNECT_ONE_SHOT)
+
+
 func get_cached_result(pulse_token: StringName) -> TargetResolveResult:
 	if not _resolution_cache.has(pulse_token):
 		return null
