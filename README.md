@@ -32,6 +32,7 @@
 
 1. [游戏设计总纲 GDD](docs/GDD.md)
 2. [世界观与世界结构](docs/WORLD.md)
+3. [世界观总纲 v0.4（整合草案）](docs/WORLD-BIBLE-v0.4-DRAFT.md)
 3. [核心玩法与表达能力系统](docs/GAMEPLAY.md)
 4. [角色设计](docs/CHARACTERS.md)
 5. [视觉圣经](docs/VISUAL-BIBLE.md)
