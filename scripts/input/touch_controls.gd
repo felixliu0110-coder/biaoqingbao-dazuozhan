@@ -101,29 +101,52 @@ func _create_region(region_name: String) -> Control:
 	return region
 
 
-func _layout_regions() -> void:
+func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 	if not is_instance_valid(_move_zone) or size.x <= 0.0 or size.y <= 0.0:
 		return
-	_ui_scale = clampf(minf(size.x / 390.0, size.y / 844.0), 0.78, 1.35)
+
+	var layout_rect := safe_rect_override
+	if layout_rect.size.x <= 0.0 or layout_rect.size.y <= 0.0:
+		layout_rect = Rect2(Vector2.ZERO, size)
+		if OS.get_name() == "Android":
+			var viewport := get_viewport()
+			var physical_safe_rect := DisplayServer.get_display_safe_area()
+			if is_instance_valid(viewport) and physical_safe_rect.size.x > 0 and physical_safe_rect.size.y > 0:
+				var screen_to_viewport := viewport.get_screen_transform().affine_inverse()
+				var safe_start := screen_to_viewport * Vector2(physical_safe_rect.position)
+				var safe_end := screen_to_viewport * Vector2(physical_safe_rect.end)
+				var safe_viewport_rect := Rect2(safe_start, safe_end - safe_start).abs()
+				var viewport_to_local := get_global_transform_with_canvas().affine_inverse()
+				var local_start := viewport_to_local * safe_viewport_rect.position
+				var local_end := viewport_to_local * safe_viewport_rect.end
+				layout_rect = Rect2(local_start, local_end - local_start).abs()
+
+	layout_rect = layout_rect.intersection(Rect2(Vector2.ZERO, size))
+	if layout_rect.size.x <= 0.0 or layout_rect.size.y <= 0.0:
+		layout_rect = Rect2(Vector2.ZERO, size)
+
+	_ui_scale = clampf(minf(layout_rect.size.x / 390.0, layout_rect.size.y / 844.0), 0.78, 1.35)
 	var margin := 22.0 * _ui_scale
 	var button_side := 88.0 * _ui_scale
 	var button_gap := 12.0 * _ui_scale
 	_move_radius = 76.0 * _ui_scale
+	var safe_origin := layout_rect.position
+	var safe_size := layout_rect.size
 
 	# MOVE may begin anywhere in the inset lower-left quadrant; the joystick itself
 	# appears at that touch's origin and remains owned by that pointer until release.
-	_move_zone.position = Vector2(margin + _move_radius, size.y * 0.48)
+	_move_zone.position = safe_origin + Vector2(margin + _move_radius, safe_size.y * 0.48)
 	_move_zone.size = Vector2(
-		maxf(1.0, size.x * 0.42 - _move_radius * 2.0 - margin * 2.0),
-		maxf(1.0, size.y * 0.52 - _move_radius - margin)
+		maxf(1.0, safe_size.x * 0.42 - _move_radius * 2.0 - margin * 2.0),
+		maxf(1.0, safe_size.y * 0.52 - _move_radius - margin)
 	)
-	_look_zone.position = Vector2(size.x * 0.42, 0.0)
-	_look_zone.size = Vector2(size.x * 0.58, size.y)
-	_jump_zone.position = Vector2(size.x - margin - button_side, size.y - margin - button_side)
+	_look_zone.position = safe_origin + Vector2(safe_size.x * 0.42, 0.0)
+	_look_zone.size = Vector2(safe_size.x * 0.58, safe_size.y)
+	_jump_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side, safe_size.y - margin - button_side)
 	_jump_zone.size = Vector2(button_side, button_side)
-	_expression_zone.position = Vector2(size.x - margin - button_side * 2.0 - button_gap, size.y - margin - button_side)
+	_expression_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side * 2.0 - button_gap, safe_size.y - margin - button_side)
 	_expression_zone.size = Vector2(button_side, button_side)
-	_interact_zone.position = Vector2(size.x - margin - button_side, size.y - margin - button_side * 2.0 - button_gap)
+	_interact_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side, safe_size.y - margin - button_side * 2.0 - button_gap)
 	_interact_zone.size = Vector2(button_side, button_side)
 
 	if is_instance_valid(_adapter):
