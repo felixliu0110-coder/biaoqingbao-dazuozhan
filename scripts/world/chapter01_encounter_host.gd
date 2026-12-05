@@ -56,6 +56,8 @@ func _ready() -> void:
 		_encounter.challenge_completed.connect(_on_challenge_completed)
 	if not _encounter.run_aborted.is_connected(_on_run_aborted):
 		_encounter.run_aborted.connect(_on_run_aborted)
+	if not _tether.session_rejected.is_connected(_on_tether_session_rejected):
+		_tether.session_rejected.connect(_on_tether_session_rejected)
 	if not _companion.state_changed.is_connected(_on_companion_state_changed):
 		_companion.state_changed.connect(_on_companion_state_changed)
 	if not _root_bridge.bridge_state_changed.is_connected(_on_bridge_state_changed):
@@ -146,6 +148,25 @@ func _on_challenge_completed(
 	_set_instruction("小怂主动帮你固定了藤桥。\n你们一起通过了断根风道（%s）。" % route_label)
 	_encounter.finish_run()
 	_touch_controls.set_tether_mode(false)
+
+
+
+func _on_tether_session_rejected(reason: StringName, _input_sequence: int) -> void:
+	if not is_instance_valid(_encounter) or not _encounter.is_run_active():
+		return
+	match reason:
+		&"no_target":
+			_set_instruction("先把镜头对准藤蔓锚点，再按住牵念。")
+		&"out_of_range":
+			_set_instruction("离藤蔓太远或角度偏了。靠近一些，再把镜头对准锚点。")
+		&"occluded":
+			_set_instruction("藤蔓被遮住了。换个位置或角度，让它出现在视线里。")
+		&"target_busy":
+			_set_instruction("这段藤蔓暂时无法连接，试试另一处锚点。")
+		&"unsupported":
+			_set_instruction("这里还不能建立牵念。寻找带有藤蔓的连接点。")
+		_:
+			_set_instruction("牵念没有接上。重新对准藤蔓，再试一次。")
 
 
 func _on_companion_state_changed(state: int, run_id: StringName) -> void:
