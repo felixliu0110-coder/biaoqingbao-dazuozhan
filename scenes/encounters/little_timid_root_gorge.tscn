@@ -85,7 +85,7 @@ mesh = SubResource("BoxMesh_blockout")
 
 [node name="BridgeDeck" type="AnimatableBody3D" parent="Geometry"]
 position = Vector3(0, -0.15, -11)
-scale = Vector3(2, 0.3, 9)
+scale = Vector3(2, 0.3, 9.8)
 sync_to_physics = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/BridgeDeck"]
