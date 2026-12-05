@@ -152,3 +152,11 @@ Godot 4.7.2 Stable CI Run [47487760928](https://github.com/felixliu0110-coder/bi
 
 **仍需真机验证：** CI 只证明场景组合和自动化物理/输入事实；未证明 Android 实际屏幕上的目标瞄准、三指操作、TETHER 拉取小怂、桥面跨越手感或设备性能。iQOO 13 实走是下一验收门槛。
 
+### 视口尺寸变化时取消活动触点（2026-12-05）
+
+新增端到端输入生命周期回归：TETHER 按住期间改变 Window 尺寸，InputAdapter 通过 Viewport.size_changed 检测坐标系变化，向原 pointer 发出带 `VIEWPORT_RESIZED` 原因的 CANCEL，TetherSessionController 关闭旧 session；TouchControls 重新布局后，必须由新触点重新 BEGIN。
+
+Godot 4.7.2 Stable CI Run [47487826213](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47487826213)（run #451）completed / success：Tether runtime lab **24/24**、TouchControls layout **169/169**，完整回归 **1320 assertions passed，0 failed**，24 个测试套件全部通过。
+
+该测试证明 Window/Viewport 尺寸变化时的输入失效边界；不替代 Android 真机旋转、系统手势抢占、应用暂停/恢复和 safe area 动态变化验收。
+
