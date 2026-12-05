@@ -88,3 +88,4 @@
 
 CharacterMotor 已显式声明移动平台契约：检测全部地板碰撞层，并在离开移动平台时继承最后的平台速度。新增 `moving_bridge_player_carry_test.gd`，使用真实玩家 CharacterBody3D 与遭遇场景 BridgeDeck，自动验证稳定微摆、GUST 强风摆动、run 结束复位期间的实际承托与桥面局部漂移，以及从运动桥面跳离和 Motor 重生重置。该专项通过前不把“桥面运动”描述为“玩家承载已验收”；CI 结果与 Android 真机体验分别记录。
 本专项已通过 Godot 4.7.2 Stable CI Run `47484038745`（run #424）：移动桥面承载测试 **21/21 passed**，完整回归 **1164 assertions passed，0 failed**。覆盖稳定微摆、GUST、桥体复位、平台速度继承和 Motor 重置；这仍是 CI 灰盒证据，不代替 Android 真机体验验收。详见[运动桥面玩家承载专项验收记录](docs/MOVING-BRIDGE-PLAYER-CARRY-VALIDATION-2026-12-05.md)。
+最终清理诊断输出后的复验也已通过：Godot 4.7.2 Stable CI Run `47484181008`（run #425）completed / success，完整回归仍为 **1164 assertions passed，0 failed**，移动桥面玩家承载专项 **21/21 passed**。
