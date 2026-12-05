@@ -24,9 +24,14 @@ func save_snapshot(snapshot: ProgressSnapshot) -> bool:
 		if snapshot.revision < current.revision:
 			save_failed.emit(&"stale_snapshot")
 			return false
-		if snapshot.revision == current.revision and snapshot.to_dictionary() != current.to_dictionary():
-			save_failed.emit(&"revision_conflict")
-			return false
+		if snapshot.revision == current.revision:
+			if snapshot.to_dictionary() != current.to_dictionary():
+				save_failed.emit(&"revision_conflict")
+				return false
+			# The exact same committed snapshot is already durable. Do not rotate
+			# the backup or rewrite disk state for an idempotent retry.
+			save_succeeded.emit(snapshot.revision)
+			return true
 
 	var temporary_path := save_file_path + ".tmp"
 	var backup_path := save_file_path + ".bak"
