@@ -221,7 +221,7 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 			_cancel_active(&"target_busy")
 			return
 	var player_endpoint := _actor.global_position
-	var anchor_endpoint := _active_handle.target.call("get_tether_point") if _active_handle.target.has_method("get_tether_point") else _active_handle.target.global_position
+	var anchor_endpoint: Variant = _active_handle.target.call("get_tether_point") if _active_handle.target.has_method("get_tether_point") else _active_handle.target.global_position
 	if not (anchor_endpoint is Vector3) or not _is_finite_vector(player_endpoint) or not _is_finite_vector(anchor_endpoint):
 		_cancel_active(&"invalid_endpoint")
 		return
