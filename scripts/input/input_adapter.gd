@@ -631,6 +631,7 @@ func _is_supported_action(action: int) -> bool:
 		or action == InputIntent.Action.JUMP
 		or action == InputIntent.Action.INTERACT
 		or action == InputIntent.Action.EXPRESSION
+		or action == InputIntent.Action.TETHER
 	)
 
 

@@ -3,6 +3,7 @@ extends SceneTree
 var _passed: int = 0
 var _failed: int = 0
 var _expression_events: Array[InputIntent] = []
+var _tether_events: Array[InputIntent] = []
 var _jump_events: Array[InputIntent] = []
 var _interact_events: Array[InputIntent] = []
 var _move_events: Array[Vector2] = []
@@ -18,6 +19,10 @@ func _initialize() -> void:
 
 func _run_tests() -> void:
 	_test_cancel_reason_validation()
+	_test_tether_intent_is_valid_discrete()
+	_test_tether_begin_end_survives_queue_pressure()
+	_test_tether_active_session_is_cleared_on_global_reset()
+	_test_adapter_tether_region_removal_cancels_owner()
 	_test_active_expression_cancel_preserved()
 	_test_active_jump_cancel_preserved()
 	_test_global_reset_clears_active_without_fake_terminal()
@@ -35,6 +40,64 @@ func _run_tests() -> void:
 	print("")
 	print("InputRouter tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+
+func _test_tether_intent_is_valid_discrete() -> void:
+	var begin := _make_intent(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, 101, 91)
+	var terminal := _make_intent(InputIntent.Action.TETHER, InputIntent.Phase.CANCEL, 102, 91, Vector2.ZERO, InputIntent.CancelReason.APP_PAUSED)
+	_expect(begin.is_valid(), "TETHER BEGIN is a valid input intent")
+	_expect(begin.is_discrete_action(), "TETHER uses discrete owner lifecycle tracking")
+	_expect(terminal.is_valid(), "TETHER CANCEL requires and accepts a cancellation reason")
+
+
+func _test_tether_begin_end_survives_queue_pressure() -> void:
+	_reset_capture()
+	var router := _new_router()
+	router.max_pending_discrete_events = 8
+	router.tether_phase_received.connect(_on_tether)
+	router._on_intent_emitted(_make_intent(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, 1, 92))
+	for index in range(8):
+		router._on_intent_emitted(_make_intent(InputIntent.Action.JUMP, InputIntent.Phase.BEGIN, index + 2, 100 + index))
+	router._on_intent_emitted(_make_intent(InputIntent.Action.TETHER, InputIntent.Phase.END, 10, 92))
+	_expect(router._pending_discrete.size() == 10, "queue pressure may exceed soft limit to preserve terminal edges")
+	router._physics_process(0.016)
+	_expect(_tether_events.size() == 2, "TETHER BEGIN and END both survive queue pressure")
+	if _tether_events.size() == 2:
+		_expect(_tether_events[0].phase == InputIntent.Phase.BEGIN, "TETHER BEGIN is delivered first")
+		_expect(_tether_events[1].phase == InputIntent.Phase.END, "TETHER END is not dropped at queue capacity")
+	_expect(router._active_discrete.is_empty(), "TETHER owner is released after END")
+	router.free()
+
+
+func _test_tether_active_session_is_cleared_on_global_reset() -> void:
+	_reset_capture()
+	var router := _new_router()
+	router.tether_phase_received.connect(_on_tether)
+	router._on_intent_emitted(_make_intent(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, 1, 93))
+	router._physics_process(0.016)
+	_expect(router._active_discrete.size() == 1, "TETHER BEGIN tracks an active owner")
+	router.reset_router(InputIntent.CancelReason.SCENE_CHANGED)
+	_expect(router._active_discrete.is_empty(), "global reset clears active TETHER owner")
+	router.free()
+
+
+func _test_adapter_tether_region_removal_cancels_owner() -> void:
+	_adapter_intents.clear()
+	var adapter := _new_adapter()
+	adapter.intent_emitted.connect(_on_adapter_intent)
+	var tether_zone := _new_control(Vector2.ZERO, Vector2(160.0, 160.0))
+	var region_id := adapter.register_region(InputIntent.Action.TETHER, tether_zone, 30)
+	_expect(region_id > 0, "InputAdapter accepts TETHER regions")
+	var key := adapter._make_pointer_key(InputIntent.Source.TOUCH, 0, 94)
+	adapter._begin_pointer(key, 94, InputIntent.Source.TOUCH, 0, Vector2(80.0, 80.0))
+	adapter.unregister_region(region_id)
+	_expect(_adapter_intents.size() == 2, "TETHER region removal emits BEGIN then CANCEL")
+	if _adapter_intents.size() == 2:
+		_expect(_adapter_intents[0].action == InputIntent.Action.TETHER, "captured pointer retains TETHER ownership")
+		_expect(_adapter_intents[1].phase == InputIntent.Phase.CANCEL, "removed TETHER owner receives CANCEL")
+	adapter.free()
+	tether_zone.free()
 
 
 func _test_cancel_reason_validation() -> void:
@@ -474,6 +537,7 @@ func _make_cancel_all(sequence: int, reason: int) -> InputIntent:
 
 func _reset_capture() -> void:
 	_expression_events.clear()
+	_tether_events.clear()
 	_jump_events.clear()
 	_interact_events.clear()
 	_move_events.clear()
@@ -485,6 +549,10 @@ func _reset_capture() -> void:
 
 func _on_expression(intent: InputIntent) -> void:
 	_expression_events.append(intent)
+
+
+func _on_tether(intent: InputIntent) -> void:
+	_tether_events.append(intent)
 
 
 func _on_jump(intent: InputIntent) -> void:

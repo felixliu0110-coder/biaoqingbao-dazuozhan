@@ -8,6 +8,7 @@ signal look_delta_ready(delta: Vector2, sequence: int)
 signal jump_phase_received(intent: InputIntent)
 signal interact_requested(intent: InputIntent)
 signal expression_phase_received(intent: InputIntent)
+signal tether_phase_received(intent: InputIntent)
 signal cancel_all_requested(reason: int)
 signal input_diagnostic(code: StringName, details: Dictionary)
 
@@ -111,7 +112,7 @@ func reset_router(reason: int = InputIntent.CancelReason.INPUT_DISABLED) -> void
 func _cancel_active_discrete(reason: int) -> void:
 	var pending_terminals: Dictionary = {}
 	for intent in _pending_discrete:
-		if intent.action != InputIntent.Action.JUMP and intent.action != InputIntent.Action.EXPRESSION:
+		if intent.action != InputIntent.Action.JUMP and intent.action != InputIntent.Action.EXPRESSION and intent.action != InputIntent.Action.TETHER:
 			continue
 		if intent.phase != InputIntent.Phase.END and intent.phase != InputIntent.Phase.CANCEL:
 			continue
@@ -171,7 +172,7 @@ func _on_intent_emitted(intent: InputIntent) -> void:
 			if intent.phase == InputIntent.Phase.BEGIN:
 				_enqueue_discrete(intent)
 
-		InputIntent.Action.EXPRESSION:
+		InputIntent.Action.EXPRESSION, InputIntent.Action.TETHER:
 			_enqueue_discrete(intent)
 
 		InputIntent.Action.CANCEL_ALL:
@@ -180,12 +181,18 @@ func _on_intent_emitted(intent: InputIntent) -> void:
 
 func _enqueue_discrete(intent: InputIntent) -> void:
 	if _pending_discrete.size() >= max_pending_discrete_events:
+		var is_terminal := intent.phase == InputIntent.Phase.END or intent.phase == InputIntent.Phase.CANCEL
 		_diagnostic(&"discrete_queue_overflow", {
 			"sequence": intent.sequence,
 			"action": intent.action,
+			"phase": intent.phase,
 			"queue_size": _pending_discrete.size(),
+			"terminal_reserved": is_terminal,
 		})
-		return
+		# The configured limit is soft for terminal edges. Losing END/CANCEL can
+		# strand a held action; reject new starts rather than terminal events.
+		if not is_terminal:
+			return
 
 	_pending_discrete.append(intent.duplicate_intent())
 
@@ -203,6 +210,10 @@ func _route_discrete_intent(intent: InputIntent) -> void:
 		InputIntent.Action.EXPRESSION:
 			_track_discrete_lifecycle(intent)
 			expression_phase_received.emit(intent)
+
+		InputIntent.Action.TETHER:
+			_track_discrete_lifecycle(intent)
+			tether_phase_received.emit(intent)
 
 
 func _track_discrete_lifecycle(intent: InputIntent) -> void:

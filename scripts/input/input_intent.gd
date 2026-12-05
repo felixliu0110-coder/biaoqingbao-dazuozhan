@@ -9,6 +9,7 @@ enum Action {
 	JUMP,
 	INTERACT,
 	EXPRESSION,
+	TETHER,
 	CANCEL_ALL
 }
 
@@ -116,6 +117,7 @@ func is_discrete_action() -> bool:
 		action == Action.JUMP
 		or action == Action.INTERACT
 		or action == Action.EXPRESSION
+		or action == Action.TETHER
 	)
 
 

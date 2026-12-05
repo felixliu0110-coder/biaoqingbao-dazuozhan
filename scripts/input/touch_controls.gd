@@ -11,6 +11,9 @@ var _move_zone: Control
 var _look_zone: Control
 var _jump_zone: Control
 var _expression_zone: Control
+var _ability_region_id: int = 0
+var _ability_action: int = InputIntent.Action.EXPRESSION
+var _ability_label: String = "欢笑"
 var _interact_zone: Control
 var _interact_region_id: int = 0
 var _interact_available: bool = false
@@ -40,7 +43,7 @@ func _ready() -> void:
 	_adapter.register_region(InputIntent.Action.MOVE, _move_zone, 10, false, true, 1.0)
 	_adapter.register_region(InputIntent.Action.LOOK, _look_zone, 0)
 	_adapter.register_region(InputIntent.Action.JUMP, _jump_zone, 30)
-	_adapter.register_region(InputIntent.Action.EXPRESSION, _expression_zone, 30)
+	_ability_region_id = _adapter.register_region(_ability_action, _expression_zone, 30)
 	_router.move_intent_changed.connect(_on_move_intent_changed)
 	_adapter.move_pointer_visual_changed.connect(_on_move_pointer_visual_changed)
 	call_deferred("_layout_regions")
@@ -49,6 +52,22 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and is_inside_tree():
 		call_deferred("_layout_regions")
+
+
+
+## Switch the shared ability button. unregister_region cancels any active pointer first.
+func set_tether_mode(enabled: bool) -> void:
+	var next_action := InputIntent.Action.TETHER if enabled else InputIntent.Action.EXPRESSION
+	if _ability_action == next_action:
+		return
+	if is_instance_valid(_adapter) and _ability_region_id > 0:
+		_adapter.unregister_region(_ability_region_id)
+		_ability_region_id = 0
+	_ability_action = next_action
+	_ability_label = "牵念" if enabled else "欢笑"
+	if is_instance_valid(_adapter) and is_instance_valid(_expression_zone):
+		_ability_region_id = _adapter.register_region(_ability_action, _expression_zone, 30)
+	queue_redraw()
 
 
 func set_interaction_label(label: String) -> void:
@@ -120,7 +139,7 @@ func _draw() -> void:
 		draw_arc(_move_center, _move_radius, 0.0, TAU, 48, Color(0.94, 0.91, 0.82, 0.55), 2.0, true)
 		draw_circle(_move_center + _move_vector * _move_radius * 0.62, _move_radius * 0.31, Color(0.95, 0.93, 0.87, 0.55))
 	_draw_button(_jump_zone, "跳跃")
-	_draw_button(_expression_zone, "欢笑")
+	_draw_button(_expression_zone, _ability_label)
 	if _interact_available:
 		_draw_button(_interact_zone, _interact_label)
 

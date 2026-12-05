@@ -10,6 +10,7 @@ signal bridge_diagnostic(code: StringName, details: Dictionary)
 @export var motor_path: NodePath
 @export var interaction_system_path: NodePath
 @export var expression_system_path: NodePath
+@export var tether_session_controller_path: NodePath
 
 var _router: InputRouter
 var _player_state: PlayerState
@@ -17,6 +18,7 @@ var _camera_controller: Node
 var _motor: CharacterMotor
 var _interaction_system: Node
 var _expression_system: Node
+var _tether_session_controller: Node
 var _has_completed_ready: bool = false
 
 
@@ -28,6 +30,7 @@ func _ready() -> void:
 	_motor = _resolve_node(motor_path) as CharacterMotor
 	_interaction_system = _resolve_node(interaction_system_path)
 	_expression_system = _resolve_node(expression_system_path)
+	_tether_session_controller = _resolve_node(tether_session_controller_path)
 
 	if not is_instance_valid(_router):
 		_diagnostic(&"router_missing", {"path": str(router_path)})
@@ -95,6 +98,8 @@ func _connect_router_signals() -> void:
 		_router.interact_requested.connect(_on_interact_requested)
 	if not _router.expression_phase_received.is_connected(_on_expression_phase):
 		_router.expression_phase_received.connect(_on_expression_phase)
+	if not _router.tether_phase_received.is_connected(_on_tether_phase):
+		_router.tether_phase_received.connect(_on_tether_phase)
 	if not _router.cancel_all_requested.is_connected(_on_cancel_all):
 		_router.cancel_all_requested.connect(_on_cancel_all)
 
@@ -112,6 +117,8 @@ func _disconnect_router_signals() -> void:
 		_router.interact_requested.disconnect(_on_interact_requested)
 	if _router.expression_phase_received.is_connected(_on_expression_phase):
 		_router.expression_phase_received.disconnect(_on_expression_phase)
+	if _router.tether_phase_received.is_connected(_on_tether_phase):
+		_router.tether_phase_received.disconnect(_on_tether_phase)
 	if _router.cancel_all_requested.is_connected(_on_cancel_all):
 		_router.cancel_all_requested.disconnect(_on_cancel_all)
 
@@ -158,6 +165,19 @@ func _on_expression_phase(intent: InputIntent) -> void:
 		_diagnostic(&"expression_api_missing", {})
 
 
+func _on_tether_phase(intent: InputIntent) -> void:
+	if not is_instance_valid(_tether_session_controller):
+		_diagnostic(&"tether_session_controller_missing", {
+			"sequence": intent.sequence,
+			"phase": intent.phase,
+		})
+		return
+	if _tether_session_controller.has_method("handle_tether_intent"):
+		_tether_session_controller.handle_tether_intent(intent)
+	else:
+		_diagnostic(&"tether_api_missing", {})
+
+
 func _on_cancel_all(reason: int) -> void:
 	if is_instance_valid(_player_state):
 		_player_state.cancel_input(reason)
@@ -167,6 +187,8 @@ func _on_cancel_all(reason: int) -> void:
 		_interaction_system.cancel_input(reason)
 	if is_instance_valid(_expression_system) and _expression_system.has_method("cancel_input"):
 		_expression_system.cancel_input(reason)
+	if is_instance_valid(_tether_session_controller) and _tether_session_controller.has_method("cancel_input"):
+		_tether_session_controller.cancel_input(reason)
 	if is_instance_valid(_motor):
 		_motor.cancel_pending_input()
 
