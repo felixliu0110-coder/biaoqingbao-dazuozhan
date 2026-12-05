@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/little_timid_encounter_controller.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/tetherable_anchor.gd" id="2_tether_anchor"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/characters/little_timid_companion.gd" id="5_little_timid"]
 [ext_resource type="Script" path="res://scripts/world/directed_route_gate.gd" id="6_route_gate"]
 [ext_resource type="Script" path="res://scripts/world/root_bridge_motion_controller.gd" id="7_bridge_motion"]
+[ext_resource type="Script" path="res://scripts/world/tether_connection_presenter.gd" id="8_tether_presenter"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_blockout"]
 size = Vector3(1, 1, 1)
@@ -256,3 +257,4 @@ allowed_direction = 1
 half_extents = Vector2(2.8, 1.2)
 
 [node name="Presentation" type="Node3D" parent="."]
+script = ExtResource("8_tether_presenter")
