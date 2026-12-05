@@ -84,3 +84,16 @@ CI 与 Android 真机结果必须分别记录；本文件不把待运行 CI 或�
 断根风道的苔垫是安全失败面，不是第三条通关路线。由于它位于桥面下方，玩家落地后不能合理地自行跳回桥面。本轮为它增加独立 `MossRecoveryTrigger`，由主场景的 `Chapter01EncounterHost` 调用现有 `LevelFlow.respawn()`。
 
 这一处理不创建遭遇专属检查点，不修改 ProgressSnapshot schema v1，也不写入遭遇里程碑。遭遇控制器通过已存在的 CharacterMotor `motion_reset` 订阅中止 run；TetherSessionController 由 run context 结束自动清理。整合测试覆盖该恢复链路及存档 revision 不变。
+
+
+## 苔垫恢复后的完整回归结果（2026-12-05）
+
+- Godot 4.7.2 Stable。
+- Workflow Run：[`47502198084`](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47502198084)。
+- 对应运行时代码提交：`26b53f2875a59601c1399021420f0f3432ecd823`。
+- 结果：completed / success。
+- 测试套件：25。
+- 断言：1367 passed，0 failed。
+- 第一章共享运行时整合测试：43 passed，0 failed，新增覆盖苔垫触发、LevelFlow 检查点恢复、遭遇 run 中止、牵念 context 关闭、欢笑按钮恢复，以及存档 revision 不变。
+
+此结果仍是 headless 自动化验收；Android 实机整合路线、触控手感、Safe Area 系统实值和移动桥碰撞稳定性仍未验收。
