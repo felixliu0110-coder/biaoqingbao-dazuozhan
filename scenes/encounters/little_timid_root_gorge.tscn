@@ -177,7 +177,7 @@ far_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/FarVineTarget
 [node name="Gates" type="Node3D" parent="RouteEvidence"]
 
 [node name="DirectEntry" type="Node3D" parent="RouteEvidence/Gates"]
-position = Vector3(0, 1.2, -4.25)
+position = Vector3(0, 1.2, -5.0)
 script = ExtResource("6_route_gate")
 stable_gate_id = &"direct_entry"
 allowed_direction = 1
