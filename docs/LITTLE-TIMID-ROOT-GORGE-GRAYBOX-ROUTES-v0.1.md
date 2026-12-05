@@ -1,6 +1,6 @@
 # 小怂与断根风道：双路线灰盒空间规格 v0.1
 
-> 状态：双路线仍处于设计/空间灰盒阶段；小怂作者路径已通过 CharacterBody3D 物理移动自动化验证。DirectedRouteGate 几何原语已实现并通过 22/22 自动化，但尚未接入遭遇路线状态机；路线完成、玩家体验与 Android 真机均未验收。
+> 状态：双路线空间仍为灰盒，但运行时路线证据、真实 CharacterMotor 物理穿越、运动桥面承载和同 run 伙伴贡献挑战结算均已通过 Godot 4.7.2 Stable CI 自动化。direct_bridge 与 observation_detour 都已在动态 BridgeDeck 上完成正向挑战闭环；Android 真机触屏体验、空间尺寸/手感和正式表现仍未验收。
 > 依据：`FOREST-LITTLE-TIMID-ENCOUNTER-v0.1.md`、`CHAPTER-01-DESIGN-AUDIT-v0.1.md`、`EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md`。
 > 本规格只收敛首轮两条路线，不扩展第三条“分段稳固”路线。
 
@@ -245,3 +245,17 @@
 ## 14. 喜爱牵念连结的运行时前置条件
 
 当前运行时 `ExpressionSystem` 只支持 `laugh`，`WorldInteraction` 只消费单次 `pulse_released` 事务；持续藤蔓连接尚未实现。小怂灰盒中的“玩家连接/调整藤桥”当前是设计占位，不是可调用的现有能力。进入桥体玩法实现前，必须先定义独立的持续连接 begin/update/end/cancel 契约；不得每帧伪造 pulse，也不得把持续连接状态塞入 RootBridgeController。详见[场景与模块职责拆分](LITTLE-TIMID-ENCOUNTER-SCENE-AND-MODULE-BREAKDOWN-v0.1.md)第 10 节。
+
+## 15. 双路线动态桥面正向挑战闭环（2026-12-05）
+
+当前设计已进入可执行的 Godot 灰盒运行时，并完成以下自动化正向验证：
+
+- `direct_bridge`：玩家从 DirectApproach 使用远端藤蔓建立 TETHER，小怂沿作者路径到达固定端并确认事实；RootBridge 稳定后，玩家真实跳上动态 BridgeDeck，穿过 `bridge_commit`，在 EastLanding 稳定接地后穿过 `east_exit`，挑战按当前 run 结算。
+- `observation_detour`：玩家从 ObservationSlope 使用近端藤蔓启动小怂；小怂完成同 run 固定后，玩家沿观察坡台、低矮根枝和固定端侧台移动，侧跳到 BridgeDeck；在桥面结束近端 TETHER 并切换到远端 TETHER，保持同 run 伙伴贡献与桥体稳定，最后在 EastLanding 完成出口结算。
+- 观察路线必须进行近端→远端连接交接：近端目标适合在观察坡台启动小怂，但玩家抵达东岸时会超出近端连接有效距离；远端目标适合维持跨桥至东岸的张力。TETHER END/BEGIN 使用相同输入 owner，新的 session 不创建新 EncounterRun，也不抹除已经确认的伙伴固定事实。
+- 两条路线均由 CharacterMotor 实际物理移动、MotorSnapshot floor collider identity、DirectedRouteGate 有向有限平面、EncounterRouteSequence 顺序权威和 EncounterController 唯一挑战结算共同证明。没有手工发射 MotorSnapshot、直接调用 gate.sample_segment 或传送玩家位置。
+- Godot 4.7.2 Stable CI Run `47486127469`：`Encounter route physical` **39/39**；完整回归 **1173 assertions passed，0 failed**。
+- 移动桥面承载专项另由 Run `47484181008` 验证 **21/21**：稳定微摆、GUST、桥面复位、平台速度继承、Motor 重置。Run `47486127469` 复验全量回归同样通过。
+- 以上是自动化灰盒证据，不是 Android 真机体验验收。玩家实际触屏操作、LOOK/TETHER 多指并发、空间尺寸、风压窗口和跳跃手感仍需真机实走；正式美术/动画/音效尚未制作。
+- 经历记录仍只保留架构边界：挑战信号含 route_id、run_id、contribution_ids，但当前不写 ProgressSnapshot schema v1，不持久化 Experience，不生成表情簿条目。
+
