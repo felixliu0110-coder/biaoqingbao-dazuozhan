@@ -13,8 +13,16 @@ class_name LittleTimidEncounterPlayground
 
 func _ready() -> void:
 	_touch_controls.set_tether_mode(true)
+	if not _tether.session_state_changed.is_connected(_on_tether_session_state_changed):
+		_tether.session_state_changed.connect(_on_tether_session_state_changed)
 	if not _encounter.bind_runtime(_tether, _resolver, _player, _motor):
 		push_error("LittleTimidEncounterPlayground: failed to bind encounter runtime services.")
 		return
 	if _encounter.begin_run().is_empty():
 		push_error("LittleTimidEncounterPlayground: failed to begin encounter run.")
+		return
+	_touch_controls.set_tether_active(_tether.get_state() == TetherSessionController.State.ACTIVE)
+
+
+func _on_tether_session_state_changed(state: int, _session_id: StringName) -> void:
+	_touch_controls.set_tether_active(state == TetherSessionController.State.ACTIVE)
