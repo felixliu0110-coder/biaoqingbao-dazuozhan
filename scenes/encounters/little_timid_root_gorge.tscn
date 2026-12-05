@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/little_timid_encounter_controller.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/tetherable_anchor.gd" id="2_tether_anchor"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/world/wind_cycle_controller.gd" id="4_wind_cycle"]
 [ext_resource type="Script" path="res://scripts/characters/little_timid_companion.gd" id="5_little_timid"]
 [ext_resource type="Script" path="res://scripts/world/directed_route_gate.gd" id="6_route_gate"]
+[ext_resource type="Script" path="res://scripts/world/root_bridge_motion_controller.gd" id="7_bridge_motion"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_blockout"]
 size = Vector3(1, 1, 1)
@@ -82,14 +83,17 @@ shape = SubResource("BoxShape_blockout")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/AnchorSidePlatform"]
 mesh = SubResource("BoxMesh_blockout")
 
-[node name="BridgeDeck" type="StaticBody3D" parent="Geometry"]
-position = Vector3(0, -0.15, -15.5)
+[node name="BridgeDeck" type="AnimatableBody3D" parent="Geometry"]
+position = Vector3(0, -0.15, -11)
 scale = Vector3(2, 0.3, 9)
+sync_to_physics = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/BridgeDeck"]
+position = Vector3(0, 0, -0.5)
 shape = SubResource("BoxShape_blockout")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/BridgeDeck"]
+position = Vector3(0, 0, -0.5)
 mesh = SubResource("BoxMesh_blockout")
 
 [node name="EastLanding" type="StaticBody3D" parent="Geometry"]
@@ -119,6 +123,9 @@ script = ExtResource("4_wind_cycle")
 
 [node name="RootBridge" type="Node" parent="Mechanisms"]
 script = ExtResource("3_root_bridge")
+
+[node name="BridgeMotion" type="Node" parent="Mechanisms"]
+script = ExtResource("7_bridge_motion")
 
 [node name="VineConnectionTargets" type="Node3D" parent="Mechanisms"]
 
