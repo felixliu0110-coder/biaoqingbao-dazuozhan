@@ -66,7 +66,7 @@ func _run_tests() -> void:
 			break
 	_expect(player.global_position.z <= -7.3 and motor.get_snapshot().grounded, "player reaches the direct platform's bridge approach while grounded")
 	_expect(motor.request_jump(901), "Motor accepts the physical bridge-gap jump request")
-	var bridge_platform := encounter.get_node("Geometry/BridgeDeck") as StaticBody3D
+	var bridge_platform := encounter.get_node("Geometry/BridgeDeck") as AnimatableBody3D
 	var landed_on_bridge := false
 	for index in range(90):
 		await physics_frame
