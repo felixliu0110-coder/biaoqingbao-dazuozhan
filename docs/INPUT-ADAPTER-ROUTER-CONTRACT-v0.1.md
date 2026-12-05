@@ -397,3 +397,10 @@ GameRoot
 - TouchControls 通过 `set_tether_mode(enabled)` 在同一能力按钮切换 EXPRESSION/TETHER；切换先注销旧 region，确保活动 pointer 收到 CANCEL。
 
 本轮 Godot 4.7.2 CI 正在验证上述代码与现有全套回归。持续会话、目标解析、张力快照仍未实现；该扩展不代表喜爱能力已可在游戏中实际连接物体。
+
+
+## 15. TETHER 当前实现验收（2026-12-05）
+
+当前 TETHER 已不止是输入占位：`TetherTargetHandle`、`TetherTargetResolver`、`TetherSnapshot` 与 `TetherSessionController` 已进入运行时代码。控制器按 Motor `snapshot_updated` 生成只读张力快照；END/CANCEL 和全局取消保证会话结束并清零张力。
+
+Godot 4.7.2 Stable CI Run `47461162316`：InputRouter 55/55、TetherTargetResolver 14/14、TetherSessionController 15/15；完整现有回归 918 assertions passed，0 failed。尚未将控制器配置进正式玩家场景，也没有正式环境锚点节点或 Android 真机牵念验收。详见[持续连接运行时契约](TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。

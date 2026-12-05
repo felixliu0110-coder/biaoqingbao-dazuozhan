@@ -347,3 +347,10 @@ Presentation 可订阅以上事实；不能反向发出事实。
 首版语义为按住维持、松开结束、系统异常取消。它使用独立 TETHER 输入 action、TetherSessionController、TetherTargetResolver / generation handle，并在 CharacterMotor 每个新 physics_tick 后生成只读连接张力快照。它不复用欢笑 pulse，不写玩家运动，不直接控制小怂，也不写存档。
 
 实现顺序必须先验证输入终止事件可靠性、目标句柄生命周期和会话取消，再接藤蔓测试目标，最后接 RootBridgeController。当前代码仍没有 TETHER action 或连接会话；本节只引用实现契约，不代表已实现。
+
+
+## 12. 喜爱持续连接的代码阶段状态（2026-12-05）
+
+玩家侧持续连接核心现已实现：独立 TETHER 输入、generation-guarded 锚点解析、单活动 session 状态机、owner/context 生命周期，以及基于 CharacterMotor `physics_tick` 的只读张力快照。控制器不写玩家运动。对应自动化：TetherTargetResolver 14/14、TetherSessionController 15/15；完整 Godot 4.7.2 CI Run `47461162316` 成功。
+
+但小怂遭遇尚未接入这套能力：正式玩家场景尚未配置 `tether_session_controller_path`，尚无正式 `TetherableAnchor` 场景节点，尚无 RootBridgeController 消费快照，也未做 Android 真机双指测试。下一步先完成最小目标节点与真实场景接线，不直接跳到桥体运动。

@@ -249,16 +249,19 @@ RootBridgeController 自己组合：
 
 ### 12.1 实现进度（2026-12-05）
 
-**阶段 1：输入管线接入已提交，等待本轮完整 CI。**
+**阶段 A–D：输入、目标解析、会话状态机和 Motor tick 快照均已实现，并通过 Godot 4.7.2 Stable CI。**
 
-- InputIntent 已增加独立 TETHER Action，沿用 BEGIN / END / CANCEL。
-- InputAdapter 已接受 TETHER 区域，并在区域注销/触点终止时发出 CANCEL / END。
-- InputRouter 已增加 tether_phase_received，纳入活动 owner 生命周期。
-- 离散队列达到软容量时拒绝新的非终止事件；END/CANCEL 仍入队，避免活动连接无法结束。
-- PlayerInputBridge 已增加可选 TetherSessionController 接口转发与 cancel_input 转发。
-- TouchControls 已增加 set_tether_mode(enabled)，同一能力按钮可切换“欢笑/牵念”，切换前先注销旧区域以取消活动触点。
-- 新增输入回归覆盖 TETHER intent、队列压力下 END 保留、全局取消清理和区域注销取消。
+- **输入管线：** InputIntent 独立 TETHER Action；InputAdapter 捕获 pointer BEGIN/END/CANCEL；InputRouter 独立发出 tether_phase_received；离散队列软容量满时拒绝新普通事件但保留终止事件；PlayerInputBridge 有可选控制器转发与全局取消；TouchControls 可通过 set_tether_mode 在同一按钮切换欢笑/牵念，切换先取消旧 pointer。
+- **目标解析：** 新增 TetherTargetHandle / TetherTargetResolver；锚点注册要求 supports_tether；稳定 ID + generation + runtime instance identity 防止旧引用复活；BEGIN 只解析一次，按兼容、距离、角度、无遮挡、非 busy 选择目标；提供每 tick 视线与 handle 有效性复验。
+- **会话状态机：** 新增 TetherSessionController；单活动 session、owner 校验、session_id、context_id、BEGIN/END/CANCEL、重复 BEGIN 幂等、非 owner 终止拒绝、全局取消、运行时重绑定与场景卸载取消。
+- **物理快照：** 只订阅 CharacterMotor.snapshot_updated；严格递增 physics_tick 去重；读取玩家/锚点端点，验证 finite、距离、视线和目标状态；按 slack/max_distance 生成 0..1 normalized_tension；距离越界、Motor motion_locked、falling_out_of_bounds、context 变化均发布 inactive/zero-tension 快照。没有写玩家 velocity/transform。
+- **自动化：** InputRouter 55/55；TetherTargetResolver 14/14；TetherSessionController 15/15。完整 CI Run `47461162316` completed / success；本轮日志中未发现脚本/运行时 ERROR。全套现有回归合计 **918 assertions passed，0 failed**。
 
-**尚未实现：** TetherSessionController、TetherTargetResolver、generation handle、session_id、Motor tick 张力快照、藤蔓目标和桥体消费。当前不应在场景中启用牵念模式，除非注入真实控制器；否则桥接层会发出 controller missing 诊断。
+**尚未完成：**
+- 未在正式游戏场景中实例化并配置 TetherSessionController；PlayerInputBridge 的导出路径仍需由实际玩家场景配置。
+- 未制作正式 TetherableAnchor 环境节点；当前目标协议由 Resolver 实现、由自动化测试替身验证。
+- 尚未接入能力装备/解锁系统；TouchControls 的模式切换 API 已有，但没有正式游戏 UI/装备状态驱动。
+- 尚未接入 RootBridgeController、小怂固定端或遭遇 EncounterRun；context_id 目前由外部显式 set_context。
+- 尚未进行 Android 真机双指牵念测试、真实遮挡物测试或桥体灰盒体验验证。
 
-阶段 1 通过后，下一步实现独立会话状态机与可注入测试目标；不在本阶段接入真实锚点或桥体。
+下一步：制作最小 TetherableAnchor 运行时目标和玩家场景接线测试；确认正式场景 BEGIN→ACTIVE→Motor tick→END/CANCEL 闭环后，再接 RootBridgeController。此时仍不实现真实绳索物理。
