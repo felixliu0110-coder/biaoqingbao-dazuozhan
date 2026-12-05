@@ -42,6 +42,7 @@ func _run_tests() -> void:
 	var wind := encounter.get_node("Mechanisms/WindCycle") as WindCycleController
 	var bridge_motion := encounter.get_node("Mechanisms/BridgeMotion") as RootBridgeMotionController
 	var bridge_body := encounter.get_node("Geometry/BridgeDeck") as AnimatableBody3D
+	var bridge_rest_rotation_x := bridge_body.rotation.x
 	var companion := encounter.get_node("Characters/LittleTimid") as LittleTimidCompanion
 	_expect(is_instance_valid(controller), "encounter controller exists")
 	_expect(is_instance_valid(bridge), "root bridge rule controller exists")
@@ -67,6 +68,7 @@ func _run_tests() -> void:
 	for frame_unstable_index in range(2):
 		await physics_frame
 	_expect(bridge_motion.get_motion_amplitude_degrees() > bridge_motion.stable_sway_degrees, "unstable passage gives the physical bridge a larger wind-driven motion envelope")
+	_expect(not is_equal_approx(bridge_body.rotation.x, bridge_rest_rotation_x), "wind-driven motion changes the AnimatableBody3D collision transform")
 	_expect(controller.get_selected_route_id().is_empty(), "route remains unselected before physical gate evidence")
 
 	var intent := InputIntent.new(
