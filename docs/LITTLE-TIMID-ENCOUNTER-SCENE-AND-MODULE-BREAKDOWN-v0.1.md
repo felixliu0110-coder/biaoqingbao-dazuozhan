@@ -598,6 +598,6 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 每个物理帧读取当前 RootBridge run_id、同 run WindCycle 压力和 passage stability。失稳时运动幅度随风压从较小基线增加到最大倾角；通行稳定时压低为低幅残余摆动；run 结束、run 不匹配或依赖失效时平滑回到作者初始姿态。
 - 首版采用单轴小幅正弦俯仰，最大倾角灰盒初值收敛为 3°，稳定残余摆幅 0.2°；避免多段刚体链、自由绳索求解或多个脚本争夺 Transform。参数仅为可调灰盒初值，不是最终难度或手感定值。
 - EastLanding 向桥下延伸，与 BridgeDeck 保持足够的水平重叠，避免运动桥面末端与东岸形成高度台阶/垂直碰撞墙；路线仍要求玩家实际由 EastLanding collider 承托后才可形成 east_exit 证据。
-- 遭遇运行时自动化新增检查：运动模块与作者桥面节点绑定、桥面为 physics-synced AnimatableBody3D、失稳幅度大于稳定残余幅度、阵风恢复失稳后幅度增大、run abort 后运动包络复位。
-- Godot 4.7.2 Stable CI Run `47478269286` completed / success；Little Timid encounter runtime **52/52**、Encounter route sampling **30/30**、Encounter route physical **26/26**，全套 **1121 assertions passed，0 failed**。真实 CharacterMotor 物理专项已覆盖 direct_bridge 与 observation_detour 在运动桥面上的跨越、未稳定时不消费 bridge gate，以及到达 EastLanding 时仍不伪造挑战完成。
+- 遭遇运行时自动化新增检查：运动模块与作者桥面节点绑定、桥面为 physics-synced AnimatableBody3D、风压确实改变桥面碰撞 Transform、失稳幅度大于稳定残余幅度、阵风恢复失稳后幅度增大、run abort 后运动包络复位。
+- Godot 4.7.2 Stable CI Run `47478449753` completed / success；Little Timid encounter runtime **53/53**、Encounter route sampling **30/30**、Encounter route physical **26/26**，全套 **1122 assertions passed，0 failed**。真实 CharacterMotor 物理专项已覆盖 direct_bridge 与 observation_detour 在运动桥面上的跨越、未稳定时不消费 bridge gate，以及到达 EastLanding 时仍不伪造挑战完成。
 - 这仍不等于动态桥体玩法验收完成：有效牵念+小怂固定+安全风压条件下，玩家在真实移动桥面上完成两条路线的联合成功路径尚未专项实走；长时间站立/移动碰撞稳定性、Android 真机触控与实际手感仍是下一道 Gate。
