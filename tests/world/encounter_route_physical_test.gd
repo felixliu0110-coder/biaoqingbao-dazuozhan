@@ -102,6 +102,98 @@ func _run_tests() -> void:
 	motor.stop_horizontal_motion()
 	controller.abort_run(&"physical_route_test_cleanup")
 
+	# Repeat the route from ObservationSlope using only real Motor displacement.
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-5.8, 1.65, -3.0)))
+	for index in range(12):
+		await physics_frame
+	var observation_platform := encounter.get_node("Geometry/ObservationSlope") as StaticBody3D
+	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == observation_platform.get_instance_id(), "player physically settles on ObservationSlope before observation route")
+	var observation_run := controller.begin_run()
+	_expect(not observation_run.is_empty(), "physical observation route run begins")
+	motor.set_move_direction(Vector3.RIGHT)
+	for index in range(50):
+		await physics_frame
+		if controller.get_selected_route_id() == &"observation_detour":
+			break
+	motor.stop_horizontal_motion()
+	_expect(controller.get_selected_route_id() == &"observation_detour", "real CharacterMotor movement crosses observation_entry on ObservationSlope")
+
+	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
+	for index in range(50):
+		await physics_frame
+		if controller._route_sequence.get_next_gate_id() == &"root_branch_pass":
+			break
+	motor.stop_horizontal_motion()
+	_expect(controller._route_sequence.get_next_gate_id() == &"root_branch_pass", "real movement crosses observation_stand while ObservationSlope supports the player")
+
+	var root_branch := encounter.get_node("Geometry/LowRootBranch") as StaticBody3D
+	for index in range(70):
+		await physics_frame
+		if motor.get_snapshot().floor_collider_id == root_branch.get_instance_id() and player.global_position.z <= -6.8:
+			break
+	_expect(motor.get_snapshot().floor_collider_id == root_branch.get_instance_id(), "player physically transfers from ObservationSlope onto LowRootBranch")
+	for index in range(40):
+		await physics_frame
+		if controller._route_sequence.get_next_gate_id() == &"anchor_side_arrival":
+			break
+	_expect(controller._route_sequence.get_next_gate_id() == &"anchor_side_arrival", "real movement crosses root_branch_pass while LowRootBranch supports the player")
+
+	motor.set_move_direction(Vector3(1.0, 0.0, 0.25))
+	for index in range(30):
+		await physics_frame
+	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
+	var anchor_platform := encounter.get_node("Geometry/AnchorSidePlatform") as StaticBody3D
+	var reached_anchor_side := false
+	for index in range(60):
+		await physics_frame
+		if motor.get_snapshot().floor_collider_id == anchor_platform.get_instance_id():
+			reached_anchor_side = true
+		if controller._route_sequence.get_next_gate_id() == &"bridge_commit":
+			break
+	motor.stop_horizontal_motion()
+	_expect(reached_anchor_side, "player physically transfers from LowRootBranch onto AnchorSidePlatform")
+	_expect(controller._route_sequence.get_next_gate_id() == &"bridge_commit", "real movement crosses anchor_side_arrival on its authored platform")
+
+	# Move to the inner edge, then jump sideways onto BridgeDeck before crossing bridge_commit.
+	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
+	for index in range(25):
+		await physics_frame
+	motor.set_move_direction(Vector3.RIGHT)
+	_expect(motor.request_jump(902), "Motor accepts the physical observation-to-bridge jump")
+	var observation_bridge := encounter.get_node("Geometry/BridgeDeck") as StaticBody3D
+	var observation_landed_bridge := false
+	for index in range(90):
+		await physics_frame
+		var snapshot := motor.get_snapshot()
+		if snapshot.grounded and snapshot.floor_collider_id == observation_bridge.get_instance_id():
+			observation_landed_bridge = true
+			break
+	_expect(observation_landed_bridge, "real CharacterMotor jumps from AnchorSidePlatform and lands on BridgeDeck")
+	if observation_landed_bridge:
+		motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
+		for index in range(100):
+			await physics_frame
+			if controller._route_sequence.get_next_gate_id() == &"east_exit":
+				break
+		_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "physical observation route crosses bridge_commit while BridgeDeck supports the player")
+		var observation_east := encounter.get_node("Geometry/EastLanding") as StaticBody3D
+		var observation_landed_east := false
+		for index in range(100):
+			await physics_frame
+			var snapshot := motor.get_snapshot()
+			if snapshot.grounded and snapshot.floor_collider_id == observation_east.get_instance_id():
+				observation_landed_east = true
+				break
+		_expect(observation_landed_east, "observation route physically transfers from BridgeDeck onto EastLanding")
+		for index in range(60):
+			await physics_frame
+			if not controller.is_run_active():
+				break
+	_expect(rejected_challenges.size() == 2 and rejected_challenges[1]["route"] == &"observation_detour", "real physical observation traversal reaches EastLanding and is rejected only because bridge contribution is absent")
+	_expect(not controller.is_run_active(), "observation route without live bridge contribution closes the temporary run")
+	motor.stop_horizontal_motion()
+	controller.abort_run(&"physical_observation_test_cleanup")
+
 	host.free()
 	print("")
 	print("Encounter route physical tests: %d passed, %d failed" % [_passed, _failed])
