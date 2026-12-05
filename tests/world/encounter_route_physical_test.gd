@@ -46,9 +46,25 @@ func _run_tests() -> void:
 
 	_expect(controller.bind_runtime(tether, resolver, player, motor), "encounter binds the real player Motor for physical route sampling")
 	var rejected_challenges: Array[Dictionary] = []
+	var completed_challenges: Array[Dictionary] = []
 	controller.challenge_completion_rejected.connect(func(route_id: StringName, rejected_run_id: StringName, reason: StringName): rejected_challenges.append({"route": route_id, "run": rejected_run_id, "reason": reason}))
+	controller.challenge_completed.connect(func(route_id: StringName, completed_run_id: StringName, contributions: Array[StringName]): completed_challenges.append({"route": route_id, "run": completed_run_id, "contributions": contributions}))
 	var run_id := controller.begin_run()
 	_expect(not run_id.is_empty(), "physical route run begins")
+	var wind := encounter.get_node("Mechanisms/WindCycle") as WindCycleController
+	var companion := encounter.get_node("Characters/LittleTimid") as LittleTimidCompanion
+	wind.set_process(false)
+	companion.approach_speed = 5.0
+	var tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 71, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
+	tether.handle_tether_intent(tether_begin)
+	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "real TETHER input establishes the physical route contribution")
+	var companion_anchored := false
+	for index in range(240):
+		await physics_frame
+		if companion.is_anchor_fact_active():
+			companion_anchored = true
+			break
+	_expect(companion_anchored and bridge_stable(controller), "little timid physically establishes the same-run fixed contribution before bridge traversal")
 	for index in range(4):
 		await physics_frame
 	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
@@ -80,7 +96,7 @@ func _run_tests() -> void:
 			await physics_frame
 			if player.global_position.z <= -13.2:
 				break
-		_expect(controller._route_sequence.get_next_gate_id() == &"bridge_commit", "physical bridge crossing is not recorded while passage facts are unstable")
+		_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "real physical bridge crossing consumes bridge_commit while same-run contributions keep passage stable")
 		var east_platform := encounter.get_node("Geometry/EastLanding") as StaticBody3D
 		var landed_on_east := false
 		for index in range(100):
@@ -89,9 +105,12 @@ func _run_tests() -> void:
 			if snapshot.grounded and snapshot.floor_collider_id == east_platform.get_instance_id():
 				landed_on_east = true
 				break
-		_expect(landed_on_east, "player physically reaches EastLanding without fabricating bridge passage evidence")
-		_expect(rejected_challenges.is_empty(), "unstable physical crossing is deferred rather than settled as a failed challenge")
-		_expect(controller.is_run_active(), "encounter remains retryable after an unstable bridge crossing")
+		_expect(landed_on_east, "player physically transfers from the moving BridgeDeck onto EastLanding")
+		for index in range(8):
+			await physics_frame
+		_expect(controller.get_completed_route_id() == &"direct_bridge", "real physical direct route completes after the EastLanding-supported exit gate")
+		_expect(completed_challenges.size() == 1 and completed_challenges[0]["route"] == &"direct_bridge" and completed_challenges[0]["contributions"].has(&"little_timid_fixed_anchor"), "physical challenge completion records the verified same-run companion contribution")
+		_expect(rejected_challenges.is_empty(), "valid moving-bridge traversal is not rejected")
 	motor.stop_horizontal_motion()
 	controller.abort_run(&"physical_route_test_cleanup")
 
@@ -191,6 +210,11 @@ func _run_tests() -> void:
 	print("")
 	print("Encounter route physical tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+func bridge_stable(controller: LittleTimidEncounterController) -> bool:
+	var bridge := controller.get_parent().get_parent().get_node("Mechanisms/RootBridge") as RootBridgeController
+	return is_instance_valid(bridge) and bridge.is_passage_stable()
 
 
 func _expect(condition: bool, description: String) -> void:
