@@ -83,6 +83,9 @@ jobs:
       - name: Run tether target resolver tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tether_target_resolver_test.gd
 
+      - name: Run tether session controller tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tether_session_controller_test.gd
+
       - name: Run first encounter scene smoke test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_scene_test.gd
 

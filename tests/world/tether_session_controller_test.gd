@@ -43,7 +43,7 @@ func _make_fixture() -> Dictionary:
 	var resolver := AlwaysVisibleResolver.new()
 	root.add_child(resolver)
 	var target := TetherableNode.new()
-	target.position = Vector3(0.0, 0.0, -2.0)
+	target.position = Vector3(0.0, 1.35, -2.0)
 	root.add_child(target)
 	resolver.register_tether_target(target, &"fixture_anchor")
 	var controller := TetherSessionController.new()

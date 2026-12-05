@@ -150,6 +150,9 @@ func _begin_session(intent: InputIntent, owner_key: String) -> void:
 	if not _context_active or _context_id.is_empty():
 		session_rejected.emit(&"context_inactive", intent.sequence)
 		return
+	if not is_finite(slack_distance) or not is_finite(max_tether_distance) or slack_distance < 0.0 or max_tether_distance <= slack_distance:
+		session_rejected.emit(&"invalid_tension_config", intent.sequence)
+		return
 	if not is_instance_valid(_actor) or not _actor.is_inside_tree():
 		session_rejected.emit(&"actor_unavailable", intent.sequence)
 		return
@@ -212,6 +215,11 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 	if not _resolver.validate_line_of_sight(_active_handle, origin, _actor):
 		_cancel_active(&"occluded")
 		return
+	if _active_handle.target.has_method("is_tether_busy"):
+		var busy_value: Variant = _active_handle.target.call("is_tether_busy")
+		if busy_value is bool and busy_value:
+			_cancel_active(&"target_busy")
+			return
 	var player_endpoint := _actor.global_position
 	var anchor_endpoint := _active_handle.target.call("get_tether_point") if _active_handle.target.has_method("get_tether_point") else _active_handle.target.global_position
 	if not (anchor_endpoint is Vector3) or not _is_finite_vector(player_endpoint) or not _is_finite_vector(anchor_endpoint):
