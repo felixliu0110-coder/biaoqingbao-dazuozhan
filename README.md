@@ -142,3 +142,13 @@ Godot 4.7.2 Stable CI Run [47487588249](https://github.com/felixliu0110-coder/bi
 
 **重要边界：** CI 运行于非 Android 环境，safe rect 采用确定性模拟值；Android DisplayServer 实际返回值、物理像素到逻辑 viewport 的变换、厂商导航手势区、屏幕旋转和恢复后的触点取消，仍需 iQOO 13 真机验证。详见[TETHER 运行时契约](docs/TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。
 
+### 可直接运行的小怂遭遇灰盒场景（2026-12-05）
+
+新增 `scenes/little_timid_encounter_playground.tscn`，作为独立可运行的设备体验入口，不替换项目默认主场景，也不改动第一遭遇的阿笑/种子流程。场景组合真实 CharacterMotor、CameraController、InputAdapter、InputRouter、PlayerInputBridge、TetherTargetResolver、TetherSessionController、TouchControls，以及完整 `little_timid_root_gorge.tscn`。进入场景后由 host 绑定真实服务、创建遭遇 run，并将共享能力按钮设为「牵念」；Near/Far 两个藤端与小怂、桥体都绑定同一个 run。
+
+**在 Godot Android Editor 中试跑：** 从文件系统打开 `scenes/little_timid_encounter_playground.tscn`，使用“运行当前场景”启动（不要改项目 Main Scene）。横屏操作：左下 MOVE、右侧拖动 LOOK、右下跳跃、右下第二能力区按住「牵念」。这是专用灰盒体验入口，不是正式章节 UI；当前不含能力装备/解锁界面和正式表现资源。
+
+Godot 4.7.2 Stable CI Run [47487760928](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47487760928)（run #450）completed / success：**1316 assertions passed，0 failed**；24 个测试套件全部通过。新增 playground composition **10/10**，验证场景实例化、自动 begin_run、TETHER context 绑定、两个藤端、桥体/小怂 run_id 一致及默认触控能力模式。双路线物理 **39/39**、TETHER runtime **20/20**、移动桥面承载 **21/21** 同时回归通过。
+
+**仍需真机验证：** CI 只证明场景组合和自动化物理/输入事实；未证明 Android 实际屏幕上的目标瞄准、三指操作、TETHER 拉取小怂、桥面跨越手感或设备性能。iQOO 13 实走是下一验收门槛。
+
