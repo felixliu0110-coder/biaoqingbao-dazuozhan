@@ -118,46 +118,53 @@ func _run_tests() -> void:
 	motor.stop_horizontal_motion()
 	_expect(controller.get_selected_route_id() == &"observation_detour", "real CharacterMotor movement crosses observation_entry on ObservationSlope")
 
+	# Center on each narrow gate before crossing it; keep every phase on its authored support.
+	motor.set_move_direction(Vector3.LEFT)
+	for index in range(30):
+		await physics_frame
+		if player.global_position.x <= -4.9:
+			break
+	motor.stop_horizontal_motion()
 	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
-	for index in range(50):
+	for index in range(45):
 		await physics_frame
 		if controller._route_sequence.get_next_gate_id() == &"root_branch_pass":
 			break
 	motor.stop_horizontal_motion()
-	_expect(controller._route_sequence.get_next_gate_id() == &"root_branch_pass", "real movement crosses observation_stand while ObservationSlope supports the player")
+	print("Observation stand phase position=%s floor=%d expected=%d next=%s" % [player.global_position, motor.get_snapshot().floor_collider_id, observation_platform.get_instance_id(), controller._route_sequence.get_next_gate_id()])
+	_expect(controller._route_sequence.get_next_gate_id() == &"root_branch_pass" and motor.get_snapshot().floor_collider_id == observation_platform.get_instance_id(), "real movement crosses observation_stand while ObservationSlope supports the player")
 
-	var root_branch := encounter.get_node("Geometry/LowRootBranch") as StaticBody3D
-	for index in range(70):
+	motor.set_move_direction(Vector3.RIGHT)
+	for index in range(20):
 		await physics_frame
-		if motor.get_snapshot().floor_collider_id == root_branch.get_instance_id() and player.global_position.z <= -6.8:
-			break
-	_expect(motor.get_snapshot().floor_collider_id == root_branch.get_instance_id(), "player physically transfers from ObservationSlope onto LowRootBranch")
-	for index in range(40):
+	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
+	var root_branch := encounter.get_node("Geometry/LowRootBranch") as StaticBody3D
+	for index in range(60):
 		await physics_frame
 		if controller._route_sequence.get_next_gate_id() == &"anchor_side_arrival":
 			break
-	_expect(controller._route_sequence.get_next_gate_id() == &"anchor_side_arrival", "real movement crosses root_branch_pass while LowRootBranch supports the player")
+	motor.stop_horizontal_motion()
+	print("Root branch phase position=%s floor=%d expected=%d next=%s" % [player.global_position, motor.get_snapshot().floor_collider_id, root_branch.get_instance_id(), controller._route_sequence.get_next_gate_id()])
+	_expect(controller._route_sequence.get_next_gate_id() == &"anchor_side_arrival" and motor.get_snapshot().floor_collider_id == root_branch.get_instance_id(), "real movement crosses root_branch_pass while LowRootBranch supports the player")
 
-	motor.set_move_direction(Vector3(1.0, 0.0, 0.25))
-	for index in range(30):
+	motor.set_move_direction(Vector3.RIGHT)
+	for index in range(12):
 		await physics_frame
 	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
 	var anchor_platform := encounter.get_node("Geometry/AnchorSidePlatform") as StaticBody3D
-	var reached_anchor_side := false
 	for index in range(60):
 		await physics_frame
-		if motor.get_snapshot().floor_collider_id == anchor_platform.get_instance_id():
-			reached_anchor_side = true
 		if controller._route_sequence.get_next_gate_id() == &"bridge_commit":
 			break
 	motor.stop_horizontal_motion()
-	_expect(reached_anchor_side, "player physically transfers from LowRootBranch onto AnchorSidePlatform")
-	_expect(controller._route_sequence.get_next_gate_id() == &"bridge_commit", "real movement crosses anchor_side_arrival on its authored platform")
+	print("Anchor side phase position=%s floor=%d expected=%d next=%s" % [player.global_position, motor.get_snapshot().floor_collider_id, anchor_platform.get_instance_id(), controller._route_sequence.get_next_gate_id()])
+	_expect(controller._route_sequence.get_next_gate_id() == &"bridge_commit" and motor.get_snapshot().floor_collider_id == anchor_platform.get_instance_id(), "real movement crosses anchor_side_arrival on its authored platform")
 
-	# Move to the inner edge, then jump sideways onto BridgeDeck before crossing bridge_commit.
+	# Reach the inner edge, then jump sideways onto BridgeDeck before crossing bridge_commit.
 	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
-	for index in range(25):
+	for index in range(20):
 		await physics_frame
+	motor.stop_horizontal_motion()
 	motor.set_move_direction(Vector3.RIGHT)
 	_expect(motor.request_jump(902), "Motor accepts the physical observation-to-bridge jump")
 	var observation_bridge := encounter.get_node("Geometry/BridgeDeck") as StaticBody3D
@@ -168,6 +175,8 @@ func _run_tests() -> void:
 		if snapshot.grounded and snapshot.floor_collider_id == observation_bridge.get_instance_id():
 			observation_landed_bridge = true
 			break
+	motor.stop_horizontal_motion()
+	print("Observation bridge phase position=%s floor=%d expected=%d next=%s" % [player.global_position, motor.get_snapshot().floor_collider_id, observation_bridge.get_instance_id(), controller._route_sequence.get_next_gate_id()])
 	_expect(observation_landed_bridge, "real CharacterMotor jumps from AnchorSidePlatform and lands on BridgeDeck")
 	if observation_landed_bridge:
 		motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
@@ -175,6 +184,7 @@ func _run_tests() -> void:
 			await physics_frame
 			if controller._route_sequence.get_next_gate_id() == &"east_exit":
 				break
+		motor.stop_horizontal_motion()
 		_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "physical observation route crosses bridge_commit while BridgeDeck supports the player")
 		var observation_east := encounter.get_node("Geometry/EastLanding") as StaticBody3D
 		var observation_landed_east := false
