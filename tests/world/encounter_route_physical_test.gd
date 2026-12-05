@@ -112,6 +112,7 @@ func _run_tests() -> void:
 				landed_on_east = true
 				break
 		_expect(landed_on_east, "player physically transfers from the moving BridgeDeck onto EastLanding")
+		_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "established tether remains active through the bridge-to-landing gap jump")
 		motor.stop_horizontal_motion()
 		for index in range(4):
 			await physics_frame
