@@ -240,8 +240,11 @@ func _run_tests() -> void:
 		_expect(bool(far_probe.get("resolved", false)) and is_instance_valid(far_probe_handle) and far_probe_handle.stable_target_id == &"little_timid_far_vine", "LOOK retarget resolves the far anchor before switching sessions")
 		var observation_tether_end := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.END, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 		tether.handle_tether_intent(observation_tether_end)
-		_expect(tether.get_state() == TetherSessionController.State.IDLE, "near-vine tether session ends before selecting the far vine")
-		var far_tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
+		_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "lifting the finger preserves the near-vine connection until explicitly toggled off")
+		var observation_tether_toggle_off := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 2, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
+		tether.handle_tether_intent(observation_tether_toggle_off)
+		_expect(tether.get_state() == TetherSessionController.State.IDLE, "second tap disconnects the near vine before selecting the far vine")
+		var far_tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 3, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 		tether.handle_tether_intent(far_tether_begin)
 		_expect(tether.get_state() == TetherSessionController.State.ACTIVE and tether.get_last_snapshot().target_id == &"little_timid_far_vine", "player retargets the far vine from BridgeDeck after Little Timid is fixed")
 		for index in range(2):
