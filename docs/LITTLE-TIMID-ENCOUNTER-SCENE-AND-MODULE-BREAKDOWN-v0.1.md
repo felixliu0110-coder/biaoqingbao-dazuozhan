@@ -549,7 +549,19 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 
 ## 31. 真实 CharacterMotor 物理位移专项测试（2026-12-05）
 
-- 新增独立 `encounter_route_physical_test.gd`，移除 PlayerRuntimeLab 的大面积测试地板，只保留小怂遭遇场景作者平台作为实际地面。
+- 独立 `encounter_route_physical_test.gd` 移除 PlayerRuntimeLab 的大面积测试地板，只保留小怂遭遇场景作者平台作为实际地面。
 - 玩家从 DirectApproach 上真实接地后，Controller 开始 run；通过 CharacterMotor 的 `set_move_direction` 驱动 CharacterBody3D 实际 `move_and_slide()`，由 Motor 自动发布物理快照。
-- 测试要求快照 floor collider ID 与 DirectApproach 实例一致，并由真实位移跨过 direct_entry 后锁定 direct_bridge；不手工发射 MotorSnapshot、不直接调用 gate.sample_segment。
-- 该测试只覆盖直接路线入口的真实物理穿越。完整路线其余 gate 仍由合成 MotorSnapshot 集成测试覆盖；跳跃跨距、完整两条路线和 Android 真机操作仍待后续物理验收。
+- 真实物理路线已覆盖 DirectApproach 上跨过 direct_entry、在平台边缘主动请求跳跃、跨越间隙并由 BridgeDeck 实际承托落地、在 BridgeDeck 上跨过 bridge_commit、连续转移到 EastLanding，并在其上跨过 east_exit。
+- 全程不手工发射 MotorSnapshot、不直接调用 gate.sample_segment。出口确实到达后，测试确认由于本专项未建立有效牵念与小怂贡献，遭遇权威按预期拒绝挑战并关闭 run；这不是通关成功。
+- 观察路线完整 gate 序列仍由合成 MotorSnapshot 集成测试覆盖；尚未做玩家真实物理完整观察路线和 Android 真机操作。
+
+
+## 32. 直接路线完整真实 Motor 物理穿越（2026-12-05）
+
+- Godot 4.7.2 Stable CI Run `47471757372` completed / success。
+- `Encounter route physical`：14/14；全量回归 **1092 assertions passed，0 failed**；场景导入、主场景实例化、全部回归及跨进程存档测试均通过。
+- 真实 CharacterMotor 物理专项从 DirectApproach 上稳定接地开始，由 Motor 驱动玩家实际位移并通过 direct_entry。
+- 玩家在 DirectApproach 上到达桥前起跳，跨越真实几何间隙，Motor 的 floor collider identity 确认玩家落在 BridgeDeck；随后实际跨过 bridge_commit。
+- 玩家继续沿静态 BridgeDeck 移动，物理接触切换到 EastLanding；重新满足该平台的稳定接地门槛后，实际穿过 east_exit。
+- 本测试未创建有效 TETHER / 小怂固定贡献，因此挑战结算应拒绝并 abort run；测试通过权威 `challenge_completion_rejected` 信号验证拒绝原因是 `bridge_passage_not_stable`。不把“路线几何走完”误报为“挑战成功”。
+- 这只证明直接路线在 Godot CI 的物理测试场景中可由 CharacterMotor 完成真实物理跨越；不是 Android 真机操作验收，也不是观察路线的真实物理验收。桥面仍为静态碰撞体，正式动态桥体挑战尚未完成。
