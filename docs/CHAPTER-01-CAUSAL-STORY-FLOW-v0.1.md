@@ -7,6 +7,8 @@
 
 > 当前整合优先级：第一章具体资产去留以 [现有玩法资产审查与第一章整合决策 v0.1](EXISTING-GAMEPLAY-ASSET-AUDIT-AND-CHAPTER-INTEGRATION-v0.1.md) 为准；开场 10–15 分钟节拍以 [第一章首段玩家体验节拍表 v0.1](CHAPTER-01-OPENING-PLAYER-EXPERIENCE-BEATMAP-v0.1.md) 为准。原“笑声抢拍”仅作为入口/村落异常的行为参考，不另建独立关卡。
 
+> 小怂断根风道的玩家循环与伙伴协作要求，以[小怂与断根风道：玩法体验重构裁决 v0.2](LITTLE-TIMID-ENCOUNTER-GAMEPLAY-REDESIGN-v0.2.md)为准；后续回声树林不得复用同一种“连接—等窗口—跨越”循环。
+
 ---
 
 ## 0. 第一章一句话
