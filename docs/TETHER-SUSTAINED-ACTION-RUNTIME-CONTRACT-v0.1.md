@@ -332,3 +332,12 @@ RootBridgeController 自己组合：
 - Godot 4.7.2 Stable CI Run `47487315794`（run #443）completed / success：TouchControls layout **121/121**；完整回归 **1256 assertions passed，0 failed**，23 suites 全部通过。
 - 该验证只覆盖逻辑视口尺寸与控件矩形，不模拟刘海、圆角、系统手势区、Android DisplayServer safe area、屏幕旋转过程中的真实输入取消或厂商触控采样差异；这些仍需在 iQOO 13 真机验证。
 
+### 13.1 MOVE/LOOK 与共享 TETHER 能力区的捕获隔离回归（2026-12-05）
+
+- 在 TETHER 按住期间将共享能力区切换回 EXPRESSION，原 TETHER pointer 必须收到 CANCEL，session 回到 IDLE。
+- 同一时刻仍按住的 MOVE 与 LOOK pointer 不应因能力区 unregister/register 而丢失捕获。
+- 测试在切换后继续拖动 MOVE 与 LOOK 两个 pointer，并分别断言收到新的 MOVE/LOOK 更新；之后才释放这两个 pointer。
+- TETHER runtime lab 由 18 项扩展为 **20/20 assertions passed**。
+- Godot 4.7.2 Stable CI Run `47487366930`（run #444）completed / success：完整回归 **1258 assertions passed，0 failed**，23 suites 全部通过；TouchControls layout 121/121。
+- 该结果验证输入 owner 生命周期隔离，不证明真实设备的触控采样率、触摸坐标映射或系统手势行为。
+
