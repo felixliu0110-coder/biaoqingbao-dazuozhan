@@ -1,0 +1,106 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
+[ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
+[ext_resource type="Script" path="res://scripts/player/character_motor.gd" id="3_motor"]
+[ext_resource type="Script" path="res://scripts/player/player_state.gd" id="4_state"]
+[ext_resource type="Script" path="res://scripts/player/camera_controller.gd" id="5_camera"]
+[ext_resource type="Script" path="res://scripts/player/player_input_bridge.gd" id="6_bridge"]
+[ext_resource type="Script" path="res://scripts/world/tether_target_resolver.gd" id="7_tether_resolver"]
+[ext_resource type="Script" path="res://scripts/world/tether_session_controller.gd" id="8_tether_controller"]
+[ext_resource type="Script" path="res://scripts/input/touch_controls.gd" id="9_touch_controls"]
+[ext_resource type="Script" path="res://scripts/world/little_timid_encounter_playground.gd" id="10_host"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/little_timid_root_gorge.tscn" id="11_encounter"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
+radius = 0.35
+height = 1.2
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+radius = 0.35
+height = 1.2
+
+[node name="LittleTimidEncounterPlayground" type="Node3D"]
+script = ExtResource("10_host")
+
+[node name="LittleTimidRootGorge" parent="." instance=ExtResource("11_encounter")]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1.2, 0)
+floor_snap_length = 0.2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape_player")
+
+[node name="VisualRoot" type="Node3D" parent="Player"]
+
+[node name="BodyPlaceholder" type="MeshInstance3D" parent="Player/VisualRoot"]
+mesh = SubResource("CapsuleMesh_player")
+
+[node name="CharacterMotor" type="Node" parent="Player"]
+script = ExtResource("3_motor")
+
+[node name="PlayerState" type="Node" parent="Player"]
+script = ExtResource("4_state")
+
+[node name="CameraRig" type="Node3D" parent="Player"]
+top_level = true
+
+[node name="CameraController" type="Node3D" parent="Player/CameraRig"]
+script = ExtResource("5_camera")
+follow_target_path = NodePath("../..")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraRig/CameraController"]
+spring_length = 4.0
+collision_mask = 1
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraRig/CameraController/SpringArm3D"]
+current = true
+
+[node name="InputSystem" type="Node" parent="."]
+
+[node name="InputAdapter" type="Node" parent="InputSystem"]
+script = ExtResource("1_adapter")
+
+[node name="InputRouter" type="Node" parent="InputSystem"]
+script = ExtResource("2_router")
+adapter_path = NodePath("../InputAdapter")
+
+[node name="TetherTargetResolver" type="Node" parent="."]
+script = ExtResource("7_tether_resolver")
+
+[node name="TetherSessionController" type="Node" parent="."]
+script = ExtResource("8_tether_controller")
+actor_path = NodePath("../Player")
+motor_path = NodePath("../Player/CharacterMotor")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+target_resolver_path = NodePath("../TetherTargetResolver")
+
+[node name="PlayerInputBridge" type="Node" parent="."]
+script = ExtResource("6_bridge")
+router_path = NodePath("../InputSystem/InputRouter")
+player_state_path = NodePath("../Player/PlayerState")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+motor_path = NodePath("../Player/CharacterMotor")
+tether_session_controller_path = NodePath("../TetherSessionController")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TouchControls" type="Control" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("9_touch_controls")
+adapter_path = NodePath("../../InputSystem/InputAdapter")
+router_path = NodePath("../../InputSystem/InputRouter")
+
+[node name="Instructions" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 600.0
+offset_bottom = 86.0
+theme_override_colors/font_color = Color(0.96, 0.93, 0.85, 1)
+theme_override_font_sizes/font_size = 18
+text = "小怂 · 断根风道\n按住「牵念」连接藤端；移动、观察并跳上断桥"
