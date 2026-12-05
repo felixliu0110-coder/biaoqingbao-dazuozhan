@@ -92,7 +92,7 @@ ExperienceRecord
 - `evidence_ids` 引用已发生的权威事实，不复制一份原始事件日志。
 - 只存 confirmed，不存“可能发现”“角色似乎理解”“玩家看起来想走某条路线”等推测状态。
 - 经历文本由内容表根据稳定 ID、route_id 和 contribution_ids 生成；不要把整段动态对白作为权威存档字段。
-- 同一 `experience_id` 默认只确认一次。再次完成可更新明确设计过的 best_method / method_set 等派生汇总，但不能重复创建相同条目或重复发放奖励。
+- 同一 `experience_id` 默认只确认一次。再次完成可更新明确设计过的 route_id / contribution_ids 汇总，但不能重复创建相同条目或重复发放奖励。
 - 记录不保存玩家的真实情绪、人格、意图或未经确认的心理解释。
 
 ## 5. 事件来源与可信度
