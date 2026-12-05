@@ -311,6 +311,11 @@ func _run_tests() -> void:
 			and replacement_expression_system.pulse_released.is_connected(a_xiao._on_player_expression),
 			"A-Xiao disconnects the obsolete expression source and subscribes to the replacement"
 		)
+		old_expression_system.free()
+		_expect(
+			not is_instance_valid(old_expression_system),
+			"detached obsolete expression service is explicitly released by the test fixture"
+		)
 		var reactions_before_replacement_event := a_xiao_reactions.size()
 		var learned_revision_before_repeat := level_flow.get_progress_snapshot().revision
 		var seed_state_before_companion_only_event := seed.get_state()
