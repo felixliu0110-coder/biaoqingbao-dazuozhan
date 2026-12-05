@@ -308,8 +308,28 @@ func _build_snapshot(landed_now: bool) -> MotorSnapshot:
 		floor_normal,
 		_motion_locked,
 		_physics_tick,
-		_landed_event_id
+		_landed_event_id,
+		_get_floor_collider_id(grounded, floor_normal)
 	)
+
+
+func _get_floor_collider_id(grounded: bool, floor_normal: Vector3) -> int:
+	if not grounded or not is_instance_valid(_body):
+		return 0
+	var best_alignment := 0.95
+	var best_collider_id := 0
+	for index in range(_body.get_slide_collision_count()):
+		var collision := _body.get_slide_collision(index)
+		if not is_instance_valid(collision):
+			continue
+		var alignment := collision.get_normal().dot(floor_normal)
+		if alignment < best_alignment:
+			continue
+		var collider := collision.get_collider()
+		if collider is CollisionObject3D:
+			best_alignment = alignment
+			best_collider_id = collider.get_instance_id()
+	return best_collider_id
 
 
 func _is_finite_vector(value: Vector3) -> bool:

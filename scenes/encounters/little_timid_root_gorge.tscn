@@ -177,14 +177,14 @@ far_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/FarVineTarget
 [node name="Gates" type="Node3D" parent="RouteEvidence"]
 
 [node name="DirectEntry" type="Node3D" parent="RouteEvidence/Gates"]
-position = Vector3(0, 1.2, -3)
+position = Vector3(0, 1.2, -4.25)
 script = ExtResource("6_route_gate")
 stable_gate_id = &"direct_entry"
 allowed_direction = 1
 half_extents = Vector2(1.6, 1.2)
 
 [node name="ObservationEntry" type="Node3D" parent="RouteEvidence/Gates"]
-position = Vector3(-2.5, 1.2, -4.5)
+position = Vector3(-4.5, 1.2, -4.0)
 rotation = Vector3(0, 1.570796, 0)
 script = ExtResource("6_route_gate")
 stable_gate_id = &"observation_entry"
@@ -192,14 +192,14 @@ allowed_direction = 1
 half_extents = Vector2(1.4, 1.2)
 
 [node name="ObservationStand" type="Node3D" parent="RouteEvidence/Gates"]
-position = Vector3(-5, 1.2, -5.8)
+position = Vector3(-5, 1.2, -4.9)
 script = ExtResource("6_route_gate")
 stable_gate_id = &"observation_stand"
 allowed_direction = 1
 half_extents = Vector2(1.2, 1.2)
 
 [node name="RootBranchPass" type="Node3D" parent="RouteEvidence/Gates"]
-position = Vector3(-4, 1.2, -8.5)
+position = Vector3(-4, 1.2, -7.4)
 script = ExtResource("6_route_gate")
 stable_gate_id = &"root_branch_pass"
 allowed_direction = 1

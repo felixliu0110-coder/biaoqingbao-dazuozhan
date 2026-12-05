@@ -39,29 +39,34 @@ func _run_tests() -> void:
 	var run_id := controller.begin_run()
 	_expect(not run_id.is_empty(), "route sampling run begins")
 	var tick := motor.get_snapshot().physics_tick + 10
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -2.5), tick)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -2.5), tick + 1)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -2.5), tick + 2)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), tick + 3)
-	_expect(controller.get_selected_route_id() == &"direct_bridge", "consecutive grounded Motor snapshots select the direct route")
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.0), tick + 3)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), tick, _floor_id(encounter, "DirectApproach"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), tick + 1, _floor_id(encounter, "DirectApproach"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), tick + 2, _floor_id(encounter, "DirectApproach"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.5), tick + 3, _floor_id(encounter, "DirectApproach"))
+	_expect(controller.get_selected_route_id().is_empty(), "a crossing supported by the wrong platform cannot select the direct route")
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), tick + 4, _floor_id(encounter, "StartSafeGround"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), tick + 5, _floor_id(encounter, "DirectApproach"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), tick + 6, _floor_id(encounter, "DirectApproach"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.5), tick + 7, _floor_id(encounter, "DirectApproach"))
+	_expect(controller.get_selected_route_id() == &"direct_bridge", "consecutive snapshots supported by the authored direct platform select the direct route")
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.0), tick + 3, _floor_id(encounter, "DirectApproach"))
 	_expect(controller.get_selected_route_id() == &"direct_bridge", "duplicate Motor physics tick cannot change route evidence")
 
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -21.0), tick + 4)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -21.0), tick + 8, _floor_id(encounter, "BridgeDeck"))
 	_expect(controller.get_completed_route_id().is_empty(), "one large movement segment cannot chain bridge and exit gates")
 	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "only the next ordered gate is sampled after route selection")
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -22.0), tick + 5)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -22.0), tick + 9, _floor_id(encounter, "EastLanding"))
 	_expect(controller.get_completed_route_id().is_empty(), "remaining beyond the exit plane does not retroactively cross it")
 	controller.abort_run(&"test_direct_route")
 
 	var gap_run := controller.begin_run()
 	_expect(not gap_run.is_empty() and gap_run != run_id, "sampling restart receives a fresh run identity")
 	var gap_tick := tick + 20
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -2.5), gap_tick)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -2.5), gap_tick + 1)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), gap_tick + 3)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), gap_tick, _floor_id(encounter, "DirectApproach"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), gap_tick + 1, _floor_id(encounter, "DirectApproach"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.5), gap_tick + 3, _floor_id(encounter, "DirectApproach"))
 	_expect(controller.get_selected_route_id().is_empty(), "missing physics tick resets the segment baseline instead of joining distant samples")
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -2.5), gap_tick + 4)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), gap_tick + 4, _floor_id(encounter, "DirectApproach"))
 	_expect(controller.get_selected_route_id().is_empty(), "reverse crossing cannot select the direct route")
 	controller.abort_run(&"test_gap_and_reverse")
 
@@ -70,7 +75,7 @@ func _run_tests() -> void:
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.5), observation_tick)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.5), observation_tick + 1)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.5), observation_tick + 2)
-	_emit_snapshot(motor, player, Vector3(-3.0, 1.2, -4.5), observation_tick + 3)
+	_emit_snapshot(motor, player, Vector3(-4.0, 1.2, -4.0), observation_tick + 3, _floor_id(encounter, "ObservationSlope"))
 	_expect(controller.get_selected_route_id() == &"observation_detour", "rotated observation entry gate selects the observation route")
 	controller.abort_run(&"test_observation_route")
 	_expect(not controller.is_run_active(), "aborting route run clears its temporary context")
@@ -81,7 +86,11 @@ func _run_tests() -> void:
 	quit(0 if _failed == 0 else 1)
 
 
-func _emit_snapshot(motor: CharacterMotor, player: CharacterBody3D, position: Vector3, physics_tick: int) -> void:
+func _floor_id(encounter: Node, node_name: String) -> int:
+	return (encounter.get_node("Geometry/" + node_name) as CollisionObject3D).get_instance_id()
+
+
+func _emit_snapshot(motor: CharacterMotor, player: CharacterBody3D, position: Vector3, physics_tick: int, floor_collider_id: int = 0) -> void:
 	player.global_position = position
 	player.force_update_transform()
 	var snapshot := MotorSnapshot.new(
@@ -93,7 +102,8 @@ func _emit_snapshot(motor: CharacterMotor, player: CharacterBody3D, position: Ve
 		Vector3.UP,
 		false,
 		physics_tick,
-		0
+		0,
+		floor_collider_id
 	)
 	motor.snapshot_updated.emit(snapshot)
 

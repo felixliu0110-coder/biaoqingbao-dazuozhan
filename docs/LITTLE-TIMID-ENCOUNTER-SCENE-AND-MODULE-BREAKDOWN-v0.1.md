@@ -476,3 +476,13 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 新测试不是单独调用 DirectedRouteGate，而是实例化真实遭遇场景与父场景 Motor/Player 服务，通过 Motor 的 `snapshot_updated` 信号验证 Controller 采样和路线序列的实际接线。
 - 已证明：连续 tick 且稳定接地的直接入口能选中 direct route；旋转后的 observation entry gate 能选中 observation route；重复 tick、漏 tick、反向穿越不能伪造路线；单个大位移即使跨过多个 gate，也只推进当前预期 gate，不能一次跳过后续顺序。
 - 这仍不是完整路线实走：尚未验证 observation 后续每个落脚点必须由指定平台承托；MotorSnapshot 当前没有 floor collider identity；桥段通行、伙伴贡献与路线完成的联合挑战结算尚未接入经历记录；gate 坐标仍待玩家实走校准；Android 真机体验未验收。
+
+
+## 24. 地面碰撞体身份成为路线证据（2026-12-05）
+
+- `MotorSnapshot.floor_collider_id` 由 CharacterMotor 在 `move_and_slide()` 后从真实 floor slide collision 中提取；只接受与 `get_floor_normal()` 对齐的碰撞法线，并记录 CollisionObject3D 实例 ID。非接地或无法识别地面碰撞体时为 0。
+- 路线采样要求前后两个连续 Motor 快照的 floor collider ID 相同，且等于当前 gate 作者绑定的平台碰撞体；仅 grounded / floor_normal 不再足够。
+- Gate→平台映射：direct_entry→DirectApproach；observation_entry/observation_stand→ObservationSlope；root_branch_pass→LowRootBranch；anchor_side_arrival→AnchorSidePlatform；bridge_commit→BridgeDeck；east_exit→EastLanding。
+- 直接入口与观察入口 gate 坐标已向平台有效承托区域调整，避免在平台边缘/平台外取样。
+- 自动化增加错误平台碰撞体拒绝与 Motor 地面碰撞体身份核验。
+- 限制：floor collider ID 是当前场景实例生命周期内的身份，不是存档 ID；不得持久化。Gate 仍是灰盒位置，尚需完整玩家实走校准；平台接触与移动边界仍需真机验收。

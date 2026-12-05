@@ -4,6 +4,7 @@ var _passed: int = 0
 var _failed: int = 0
 var _world: Node3D
 var _body: CharacterBody3D
+var _floor_body: StaticBody3D
 var _motor: CharacterMotor
 var _pulse_events: Array[Dictionary] = []
 var _interaction_rejections: Array[StringName] = []
@@ -43,15 +44,15 @@ func _create_physics_fixture() -> void:
 	_world.name = "PlayerRuntimeTestWorld"
 	root.add_child(_world)
 
-	var floor_body := StaticBody3D.new()
-	floor_body.name = "Floor"
+	_floor_body = StaticBody3D.new()
+	_floor_body.name = "Floor"
 	var floor_shape := CollisionShape3D.new()
 	var floor_box := BoxShape3D.new()
 	floor_box.size = Vector3(20.0, 1.0, 20.0)
 	floor_shape.shape = floor_box
-	floor_body.add_child(floor_shape)
-	floor_body.position = Vector3(0.0, -0.5, 0.0)
-	_world.add_child(floor_body)
+	_floor_body.add_child(floor_shape)
+	_floor_body.position = Vector3(0.0, -0.5, 0.0)
+	_world.add_child(_floor_body)
 
 	_body = CharacterBody3D.new()
 	_body.name = "PlayerBody"
@@ -130,6 +131,7 @@ func _test_expression_lifecycle() -> void:
 func _test_initial_ground_contact() -> void:
 	var snapshot := _motor.get_snapshot()
 	_expect(snapshot.grounded, "motor reports grounded after physical settling")
+	_expect(snapshot.floor_collider_id == _floor_body.get_instance_id(), "Motor snapshot identifies the actual floor collision body")
 	_expect(
 		snapshot.vertical_phase == MotorSnapshot.VerticalPhase.GROUNDED,
 		"grounded snapshot reports GROUNDED vertical phase"

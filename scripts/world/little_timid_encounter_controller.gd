@@ -30,11 +30,13 @@ var _run_active: bool = false
 var _ready_once: bool = false
 var _route_sequence := EncounterRouteSequence.new()
 var _route_gates: Dictionary = {}
+var _route_floor_collider_ids: Dictionary = {}
 var _route_configuration_valid: bool = false
 var _last_motor_tick: int = -1
 var _previous_player_position: Vector3 = Vector3.ZERO
 var _previous_grounded: bool = false
 var _previous_floor_normal: Vector3 = Vector3.UP
+var _previous_floor_collider_id: int = 0
 var _grounded_stable_ticks: int = 0
 
 
@@ -245,9 +247,9 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 	if snapshot.physics_tick <= 0 or snapshot.physics_tick <= _last_motor_tick:
 		return
 	var current_position := _player.global_position
-	var current_grounded := snapshot.grounded and not snapshot.motion_locked and snapshot.floor_normal.y >= cos(deg_to_rad(50.0))
+	var current_grounded := snapshot.grounded and not snapshot.motion_locked and snapshot.floor_normal.y >= cos(deg_to_rad(50.0)) and snapshot.floor_collider_id > 0
 	if _last_motor_tick < 0:
-		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal)
+		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal, snapshot.floor_collider_id)
 		return
 	if snapshot.physics_tick != _last_motor_tick + 1:
 		_grounded_stable_ticks = 0
@@ -258,13 +260,13 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 		_grounded_stable_ticks += 1
 	else:
 		_grounded_stable_ticks = 0
-	var can_prove_crossing := _previous_grounded and current_grounded and stable_before_tick >= required_grounded_ticks and _previous_floor_normal.y >= cos(deg_to_rad(50.0))
+	var can_prove_crossing := _previous_grounded and current_grounded and stable_before_tick >= required_grounded_ticks and _previous_floor_normal.y >= cos(deg_to_rad(50.0)) and _previous_floor_collider_id == snapshot.floor_collider_id
 	if can_prove_crossing:
-		_sample_expected_route_gate(_previous_player_position, current_position, snapshot.physics_tick)
+		_sample_expected_route_gate(_previous_player_position, current_position, snapshot.physics_tick, snapshot.floor_collider_id)
 	_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal)
 
 
-func _sample_expected_route_gate(previous_position: Vector3, current_position: Vector3, physics_tick: int) -> void:
+func _sample_expected_route_gate(previous_position: Vector3, current_position: Vector3, physics_tick: int, floor_collider_id: int) -> void:
 	var candidates: Array[StringName] = _route_sequence.get_start_gate_ids()
 	if not _route_sequence.get_selected_route_id().is_empty():
 		var next_gate := _route_sequence.get_next_gate_id()
@@ -273,18 +275,20 @@ func _sample_expected_route_gate(previous_position: Vector3, current_position: V
 	var crossed: Array[StringName] = []
 	for gate_id in candidates:
 		var gate: DirectedRouteGate = _route_gates.get(gate_id)
-		if is_instance_valid(gate) and gate.sample_segment(previous_position, current_position, _run_id, physics_tick):
+		var expected_floor_id: int = _route_floor_collider_ids.get(gate_id, 0)
+		if expected_floor_id > 0 and floor_collider_id == expected_floor_id and is_instance_valid(gate) and gate.sample_segment(previous_position, current_position, _run_id, physics_tick):
 			crossed.append(gate_id)
 	# A single physics tick may prove at most one gate; large jumps cannot chain a route.
 	if crossed.size() == 1:
 		_route_sequence.consume_gate(crossed[0], _run_id)
 
 
-func _set_route_sampling_baseline(physics_tick: int, position: Vector3, grounded: bool, floor_normal: Vector3) -> void:
+func _set_route_sampling_baseline(physics_tick: int, position: Vector3, grounded: bool, floor_normal: Vector3, floor_collider_id: int) -> void:
 	_last_motor_tick = physics_tick
 	_previous_player_position = position
 	_previous_grounded = grounded
 	_previous_floor_normal = floor_normal
+	_previous_floor_collider_id = floor_collider_id
 
 
 func _reset_route_sampling() -> void:
@@ -292,6 +296,7 @@ func _reset_route_sampling() -> void:
 	_previous_player_position = Vector3.ZERO
 	_previous_grounded = false
 	_previous_floor_normal = Vector3.UP
+	_previous_floor_collider_id = 0
 	_grounded_stable_ticks = 0
 
 
@@ -304,6 +309,7 @@ func _end_route_evidence(run_id: StringName) -> void:
 
 func _resolve_route_gates() -> void:
 	_route_gates.clear()
+	_route_floor_collider_ids.clear()
 	_route_configuration_valid = false
 	var gate_root := get_node_or_null(route_gate_root_path)
 	if not is_instance_valid(gate_root):
@@ -322,10 +328,23 @@ func _resolve_route_gates() -> void:
 		return
 	if not _route_sequence.route_completed.is_connected(_on_route_sequence_completed):
 		_route_sequence.route_completed.connect(_on_route_sequence_completed)
+	var floor_paths := {
+		&"direct_entry": NodePath("../../Geometry/DirectApproach"),
+		&"observation_entry": NodePath("../../Geometry/ObservationSlope"),
+		&"observation_stand": NodePath("../../Geometry/ObservationSlope"),
+		&"root_branch_pass": NodePath("../../Geometry/LowRootBranch"),
+		&"anchor_side_arrival": NodePath("../../Geometry/AnchorSidePlatform"),
+		&"bridge_commit": NodePath("../../Geometry/BridgeDeck"),
+		&"east_exit": NodePath("../../Geometry/EastLanding")
+	}
 	for route_id in routes:
 		for gate_id in routes[route_id]:
-			if not _route_gates.has(gate_id):
+			if not _route_gates.has(gate_id) or not floor_paths.has(gate_id):
 				return
+			var floor_body := get_node_or_null(floor_paths[gate_id]) as CollisionObject3D
+			if not is_instance_valid(floor_body):
+				return
+			_route_floor_collider_ids[gate_id] = floor_body.get_instance_id()
 	_route_configuration_valid = true
 
 
