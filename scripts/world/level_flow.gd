@@ -33,6 +33,7 @@ var _snapshot: ProgressSnapshot
 var _progress_dirty: bool = false
 var _completion_saved: bool = false
 var _completion_announced: bool = false
+var _initialized: bool = false
 
 
 func _notification(what: int) -> void:
@@ -48,14 +49,7 @@ func _notification(what: int) -> void:
 
 
 func _ready() -> void:
-	_seed = get_node_or_null(seed_path) as ResonanceSeed
-	_completion_zone = get_node_or_null(completion_zone_path) as CompletionZone
-	_motor = get_node_or_null(character_motor_path) as CharacterMotor
-	_contact_gate = get_node_or_null(contact_gate_path) as ContactGate
-	_input_adapter = get_node_or_null(input_adapter_path)
-	_checkpoint = get_node_or_null(checkpoint_path) as Checkpoint
-	_save_repository = get_node_or_null(save_repository_path)
-
+	_resolve_runtime_nodes()
 	_snapshot = ProgressSnapshot.new()
 	if is_instance_valid(_checkpoint):
 		_snapshot.set_checkpoint(_checkpoint.checkpoint_id, _checkpoint.global_transform)
@@ -67,15 +61,61 @@ func _ready() -> void:
 			_progress_dirty = false
 			_completion_saved = _snapshot.has_milestone(MILESTONE_PLAYER_REACHED_HIGH_PLATFORM)
 
-	if is_instance_valid(_motor):
+	_initialized = true
+	_connect_runtime_hooks()
+	restore_from_snapshot(_snapshot)
+
+
+func _enter_tree() -> void:
+	# A detached LevelFlow remains alive, and _ready() will not run again.
+	# Re-resolve scene services and reconnect exactly once on re-entry.
+	if _initialized:
+		_resolve_runtime_nodes()
+		_connect_runtime_hooks()
+
+
+func _exit_tree() -> void:
+	_disconnect_runtime_hooks()
+
+
+func _resolve_runtime_nodes() -> void:
+	_seed = get_node_or_null(seed_path) as ResonanceSeed
+	_completion_zone = get_node_or_null(completion_zone_path) as CompletionZone
+	_motor = get_node_or_null(character_motor_path) as CharacterMotor
+	_contact_gate = get_node_or_null(contact_gate_path) as ContactGate
+	_input_adapter = get_node_or_null(input_adapter_path)
+	_checkpoint = get_node_or_null(checkpoint_path) as Checkpoint
+	_save_repository = get_node_or_null(save_repository_path)
+
+
+func _connect_runtime_hooks() -> void:
+	if is_instance_valid(_motor) and not _motor.out_of_bounds.is_connected(_on_player_out_of_bounds):
 		_motor.out_of_bounds.connect(_on_player_out_of_bounds)
 	if is_instance_valid(_seed):
-		_seed.state_changed.connect(_on_seed_state_changed)
-		_seed.seed_landed_valid.connect(_on_seed_landed_valid)
-	if is_instance_valid(_completion_zone):
+		if not _seed.state_changed.is_connected(_on_seed_state_changed):
+			_seed.state_changed.connect(_on_seed_state_changed)
+		if not _seed.seed_landed_valid.is_connected(_on_seed_landed_valid):
+			_seed.seed_landed_valid.connect(_on_seed_landed_valid)
+	if (
+		is_instance_valid(_completion_zone)
+		and not _completion_zone.player_reached_high_platform.is_connected(_on_player_reached_high_platform)
+	):
 		_completion_zone.player_reached_high_platform.connect(_on_player_reached_high_platform)
 
-	restore_from_snapshot(_snapshot)
+
+func _disconnect_runtime_hooks() -> void:
+	if is_instance_valid(_motor) and _motor.out_of_bounds.is_connected(_on_player_out_of_bounds):
+		_motor.out_of_bounds.disconnect(_on_player_out_of_bounds)
+	if is_instance_valid(_seed):
+		if _seed.state_changed.is_connected(_on_seed_state_changed):
+			_seed.state_changed.disconnect(_on_seed_state_changed)
+		if _seed.seed_landed_valid.is_connected(_on_seed_landed_valid):
+			_seed.seed_landed_valid.disconnect(_on_seed_landed_valid)
+	if (
+		is_instance_valid(_completion_zone)
+		and _completion_zone.player_reached_high_platform.is_connected(_on_player_reached_high_platform)
+	):
+		_completion_zone.player_reached_high_platform.disconnect(_on_player_reached_high_platform)
 
 
 func get_progress_snapshot() -> ProgressSnapshot:
