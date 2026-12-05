@@ -201,7 +201,7 @@ func _on_companion_state_changed(state: int, run_id: StringName) -> void:
 		LittleTimidCompanion.State.FIXED_ANCHOR_ACTIVE:
 			_set_instruction("小怂已经固定住另一端！留意风势，准备选择跨越时机。")
 		LittleTimidCompanion.State.RECOVERING:
-			_set_instruction("连接中断或风势太急，小怂暂时停下了。重新建立连接或观察风势后再试。")
+			_set_instruction("牵念中断了，小怂暂时停下。重新连接后，它会接着刚才的路线前进。")
 
 
 func _on_bridge_state_changed(state: int, run_id: StringName) -> void:
@@ -213,7 +213,7 @@ func _on_bridge_state_changed(state: int, run_id: StringName) -> void:
 		RootBridgeController.State.PLAYER_TENSIONED:
 			_set_instruction("牵念已连接。让小怂靠近另一端；你可以移动、观察和跳跃。")
 		RootBridgeController.State.COMPANION_ANCHORED:
-			_set_instruction("小怂固定住了另一端。观察风势与桥面摆动，选择通过时机。")
+			_set_instruction("小怂已经固定另一端，但你的牵念没有连接。重新点按牵念，桥才会稳定。")
 		RootBridgeController.State.PASSAGE_STABLE:
 			_set_instruction("风势减弱，藤桥稳定了！沿桥通过。牵念会保持连接，再点按可断开。")
 		RootBridgeController.State.RECOVERING:
