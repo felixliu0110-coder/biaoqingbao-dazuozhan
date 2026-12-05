@@ -97,3 +97,25 @@ CI 与 Android 真机结果必须分别记录；本文件不把待运行 CI 或�
 - 第一章共享运行时整合测试：43 passed，0 failed，新增覆盖苔垫触发、LevelFlow 检查点恢复、遭遇 run 中止、牵念 context 关闭、欢笑按钮恢复，以及存档 revision 不变。
 
 此结果仍是 headless 自动化验收；Android 实机整合路线、触控手感、Safe Area 系统实值和移动桥碰撞稳定性仍未验收。
+
+
+
+## 遭遇过程反馈补充（2026-12-05）
+
+本轮补齐玩家在牵念过程中的即时反馈，仍由唯一的 `HUD/Instructions` 展示，不创建第二套 HUD 或新的持久化状态。
+
+- `Chapter01EncounterHost` 监听当前小怂的行为状态：注意到牵念、回应、移动至另一端、固定藤蔓、固定完成、暂时恢复。
+- 同一宿主监听 `RootBridgeController` 的桥体状态：牵念建立、小怂固定、风势过强、通道稳定。
+- 所有状态反馈都校验活动 run_id；已结束或过期 run 的状态不能覆盖成功、失败和离开遭遇后的提示。
+- 场景仍复用既有玩家、相机、输入、能力按钮、HUD、LevelFlow 和 SaveRepository；不改变 ProgressSnapshot schema v1。
+
+自动化新增覆盖宿主依赖绑定、两个状态信号连接、小怂移动提示与强风恢复提示。它验证的是状态到 HUD 的连接和文案分支，不等同于美术表现、真实玩家理解度或 Android 实机手感验收。
+
+### 本轮 CI（反馈接入代码）
+
+- Workflow Run：[`47503282240`](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47503282240)（#458）。
+- 对应代码提交：`0dcabc5ed3b574cb0810985b4187b8b4ef7b3fc9`。
+- Godot 4.7.2 Stable，25 个测试套件，1372 assertions passed，0 failed。
+- 第一章共享运行时整合测试：48 passed，0 failed。
+
+CI 仍只代表 headless 自动化结果；风道完整路线的可达性、玩家对风势提示的理解、实际触屏与动态桥面体验，仍需设备体验验收。
