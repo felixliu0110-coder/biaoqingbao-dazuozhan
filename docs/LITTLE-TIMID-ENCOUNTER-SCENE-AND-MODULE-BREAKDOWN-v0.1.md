@@ -475,7 +475,7 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 完整回归 **1063 assertions passed，0 failed**，无 GDScript parse/runtime ERROR。
 - 新测试不是单独调用 DirectedRouteGate，而是实例化真实遭遇场景与父场景 Motor/Player 服务，通过 Motor 的 `snapshot_updated` 信号验证 Controller 采样和路线序列的实际接线。
 - 已证明：连续 tick 且稳定接地的直接入口能选中 direct route；旋转后的 observation entry gate 能选中 observation route；重复 tick、漏 tick、反向穿越不能伪造路线；单个大位移即使跨过多个 gate，也只推进当前预期 gate，不能一次跳过后续顺序。
-- 这仍不是完整路线实走：尚未验证 observation 后续每个落脚点必须由指定平台承托；MotorSnapshot 当前没有 floor collider identity；桥段通行、伙伴贡献与路线完成的联合挑战结算尚未接入经历记录；gate 坐标仍待玩家实走校准；Android 真机体验未验收。
+- 这仍不是完整路线实走：观察路线后续 gate 已有合成 MotorSnapshot 自动化验证，尚未通过真实玩家物理实走校准；MotorSnapshot 当前没有 floor collider identity；桥段通行、伙伴贡献与路线完成的联合挑战结算尚未接入经历记录；gate 坐标仍待玩家实走校准；Android 真机体验未验收。
 
 
 ## 24. 地面碰撞体身份成为路线证据（2026-12-05）
@@ -524,3 +524,15 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 自动化按完整 observation route 顺序验证 ObservationSlope → LowRootBranch → AnchorSidePlatform → BridgeDeck → EastLanding，每个平台 gate 都需要正确 collider identity 和重新累计的稳定接触。
 - 观察路线与直接路线最终汇入相同 bridge_commit/east_exit；挑战完成仍要求同一 run 的 RootBridge 稳定和小怂固定贡献有效。
 - 这些是合成 MotorSnapshot 的自动化集成测试，不等于真实玩家完整路线实走或 Android 真机物理验收。
+
+
+## 29. 双路线平台证据完整自动化结果（2026-12-05）
+
+- Godot 4.7.2 Stable CI Run `47470721869`：completed / success。
+- Encounter route sampling：33/33；Player runtime：91/91；Little Timid encounter runtime：45/45。
+- 完整回归 **1083 assertions passed，0 failed**；工程导入、场景实例化、全量回归和跨进程存档测试均通过。
+- 新增 floor collider 切换时稳定 tick 归零；必须在新平台重新积累稳定接触，不能继承旧平台稳定帧。
+- 直接路线完整验证 DirectApproach → BridgeDeck → EastLanding。
+- 观察路线完整验证 ObservationSlope → LowRootBranch → AnchorSidePlatform → BridgeDeck → EastLanding，并在最后出口联合验证同 run 的 RootBridge 稳定与小怂固定贡献。
+- 两条路线的 route_id 与 contribution_ids 独立保留；挑战结算失败时 abort 当前 run，不写存档、不创建经历。
+- 以上证明自动化逻辑接线，不代表 Android 真机完整路线已验收；空间尺寸、碰撞边界、触屏操作与跳跃手感仍需真机实走。
