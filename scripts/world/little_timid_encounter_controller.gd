@@ -11,12 +11,14 @@ signal run_finished(run_id: StringName)
 @export var near_anchor_path: NodePath = NodePath("../Mechanisms/VineConnectionTargets/NearVineTarget")
 @export var far_anchor_path: NodePath = NodePath("../Mechanisms/VineConnectionTargets/FarVineTarget")
 @export var root_bridge_path: NodePath = NodePath("../Mechanisms/RootBridge")
+@export var wind_cycle_path: NodePath = NodePath("../Mechanisms/WindCycle")
 
 var _tether_controller: TetherSessionController
 var _resolver: TetherTargetResolver
 var _player: Node3D
 var _motor: CharacterMotor
 var _root_bridge: RootBridgeController
+var _wind_cycle: WindCycleController
 var _run_sequence: int = 0
 var _run_id: StringName = &""
 var _run_active: bool = false
@@ -74,6 +76,8 @@ func begin_run() -> StringName:
 	_tether_controller.set_context(_run_id, true)
 	if is_instance_valid(_root_bridge):
 		_root_bridge.begin_run(_run_id)
+	if is_instance_valid(_wind_cycle):
+		_wind_cycle.begin_run(_run_id)
 	run_started.emit(_run_id)
 	return _run_id
 
@@ -90,6 +94,8 @@ func finish_run() -> void:
 	_run_id = &""
 	if is_instance_valid(_tether_controller):
 		_tether_controller.set_context(&"", false)
+	if is_instance_valid(_wind_cycle):
+		_wind_cycle.end_run(finished_id)
 	if is_instance_valid(_root_bridge):
 		_root_bridge.end_run()
 	run_finished.emit(finished_id)
@@ -105,6 +111,9 @@ func get_run_id() -> StringName:
 
 func _resolve_local_targets() -> void:
 	_root_bridge = get_node_or_null(root_bridge_path) as RootBridgeController
+	_wind_cycle = get_node_or_null(wind_cycle_path) as WindCycleController
+	if is_instance_valid(_wind_cycle) and not _wind_cycle.wind_state_updated.is_connected(_on_wind_state_updated):
+		_wind_cycle.wind_state_updated.connect(_on_wind_state_updated)
 	if is_instance_valid(_root_bridge) and is_instance_valid(_tether_controller):
 		_root_bridge.bind_tether_controller(_tether_controller)
 	var resolver := get_node_or_null(tether_resolver_path) as TetherTargetResolver
@@ -112,6 +121,11 @@ func _resolve_local_targets() -> void:
 		_resolver = resolver
 	_bind_anchor(near_anchor_path)
 	_bind_anchor(far_anchor_path)
+
+
+func _on_wind_state_updated(phase_id: StringName, normalized_pressure: float, run_id: StringName) -> void:
+	if is_instance_valid(_root_bridge):
+		_root_bridge.set_wind_state(phase_id, normalized_pressure, run_id)
 
 
 func _bind_anchor(path: NodePath) -> void:
@@ -128,6 +142,8 @@ func _abort_active_run(reason: StringName) -> void:
 	_run_id = &""
 	if is_instance_valid(_tether_controller):
 		_tether_controller.set_context(&"", false)
+	if is_instance_valid(_wind_cycle):
+		_wind_cycle.end_run(aborted_id)
 	if is_instance_valid(_root_bridge):
 		_root_bridge.end_run()
 	run_aborted.emit(aborted_id, reason)

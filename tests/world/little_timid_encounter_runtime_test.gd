@@ -39,11 +39,17 @@ func _run_tests() -> void:
 	var near_anchor := encounter.get_node("Mechanisms/VineConnectionTargets/NearVineTarget") as TetherableAnchor
 	var far_anchor := encounter.get_node("Mechanisms/VineConnectionTargets/FarVineTarget") as TetherableAnchor
 	var bridge := encounter.get_node("Mechanisms/RootBridge") as RootBridgeController
+	var wind := encounter.get_node("Mechanisms/WindCycle") as WindCycleController
 	_expect(is_instance_valid(controller), "encounter controller exists")
 	_expect(is_instance_valid(bridge), "root bridge rule controller exists")
+	_expect(is_instance_valid(wind), "wind cycle controller exists")
 	_expect(controller.bind_runtime(tether, resolver, player, motor), "encounter accepts parent-owned player services")
 	_expect(near_anchor.supports_tether() and far_anchor.supports_tether(), "both encounter vine anchors register through injected resolver")
 
+	wind.weak_duration = 0.1
+	wind.building_duration = 0.1
+	wind.gust_duration = 0.1
+	wind.easing_duration = 0.1
 	var first_run := controller.begin_run()
 	_expect(not first_run.is_empty() and controller.is_run_active(), "begin_run creates an active encounter context")
 	_expect(first_run == tether_context(tether), "encounter run context is installed in tether authority")
@@ -64,12 +70,16 @@ func _run_tests() -> void:
 	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "active encounter allows tether BEGIN against its anchor")
 	_expect(bridge.get_state() == RootBridgeController.State.PLAYER_TENSIONED, "bridge consumes valid player tether snapshot")
 	_expect(bridge.set_companion_anchor_active(true, first_run), "bridge accepts companion anchor fact for current run")
-	_expect(bridge.set_wind_state(&"WEAK", 0.2, first_run), "bridge accepts wind state for current run")
+	_expect(wind.get_phase_id() == &"WEAK", "new encounter starts in weak wind phase")
+	_expect(bridge.get_state() == RootBridgeController.State.PLAYER_TENSIONED, "weak wind alone does not replace companion requirement")
 	_expect(bridge.is_passage_stable(), "player tension + companion anchor + safe wind opens passage")
-	_expect(bridge.set_wind_state(&"GUST", 0.9, first_run), "bridge accepts gust pressure update")
+	wind.advance_cycle(0.2)
+	_expect(wind.get_phase_id() == &"GUST", "wind cycle advances weak → building → gust")
 	_expect(bridge.get_state() == RootBridgeController.State.RECOVERING, "unsafe gust closes stable passage")
 	_expect(not bridge.set_companion_anchor_active(false, &"stale_run"), "bridge rejects companion facts from stale run")
-	_expect(bridge.set_wind_state(&"WEAK", 0.2, first_run), "wind returns to safe phase")
+	wind.advance_cycle(0.2)
+	_expect(wind.get_phase_id() == &"WEAK", "wind cycle completes easing and returns to weak")
+	_expect(bridge.is_passage_stable(), "safe weak phase restores passage when both contributions remain valid")
 	var end_intent := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.END, Vector2.ZERO, 2, InputIntent.Source.TOUCH, 0, 51, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 	tether.handle_tether_intent(end_intent)
 	_expect(tether.get_state() == TetherSessionController.State.IDLE, "owner END releases tether session")
