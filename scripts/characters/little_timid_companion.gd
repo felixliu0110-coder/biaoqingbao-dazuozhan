@@ -138,11 +138,6 @@ func set_wind_state(phase_id: StringName, pressure: float, run_id: StringName) -
 	_wind_pressure = clampf(pressure, 0.0, 1.0)
 	if _state == State.FIXED_ANCHOR_ACTIVE:
 		return true
-	if _wind_pressure > safe_pressure_max and _state in [
-		State.SIGNALING, State.APPROACHING_ANCHOR, State.ANCHORING
-	]:
-		_settle_elapsed = 0.0
-		_set_state(State.ALERTED)
 	return true
 
 
@@ -156,10 +151,6 @@ func advance_behavior(delta: float) -> void:
 		return
 	if not _player_tether_active:
 		return
-	if _wind_pressure > safe_pressure_max:
-		if _state != State.ALERTED:
-			_set_state(State.ALERTED)
-		return
 	match _state:
 		State.OBSERVING:
 			_set_state(State.ALERTED)
@@ -172,7 +163,7 @@ func advance_behavior(delta: float) -> void:
 		State.ANCHORING:
 			_settle_elapsed += delta
 			if _settle_elapsed >= anchor_settle_duration:
-				if _is_at_anchor() and _player_tether_active and _wind_pressure <= safe_pressure_max:
+				if _is_at_anchor() and _player_tether_active:
 					_anchor_fact_active = true
 					_set_state(State.FIXED_ANCHOR_ACTIVE)
 					anchor_fact_changed.emit(true, _run_id)
@@ -211,8 +202,12 @@ func _update_approach_velocity() -> void:
 		velocity.z = 0.0
 		return
 	var direction := offset.normalized()
-	velocity.x = direction.x * approach_speed
-	velocity.z = direction.z * approach_speed
+	# Wind changes how confidently Little Timid moves; it no longer locks the
+	# companion out of the encounter until a timer happens to reach a calm phase.
+	var wind_speed_factor := lerpf(1.0, 0.58, clampf(_wind_pressure, 0.0, 1.0))
+	var effective_speed := approach_speed * wind_speed_factor
+	velocity.x = direction.x * effective_speed
+	velocity.z = direction.z * effective_speed
 
 
 func _check_approach_arrival() -> void:
