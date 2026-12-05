@@ -148,12 +148,15 @@ func _run_tests() -> void:
 	var look_delta_x := -desired_camera_yaw / deg_to_rad(observation_camera.look_sensitivity_degrees)
 	observation_camera.add_look_delta(Vector2(look_delta_x, 0.0), 73)
 	await process_frame
+	await process_frame
 	var observation_origin := player.global_position + Vector3.UP * tether.eye_height
 	var observation_probe := resolver.resolve_target(observation_origin, observation_camera.get_aim_forward(), tether.target_acquisition_range, tether.target_max_angle_degrees, player)
-	print("Observation tether probe origin=%s aim=%s near_anchor=%s probe=%s" % [observation_origin, observation_camera.get_aim_forward(), near_anchor.global_position, observation_probe])
+	var probe_handle: TetherTargetHandle = observation_probe.get("handle")
+	print("Observation tether probe origin=%s aim=%s near_anchor=%s selected=%s probe=%s" % [observation_origin, observation_camera.get_aim_forward(), near_anchor.global_position, probe_handle.stable_target_id if is_instance_valid(probe_handle) else &"none", observation_probe])
 	var observation_tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 	tether.handle_tether_intent(observation_tether_begin)
 	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "real LOOK + TETHER input establishes the observation run's own contribution; rejected=%s" % [observation_tether_rejections])
+	print("Observation tether live snapshot target=%s tension=%s companion_state=%d camera=%s" % [tether.get_last_snapshot().target_id, tether.get_last_snapshot().normalized_tension, companion.get_state(), observation_camera.get_aim_forward()])
 	var observation_companion_anchored := false
 	for index in range(240):
 		await physics_frame
