@@ -80,8 +80,11 @@ func _test_begin_end_lifecycle() -> void:
 	_expect(_snapshots[-1].physics_tick == 1, "Motor tick updates tether snapshot")
 	_expect(_snapshots[-1].normalized_tension > 0.0, "distance beyond slack produces positive tension")
 	controller.handle_tether_intent(_intent(InputIntent.Phase.END, 2, 7))
-	_expect(controller.get_state() == TetherSessionController.State.IDLE, "matching END closes active session")
-	_expect(not _snapshots[-1].active and _snapshots[-1].normalized_tension == 0.0, "END publishes inactive zero-tension snapshot")
+	_expect(controller.get_state() == TetherSessionController.State.ACTIVE, "touch END releases the finger but preserves the world tether connection")
+	_expect(_snapshots[-1].active, "tether remains active after the initiating finger is lifted")
+	controller.handle_tether_intent(_intent(InputIntent.Phase.BEGIN, 3, 8))
+	_expect(controller.get_state() == TetherSessionController.State.IDLE, "a second tap toggles the active tether connection off")
+	_expect(not _snapshots[-1].active and _snapshots[-1].normalized_tension == 0.0, "toggle-off publishes inactive zero-tension snapshot")
 	_dispose_fixture(fixture)
 
 
@@ -91,9 +94,15 @@ func _test_non_owner_cannot_end_session() -> void:
 	var controller: TetherSessionController = fixture["controller"]
 	controller.handle_tether_intent(_intent(InputIntent.Phase.BEGIN, 1, 8))
 	controller.handle_tether_intent(_intent(InputIntent.Phase.END, 2, 9))
-	_expect(controller.get_state() == TetherSessionController.State.ACTIVE, "non-owner END cannot close another pointer session")
+	_expect(controller.get_state() == TetherSessionController.State.ACTIVE, "non-owner END cannot affect a persistent tether connection")
+	controller.handle_tether_intent(_intent(InputIntent.Phase.END, 3, 8))
+	_expect(controller.get_state() == TetherSessionController.State.ACTIVE, "owner END only releases touch capture and does not end the connection")
+	controller.handle_tether_intent(_intent(InputIntent.Phase.BEGIN, 4, 9))
+	_expect(controller.get_state() == TetherSessionController.State.IDLE, "a later tap by a new pointer can toggle the connection off")
+	controller.handle_tether_intent(_intent(InputIntent.Phase.BEGIN, 5, 10))
+	_expect(controller.get_state() == TetherSessionController.State.ACTIVE, "a fresh tap can establish a new connection")
 	controller.cancel_input(InputIntent.CancelReason.INPUT_DISABLED)
-	_expect(controller.get_state() == TetherSessionController.State.IDLE, "global cancel closes session regardless of pointer owner")
+	_expect(controller.get_state() == TetherSessionController.State.IDLE, "global cancel closes the persistent connection")
 	_dispose_fixture(fixture)
 
 
