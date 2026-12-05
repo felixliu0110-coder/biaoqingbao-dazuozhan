@@ -239,10 +239,16 @@ func _run_tests() -> void:
 		observation_camera.add_look_delta(Vector2(-yaw_delta / deg_to_rad(observation_camera.look_sensitivity_degrees), 0.0), 74)
 		await process_frame
 		await process_frame
+		var far_probe_origin := player.global_position + Vector3.UP * tether.eye_height
+		var far_probe := resolver.resolve_target(far_probe_origin, observation_camera.get_aim_forward(), tether.target_acquisition_range, tether.target_max_angle_degrees, player)
+		var far_probe_handle: TetherTargetHandle = far_probe.get("handle")
+		print("Bridge retarget probe position=%s aim=%s far_anchor=%s selected=%s result=%s" % [player.global_position, observation_camera.get_aim_forward(), far_anchor.global_position, far_probe_handle.stable_target_id if is_instance_valid(far_probe_handle) else &"none", far_probe])
 		var observation_tether_end := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.END, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 75, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 		tether.handle_tether_intent(observation_tether_end)
+		_expect(tether.get_state() == TetherSessionController.State.IDLE, "near-vine tether session ends before selecting the far vine")
 		var far_tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 76, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 		tether.handle_tether_intent(far_tether_begin)
+		print("Bridge retarget session state=%d target=%s tension=%s rejected=%s camera_yaw=%s desired_yaw=%s" % [tether.get_state(), tether.get_last_snapshot().target_id, tether.get_last_snapshot().normalized_tension, observation_tether_rejections, observation_camera.global_rotation.y, far_yaw])
 		_expect(tether.get_state() == TetherSessionController.State.ACTIVE and tether.get_last_snapshot().target_id == &"little_timid_far_vine", "player retargets the far vine from BridgeDeck after Little Timid is fixed")
 		for index in range(2):
 			await physics_frame
