@@ -1,0 +1,250 @@
+# 喜爱牵念连结：持续行动运行时契约 v0.1
+
+> 状态：架构/输入/运行时契约；未实现、未进入灰盒、未做 CI 或真机验证。  
+> 日期：2026-12-05
+
+## 1. 决策摘要
+
+喜爱（牵念）不是欢笑脉冲的另一个名称，而是一种**由玩家按住维持的持续连接行动**。首版采用：
+
+- 按下能力按钮：尝试建立一次连接（BEGIN）。
+- 按住期间：连接会话存在；系统每个玩家 Motor 物理 tick 更新连接几何与张力快照。
+- 松开按钮：正常结束（END）。
+- 失焦、暂停、触控取消、场景切换、目标失效、超距/遮挡、玩家重生：取消（CANCEL）。
+
+玩家可用另一根手指继续移动和观察。连接不接管 MOVE/LOOK，不锁住玩家，也不把玩家拉向锚点。首版“张力”只影响被连接的藤蔓/机关状态，不对玩家施加绳索约束或运动冲量。
+
+这是一种明确、可触屏理解、容易取消且可自动化验证的最小语义。暂不做点按切换式常驻连接、复杂绳索求解、自由抓取 NPC 或多人连接。
+
+## 2. 现有系统审查基线
+
+当前分支代码事实：
+
+- `InputIntent` 已有 BEGIN / UPDATE / END / CANCEL 阶段；Action 目前有 MOVE、LOOK、JUMP、INTERACT、EXPRESSION、CANCEL_ALL。
+- `InputAdapter` 通过触控区域捕获单个 pointer，并按 action 维护 owner；MOVE 与 LOOK 可并行。当前支持的动作列表尚无 TETHER。
+- `InputRouter` 将 EXPRESSION 路由为 `expression_phase_received`，并追踪离散动作生命周期；队列溢出时目前统一拒绝新事件。
+- `PlayerInputBridge` 将表达输入转发给 `ExpressionSystem`；全局取消会调用表达系统的 `cancel_input`。
+- `ExpressionSystem` 当前只允许 `laugh`，成功释放时产生唯一 pulse_token。
+- `WorldInteraction` 只结算单次 pulse，不管理跨多个物理 tick 的连接会话。
+- `CharacterMotor` 是玩家运动唯一写入权威；每个物理 tick 在 `move_and_slide()` 后发出带 physics_tick 的只读快照。它已有重生清理入口 `reset_motion()`。
+
+因此，现有 InputIntent 的阶段模型可借鉴，但 TETHER 必须是独立 Action 和独立会话消费者；不得把喜爱塞入 ExpressionSystem 的 laugh 分支，也不得把每 tick 更新伪装成 pulse。
+
+## 3. 首版输入语义
+
+### 3.1 触屏布局
+
+首版不增加第三个常驻大按钮，避免右侧操作区拥挤。保留当前“能力按钮”所在位置，但由当前装备的能力决定其语义和标签：
+
+- 装备欢笑：该触控区域注册为 `InputIntent.Action.EXPRESSION`，显示“欢笑”，沿用现有脉冲行为。
+- 装备喜爱：同一区域注册为新增 `InputIntent.Action.TETHER`，显示“牵念”，按住建立连接、松开结束。
+- 能力切换只允许在该能力按钮没有活动 pointer/session 时发生；切换时必须先取消旧能力输入，再注销旧 region、注册新 action，避免旧触点跨能力复用。
+- 跳跃、移动、镜头仍可与牵念并行。TETHER 与 MOVE 是不同 action owner；同一 TETHER 同时只允许一个 pointer owner。
+
+这里的“装备”是能力槽语义，不等于已实现能力解锁/成长系统。首版先以测试配置切换能力。
+
+### 3.2 输入事件
+
+TETHER 只需要真实的 BEGIN、END、CANCEL：
+
+- BEGIN：提出连接请求。不能在 BEGIN 时立即认为连接成功。
+- UPDATE：不由触控拖动每帧发送。持续更新由 TetherSessionController 在 Motor 新 physics_tick 到达后执行。
+- END：玩家主动松开，结束当前会话。
+- CANCEL：系统/设备/场景异常终止，结束当前会话并记录原因。
+
+这样即使手指静止不产生 drag 事件，连接仍会稳定更新；同时避免每帧向 InputRouter 队列塞入 UPDATE。
+
+### 3.3 InputIntent / Router 的最小改动面
+
+未来实现需要：
+
+1. 在 `InputIntent.Action` 增加 TETHER，并同步更新 Action 合法范围、`is_discrete_action()`。
+2. `InputAdapter._is_supported_action()` 接受 TETHER；复用现有 pointer capture、owner 和 END/CANCEL 生命周期。
+3. `InputRouter` 增加 `tether_phase_received(intent)`，路由 BEGIN/END/CANCEL 并追踪活动 owner。
+4. `PlayerInputBridge` 注入并转发到独立 `TetherSessionController`；全局取消时必须调用其 `cancel_input(reason)`。
+5. `TouchControls` 能在同一能力按钮区域切换注册 action 和显示标签，区域注销必须使活动 pointer 发出 CANCEL。
+6. 输入队列必须保证终止事件可靠：END/CANCEL 不得被普通队列满载静默丢弃。若容量耗尽，拒绝新的 BEGIN 优先于丢失已有会话的 END/CANCEL；CANCEL_ALL 继续走即时全局取消路径。
+
+不得为了 TETHER 改写现有欢笑 token 生命周期或改变已验收的 MOVE/LOOK 触点归属规则。
+
+## 4. 运行时模块与唯一写入权
+
+建议模块：
+
+- `TetherSessionController`：唯一连接会话权威；管理 begin/update/end/cancel、session_id、输入 owner、目标句柄、有效性与只读快照。
+- `TetherTargetResolver`：只在 BEGIN 时解析一个可连接的环境锚点，返回 generation-guarded handle；不调用目标世界变更方法。
+- `TetherTargetHandle`：稳定 target_id + generation + runtime instance identity；目标注销/重注册后旧 handle 失效。
+- `TetherableAnchor`（或同等目标脚本）：声明自身可连接、连接点、最大有效距离/连接参数，并消费经过会话权威确认的连接状态。
+- `RootBridgeController`：只消费有效连接快照和小怂固定事实，决定桥体规则状态；不处理输入、目标解析或 session 生命周期。
+
+不复用当前 `TargetResolver` / `TargetHandle` 作为 TETHER 句柄：现有 Resolver 的缓存键是 pulse_token，职责是单次表达目标解析；直接复用会混淆脉冲与持续会话的身份和生命周期。可以借鉴它的稳定 ID、generation、二次校验与遮挡排序实现。
+
+不新增通用事件总线或通用抓取框架。首版只支持作者明确标记的藤蔓锚点，不支持 NPC、玩家、任意刚体或动态物体。
+
+## 5. TetherSession 状态机
+
+```text
+IDLE
+  └─ valid BEGIN + target resolved + run active
+       → ACTIVE
+ACTIVE
+  ├─ each new Motor physics_tick → refresh snapshot
+  ├─ valid END → ENDED → IDLE
+  └─ cancel / invalid target / out of range / occluded / reset / run abort
+       → CANCELLED → IDLE
+```
+
+规则：
+
+- 同一时刻最多一个 ACTIVE session。
+- 每次有效 BEGIN 创建全新、单调不复用的 `tether_session_id`；不能使用 pulse_token、contact_token 或 experience_id。
+- session 绑定当前 `encounter_run_id`（若在遭遇外使用，则绑定明确的 gameplay context ID）；run 失效会取消 session。
+- 目标解析只在 BEGIN 时发生一次。之后每 tick 校验 handle generation、目标仍在树内、仍启用、连接点有效。
+- BEGIN 必须验证目标兼容、距离、视线、玩家/目标有效性和当前 run 状态；失败返回明确原因，不创建 ACTIVE session。
+- 重复 BEGIN：同一输入 owner/sequence 的重放幂等；其他 owner 在已有 ACTIVE session 时收到 `session_busy`。
+- END/CANCEL 仅由匹配 owner 终止；非 owner 的终止请求不得结束他人的连接。
+- 已结束 session 的迟到 END/CANCEL 幂等成功，不得影响后续新 session。
+- 目标注销、generation 变化、场景卸载、玩家重生、run abort、应用暂停/失焦、输入禁用都会取消当前 session。
+- 取消后必须先向消费者发布 inactive/zero-tension 快照，再清空内部句柄；不得让桥体保留上一个 tick 的张力。
+- 不保存 session 到 ProgressSnapshot；场景重载不恢复活动连接。
+
+## 6. 每物理 tick 的连接几何与张力
+
+TetherSessionController 订阅当前 CharacterMotor 的 `snapshot_updated`。只处理严格递增的新 `physics_tick`，并在该快照对应的 `move_and_slide()` 完成后读取玩家连接点与目标连接点。
+
+每次更新产出不可变快照，概念字段：
+
+```text
+TetherSnapshot
+  session_id
+  run_id
+  target_id
+  active
+  physics_tick
+  player_endpoint
+  anchor_endpoint
+  distance
+  normalized_tension
+  direction_to_anchor
+  validity
+```
+
+张力首版采用可解释、可调的距离区间函数，不使用真实绳索求解：
+
+- `distance <= slack_distance`：normalized_tension = 0。
+- `slack_distance < distance < max_distance`：在区间内平滑归一化到 0..1。
+- `distance >= max_distance`：会话立即失效并取消，不钳制成“仍有效的满张力”。
+- 所有输入坐标、距离、参数必须 finite；max_distance 必须大于 slack_distance；连接点缺失/NaN 视为无效目标。
+
+首版不把 tension 转成玩家冲量、速度、移动限制或自动牵引。方向向量和端点用于藤蔓/桥端的规则反馈；是否需要真实桥体受力留待独立物理 Gate。参数不在文档阶段定数值，必须灰盒实测。
+
+### 6.1 遮挡
+
+- BEGIN 时必须有无遮挡视线。
+- ACTIVE 期间每个新物理 tick 重新验证玩家连接点到锚点的遮挡。
+- 一旦被静态/动态阻挡物遮挡，本 tick 结束连接；首版不做宽限计时，以免出现玩家已看不见连接对象却仍施力的隐性状态。
+- 视线检测必须排除玩家自身与目标自身碰撞体，且只检查连接专用 collision mask。
+
+### 6.2 物理时序
+
+- 连接快照必须在 CharacterMotor 的 `snapshot_updated` 后计算；不得在普通 `_process` 中读位置并与物理 tick 混合。
+- 同一 physics_tick 最多更新一次。
+- 不能让 TetherSessionController 写玩家 CharacterBody3D、Motor 或 PlayerState。
+- RootBridgeController 消费最新快照；桥体视觉更新可以延迟到表现帧，但玩法状态只按已确认物理 tick 更新。
+
+## 7. 桥体与藤蔓的消费契约
+
+TetherSessionController 不知道桥体状态机。它只发布连接快照：
+
+- `active=false`：桥体必须清除玩家连接贡献。
+- `active=true` 且 `normalized_tension` 有效：桥体可将其作为玩家侧牵引输入。
+- session_id 或 run_id 不匹配当前遭遇：拒绝快照。
+- physics_tick 旧于当前已消费 tick：拒绝快照。
+- 同一 session/tick 重放：幂等，不重复施加逻辑效果。
+
+RootBridgeController 自己组合：
+1. 玩家侧有效牵引；
+2. 小怂自主固定端事实；
+3. 当前风周期阶段。
+
+只有三者达到关卡定义的通行条件时，桥体才进入可通过状态。小怂固定端不能被玩家 TETHER 目标系统直接控制；小怂的自主行为状态机仍是其贡献事实的唯一来源。
+
+首版桥面保持静态碰撞。Tether 先影响确定性的机关状态与视觉反馈，不对桥面施加动态刚体力。若以后加入 AnimatableBody3D，另立物理 Gate，不改变本会话契约。
+
+## 8. 失败、取消与恢复矩阵
+
+| 事件 | 结果 | 必须清理 |
+|---|---|---|
+| 玩家主动松开 | ENDED | 当前 session、目标句柄、张力归零 |
+| 触控 CANCEL / 手指被系统取消 | CANCELLED | 同上 |
+| 应用失焦/暂停/输入禁用 | CANCELLED | 同上 |
+| 能力槽切换 | 先 CANCEL，再切换 | 旧 owner 与 region |
+| 玩家超距或连接被遮挡 | CANCELLED | 同上 |
+| 目标离树/注销/禁用/generation 变化 | CANCELLED | 同上 |
+| Motor 引用替换或玩家重生 | CANCELLED | tick 基线、端点缓存 |
+| EncounterRun abort/completed | CANCELLED | run 关联与连接快照 |
+| 场景卸载/服务重绑定 | CANCELLED | 信号连接与旧服务引用 |
+| 重复 END/CANCEL | 幂等 | 不影响新 session |
+
+恢复策略：重生后不自动恢复牵念连接；玩家必须重新瞄准/选择锚点并按住能力按钮。不得把重生前 session 与新 run 组合。
+
+## 9. 自动化验收清单
+
+### 输入与触控
+- [ ] 欢笑能力仍走原 EXPRESSION → ExpressionSystem → pulse 链路。
+- [ ] 牵念能力走 TETHER → TetherSessionController，不触发 pulse_released。
+- [ ] 按住期间无 drag 事件也能按 Motor physics_tick 持续更新。
+- [ ] 同一能力按钮可在欢笑/牵念模式间切换，活动触点时切换会先 CANCEL。
+- [ ] MOVE + LOOK + TETHER 可按设备设计并行；TETHER 只有一个 owner。
+- [ ] END/CANCEL 在队列压力下不会被静默丢弃；队列满时优先拒绝新的 BEGIN。
+- [ ] 失焦、暂停、触控取消、区域注销、场景卸载都终止 session。
+
+### 目标与会话
+- [ ] BEGIN 的无目标、超距、遮挡、目标忙、无效 run 均失败关闭。
+- [ ] 同一目标重注册后旧 generation handle 失效。
+- [ ] 重复 BEGIN / END / CANCEL 幂等；非 owner 无法终止连接。
+- [ ] 同时只存在一个 ACTIVE session；迟到旧事件不能终止新 session。
+- [ ] session_id 不与 pulse_token/contact_token/experience_id 混用。
+
+### 几何与桥体
+- [ ] 每个 physics_tick 最多更新一次；重复 tick 不重复推进。
+- [ ] slack、有效张力区间、max_distance 断开边界正确。
+- [ ] 非 finite 坐标/参数、丢失端点、目标失效会取消并归零。
+- [ ] ACTIVE 期间遮挡会断开。
+- [ ] TETHER 不写玩家 velocity/transform，不产生玩家冲量。
+- [ ] 旧 run、旧 session、旧 physics_tick 的快照不能改变当前桥体。
+- [ ] 小怂未真实固定时，玩家单独牵引不能伪造伙伴贡献。
+- [ ] 重生/卸载后旧 session 不复活，桥体不会残留张力。
+
+## 10. 分阶段实现顺序
+
+1. **输入契约测试**：先给 InputIntent / Adapter / Router / Bridge 增加 TETHER action 和终止事件保证；欢笑回归必须保持不变。
+2. **目标解析**：建立仅用于 TETHER 的稳定锚点注册、generation handle、视线与距离解析；先用测试锚点，不接桥体。
+3. **会话状态机**：实现 begin/end/cancel、owner、run_id、session_id 和生命周期取消。
+4. **Motor tick 几何快照**：只读采样位置、距离、张力；确认不写玩家运动。
+5. **藤蔓测试目标**：消费快照，验证连接/断开与幂等，不引入桥体。
+6. **桥体状态接入**：RootBridgeController 消费快照与小怂固定事实；桥面仍静态。
+7. **真机触控体验**：在 Android 上验证双指移动+按住、按钮遮挡、松开可靠性、误触与取消；之后再调张力区间。
+
+每阶段都需要独立测试；前一阶段未通过，不叠加下一阶段。
+
+## 11. 不做与未决参数
+
+不做：
+- 每帧创建 pulse_token；
+- 把 TETHER 连接塞进 ExpressionSystem；
+- 复用 pulse 缓存作为 session ledger；
+- 让 TETHER 目标直接调用玩家 Motor；
+- 真实绳索/弹簧/刚体链求解；
+- 拉扯小怂或其他有自主行为的角色；
+- 让动画或 HUD 成为连接成立的证据；
+- 将活动 session 写入存档；
+- 为首版预建通用抓取/绳索框架。
+
+待灰盒验证的参数：slack_distance、max_distance、张力曲线、锚点位置、瞄准角度、视线碰撞层、触控按钮尺寸与布局、遮挡断开时机。这些不能凭空冻结。
+
+## 12. 当前结论
+
+首版喜爱能力采用**按住维持、松开结束、系统异常取消**的持续连接模型。它有独立 TETHER 输入 action、独立 TetherSessionController、独立锚点句柄和每 Motor 物理 tick 的只读快照。它不属于欢笑脉冲系统，不写玩家运动，不直接控制小怂，也不直接写存档。
+
+本文件只冻结实现契约与边界；当前运行时代码仍不支持 TETHER。下一阶段才进入输入管线和会话状态机的分步实现。
