@@ -89,6 +89,8 @@ func bind_runtime(
 	actor: Node3D,
 	camera_controller: Node
 ) -> void:
+	if expression_system != _expression_system:
+		_disconnect_expression_hook()
 	_resolver = resolver
 	_expression_system = expression_system
 	_actor = actor
@@ -156,7 +158,7 @@ func get_result(pulse_token: StringName) -> Dictionary:
 func clear_session_ledger() -> void:
 	_ledger.clear()
 	if is_instance_valid(_resolver):
-		_resolver.clear_resolution_cache()
+		_resolver.begin_new_session()
 
 
 func _on_pulse_released(
