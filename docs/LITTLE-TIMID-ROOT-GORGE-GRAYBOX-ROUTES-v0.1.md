@@ -241,3 +241,7 @@
 ## 13. Godot 场景与模块拆分
 
 双路线空间规格的 Godot 场景树、唯一写入权、风/桥/小怂/遭遇控制器边界、Motor 采样时序与灰盒实现顺序，统一见 [小怂断根风道：Godot 场景树与模块职责拆分](LITTLE-TIMID-ENCOUNTER-SCENE-AND-MODULE-BREAKDOWN-v0.1.md)。
+
+## 14. 喜爱牵念连结的运行时前置条件
+
+当前运行时 `ExpressionSystem` 只支持 `laugh`，`WorldInteraction` 只消费单次 `pulse_released` 事务；持续藤蔓连接尚未实现。小怂灰盒中的“玩家连接/调整藤桥”当前是设计占位，不是可调用的现有能力。进入桥体玩法实现前，必须先定义独立的持续连接 begin/update/end/cancel 契约；不得每帧伪造 pulse，也不得把持续连接状态塞入 RootBridgeController。详见[场景与模块职责拆分](LITTLE-TIMID-ENCOUNTER-SCENE-AND-MODULE-BREAKDOWN-v0.1.md)第 10 节。
