@@ -1,6 +1,6 @@
 # 小怂断根风道：Godot 场景树与模块职责拆分 v0.1
 
-> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建 `scenes/encounters/little_timid_root_gorge.tscn`、基础空间方块、两枚 TetherableAnchor 和 LittleTimidEncounterController run/context 生命周期；14 项遭遇运行时集成断言通过。风周期与桥体规则控制器已实现并通过自动化；小怂角色/行为状态机、路线门、真实桥体受力表现和完整玩法仍未实现。
+> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建 `scenes/encounters/little_timid_root_gorge.tscn`、基础空间方块、两枚 TetherableAnchor 和 LittleTimidEncounterController run/context 生命周期；14 项遭遇运行时集成断言通过。风周期与桥体规则控制器已实现并通过自动化；小怂行为状态机首版已实现；DirectedRouteGate、正式 NPC 碰撞导航、真实桥体受力表现和完整玩法仍未实现。
 > 引擎基线：Godot 4.7.2 Stable / GDScript / Android Mobile Renderer。
 > 目标：把双路线灰盒规格映射成可维护的 Godot 场景结构，复用现有玩家/输入/交互/存档权威，不复制它们。
 > 上位规格：[双路线灰盒空间规格](LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)、[经历记录与表情簿 ADR](EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
@@ -393,7 +393,7 @@ Godot 4.7.2 Stable CI Run `47462037518` completed / success；完整回归 **944
 - 风压进入强风或连接/伙伴贡献失效时，通行状态关闭；下一次安全风窗且两项贡献仍有效时可恢复。
 - 同 physics_tick 的活动快照重复忽略；同 tick 对应活动 session 的 inactive 终止快照允许覆盖，避免 END 与取消发生在同一物理 tick 时残留张力。旧 session 的迟到快照不能清除新 session。
 
-`LittleTimidEncounterController` 现在将 Tether context、WindCycle 和 RootBridge 统一到同一个 run_id；run abort/finish 时先关闭 Tether context，再停止风周期并重置桥体规则。小怂真实行为状态机尚未实现，因此当前伙伴固定事实只通过受控接口注入测试，不是可玩的 NPC 行为。
+`LittleTimidEncounterController` 现在将 Tether context、WindCycle 和 RootBridge 统一到同一个 run_id；run abort/finish 时先关闭 Tether context，再停止风周期并重置桥体规则。当时小怂真实行为状态机尚未实现；当前状态与伙伴事实来源已在第17节更新。
 
 自动化：小怂遭遇运行时 30/30；完整 CI Run `47462614817` completed / success，完整回归 **960 assertions passed，0 failed**。桥面保持静态碰撞；没有真实绳索、桥体摆动、全局风场或 Android 真机体验验收。
 

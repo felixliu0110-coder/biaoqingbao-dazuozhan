@@ -1,7 +1,7 @@
 # 小怂行为状态机与伙伴贡献来源审查
 
 > 日期：2026-12-05
-> 状态：首版运行时行为骨架已实现；自动化验证以当前 CI 为准。当前角色移动仍是 waypoint blockout，不是带碰撞/导航的正式 NPC 移动。
+> 状态：首版运行时行为骨架已实现；Godot 4.7.2 Stable CI Run 47463953888 completed/success，完整回归 985 assertions passed，0 failed。当前角色移动仍是 waypoint blockout，不是带碰撞/导航的正式 NPC 移动。
 
 ## 1. 本轮解决的问题
 
@@ -47,3 +47,13 @@
 本轮测试覆盖：场景实例化、伙伴服务接线、有效连接触发警觉、按序移动到固定端、固定沉降时间、桥体只接受注册伙伴事实、旧 run 输入拒绝、风周期与桥体状态联动、run abort 撤销贡献、重试重置伙伴状态。
 
 自动化通过只证明状态机与服务因果链，不等于 NPC 物理移动或玩家体验通过。
+
+
+## 6. CI 验证记录
+
+- Workflow Run：47463953888（Godot 4.7.2 Stable，completed / success）。
+- 小怂遭遇运行时：35/35。
+- 小怂行为状态机：20/20。
+- 完整回归：985 assertions passed，0 failed。
+- 无 GDScript SCRIPT ERROR / load error；唯一 warning 是仓库内嵌套 prototype/godot-gate0 工程被根工程扫描忽略。
+- 该 CI 不包含 Android 真机 NPC 碰撞导航或触屏体验验收。
