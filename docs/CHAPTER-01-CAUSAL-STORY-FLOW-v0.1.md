@@ -13,6 +13,8 @@
 
 > 吓人团营地的团队流程与连锁反应，以[吓人团营地：荒诞协作与连锁反应玩法重构 v0.2](SCARE-CAMP-GAMEPLAY-REDESIGN-v0.2.md)为准。
 
+> 古树之心的模仿规则与最终因果博弈，以[古树之心：因果博弈与模仿者遭遇重构 v0.2](ANCIENT-TREE-HEART-GAMEPLAY-REDESIGN-v0.2.md)为准。
+
 ---
 
 ## 0. 第一章一句话
