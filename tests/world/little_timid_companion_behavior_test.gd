@@ -30,10 +30,15 @@ func _run_tests() -> void:
 	_expect(not companion.is_anchor_fact_active(), "stale tether cannot create anchor fact")
 	companion.set_wind_state(&"GUST", 0.9, run_id)
 	companion.set_player_tether_active(true, run_id)
-	for i in range(5):
+	for i in range(3):
 		companion.advance_behavior(0.1)
-	_expect(companion.get_state() == LittleTimidCompanion.State.ALERTED, "unsafe gust prevents approach")
+	_expect(companion.get_state() == LittleTimidCompanion.State.APPROACHING_ANCHOR, "little timid begins helping even during a gust instead of waiting for a timer")
+	companion._update_approach_velocity()
+	var gust_speed := Vector2(companion.velocity.x, companion.velocity.z).length()
 	companion.set_wind_state(&"WEAK", 0.12, run_id)
+	companion._update_approach_velocity()
+	var calm_speed := Vector2(companion.velocity.x, companion.velocity.z).length()
+	_expect(gust_speed < calm_speed, "strong wind slows the companion's approach without freezing its agency")
 	for i in range(180):
 		await physics_frame
 	_expect(companion.get_waypoint_index() == companion.approach_waypoints.size(), "physics movement traverses both authored approach waypoints")
