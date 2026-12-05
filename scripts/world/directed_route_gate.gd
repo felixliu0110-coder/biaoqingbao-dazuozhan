@@ -21,6 +21,8 @@ var _last_processed_tick: int = -1
 func begin_run(run_id: StringName) -> bool:
 	if run_id.is_empty() or stable_gate_id.is_empty():
 		return false
+	if _active_run_id == run_id:
+		return true
 	_active_run_id = run_id
 	_last_processed_tick = -1
 	return true
@@ -44,6 +46,8 @@ func sample_segment(
 	if physics_tick <= 0 or physics_tick <= _last_processed_tick:
 		return false
 	if not _is_finite_vector(previous_world_position) or not _is_finite_vector(current_world_position):
+		return false
+	if allowed_direction not in [Direction.NEGATIVE_TO_POSITIVE, Direction.POSITIVE_TO_NEGATIVE]:
 		return false
 	if not is_finite(half_extents.x) or not is_finite(half_extents.y) or half_extents.x <= 0.0 or half_extents.y <= 0.0:
 		return false
