@@ -101,6 +101,22 @@ func _test_landscape_touch_layout() -> void:
 			"interaction button keeps a separate hit region at %s" % viewport_size
 		)
 
+		# Simulate Android cutout / rounded-corner safe insets in viewport-local coordinates.
+		var safe_rect := Rect2(Vector2(36.0, 18.0), viewport_size - Vector2(72.0, 36.0))
+		controls.call("_layout_regions", safe_rect)
+		move_rect = _control_rect(move_zone)
+		look_rect = _control_rect(look_zone)
+		jump_rect = _control_rect(jump_zone)
+		expression_rect = _control_rect(expression_zone)
+		interact_rect = _control_rect(interact_zone)
+		_expect(_inside(move_rect, safe_rect), "MOVE capture remains inside simulated safe area at %s" % viewport_size)
+		_expect(_inside(look_rect, safe_rect), "LOOK capture remains inside simulated safe area at %s" % viewport_size)
+		_expect(_inside(jump_rect, safe_rect), "jump button remains inside simulated safe area at %s" % viewport_size)
+		_expect(_inside(expression_rect, safe_rect), "ability button remains inside simulated safe area at %s" % viewport_size)
+		_expect(_inside(interact_rect, safe_rect), "interaction button remains inside simulated safe area at %s" % viewport_size)
+		_expect(not jump_rect.intersects(expression_rect), "safe-area jump and ability hit regions remain separate at %s" % viewport_size)
+		controls.call("_layout_regions")
+
 	_expect(
 		absf((controls.get("_look_zone") as Control).position.x - root_control.size.x * 0.42) < 0.01,
 		"look region keeps the authored right-side boundary"
