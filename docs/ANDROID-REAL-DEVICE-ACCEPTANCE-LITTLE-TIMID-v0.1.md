@@ -55,6 +55,6 @@
 
 ## 当前验收状态
 
-- 自动化：等待当前分支 Godot Runtime Validation。
-- APK：等待 Android Debug APK workflow 成功产物。
-- 真机：尚未验收。
+- 自动化：<badge>Godot Runtime Validation Run #509</badge> 已通过，26 个测试套件、1427 assertions、0 failures。运行地址：https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47522510205
+- APK：<badge>Android Debug APK Run #4</badge> 已成功。arm64-v8a Debug APK，构建代码提交：`c7bc91544d09a4ee9ae9fc33b44ed4a1229db818`；SHA-256：`181dcfd1b5f4c0c98b1eb26a2babbbde4ba8b822e265decefc7c97102e371dc8`；GitHub artifact ID：`15932953954`。
+- 真机：尚未验收，等待 iQOO 13 实机验证。
