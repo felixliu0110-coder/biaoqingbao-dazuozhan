@@ -1,0 +1,209 @@
+extends Node3D
+class_name LittleTimidCompanion
+## First graybox behavior authority for Little Timid.
+## Movement is waypoint-based blockout movement; it is not a navmesh or collision-validated NPC controller.
+
+signal state_changed(state: int, run_id: StringName)
+signal anchor_fact_changed(active: bool, run_id: StringName)
+
+enum State {
+	OBSERVING,
+	ALERTED,
+	SIGNALING,
+	APPROACHING_ANCHOR,
+	ANCHORING,
+	FIXED_ANCHOR_ACTIVE,
+	RECOVERING
+}
+
+@export var anchor_target_path: NodePath
+@export var approach_waypoints: Array[Vector3] = []
+@export_range(0.1, 5.0, 0.1) var approach_speed: float = 1.6
+@export_range(0.1, 2.0, 0.05) var anchor_arrival_radius: float = 0.85
+@export_range(0.1, 3.0, 0.05) var anchor_settle_duration: float = 0.65
+@export_range(0.0, 1.0, 0.01) var safe_pressure_max: float = 0.55
+
+var _state: int = State.OBSERVING
+var _run_id: StringName = &""
+var _run_active: bool = false
+var _player_tether_active: bool = false
+var _wind_phase: StringName = &"WEAK"
+var _wind_pressure: float = 0.12
+var _anchor_target: Node3D
+var _home_position: Vector3
+var _waypoint_index: int = 0
+var _settle_elapsed: float = 0.0
+var _anchor_fact_active: bool = false
+
+
+func _ready() -> void:
+	_home_position = global_position
+	_resolve_anchor()
+
+
+func _exit_tree() -> void:
+	_clear_anchor_fact()
+	_run_active = false
+	_run_id = &""
+
+
+func begin_run(run_id: StringName) -> bool:
+	if run_id.is_empty():
+		return false
+	if _run_active and _run_id == run_id:
+		return true
+	end_run()
+	_resolve_anchor()
+	_run_id = run_id
+	_run_active = true
+	_player_tether_active = false
+	_wind_phase = &"WEAK"
+	_wind_pressure = 0.12
+	_waypoint_index = 0
+	_settle_elapsed = 0.0
+	_anchor_fact_active = false
+	global_position = _home_position
+	_set_state(State.OBSERVING)
+	return true
+
+
+func end_run(run_id: StringName = &"") -> void:
+	if not _run_active:
+		return
+	if not run_id.is_empty() and run_id != _run_id:
+		return
+	_clear_anchor_fact()
+	_run_active = false
+	_run_id = &""
+	_player_tether_active = false
+	_waypoint_index = 0
+	_settle_elapsed = 0.0
+	_set_state(State.OBSERVING)
+
+
+func set_player_tether_active(active: bool, run_id: StringName) -> bool:
+	if not _accept_run(run_id):
+		return false
+	_player_tether_active = active
+	if _state == State.FIXED_ANCHOR_ACTIVE:
+		return true
+	if not active:
+		if _state in [State.APPROACHING_ANCHOR, State.ANCHORING, State.SIGNALING]:
+			_settle_elapsed = 0.0
+			_set_state(State.RECOVERING)
+		return true
+	if _state == State.OBSERVING:
+		_set_state(State.ALERTED)
+	return true
+
+
+func set_wind_state(phase_id: StringName, pressure: float, run_id: StringName) -> bool:
+	if not _accept_run(run_id):
+		return false
+	if phase_id not in [&"WEAK", &"BUILDING", &"GUST", &"EASING"]:
+		return false
+	if not is_finite(pressure):
+		return false
+	_wind_phase = phase_id
+	_wind_pressure = clampf(pressure, 0.0, 1.0)
+	if _state == State.FIXED_ANCHOR_ACTIVE:
+		return true
+	if _wind_pressure > safe_pressure_max and _state in [
+		State.SIGNALING, State.APPROACHING_ANCHOR, State.ANCHORING
+	]:
+		_settle_elapsed = 0.0
+		_set_state(State.ALERTED)
+	return true
+
+
+func advance_behavior(delta: float) -> void:
+	if not _run_active or not is_finite(delta) or delta <= 0.0:
+		return
+	if _state == State.RECOVERING:
+		_set_state(State.OBSERVING)
+		return
+	if _state == State.FIXED_ANCHOR_ACTIVE:
+		return
+	if not _player_tether_active:
+		return
+	if _wind_pressure > safe_pressure_max:
+		if _state != State.ALERTED:
+			_set_state(State.ALERTED)
+		return
+	match _state:
+		State.OBSERVING:
+			_set_state(State.ALERTED)
+		State.ALERTED:
+			_set_state(State.SIGNALING)
+		State.SIGNALING:
+			_set_state(State.APPROACHING_ANCHOR)
+		State.APPROACHING_ANCHOR:
+			_advance_toward_anchor(delta)
+		State.ANCHORING:
+			_settle_elapsed += delta
+			if _settle_elapsed >= anchor_settle_duration:
+				if _is_at_anchor() and _player_tether_active and _wind_pressure <= safe_pressure_max:
+					_anchor_fact_active = true
+					_set_state(State.FIXED_ANCHOR_ACTIVE)
+					anchor_fact_changed.emit(true, _run_id)
+				else:
+					_settle_elapsed = 0.0
+					_set_state(State.ALERTED)
+
+
+func get_state() -> int:
+	return _state
+
+
+func get_run_id() -> StringName:
+	return _run_id
+
+
+func is_anchor_fact_active() -> bool:
+	return _anchor_fact_active and _run_active
+
+
+func _advance_toward_anchor(delta: float) -> void:
+	if not is_instance_valid(_anchor_target):
+		_set_state(State.RECOVERING)
+		return
+	if _waypoint_index < approach_waypoints.size():
+		var waypoint := approach_waypoints[_waypoint_index]
+		global_position = global_position.move_toward(waypoint, approach_speed * delta)
+		if global_position.distance_to(waypoint) <= 0.08:
+			_waypoint_index += 1
+		return
+	if _is_at_anchor():
+		_settle_elapsed = 0.0
+		_set_state(State.ANCHORING)
+	else:
+		global_position = global_position.move_toward(_anchor_target.global_position, approach_speed * delta)
+
+
+func _is_at_anchor() -> bool:
+	if not is_instance_valid(_anchor_target):
+		return false
+	var here := Vector2(global_position.x, global_position.z)
+	var there := Vector2(_anchor_target.global_position.x, _anchor_target.global_position.z)
+	return here.distance_to(there) <= anchor_arrival_radius
+
+
+func _resolve_anchor() -> void:
+	_anchor_target = get_node_or_null(anchor_target_path) as Node3D
+
+
+func _accept_run(run_id: StringName) -> bool:
+	return _run_active and not run_id.is_empty() and run_id == _run_id
+
+
+func _clear_anchor_fact() -> void:
+	if _anchor_fact_active:
+		_anchor_fact_active = false
+		anchor_fact_changed.emit(false, _run_id)
+
+
+func _set_state(next_state: int) -> void:
+	if _state == next_state:
+		return
+	_state = next_state
+	state_changed.emit(_state, _run_id)

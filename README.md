@@ -78,7 +78,7 @@
 小怂与断根风道首轮灰盒空间收敛为两条路线：直接过桥，以及经观察坡台/低矮根枝接近固定端后再通过同一桥段的观察绕行。观察绕行不完全绕过桥体，确保小怂固定端贡献对两条路线都具有真实因果作用。两条路线的空间门、顺序证据、失败恢复和灰盒验收见[双路线灰盒空间规格](docs/LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)。
 
 
-小怂断根风道的 Godot 场景树、模块唯一写入权、风周期/桥体/伙伴/遭遇权威拆分，以及 Motor 物理 tick 路线采样与灰盒实现顺序，见[场景与模块职责拆分](docs/LITTLE-TIMID-ENCOUNTER-SCENE-AND-MODULE-BREAKDOWN-v0.1.md)。场景骨架已创建并通过 CI：包含空间方块、静态桥面、两枚藤端锚点和 run/context 生命周期；小怂角色、风周期、桥体规则控制和路线证据仍待实现。
+小怂断根风道的 Godot 场景树、模块唯一写入权、风周期/桥体/伙伴/遭遇权威拆分，以及 Motor 物理 tick 路线采样与灰盒实现顺序，见[场景与模块职责拆分](docs/LITTLE-TIMID-ENCOUNTER-SCENE-AND-MODULE-BREAKDOWN-v0.1.md)。场景骨架已创建并通过 CI：包含空间方块、静态桥面、两枚藤端锚点和 run/context 生命周期；小怂行为状态机首版已接入：有效牵念触发警觉、风窗内按路径接近固定端、抵达并稳定后才确认伙伴贡献；RootBridge 只接受注册伙伴实例的事实。角色移动仍为 Node3D waypoint blockout，不是正式 NPC 物理导航；DirectedRouteGate、动态桥面和 Android 真机体验仍待完成。
 
 当前世界交互中的欢笑仍是单次脉冲；喜爱牵念已完成 TETHER 输入管线、独立 generation-safe 锚点解析、单活动会话状态机和 Motor tick 张力快照，并通过自动化测试。并已在独立 `player_runtime_lab.tscn` 中完成真实场景接线与 BEGIN/END 集成测试；但第一章正式关卡/小怂遭遇尚未配置这些服务和正式锚点，RootBridgeController 已消费牵念张力、伙伴固定事实和风压阶段形成通行规则，但目前不移动桥面碰撞体；小怂真实行为状态机、路线门和 Android 真机双指牵念仍待验证。不得把运行时核心完成描述成游戏场景已可玩。
 

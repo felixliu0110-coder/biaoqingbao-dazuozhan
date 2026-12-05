@@ -21,6 +21,7 @@ enum State {
 @export_range(0.0, 1.0, 0.01) var safe_pressure_max: float = 0.55
 
 var _tether_controller: TetherSessionController
+var _companion_authority: Node
 var _run_id: StringName = &""
 var _run_active: bool = false
 var _player_tensioned: bool = false
@@ -75,7 +76,13 @@ func end_run() -> void:
 	_set_state(State.UNSTABLE, previous_id)
 
 
-func set_companion_anchor_active(active: bool, run_id: StringName) -> bool:
+func bind_companion_authority(companion: Node) -> void:
+	_companion_authority = companion
+
+
+func set_companion_anchor_active(active: bool, run_id: StringName, source: Node) -> bool:
+	if not is_instance_valid(source) or source != _companion_authority:
+		return false
 	if not _accept_run_fact(run_id):
 		return false
 	_companion_anchored = active

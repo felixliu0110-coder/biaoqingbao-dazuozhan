@@ -396,3 +396,12 @@ Godot 4.7.2 Stable CI Run `47462037518` completed / success；完整回归 **944
 `LittleTimidEncounterController` 现在将 Tether context、WindCycle 和 RootBridge 统一到同一个 run_id；run abort/finish 时先关闭 Tether context，再停止风周期并重置桥体规则。小怂真实行为状态机尚未实现，因此当前伙伴固定事实只通过受控接口注入测试，不是可玩的 NPC 行为。
 
 自动化：小怂遭遇运行时 30/30；完整 CI Run `47462614817` completed / success，完整回归 **960 assertions passed，0 failed**。桥面保持静态碰撞；没有真实绳索、桥体摆动、全局风场或 Android 真机体验验收。
+
+
+## 17. 小怂行为状态机与伙伴事实来源（2026-12-05）
+
+新增 LittleTimidCompanion 首版行为骨架，状态为 OBSERVING → ALERTED → SIGNALING → APPROACHING_ANCHOR → ANCHORING → FIXED_ANCHOR_ACTIVE；固定前连接中断/风压过高会进入 RECOVERING/ALERTED。伙伴只在当前 run 的有效 TETHER 与安全风压条件下，按 authored waypoint 接近固定端，并在抵达后经过稳定沉降时间才确认固定事实。
+
+LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id，再传递给 RootBridgeController。RootBridgeController 通过 bind_companion_authority 绑定唯一伙伴实例，不再接受任意来源伪造固定贡献。固定完成后伙伴事实可独立持续；玩家松开 TETHER 只清除玩家侧张力，风压仍可关闭桥体通行。
+
+当前角色位置是 Node3D waypoint blockout 移动，没有 CharacterBody3D 碰撞/导航；不代表正式 NPC 物理移动、动画、路线证据或 Android 真机体验完成。自动化范围和剩余缺口见 [小怂行为状态机与伙伴贡献来源审查](LITTLE-TIMID-COMPANION-BEHAVIOR-AUDIT-2026-12-05.md)。

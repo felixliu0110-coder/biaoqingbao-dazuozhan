@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/world/tetherable_anchor.gd" id="2_tether_anchor"]
 [ext_resource type="Script" path="res://scripts/world/root_bridge_controller.gd" id="3_root_bridge"]
 [ext_resource type="Script" path="res://scripts/world/wind_cycle_controller.gd" id="4_wind_cycle"]
+[ext_resource type="Script" path="res://scripts/characters/little_timid_companion.gd" id="5_little_timid"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_blockout"]
 size = Vector3(1, 1, 1)
@@ -17,6 +18,10 @@ radius = 0.28
 [sub_resource type="SphereMesh" id="SphereMesh_anchor"]
 radius = 0.28
 height = 0.56
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_little_timid"]
+radius = 0.28
+height = 1.0
 
 [node name="LittleTimidRootGorge" type="Node3D"]
 
@@ -134,6 +139,19 @@ shape = SubResource("SphereShape_anchor")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Mechanisms/VineConnectionTargets/FarVineTarget"]
 mesh = SubResource("SphereMesh_anchor")
 
+[node name="Characters" type="Node3D" parent="."]
+
+[node name="LittleTimid" type="Node3D" parent="Characters"]
+position = Vector3(-5, 1.05, -4)
+script = ExtResource("5_little_timid")
+anchor_target_path = NodePath("../../Mechanisms/VineConnectionTargets/FarVineTarget")
+approach_waypoints = Array[Vector3]([Vector3(-4, 1.05, -8), Vector3(-3, 1.05, -10.5)])
+
+[node name="VisualRoot" type="Node3D" parent="Characters/LittleTimid"]
+
+[node name="BodyPlaceholder" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot"]
+mesh = SubResource("CapsuleMesh_little_timid")
+
 [node name="RouteEvidence" type="Node3D" parent="."]
 
 [node name="EncounterController" type="Node" parent="RouteEvidence"]
@@ -141,6 +159,7 @@ script = ExtResource("1_encounter")
 tether_resolver_path = NodePath("")
 root_bridge_path = NodePath("../../Mechanisms/RootBridge")
 wind_cycle_path = NodePath("../../Mechanisms/WindCycle")
+companion_path = NodePath("../../Characters/LittleTimid")
 near_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/NearVineTarget")
 far_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/FarVineTarget")
 
