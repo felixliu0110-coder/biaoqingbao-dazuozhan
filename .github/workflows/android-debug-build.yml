@@ -2,6 +2,12 @@ name: Android Debug APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - reconstructed/prototype-4.1-r-phase7-k
+    paths:
+      - "export_presets.cfg"
+      - ".github/workflows/android-debug-build.yml"
 
 permissions:
   contents: read
