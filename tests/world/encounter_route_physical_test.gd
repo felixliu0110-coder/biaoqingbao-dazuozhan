@@ -151,8 +151,11 @@ func _run_tests() -> void:
 	_expect(controller._route_sequence.get_next_gate_id() == &"anchor_side_arrival" and motor.get_snapshot().floor_collider_id == root_branch.get_instance_id(), "real movement crosses root_branch_pass while LowRootBranch supports the player")
 
 	motor.set_move_direction(Vector3.RIGHT)
-	for index in range(12):
+	for index in range(30):
 		await physics_frame
+		if player.global_position.x >= -3.9:
+			break
+	motor.stop_horizontal_motion()
 	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
 	var anchor_platform := encounter.get_node("Geometry/AnchorSidePlatform") as StaticBody3D
 	for index in range(60):
