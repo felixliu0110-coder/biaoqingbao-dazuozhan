@@ -46,6 +46,10 @@ func _ready() -> void:
 		return
 
 	_body = candidate as CharacterBody3D
+	# Moving platforms are part of the Motor contract: follow floor-layer bodies
+	# and inherit their last velocity when leaving (including a jump).
+	_body.platform_floor_layers = 0xFFFFFFFF
+	_body.platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_ADD_VELOCITY
 	_previous_grounded = _body.is_on_floor()
 	_snapshot = _build_snapshot(false)
 
