@@ -130,7 +130,7 @@ func _run_tests() -> void:
 	controller.abort_run(&"physical_route_test_cleanup")
 
 	# Repeat the route from ObservationSlope using only real Motor displacement.
-	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-6.05, 1.65, -3.0)))
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-5.8, 1.65, -3.0)))
 	for index in range(12):
 		await physics_frame
 	var observation_platform := encounter.get_node("Geometry/ObservationSlope") as StaticBody3D
@@ -142,9 +142,10 @@ func _run_tests() -> void:
 	tether.session_rejected.connect(observation_rejection_callable)
 	var observation_camera := host.get_node("Player/CameraRig/CameraController") as CameraController
 	var far_anchor := encounter.get_node("Mechanisms/VineConnectionTargets/FarVineTarget") as TetherableAnchor
-	var far_anchor_offset: Vector3 = far_anchor.global_position - player.global_position
-	far_anchor_offset.y = 0.0
-	var desired_camera_yaw := atan2(-far_anchor_offset.x, -far_anchor_offset.z)
+	near_anchor.set_tether_enabled(true)
+	var near_anchor_offset: Vector3 = near_anchor.global_position - player.global_position
+	near_anchor_offset.y = 0.0
+	var desired_camera_yaw := atan2(-near_anchor_offset.x, -near_anchor_offset.z)
 	var look_delta_x := -desired_camera_yaw / deg_to_rad(observation_camera.look_sensitivity_degrees)
 	observation_camera.add_look_delta(Vector2(look_delta_x, 0.0), 73)
 	await process_frame
@@ -152,11 +153,10 @@ func _run_tests() -> void:
 	var observation_origin := player.global_position + Vector3.UP * tether.eye_height
 	var observation_probe := resolver.resolve_target(observation_origin, observation_camera.get_aim_forward(), tether.target_acquisition_range, tether.target_max_angle_degrees, player)
 	var probe_handle: TetherTargetHandle = observation_probe.get("handle")
-	print("Observation tether probe origin=%s aim=%s far_anchor=%s selected=%s probe=%s" % [observation_origin, observation_camera.get_aim_forward(), far_anchor.global_position, probe_handle.stable_target_id if is_instance_valid(probe_handle) else &"none", observation_probe])
+	print("Observation tether probe origin=%s aim=%s near_anchor=%s selected=%s probe=%s" % [observation_origin, observation_camera.get_aim_forward(), near_anchor.global_position, probe_handle.stable_target_id if is_instance_valid(probe_handle) else &"none", observation_probe])
 	var observation_tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 	tether.handle_tether_intent(observation_tether_begin)
-	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "real LOOK + TETHER input establishes the observation run's own contribution; rejected=%s" % [observation_tether_rejections])
-	print("Observation tether live snapshot target=%s tension=%s companion_state=%d camera=%s" % [tether.get_last_snapshot().target_id, tether.get_last_snapshot().normalized_tension, companion.get_state(), observation_camera.get_aim_forward()])
+	_expect(tether.get_state() == TetherSessionController.State.ACTIVE and tether.get_last_snapshot().target_id == &"little_timid_near_vine", "real LOOK + TETHER input starts the observation run through the visible near vine; rejected=%s" % [observation_tether_rejections])
 	var observation_companion_anchored := false
 	for index in range(240):
 		await physics_frame
@@ -220,6 +220,33 @@ func _run_tests() -> void:
 	motor.stop_horizontal_motion()
 	_expect(observation_landed_bridge, "real CharacterMotor jumps from AnchorSidePlatform and lands on BridgeDeck")
 	if observation_landed_bridge:
+		# The near vine gets Little Timid to the fixed anchor. Once fixed, hand
+		# the live player tension to the far vine so it remains in range across
+		# the full bridge and exit; the companion's fixed fact is run-scoped.
+		var far_offset_from_bridge: Vector3 = far_anchor.global_position - player.global_position
+		far_offset_from_bridge.y = 0.0
+		if far_offset_from_bridge.length() < 3.0:
+			motor.set_move_direction(Vector3.RIGHT)
+			for index in range(12):
+				await physics_frame
+			motor.stop_horizontal_motion()
+			for index in range(3):
+				await physics_frame
+		far_offset_from_bridge = far_anchor.global_position - player.global_position
+		far_offset_from_bridge.y = 0.0
+		var far_yaw := atan2(-far_offset_from_bridge.x, -far_offset_from_bridge.z)
+		var yaw_delta := wrapf(far_yaw - observation_camera.global_rotation.y, -PI, PI)
+		observation_camera.add_look_delta(Vector2(-yaw_delta / deg_to_rad(observation_camera.look_sensitivity_degrees), 0.0), 74)
+		await process_frame
+		await process_frame
+		var observation_tether_end := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.END, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 75, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
+		tether.handle_tether_intent(observation_tether_end)
+		var far_tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 76, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
+		tether.handle_tether_intent(far_tether_begin)
+		_expect(tether.get_state() == TetherSessionController.State.ACTIVE and tether.get_last_snapshot().target_id == &"little_timid_far_vine", "player retargets the far vine from BridgeDeck after Little Timid is fixed")
+		for index in range(2):
+			await physics_frame
+		_expect(bridge_stable(controller) and companion.is_anchor_fact_active(), "far-vine tension and the same-run companion anchor jointly restabilize the bridge")
 		motor.set_move_direction(Vector3(0.0, 0.0, 1.0))
 		for index in range(10):
 			await physics_frame
