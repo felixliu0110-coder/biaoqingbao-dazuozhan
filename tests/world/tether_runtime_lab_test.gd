@@ -125,6 +125,13 @@ func _run_tests() -> void:
 	_expect(controller.get_state() == TetherSessionController.State.ACTIVE, "actual touch release emits END but preserves the established world tether")
 	_expect(controls.get("_ability_label") == "断开", "ability button clearly changes to 断开 while the world tether is active")
 	_expect(tether_phases.size() == 4 and tether_phases[2] == InputIntent.Phase.BEGIN and tether_phases[3] == InputIntent.Phase.END and tether_pointers[2] == 5 and tether_pointers[3] == 5, "fresh touch tap preserves pointer identity across BEGIN and END")
+	var jump_zone := controls.get("_jump_zone") as Control
+	var jump_center := jump_zone.get_global_transform_with_canvas() * (jump_zone.size * 0.5)
+	_send_touch(adapter, 9, jump_center, true)
+	router._physics_process(0.016)
+	_send_touch(adapter, 9, jump_center, false)
+	router._physics_process(0.016)
+	_expect(controller.get_state() == TetherSessionController.State.ACTIVE, "a separate jump-button tap does not release the persistent tether connection")
 	_send_touch(adapter, 8, ability_center, true)
 	router._physics_process(0.016)
 	_send_touch(adapter, 8, ability_center, false)
