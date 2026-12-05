@@ -440,6 +440,7 @@ level_flow_path = NodePath("../LevelFlow")
 recovery_trigger_path = NodePath("../World/Encounters/LittleTimidRootGorge/RouteEvidence/MossRecoveryTrigger")
 root_bridge_path = NodePath("../World/Encounters/LittleTimidRootGorge/Mechanisms/RootBridge")
 companion_path = NodePath("../World/Encounters/LittleTimidRootGorge/Characters/LittleTimid")
+tether_presenter_path = NodePath("../World/Encounters/LittleTimidRootGorge/Presentation")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, 28, 0)
