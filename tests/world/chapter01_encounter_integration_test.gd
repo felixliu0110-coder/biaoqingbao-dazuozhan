@@ -120,6 +120,8 @@ func _run_tests() -> void:
 	_expect(instructions.text.contains("镜头对准藤蔓锚点"), "HUD explains how to recover when tether targeting fails")
 	host._on_companion_state_changed(LittleTimidCompanion.State.APPROACHING_ANCHOR, first_run_id)
 	_expect(instructions.text.contains("沿着根枝"), "HUD explains that Little Timid is moving to the far anchor")
+	host._on_bridge_state_changed(RootBridgeController.State.COMPANION_ANCHORED, first_run_id)
+	_expect(instructions.text.contains("你的牵念没有连接"), "HUD distinguishes a disconnected player link from a wind delay")
 	host._on_bridge_state_changed(RootBridgeController.State.RECOVERING, first_run_id)
 	_expect(instructions.text.contains("风势太强"), "HUD explains that strong wind is preventing a stable crossing")
 
