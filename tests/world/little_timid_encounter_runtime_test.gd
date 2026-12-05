@@ -84,6 +84,7 @@ func _run_tests() -> void:
 	tether.handle_tether_intent(intent)
 	_expect(wind.is_active(), "first successful player tether starts the encounter wind cycle")
 	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "active encounter allows tether BEGIN against its anchor")
+	_expect(companion.get_state() == LittleTimidCompanion.State.ALERTED, "valid player tether makes little timid alert")
 	for frame_unstable_index in range(2):
 		await physics_frame
 	_expect(bridge_motion.get_motion_amplitude_degrees() > bridge_motion.stable_sway_degrees, "unstable passage gives the physical bridge a larger wind-driven motion envelope")
@@ -94,7 +95,6 @@ func _run_tests() -> void:
 	_expect(not bridge.set_companion_anchor_active(true, first_run, fake_source), "bridge rejects companion facts from unregistered sources")
 	fake_source.free()
 	_expect(wind.get_phase_id() == &"WEAK", "new encounter starts in weak wind phase")
-	_expect(companion.get_state() == LittleTimidCompanion.State.ALERTED, "valid player tether makes little timid alert")
 	for i in range(180):
 		await physics_frame
 	_expect(companion.get_waypoint_index() == companion.approach_waypoints.size(), "little timid physically traverses the authored approach waypoints")
