@@ -140,18 +140,20 @@ func _run_tests() -> void:
 	var observation_tether_rejections: Array[StringName] = []
 	var observation_rejection_callable := func(reason: StringName, _sequence: int): observation_tether_rejections.append(reason)
 	tether.session_rejected.connect(observation_rejection_callable)
+	near_anchor.set_tether_enabled(true)
 	var observation_camera := host.get_node("Player/CameraRig/CameraController") as CameraController
+	var near_anchor_offset: Vector3 = near_anchor.global_position - player.global_position
+	near_anchor_offset.y = 0.0
+	var desired_camera_yaw := atan2(-near_anchor_offset.x, -near_anchor_offset.z)
+	var look_delta_x := -desired_camera_yaw / deg_to_rad(observation_camera.look_sensitivity_degrees)
+	observation_camera.add_look_delta(Vector2(look_delta_x, 0.0), 73)
+	await process_frame
 	var observation_origin := player.global_position + Vector3.UP * tether.eye_height
 	var observation_probe := resolver.resolve_target(observation_origin, observation_camera.get_aim_forward(), tether.target_acquisition_range, tether.target_max_angle_degrees, player)
-	var observation_target := encounter.get_node("Mechanisms/VineConnectionTargets/FarVineTarget") as Node3D
-	var ray_query := PhysicsRayQueryParameters3D.create(observation_origin, observation_target.global_position, 1)
-	ray_query.exclude = [player.get_rid(), (observation_target as CollisionObject3D).get_rid()]
-	var ray_hit := player.get_world_3d().direct_space_state.intersect_ray(ray_query)
-	var hit_name := String((ray_hit.get("collider") as Node).get_path()) if not ray_hit.is_empty() else "none"
-	print("Observation tether probe origin=%s aim=%s player_rotation=%s camera_rotation=%s target=%s probe=%s ray_hit=%s" % [observation_origin, observation_camera.get_aim_forward(), player.global_rotation, observation_camera.global_rotation, observation_target.global_position, observation_probe, hit_name])
+	print("Observation tether probe origin=%s aim=%s near_anchor=%s probe=%s" % [observation_origin, observation_camera.get_aim_forward(), near_anchor.global_position, observation_probe])
 	var observation_tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 	tether.handle_tether_intent(observation_tether_begin)
-	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "real TETHER input establishes the observation run's own contribution; rejected=%s" % [observation_tether_rejections])
+	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "real LOOK + TETHER input establishes the observation run's own contribution; rejected=%s" % [observation_tether_rejections])
 	var observation_companion_anchored := false
 	for index in range(240):
 		await physics_frame
