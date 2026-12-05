@@ -1,6 +1,6 @@
 # 喜爱牵念连结：持续行动运行时契约 v0.1
 
-> 状态：玩家侧持续连接核心与独立运行时验证场景已实现并通过 CI；小怂遭遇已接入独立 run context 与两枚藤端锚点；RootBridge 消费、路线证据、正式关卡接线和 Android 真机验收仍未完成。  
+> 状态：玩家侧持续连接核心与独立运行时验证场景已实现并通过 CI；小怂遭遇已接入独立 run context、藤端锚点，以及 Motor reset/out-of-bounds 时的 run 作废与 Tether 清理；真实路线证据采样、正式关卡接线和 Android 真机验收仍未完成。  
 > 日期：2026-12-05
 
 ## 1. 决策摘要
@@ -277,3 +277,13 @@ RootBridgeController 自己组合：
 - 遭遇离场和 Motor 服务重新绑定时会断开旧 Motor 信号，避免陈旧服务继续废弃新 run。
 - 自动化增加 Motor.reset_motion → encounter abort → tether cancel → companion contribution revoke → fresh run 重启闭环。
 - 这一步只建立生命周期失效边界；物理位置采样、DirectedRouteGate 场景实例与路线顺序接线仍未完成。
+
+
+## 12.2 Motor 重置生命周期接入与验证（2026-12-05）
+
+- CharacterMotor 新增 `motion_reset(snapshot)`：`reset_motion()` 完成位置/速度/缓存输入清理并发布重置快照后，同步发出该信号。
+- LittleTimidEncounterController 在绑定父场景 Motor 时订阅 `motion_reset` 和 `out_of_bounds`；当前 run 遇到任一事实即 abort，关闭 Tether context、撤销小怂固定贡献、重置 RootBridge/WindCycle。
+- Motor 重新绑定或遭遇场景离树时断开旧 Motor 信号；避免旧服务回调污染新 run。
+- 自动化新增重生中止闭环：当前 run → Motor.reset_motion → run 清空 → Tether inactive → 伙伴贡献撤销 → 新 run 使用新 ID 重启。
+- Godot 4.7.2 Stable CI Run `47468180353` completed / success；小怂遭遇运行时 43/43，完整回归 **1046 assertions passed，0 failed**。
+- 当前没有把玩家位置采样或 DirectedRouteGate 摆放接入 EncounterController；这次只证明重生/越界能使临时遭遇上下文失效，不能据此声称路线证据链已完成。
