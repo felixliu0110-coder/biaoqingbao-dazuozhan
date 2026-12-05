@@ -57,7 +57,7 @@ func _run_tests() -> void:
 	companion.approach_speed = 5.0
 	near_anchor.set_tether_enabled(false)
 	tether.target_acquisition_range = 12.0
-	tether.max_tether_distance = 14.0
+	tether.max_tether_distance = 20.0
 	tether.slack_distance = 0.0
 	var tether_rejections: Array[StringName] = []
 	tether.session_rejected.connect(func(reason: StringName, _sequence: int): tether_rejections.append(reason))
