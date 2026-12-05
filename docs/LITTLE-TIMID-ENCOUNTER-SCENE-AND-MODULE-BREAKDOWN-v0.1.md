@@ -565,3 +565,14 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 玩家继续沿静态 BridgeDeck 移动，物理接触切换到 EastLanding；重新满足该平台的稳定接地门槛后，实际穿过 east_exit。
 - 本测试未创建有效 TETHER / 小怂固定贡献，因此挑战结算应拒绝并 abort run；测试通过权威 `challenge_completion_rejected` 信号验证拒绝原因是 `bridge_passage_not_stable`。不把“路线几何走完”误报为“挑战成功”。
 - 这只证明直接路线在 Godot CI 的物理测试场景中可由 CharacterMotor 完成真实物理跨越；不是 Android 真机操作验收，也不是观察路线的真实物理验收。桥面仍为静态碰撞体，正式动态桥体挑战尚未完成。
+
+
+## 33. 双路线完整真实 Motor 物理穿越（2026-12-05）
+
+- Godot 4.7.2 Stable CI Run `47472786089` completed / success。
+- `Encounter route physical`：26/26；完整回归 **1104 assertions passed，0 failed**；工程导入、主场景实例化、所有自动化和跨进程存档读写均通过。
+- 直接路线由真实 CharacterMotor 完成：DirectApproach → direct_entry → 主动跳跃跨越物理间隙 → BridgeDeck 落地 → bridge_commit → EastLanding 接触切换 → east_exit。
+- 观察绕行由真实 CharacterMotor 完成：ObservationSlope → observation_entry → observation_stand → LowRootBranch → root_branch_pass → AnchorSidePlatform → anchor_side_arrival → 侧向主动跳跃 → BridgeDeck → bridge_commit → EastLanding → east_exit。
+- 两条路线均由 Motor 实际执行 `move_and_slide()`，Controller 只消费 Motor 发布的真实物理 tick 与 floor collider identity；测试不手工发射 MotorSnapshot、不直接调用 gate.sample_segment。
+- 本物理专项没有创建有效 TETHER 会话和小怂固定贡献；到达出口后权威结算按预期拒绝 `bridge_passage_not_stable` 并关闭 run。路线几何完成不等于挑战成功。
+- 当前通过的是 Godot CI 中作者灰盒几何的物理穿越，不是 Android 真机验收。桥体仍为静态碰撞体；动态桥面、风压挑战的真实交互、有效贡献下的挑战成功和手机触控实测仍待完成。
