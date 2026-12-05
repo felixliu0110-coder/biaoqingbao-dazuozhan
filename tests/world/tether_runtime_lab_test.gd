@@ -137,6 +137,19 @@ func _run_tests() -> void:
 	_expect(tether_phases.size() == 6 and tether_phases[4] == InputIntent.Phase.BEGIN and tether_phases[5] == InputIntent.Phase.CANCEL and tether_pointers[4] == 6 and tether_pointers[5] == 6, "viewport resize sends CANCEL to the exact captured pointer")
 	_expect(tether_cancel_reasons.size() == 6 and tether_cancel_reasons[5] == InputIntent.CancelReason.VIEWPORT_RESIZED, "viewport resize cancellation carries VIEWPORT_RESIZED reason")
 
+	# Backgrounding the app must invalidate a held TETHER owner even when the
+	# operating system does not deliver a normal touch-release event.
+	ability_zone = controls.get("_expression_zone") as Control
+	ability_center = ability_zone.get_global_transform_with_canvas() * (ability_zone.size * 0.5)
+	_send_touch(adapter, 7, ability_center, true)
+	router._physics_process(0.016)
+	_expect(controller.get_state() == TetherSessionController.State.ACTIVE, "TETHER is active before application pause")
+	adapter._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	router._physics_process(0.016)
+	_expect(controller.get_state() == TetherSessionController.State.IDLE, "application pause cancels active TETHER session")
+	_expect(tether_phases.size() == 8 and tether_phases[6] == InputIntent.Phase.BEGIN and tether_phases[7] == InputIntent.Phase.CANCEL and tether_pointers[6] == 7 and tether_pointers[7] == 7, "application pause cancels the exact held pointer")
+	_expect(tether_cancel_reasons.size() == 8 and tether_cancel_reasons[7] == InputIntent.CancelReason.APP_PAUSED, "application pause cancellation carries APP_PAUSED reason")
+
 	scene.free()
 	print("")
 	print("Tether runtime lab tests: %d passed, %d failed" % [_passed, _failed])
