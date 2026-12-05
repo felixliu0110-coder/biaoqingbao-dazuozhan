@@ -257,6 +257,8 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 		_grounded_stable_ticks = 0
 		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal, snapshot.floor_collider_id)
 		return
+	if _previous_floor_collider_id != snapshot.floor_collider_id:
+		_grounded_stable_ticks = 0
 	var stable_before_tick := _grounded_stable_ticks
 	if current_grounded:
 		_grounded_stable_ticks += 1

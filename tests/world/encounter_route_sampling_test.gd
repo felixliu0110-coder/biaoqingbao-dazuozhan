@@ -53,11 +53,13 @@ func _run_tests() -> void:
 	_expect(controller.get_selected_route_id().is_empty(), "wrong platform collider cannot select the direct route")
 	# Re-establish a stable baseline on the authored direct approach before crossing.
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), tick + 4, direct_floor)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), tick + 5, direct_floor)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.5), tick + 5, direct_floor)
+	_expect(controller.get_selected_route_id().is_empty(), "changing floor collider resets grounded stability and cannot immediately cross a gate")
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), tick + 6, direct_floor)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.5), tick + 7, direct_floor)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -3.5), tick + 7, direct_floor)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.5), tick + 8, direct_floor)
 	_expect(controller.get_selected_route_id() == &"direct_bridge", "direct route requires stable contact with DirectApproach")
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.0), tick + 7, direct_floor)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.0), tick + 8, direct_floor)
 	_expect(controller.get_selected_route_id() == &"direct_bridge", "duplicate Motor physics tick cannot change route evidence")
 
 	# Commit the bridge gate with two stable samples on BridgeDeck.
@@ -101,11 +103,25 @@ func _run_tests() -> void:
 	var observation_run := controller.begin_run()
 	var observation_tick := tick + 30
 	var observation_floor := _floor_id(encounter, "ObservationSlope")
-	_emit_snapshot(motor, player, Vector3(-5.0, 1.2, -4.0), observation_tick, observation_floor)
-	_emit_snapshot(motor, player, Vector3(-5.0, 1.2, -4.0), observation_tick + 1, observation_floor)
-	_emit_snapshot(motor, player, Vector3(-5.0, 1.2, -4.0), observation_tick + 2, observation_floor)
-	_emit_snapshot(motor, player, Vector3(-4.0, 1.2, -4.0), observation_tick + 3, observation_floor)
+	_emit_gate_crossing(motor, player, Vector3(-5.0, 1.2, -4.0), Vector3(-4.0, 1.2, -4.0), observation_tick, observation_floor)
 	_expect(controller.get_selected_route_id() == &"observation_detour", "rotated observation entry requires ObservationSlope contact")
+	_emit_gate_crossing(motor, player, Vector3(-5.0, 1.2, -4.0), Vector3(-5.0, 1.2, -5.0), observation_tick + 4, observation_floor)
+	_expect(controller._route_sequence.get_next_gate_id() == &"root_branch_pass", "observation stand gate is required after observation entry")
+	_emit_gate_crossing(motor, player, Vector3(-4.0, 1.2, -6.5), Vector3(-4.0, 1.2, -8.0), observation_tick + 8, _floor_id(encounter, "LowRootBranch"))
+	_expect(controller._route_sequence.get_next_gate_id() == &"anchor_side_arrival", "low root branch requires its own grounded collider evidence")
+	_emit_gate_crossing(motor, player, Vector3(-3.0, 1.2, -10.0), Vector3(-3.0, 1.2, -11.0), observation_tick + 12, _floor_id(encounter, "AnchorSidePlatform"))
+	_expect(controller._route_sequence.get_next_gate_id() == &"bridge_commit", "anchor side arrival requires the authored side platform")
+	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -12.0), Vector3(0.0, 1.2, -13.0), observation_tick + 16, _floor_id(encounter, "BridgeDeck"))
+	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "observation route converges onto the shared bridge gate")
+	companion = encounter.get_node("Characters/LittleTimid") as LittleTimidCompanion
+	companion._anchor_fact_active = true
+	_expect(controller._root_bridge.set_companion_anchor_active(true, observation_run, companion), "observation run binds the current companion contribution")
+	var observation_tether := TetherSnapshot.new(&"observation_test_tether", observation_run, &"little_timid_far_vine", true, 2, Vector3.ZERO, Vector3.ONE, 1.0, 0.6, Vector3.RIGHT, &"valid")
+	_expect(controller._root_bridge.consume_tether_snapshot(observation_tether), "observation run receives valid tether evidence")
+	_expect(controller._root_bridge.set_wind_state(&"WEAK", 0.1, observation_run), "observation run receives safe wind evidence")
+	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -20.5), Vector3(0.0, 1.2, -21.5), observation_tick + 20, _floor_id(encounter, "EastLanding"))
+	_expect(controller.get_completed_route_id() == &"observation_detour", "observation route completes after its ordered path and shared bridge exit")
+	_expect(challenge_events.size() == 2 and challenge_events[1]["route"] == &"observation_detour", "observation route and companion contribution are preserved as independent completion dimensions")
 	controller.abort_run(&"test_observation_route")
 	var rejected_run := controller.begin_run()
 	controller._on_route_sequence_completed(&"direct_bridge", rejected_run)
@@ -117,6 +133,13 @@ func _run_tests() -> void:
 	print("")
 	print("Encounter route sampling tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+func _emit_gate_crossing(motor: CharacterMotor, player: CharacterBody3D, start_position: Vector3, end_position: Vector3, start_tick: int, floor_collider_id: int) -> void:
+	_emit_snapshot(motor, player, start_position, start_tick, floor_collider_id)
+	_emit_snapshot(motor, player, start_position, start_tick + 1, floor_collider_id)
+	_emit_snapshot(motor, player, start_position, start_tick + 2, floor_collider_id)
+	_emit_snapshot(motor, player, end_position, start_tick + 3, floor_collider_id)
 
 
 func _floor_id(encounter: Node, node_name: String) -> int:

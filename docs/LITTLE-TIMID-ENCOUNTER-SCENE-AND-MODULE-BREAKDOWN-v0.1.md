@@ -516,3 +516,11 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 挑战完成还要求当前 EncounterRun 内 RootBridge 处于 PASSAGE_STABLE，并且 LittleTimidCompanion 的固定事实仍有效。测试通过有效 tether、伙伴事实和安全风压使桥体稳定后，才产生 `challenge_completed`；缺少稳定桥体事实时发出拒绝并 abort run。
 - route_id 与 contribution_ids 独立传递；本轮不写 ProgressSnapshot、不创建 ExperienceRecorder、不生成表情簿条目。
 - 尚未完成：完整观察路线后续 gate 的真实玩家物理实走；桥面动态化；真实小怂行为与玩家牵念同时操作的 Android 真机体验；gate 坐标/尺寸校准。
+
+
+## 28. 平台切换稳定性与观察路线完整序列（2026-12-05）
+
+- 当前后 Motor 快照的 floor collider identity 变化时，grounded stable tick 计数归零；不能把前一平台的稳定帧继承给新平台。
+- 自动化按完整 observation route 顺序验证 ObservationSlope → LowRootBranch → AnchorSidePlatform → BridgeDeck → EastLanding，每个平台 gate 都需要正确 collider identity 和重新累计的稳定接触。
+- 观察路线与直接路线最终汇入相同 bridge_commit/east_exit；挑战完成仍要求同一 run 的 RootBridge 稳定和小怂固定贡献有效。
+- 这些是合成 MotorSnapshot 的自动化集成测试，不等于真实玩家完整路线实走或 Android 真机物理验收。
