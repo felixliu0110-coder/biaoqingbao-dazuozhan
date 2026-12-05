@@ -10,7 +10,7 @@
 
 ## 当前产品方向
 
-- 产品类型：3D 卡通奇幻动作冒险手游。
+- 产品类型：第三人称 3D 奇幻探索与表达驱动的互动冒险手游（核心方向基线；具体动作/构筑仍待原型验证）。
 - 视角与平台：第三人称；优先面向 Android / iOS 触屏设备。
 - 核心体验：探索 → 遇见生命/事件 → 表达与行动 → 挑战/发现 → 获得经历 → 成长并解锁新的探索。
 - 核心差异：表达不是聊天选项或贴图，而是能作用于角色、环境、挑战和探索的游戏能力。
@@ -30,13 +30,15 @@
 
 ## 当前权威文档
 
-1. [游戏设计总纲 GDD](docs/GDD.md)
-2. [世界观与世界结构](docs/WORLD.md)
-3. [核心玩法与表达能力系统](docs/GAMEPLAY.md)
-4. [角色设计](docs/CHARACTERS.md)
-5. [视觉圣经](docs/VISUAL-BIBLE.md)
-6. [3D MVP 与验收标准](docs/MVP.md)
-7. [第一章《你为什么笑？》可玩流程](design/flows/chapter-01-flow.md)
+1. [核心玩法方向与交互总纲 v1.0](docs/GAMEPLAY-DIRECTION-AND-CORE-LOOP-v1.0.md)
+2. [首个表达驱动遭遇规格：笑声抢拍 v0.1](docs/ENCOUNTER-SPEC-LAUGH-OUT-OF-SYNC-v0.1.md)
+3. [游戏设计总纲 GDD](docs/GDD.md)
+4. [世界观与世界结构](docs/WORLD.md)
+5. [核心玩法与表达能力系统](docs/GAMEPLAY.md)
+6. [角色设计](docs/CHARACTERS.md)
+7. [视觉圣经](docs/VISUAL-BIBLE.md)
+8. [3D MVP 与验收标准](docs/MVP.md)
+9. [第一章《你为什么笑？》可玩流程（旧流程，待按新核心循环重构）](design/flows/chapter-01-flow.md)
 8. [3D 技术方案评估](docs/3D-TECHNICAL-PLAN.md)
 9. [项目总纲与开发路线图](docs/PROJECT-MASTER-PLAN-v1.1.md)
 10. [Android-first 开发路线与 ENG-00 执行计划](docs/ANDROID-FIRST-DEVELOPMENT-AND-ENG-00-PLAN-v0.1.md)
