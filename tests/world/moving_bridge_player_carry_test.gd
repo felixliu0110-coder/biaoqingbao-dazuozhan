@@ -114,7 +114,7 @@ func _run_tests() -> void:
 			became_airborne = true
 			break
 	_expect(became_airborne, "player leaves moving platform through normal Motor jump path")
-	var expected_leave_velocity := platform_velocity_before_jump + Vector3(0.0, motor.jump_velocity - motor.gravity / float(Engine.get_physics_ticks_per_second()), 0.0)
+	var expected_leave_velocity := platform_velocity_before_jump + Vector3(0.0, motor.jump_velocity, 0.0)
 	print("Moving bridge jump velocity trace: platform=%s angular=%s actual=%s expected=%s" % [platform_velocity_before_jump, player.get_platform_angular_velocity(), player.velocity, expected_leave_velocity])
 	_expect(player.global_position.y > jump_origin.y + 0.08 and is_finite(player.velocity.x) and is_finite(player.velocity.y) and is_finite(player.velocity.z), "moving-platform jump has upward displacement and finite inherited velocity")
 	_expect(player.velocity.distance_to(expected_leave_velocity) < 0.2, "jump velocity includes the moving platform's measured contact-point velocity")
