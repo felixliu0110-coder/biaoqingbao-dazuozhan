@@ -83,8 +83,8 @@ shape = SubResource("BoxShape_blockout")
 mesh = SubResource("BoxMesh_blockout")
 
 [node name="BridgeDeck" type="StaticBody3D" parent="Geometry"]
-position = Vector3(0, -0.15, -14)
-scale = Vector3(2, 0.3, 6)
+position = Vector3(0, -0.15, -15.5)
+scale = Vector3(2, 0.3, 9)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/BridgeDeck"]
 shape = SubResource("BoxShape_blockout")
@@ -185,7 +185,7 @@ half_extents = Vector2(1.6, 1.2)
 
 [node name="ObservationEntry" type="Node3D" parent="RouteEvidence/Gates"]
 position = Vector3(-4.5, 1.2, -4.0)
-rotation = Vector3(0, 1.570796, 0)
+rotation = Vector3(0, -1.570796, 0)
 script = ExtResource("6_route_gate")
 stable_gate_id = &"observation_entry"
 allowed_direction = 1
@@ -220,7 +220,7 @@ allowed_direction = 1
 half_extents = Vector2(1.2, 1.2)
 
 [node name="EastExit" type="Node3D" parent="RouteEvidence/Gates"]
-position = Vector3(0, 1.2, -20)
+position = Vector3(0, 1.2, -21)
 script = ExtResource("6_route_gate")
 stable_gate_id = &"east_exit"
 allowed_direction = 1

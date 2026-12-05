@@ -486,3 +486,11 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 直接入口与观察入口 gate 坐标已向平台有效承托区域调整，避免在平台边缘/平台外取样。
 - 自动化增加错误平台碰撞体拒绝与 Motor 地面碰撞体身份核验。
 - 限制：floor collider ID 是当前场景实例生命周期内的身份，不是存档 ID；不得持久化。Gate 仍是灰盒位置，尚需完整玩家实走校准；平台接触与移动边界仍需真机验收。
+
+
+## 25. 平台承托路线门回归补充（2026-12-05）
+
+- 路线采样测试现在先用 StartSafeGround 的错误 collider ID 穿越 direct_entry，确认不会锁定 direct 路线；随后必须在 DirectApproach 上重新建立稳定基线并穿越才可选路。
+- direct_bridge 测试继续验证 BridgeDeck 承托的 bridge_commit，以及 EastLanding 承托的 east_exit；只通过 bridge_commit 不会报告路线完成。
+- 观察入口 gate 朝向修正为玩家从观察坡台外侧进入时的有向穿越方向；EastLanding 出口 gate 移入平台内部，要求玩家先落在东岸再完成出口穿越。
+- BridgeDeck 灰盒延伸至 EastLanding 起始边界，消除原先桥面与东岸之间的几何断档。仍需真机校准空间尺寸与跳跃手感。
