@@ -4,6 +4,8 @@
 > 依据：`FOREST-LITTLE-TIMID-ENCOUNTER-v0.1.md`、`CHAPTER-01-DESIGN-AUDIT-v0.1.md`、`EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md`。
 > 本规格只收敛首轮两条路线，不扩展第三条“分段稳固”路线。
 
+> 玩法体验上位裁决：[小怂与断根风道：玩法体验重构裁决 v0.2](LITTLE-TIMID-ENCOUNTER-GAMEPLAY-REDESIGN-v0.2.md)。本文件负责空间、路线证据与物理边界；玩家动机、伙伴行为可读性和风势教学以 v0.2 为准。
+
 ## 1. 设计裁决
 
 首轮灰盒只做两条可辨识、可完成、可被物理证据区分的路线：
