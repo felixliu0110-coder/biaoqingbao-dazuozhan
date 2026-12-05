@@ -14,6 +14,7 @@ var _expression_zone: Control
 var _ability_region_id: int = 0
 var _ability_action: int = InputIntent.Action.EXPRESSION
 var _ability_label: String = "欢笑"
+var _tether_active: bool = false
 var _interact_zone: Control
 var _interact_region_id: int = 0
 var _interact_available: bool = false
@@ -64,9 +65,16 @@ func set_tether_mode(enabled: bool) -> void:
 		_adapter.unregister_region(_ability_region_id)
 		_ability_region_id = 0
 	_ability_action = next_action
+	_tether_active = false
 	_ability_label = "牵念" if enabled else "欢笑"
 	if is_instance_valid(_adapter) and is_instance_valid(_expression_zone):
 		_ability_region_id = _adapter.register_region(_ability_action, _expression_zone, 30)
+	queue_redraw()
+
+
+func set_tether_active(active: bool) -> void:
+	_tether_active = active and _ability_action == InputIntent.Action.TETHER
+	_ability_label = "断开" if _tether_active else ("牵念" if _ability_action == InputIntent.Action.TETHER else "欢笑")
 	queue_redraw()
 
 
