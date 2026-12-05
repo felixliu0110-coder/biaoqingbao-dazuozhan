@@ -576,3 +576,14 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 两条路线均由 Motor 实际执行 `move_and_slide()`，Controller 只消费 Motor 发布的真实物理 tick 与 floor collider identity；测试不手工发射 MotorSnapshot、不直接调用 gate.sample_segment。
 - 本物理专项没有创建有效 TETHER 会话和小怂固定贡献；到达出口后权威结算按预期拒绝 `bridge_passage_not_stable` 并关闭 run。路线几何完成不等于挑战成功。
 - 当前通过的是 Godot CI 中作者灰盒几何的物理穿越，不是 Android 真机验收。桥体仍为静态碰撞体；动态桥面、风压挑战的真实交互、有效贡献下的挑战成功和手机触控实测仍待完成。
+
+
+## 34. 桥段路线门要求当前 run 的稳定通行事实（2026-12-05）
+
+- 发现旧流程允许玩家在没有有效牵念/伙伴固定贡献时，仍然穿过 `bridge_commit` 与 `east_exit`，直到路线末端才统一拒绝挑战。对于实际玩法，这会让“桥段不稳定”只在事后被告知，玩家已经完成了几何穿越，却没有在关键动作发生时得到规则反馈。
+- EncounterController 现在对 `bridge_commit` 和 `east_exit` 使用同一 run 的权威门槛：RootBridge 必须仍为 `PASSAGE_STABLE`，run_id 必须匹配，LittleTimidCompanion 的真实固定事实必须仍有效。RootBridge 的稳定状态本身要求有效 TETHER 张力、伙伴固定和安全风压共同成立。
+- 不满足门槛时，Controller 不调用 DirectedRouteGate.sample_segment，因此 gate 不会消费当前 physics_tick，也不会推进 EncounterRouteSequence；当前物理穿越不构成路线证据，玩家恢复有效条件后可重新穿越 gate。它不是直接 abort，也不把暂时失稳当成失败经历。
+- 满足门槛时仍要求前后 Motor 快照连续、稳定接地、同一作者指定 floor collider、正确方向和有限截面穿越。通过 `bridge_commit` 后还必须在稳定事实仍成立时通过 `east_exit`，最终挑战结算再次校验同 run 的桥体与伙伴事实。
+- 自动化更新：Encounter route sampling **30/30**，Encounter route physical **26/26**；Godot 4.7.2 Stable CI Run `47476878222` completed / success，完整回归 **1114 assertions passed，0 failed**，没有失败测试。
+- 自动化已验证：直接路线和观察路线在失稳时都不能消费桥段 gate；同一 run 的真实小怂固定行为和有效 TETHER 建立稳定通行后，两条路线都可重新穿越并完成；真实 CharacterMotor 物理专项在没有贡献时可走到东岸，但不会伪造 bridge_commit / east_exit 证据，也不会提前产生挑战失败结算。
+- 这只是规则/证据层的门槛，不代表桥面已有动态碰撞、摆动或断裂表现。当前 BridgeDeck 仍是静态 StaticBody3D；动态桥体应由独立表现/物理模块消费 RootBridge 状态，不能让 RootBridgeController 越权直接写玩家运动或让路线门取代真实物理阻挡。Android 真机体验、触控时序、风压窗口和正式灰盒尺寸仍待验证。
