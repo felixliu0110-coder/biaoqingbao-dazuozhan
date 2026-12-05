@@ -104,7 +104,10 @@ func consume_tether_snapshot(snapshot: TetherSnapshot) -> bool:
 	if snapshot.context_id != _run_id or snapshot.physics_tick < _last_tether_tick:
 		return false
 	if snapshot.physics_tick == _last_tether_tick:
-		if snapshot.active or snapshot.session_id != _active_tether_session_id:
+		if snapshot.active:
+			if not _active_tether_session_id.is_empty() or snapshot.session_id.is_empty():
+				return false
+		elif snapshot.session_id != _active_tether_session_id:
 			return false
 	_last_tether_tick = snapshot.physics_tick
 	var target_allowed := accepted_tether_target_ids.has(snapshot.target_id)
