@@ -5,12 +5,16 @@
 
 ## 1. 决策摘要
 
-喜爱（牵念）不是欢笑脉冲的另一个名称，而是一种**由玩家按住维持的持续连接行动**。首版采用：
+喜爱（牵念）不是欢笑脉冲的另一个名称，而是一种**点按建立、再次点按解除的持续连接行动**。2026-12-05 用户真机体验暴露“跳跃与持续按住牵念冲突”，因此本节以下的新交互决策优先于本文早期的按住维持方案。
 
-- 按下能力按钮：尝试建立一次连接（BEGIN）。
-- 按住期间：连接会话存在；系统每个玩家 Motor 物理 tick 更新连接几何与张力快照。
-- 松开按钮：正常结束（END）。
-- 失焦、暂停、触控取消、场景切换、目标失效、超距/遮挡、玩家重生：取消（CANCEL）。
+- 第一次点按能力按钮：尝试建立连接（BEGIN）；成功后进入 ACTIVE。
+- 手指抬起（END）：只结束触控 pointer 捕获，不结束世界连接。
+- 连接 ACTIVE 期间：玩家可独立移动、转镜头、跳跃和交互；Motor 每个 physics_tick 更新连接几何与张力快照。
+- 再次点按能力按钮：主动解除当前连接，发布 inactive/zero-tension 快照。
+- 失焦、暂停、系统触控 CANCEL、场景切换、目标失效、超距/遮挡、玩家重生或 run 结束：系统取消（CANCEL）。
+- UI 在连接有效时把能力按钮标签切换为“断开”；解除后恢复“牵念”。
+
+连接不是永久无条件状态：仍受目标有效性、距离、遮挡、上下文和遭遇生命周期约束。张力值只描述连接几何，不再作为“手指必须持续按住”或“连接是否存在”的同义词。
 
 玩家可用另一根手指继续移动和观察。连接不接管 MOVE/LOOK，不锁住玩家，也不把玩家拉向锚点。首版“张力”只影响被连接的藤蔓/机关状态，不对玩家施加绳索约束或运动冲量。
 
@@ -367,3 +371,63 @@ RootBridgeController 自己组合：
 - Godot 4.7.2 Stable CI Run `47488025824`（run #452）completed / success：Tether runtime lab **28/28**、TouchControls layout **169/169**；完整回归 **1324 assertions passed，0 failed**，24 个测试套件全部通过。
 - 测试直接触发 Godot Node application-pause notification，不是 Android OS 真正切后台/恢复的设备级验证；还需真机确认系统通知时序、音频/焦点恢复以及旧 pointer 不会复活。
 
+
+
+---
+
+## 13. 交互语义修订：点按切换式持续连接（2026-12-05）
+
+**本节为当前有效决策，覆盖本文早期所有“按住维持、松开结束”的描述。** 修订原因是实际 Android 玩家体验：跳跃与持续按住牵念在同一触屏操作中发生冲突，玩家一按跳跃就松开连接，桥梁状态随之失效。该设计把技术上的 pointer 生命周期错误地等同于世界中的连接生命周期。
+
+### 13.1 新输入语义
+
+| 玩家动作 | Input 事件 | 世界连接结果 |
+|---|---|---|
+| 首次点按牵念 | BEGIN | 解析当前瞄准藤端，成功则建立 ACTIVE session |
+| 手指抬起 | END | 释放 pointer owner，ACTIVE session 保持 |
+| 连接期间移动/转镜头/跳跃 | MOVE/LOOK/JUMP | 不改变 TETHER session |
+| 再次点按牵念 | 新 BEGIN | 解除当前 ACTIVE session，发布 inactive snapshot |
+| 系统取消/应用暂停/场景卸载/run abort | CANCEL 或全局取消 | 立即解除连接并清理表现 |
+
+触控区域仍只允许一个瞬时 pointer owner；连接建立后不占用手指，也不要求玩家用第二根手指长期压住按钮。
+
+### 13.2 会话规则
+
+- ACTIVE session 不再绑定持续按压的 pointer 生命周期；pointer owner 只用于识别建立连接时的系统 CANCEL。
+- 收到匹配 BEGIN 后建立连接；收到匹配 END 只清空 pointer owner，不结束 session。
+- ACTIVE 状态下收到新的 BEGIN，视为玩家主动断开；不得重新解析目标，也不得产生 session_busy。
+- 同一 pointer 重复 BEGIN 幂等；非 owner END/CANCEL 不得结束连接。
+- 系统全局取消仍然无条件解除连接，确保切后台、旋转/resize、模态 UI、输入禁用时不遗留活动连接。
+- 距离、遮挡、目标 generation、目标注销、玩家重生和 encounter context 仍是权威失效条件。
+
+### 13.3 连接与张力的语义拆分
+
+- snapshot.active 表示玩家与藤端之间的连接是否存在。
+- normalized_tension 表示当前端点距离相对于 slack/max 距离的几何张力，用于连接线粗细、藤蔓受力表现等。
+- 桥梁和小怂协作规则消费有效、允许的 ACTIVE connection，不再要求 normalized_tension ≥ 0.15 才承认玩家连接贡献。
+- 这样玩家跳跃改变端点距离时，只会改变张力表现；只要未超距、未遮挡、目标有效，连接不会因张力短暂降低而被误判为松手。
+- 若未来玩法确实需要“拉紧”作为独立动作，应另设可读的拉紧/松弛状态与玩家反馈，不得偷偷把它混进连接是否 ACTIVE 的判断。
+
+### 13.4 玩家反馈
+
+- 连接成功：按钮标签变为“断开”，连接线持续可见。
+- 连接断开：按钮恢复“牵念”，连接线与目标标签清理。
+- 桥稳定：明确提示“可以通过”，并告知跳跃不会解除连接。
+- 风压过强：说明当前风险与可观察的安全窗口，不再要求玩家“保持按住等待”。
+- 系统自动取消：给出明确原因（超距、遮挡、目标失效、离开遭遇等），避免玩家把失效误认为按钮操作问题。
+
+### 13.5 自动化验收新增要求
+
+- [ ] TETHER BEGIN 建立连接后，正常 END 只释放 pointer，不结束 session。
+- [ ] 玩家跳跃输入不会改变 TETHER session 状态。
+- [ ] 第二次点按 BEGIN 主动断开连接并发布 inactive snapshot。
+- [ ] UI 按钮随 session_state_changed 在“牵念/断开”之间切换。
+- [ ] 跳跃期间若距离仍在 max_tether_distance 内、无遮挡且目标有效，连接持续 ACTIVE。
+- [ ] 张力低于旧 0.15 阈值但连接仍 ACTIVE 时，桥梁和小怂仍识别有效玩家连接。
+- [ ] 系统取消、应用暂停、resize、run abort、重生仍会清理 session 和表现。
+
+### 13.6 当前实现边界
+
+本轮已将 TetherSessionController 改为点按切换式 session；TouchControls 会在 ACTIVE 时显示“断开”；章节 HUD 与小怂试玩入口已更新为点按提示；RootBridgeController 与 LittleTimidEncounterController 改为消费有效 ACTIVE connection，而非旧的 0.15 张力门槛。
+
+自动化结果以本次代码提交触发的 Runtime Validation CI 为准。Android 真机还需验证：连接后松开手指、按跳跃、跨越桥台间隔、连接线随动、主动二次点按断开、超距/遮挡自动断开。未通过真机体验前，不得宣称该操作问题已在设备上解决。
