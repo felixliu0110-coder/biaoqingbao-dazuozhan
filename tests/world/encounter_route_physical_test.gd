@@ -40,7 +40,6 @@ func _run_tests() -> void:
 	for index in range(12):
 		await physics_frame
 	var grounded_snapshot := motor.get_snapshot()
-	print("Physical route floor collider actual=%d expected=%d position=%s" % [grounded_snapshot.floor_collider_id, direct_platform.get_instance_id(), player.global_position])
 	_expect(grounded_snapshot.grounded, "player physically settles on the encounter's direct approach")
 	_expect(grounded_snapshot.floor_collider_id == direct_platform.get_instance_id(), "Motor reports DirectApproach as the actual initial support")
 
@@ -150,10 +149,6 @@ func _run_tests() -> void:
 	observation_camera.add_look_delta(Vector2(look_delta_x, 0.0), 73)
 	await process_frame
 	await process_frame
-	var observation_origin := player.global_position + Vector3.UP * tether.eye_height
-	var observation_probe := resolver.resolve_target(observation_origin, observation_camera.get_aim_forward(), tether.target_acquisition_range, tether.target_max_angle_degrees, player)
-	var probe_handle: TetherTargetHandle = observation_probe.get("handle")
-	print("Observation tether probe origin=%s aim=%s near_anchor=%s selected=%s probe=%s" % [observation_origin, observation_camera.get_aim_forward(), near_anchor.global_position, probe_handle.stable_target_id if is_instance_valid(probe_handle) else &"none", observation_probe])
 	var observation_tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 	tether.handle_tether_intent(observation_tether_begin)
 	_expect(tether.get_state() == TetherSessionController.State.ACTIVE and tether.get_last_snapshot().target_id == &"little_timid_near_vine", "real LOOK + TETHER input starts the observation run through the visible near vine; rejected=%s" % [observation_tether_rejections])
@@ -242,13 +237,12 @@ func _run_tests() -> void:
 		var far_probe_origin := player.global_position + Vector3.UP * tether.eye_height
 		var far_probe := resolver.resolve_target(far_probe_origin, observation_camera.get_aim_forward(), tether.target_acquisition_range, tether.target_max_angle_degrees, player)
 		var far_probe_handle: TetherTargetHandle = far_probe.get("handle")
-		print("Bridge retarget probe position=%s aim=%s far_anchor=%s selected=%s result=%s" % [player.global_position, observation_camera.get_aim_forward(), far_anchor.global_position, far_probe_handle.stable_target_id if is_instance_valid(far_probe_handle) else &"none", far_probe])
+		_expect(bool(far_probe.get("resolved", false)) and is_instance_valid(far_probe_handle) and far_probe_handle.stable_target_id == &"little_timid_far_vine", "LOOK retarget resolves the far anchor before switching sessions")
 		var observation_tether_end := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.END, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 		tether.handle_tether_intent(observation_tether_end)
 		_expect(tether.get_state() == TetherSessionController.State.IDLE, "near-vine tether session ends before selecting the far vine")
 		var far_tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 		tether.handle_tether_intent(far_tether_begin)
-		print("Bridge retarget session state=%d target=%s tension=%s rejected=%s camera_yaw=%s desired_yaw=%s" % [tether.get_state(), tether.get_last_snapshot().target_id, tether.get_last_snapshot().normalized_tension, observation_tether_rejections, observation_camera.global_rotation.y, far_yaw])
 		_expect(tether.get_state() == TetherSessionController.State.ACTIVE and tether.get_last_snapshot().target_id == &"little_timid_far_vine", "player retargets the far vine from BridgeDeck after Little Timid is fixed")
 		for index in range(2):
 			await physics_frame
@@ -294,8 +288,6 @@ func _run_tests() -> void:
 			if controller.get_completed_route_id() == &"observation_detour":
 				break
 		motor.stop_horizontal_motion()
-		var east_exit_gate := encounter.get_node("RouteEvidence/Gates/EastExit") as DirectedRouteGate
-		print("Observation exit diagnostic position=%s local=%s floor=%d expected_floor=%d grounded=%s next=%s completed=%s tick=%d" % [player.global_position, east_exit_gate.to_local(player.global_position), motor.get_snapshot().floor_collider_id, observation_east.get_instance_id(), motor.get_snapshot().grounded, controller._route_sequence.get_next_gate_id(), controller.get_completed_route_id(), motor.get_snapshot().physics_tick])
 		_expect(controller.get_completed_route_id() == &"observation_detour", "real physical observation route completes after the EastLanding-supported exit gate")
 		_expect(completed_challenges.size() == 2 and completed_challenges[1]["route"] == &"observation_detour" and completed_challenges[1]["run"] == observation_run and completed_challenges[1]["contributions"].has(&"little_timid_fixed_anchor"), "observation completion records its own same-run companion contribution")
 		_expect(rejected_challenges.is_empty(), "valid observation bridge traversal is not rejected")
