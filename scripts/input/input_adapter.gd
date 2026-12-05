@@ -604,13 +604,19 @@ func _get_record_local_start(record: Dictionary) -> Vector2:
 
 
 func _normalize_screen_delta(delta: Vector2) -> Vector2:
-	var window_size := Vector2(DisplayServer.window_get_size())
-	if window_size.x <= 0.0 or window_size.y <= 0.0:
+	var reference_size := Vector2(DisplayServer.window_get_size())
+	if reference_size.x <= 0.0 or reference_size.y <= 0.0:
+		# Headless validation and embedded SubViewports may not expose a native
+		# window size. Touch coordinates are still expressed in viewport space.
+		var viewport := get_viewport()
+		if is_instance_valid(viewport):
+			reference_size = viewport.get_visible_rect().size
+	if reference_size.x <= 0.0 or reference_size.y <= 0.0:
 		return Vector2.ZERO
 
 	return Vector2(
-		delta.x / window_size.x,
-		delta.y / window_size.y
+		delta.x / reference_size.x,
+		delta.y / reference_size.y
 	)
 
 
