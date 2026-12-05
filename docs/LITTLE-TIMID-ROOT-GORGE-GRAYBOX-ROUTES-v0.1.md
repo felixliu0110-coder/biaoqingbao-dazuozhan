@@ -1,6 +1,6 @@
 # 小怂与断根风道：双路线灰盒空间规格 v0.1
 
-> 状态：设计收敛稿，待灰盒搭建、物理验证与玩家观察；不是已实现或已测试。
+> 状态：双路线仍处于设计/空间灰盒阶段；小怂作者路径已通过 CharacterBody3D 物理移动自动化验证。DirectedRouteGate 几何原语正在独立实现，尚未接入遭遇路线状态机；路线完成、玩家体验与 Android 真机均未验收。
 > 依据：`FOREST-LITTLE-TIMID-ENCOUNTER-v0.1.md`、`CHAPTER-01-DESIGN-AUDIT-v0.1.md`、`EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md`。
 > 本规格只收敛首轮两条路线，不扩展第三条“分段稳固”路线。
 
@@ -235,7 +235,7 @@
 - 不向 `CharacterMotor` 增加路线逻辑；Motor 继续是运动唯一写入权威。
 - 不改造 `ContactGate`；它继续只负责弹跳接触。
 - 未来可以新增独立 `DirectedRouteGate` 与一个遭遇权威，但必须先通过单元/场景测试验证平面交点、方向、截面、单 tick 穿越和重生基线重置。
-- 当前没有小怂运行时脚本，也没有路线门实现；本节是代码可行性审查，不是实现声明。
+- 小怂运行时行为状态机与 CharacterBody3D 作者路径移动已实现；当前仍没有 DirectedRouteGate 与路线状态机接线。本节对路线门的约束是实现边界，不代表路线证据已可用。
 
 
 ## 13. Godot 场景与模块拆分
