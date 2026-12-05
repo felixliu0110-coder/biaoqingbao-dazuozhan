@@ -338,3 +338,12 @@ Presentation 可订阅以上事实；不能反向发出事实。
 3. 不得把持续连接实现为每帧创建新 pulse token，也不得让目标对象绕过 WorldInteraction 随意写世界状态。
 4. 在小怂遭遇进入桥体玩法实现前，必须先补齐并测试持续连接的 begin/update/end/cancel 契约；这属于独立的表达行动工作包，不能藏在 RootBridgeController 内。
 5. 本审查未修改任何运行时代码，也未证明喜爱能力可用；它只是明确了实现依赖和后续门槛。
+
+
+## 11. 喜爱牵念连结的独立运行时契约（2026-12-05）
+
+小怂桥体玩法依赖的玩家侧连接能力已单独形成契约，见[喜爱牵念连结：持续行动运行时契约](TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。
+
+首版语义为按住维持、松开结束、系统异常取消。它使用独立 TETHER 输入 action、TetherSessionController、TetherTargetResolver / generation handle，并在 CharacterMotor 每个新 physics_tick 后生成只读连接张力快照。它不复用欢笑 pulse，不写玩家运动，不直接控制小怂，也不写存档。
+
+实现顺序必须先验证输入终止事件可靠性、目标句柄生命周期和会话取消，再接藤蔓测试目标，最后接 RootBridgeController。当前代码仍没有 TETHER action 或连接会话；本节只引用实现契约，不代表已实现。
