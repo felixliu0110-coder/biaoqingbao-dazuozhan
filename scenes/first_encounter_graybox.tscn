@@ -243,7 +243,7 @@ shape = SubResource("BoxShape_contact_gate")
 [node name="Encounters" type="Node3D" parent="World"]
 
 [node name="LittleTimidRootGorge" parent="World/Encounters" instance=ExtResource("27_little_timid_gorge")]
-position = Vector3(0, 0, -7)
+position = Vector3(0, 0, -17.5)
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(-2, 0.95, 4)

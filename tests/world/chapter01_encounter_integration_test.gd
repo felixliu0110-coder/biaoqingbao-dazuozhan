@@ -38,6 +38,14 @@ func _run_tests() -> void:
 	var bridge := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/RootBridge") as RootBridgeController
 	var companion := scene.get_node("World/Encounters/LittleTimidRootGorge/Characters/LittleTimid") as LittleTimidCompanion
 	var instructions := scene.get_node("HUD/Instructions") as Label
+	var main_ground := scene.get_node("World/Ground") as StaticBody3D
+	var direct_approach := scene.get_node("World/Encounters/LittleTimidRootGorge/Geometry/DirectApproach") as StaticBody3D
+	var ground_shape := (main_ground.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	var direct_shape := (direct_approach.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	var bounds_shape := (bounds.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	var ground_min_z := main_ground.global_position.z - ground_shape.size.z * main_ground.global_basis.get_scale().z * 0.5
+	var direct_max_z := direct_approach.global_position.z + direct_shape.size.z * direct_approach.global_basis.get_scale().z * 0.5
+	var encounter_entry_z := bounds.global_position.z + bounds_shape.size.z * 0.5
 
 	_expect(is_instance_valid(player) and is_instance_valid(motor), "chapter scene has one authoritative player and motor")
 	_expect(_count_named_nodes(scene, &"Player") == 1, "encounter integration does not create a second Player")
@@ -50,6 +58,9 @@ func _run_tests() -> void:
 	_expect(_count_named_nodes(scene, &"TetherTargetResolver") == 1, "chapter composes one tether target resolver")
 	_expect(_count_named_nodes(scene, &"TetherSessionController") == 1, "chapter composes one tether session controller")
 	_expect(is_instance_valid(host) and is_instance_valid(bounds), "chapter host binds the encounter boundary")
+	_expect(direct_max_z < ground_min_z, "direct approach route floor does not overlap the first encounter's main ground")
+	_expect(encounter_entry_z < ground_min_z, "encounter boundary begins beyond the first encounter ground edge")
+	_expect(bounds.body_entered.is_connected(Callable(host, "_on_encounter_bounds_body_entered")), "encounter boundary signal is connected to the chapter host")
 	_expect(is_instance_valid(encounter) and not encounter.is_run_active(), "encounter scene is composed but remains dormant before entry")
 	_expect(is_instance_valid(resolver) and resolver._registered.size() == 2, "both encounter anchors register with the shared resolver")
 	_expect(is_instance_valid(near_anchor) and near_anchor.supports_tether(), "near vine remains a valid tether target")

@@ -7,7 +7,7 @@
 ## 场景组合
 
 - 主场景仍为 `scenes/first_encounter_graybox.tscn`。
-- 小怂遭遇作为 `World/Encounters/LittleTimidRootGorge` 子场景实例化，放置在首关高台之后的连续空间。
+- 小怂遭遇作为 `World/Encounters/LittleTimidRootGorge` 子场景实例化，根节点放置于 `(0, 0, -17.5)`；首关主地面与遭遇起始安全地面保持短距离重叠，直接路线平台和遭遇边界则位于主地面之外，避免路线采样受到重叠地面 collider 干扰。
 - 遭遇边界由遭遇子场景自己的 `EncounterBounds` 提供；进入边界才创建新的临时 run。
 - 小怂、风周期、根桥、藤蔓锚点、路线 gate 和遭遇控制器属于子场景。
 
