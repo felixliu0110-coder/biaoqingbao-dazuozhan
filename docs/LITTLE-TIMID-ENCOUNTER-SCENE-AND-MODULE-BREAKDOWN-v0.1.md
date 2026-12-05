@@ -504,3 +504,15 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 若路线出口完成时桥体已不稳定、伙伴贡献失效或 run 不匹配，则发出 `challenge_completion_rejected` 并 abort 当前 run；不发出挑战完成信号，不写存档、不创建经历条目。
 - 这只是运行时挑战事实接口，不是表情簿/持久化实现；ProgressSnapshot schema v1 保持不变。
 - 自动化覆盖：有效 tether + 当前 run 伙伴固定事实 + 安全风压共同使桥体稳定后，路线才产生挑战完成；缺少稳定桥体事实时挑战结算被拒绝并清理 run。
+
+
+## 27. 地面身份与挑战结算联合 CI（2026-12-05）
+
+- Godot 4.7.2 Stable CI Run `47470325351`：completed / success。
+- Player runtime：91/91；Encounter route sampling：23/23；Little Timid encounter runtime：45/45。
+- 完整回归 **1073 assertions passed，0 failed**；导入、主场景实例化、全部自动化与跨进程存档读写均通过。
+- 地面身份测试证明 Motor 从实际 floor slide collision 取得 collider instance ID；路线门拒绝由 StartSafeGround 承托的 direct_entry 假穿越，只接受 DirectApproach 的稳定接触。
+- direct_bridge 路线采样证明必须先在 BridgeDeck 上完成 bridge_commit，再在 EastLanding 上完成 east_exit；单纯通过路线门不自动成为挑战成功。
+- 挑战完成还要求当前 EncounterRun 内 RootBridge 处于 PASSAGE_STABLE，并且 LittleTimidCompanion 的固定事实仍有效。测试通过有效 tether、伙伴事实和安全风压使桥体稳定后，才产生 `challenge_completed`；缺少稳定桥体事实时发出拒绝并 abort run。
+- route_id 与 contribution_ids 独立传递；本轮不写 ProgressSnapshot、不创建 ExperienceRecorder、不生成表情簿条目。
+- 尚未完成：完整观察路线后续 gate 的真实玩家物理实走；桥面动态化；真实小怂行为与玩家牵念同时操作的 Android 真机体验；gate 坐标/尺寸校准。
