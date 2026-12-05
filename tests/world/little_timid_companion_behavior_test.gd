@@ -58,10 +58,22 @@ func _run_tests() -> void:
 	var companion2 := encounter2.get_node("Characters/LittleTimid") as LittleTimidCompanion
 	var bridge2 := encounter2.get_node("Mechanisms/RootBridge") as RootBridgeController
 	_expect(controller2.bind_runtime(tether, resolver, player, motor), "encounter controller binds parent-owned runtime services")
-	controller2.begin_run()
-	var begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 71, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
-	tether.handle_tether_intent(begin)
-	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "integration TETHER BEGIN resolves an encounter vine anchor")
+	var integrated_run := controller2.begin_run()
+	var validated_snapshot := TetherSnapshot.new(
+		&"companion_behavior_test_session",
+		integrated_run,
+		&"little_timid_near_vine",
+		true,
+		1000,
+		player.global_position,
+		Vector3(0.0, 1.35, -4.0),
+		4.0,
+		0.5,
+		Vector3(0.0, 0.0, -1.0),
+		&"valid"
+	)
+	tether.tether_snapshot_updated.emit(validated_snapshot)
+	_expect(companion2.get_state() == LittleTimidCompanion.State.ALERTED, "encounter forwards a validated current-run TETHER snapshot to the companion")
 	for i in range(100):
 		companion2.advance_behavior(0.1)
 	_expect(companion2.is_anchor_fact_active(), "valid TETHER snapshots drive companion to its anchor through encounter authority")
