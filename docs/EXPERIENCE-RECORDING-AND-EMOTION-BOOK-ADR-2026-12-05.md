@@ -347,3 +347,17 @@ EncounterRunContext
 ## 16. 喜爱能力运行时缺口（2026-12-05）
 
 代码审查确认当前 `ExpressionSystem` 只接受 `laugh`，现有 `WorldInteraction` 是单次 pulse 结算；喜爱牵念连结尚未实现。未来小怂桥体玩法必须先有持续连接 begin/update/end/cancel 契约及独立会话权威，不能假设已有喜爱能力，也不能把每帧连接更新伪装成 pulse。
+
+## 17. 小怂双路线挑战的真实物理证据状态更新（2026-12-05）
+
+本 ADR 第 14–16 节记录的是设计收敛与当时的运行时缺口；以下为其后的实现状态更新，不改变经历记录分层、身份与持久化边界：
+
+- TETHER 持续连接现已实现独立 BEGIN/UPDATE/END/CANCEL 会话、owner/context 校验、目标 generation 校验和 Motor tick 张力快照；它仍与欢笑单次 pulse 分离。
+- 小怂断根风道现已具备 direct_bridge / observation_detour 两条有序路线，Motor 真实物理快照、floor collider identity、DirectedRouteGate 和 EncounterRouteSequence 接入 EncounterController。
+- 两条路线均已在动态 AnimatableBody3D BridgeDeck 上通过真实 CharacterMotor 物理位移和有效 TETHER + 同 run 小怂固定事实完成正向挑战结算。
+- 观察路线使用近端 TETHER 启动小怂；小怂固定后，玩家在桥面将会话切换到远端 TETHER，以便在跨桥与东岸保持有效张力。该切换不创建新 EncounterRun，也不清除已确认的伙伴固定事实。
+- Godot 4.7.2 Stable CI Run `47486127469` completed / success：Encounter route physical **39/39**，完整回归 **1173 assertions passed，0 failed**。
+- 上述信号仍只是遭遇运行时已确认挑战事实，包含 route_id、run_id、contribution_ids；没有因此新增 ExperienceRecorder、ExperienceSnapshot、存档字段或表情簿 UI。
+- 仍需在后续版本化 campaign/chapter 设计完成后，才决定哪些经历应持久化、如何重玩/重置以及如何迁移 schema。当前 ProgressSnapshot schema v1 不扩展。
+- Godot CI 自动化不等于 Android 真机体验；触屏 LOOK/TETHER 多指时序、实际关卡手感、空间参数、正式表现仍待真机和产品验收。
+
