@@ -44,6 +44,8 @@ func _run_tests() -> void:
 	var runtime_host := runtime_host_scene.instantiate()
 	root.add_child(runtime_host)
 	await process_frame
+	runtime_host.get_node("World/TetherAnchor").queue_free()
+	await process_frame
 	var resolver := runtime_host.get_node("TetherTargetResolver") as TetherTargetResolver
 	var tether := runtime_host.get_node("TetherSessionController") as TetherSessionController
 	var player := runtime_host.get_node("Player") as Node3D
@@ -58,6 +60,7 @@ func _run_tests() -> void:
 	controller2.begin_run()
 	var begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 71, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 	tether.handle_tether_intent(begin)
+	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "integration TETHER BEGIN resolves an encounter vine anchor")
 	for i in range(100):
 		companion2.advance_behavior(0.1)
 	_expect(companion2.is_anchor_fact_active(), "valid TETHER snapshots drive companion to its anchor through encounter authority")

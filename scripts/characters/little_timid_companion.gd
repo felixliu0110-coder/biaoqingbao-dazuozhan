@@ -36,6 +36,10 @@ var _settle_elapsed: float = 0.0
 var _anchor_fact_active: bool = false
 
 
+func _process(delta: float) -> void:
+	advance_behavior(delta)
+
+
 func _ready() -> void:
 	_home_position = global_position
 	_resolve_anchor()

@@ -73,7 +73,7 @@ func begin_run() -> StringName:
 	if _run_active:
 		return _run_id
 	_run_sequence += 1
-	_run_id = StringName("little_timid_root_gorge:%d" % _run_sequence)
+	_run_id = StringName("little_timid_root_gorge:%d:%d" % [Time.get_ticks_usec(), _run_sequence])
 	_run_active = true
 	_tether_controller.set_context(_run_id, true)
 	if is_instance_valid(_root_bridge):
@@ -144,7 +144,13 @@ func _on_tether_snapshot_updated(snapshot: TetherSnapshot) -> void:
 	if not _run_active or not is_instance_valid(snapshot) or snapshot.context_id != _run_id:
 		return
 	if is_instance_valid(_companion):
-		var valid_tether := snapshot.active and snapshot.validity == &"valid" and snapshot.normalized_tension >= 0.15
+		var valid_tether := (
+			snapshot.active
+			and snapshot.validity == &"valid"
+			and snapshot.target_id in [&"little_timid_near_vine", &"little_timid_far_vine"]
+			and is_finite(snapshot.normalized_tension)
+			and snapshot.normalized_tension >= 0.15
+		)
 		_companion.set_player_tether_active(valid_tether, _run_id)
 
 
