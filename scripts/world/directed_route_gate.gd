@@ -33,13 +33,6 @@ func end_run(run_id: StringName = &"") -> void:
 	_last_processed_tick = -1
 
 
-func reset_sampling_baseline(run_id: StringName) -> bool:
-	if run_id.is_empty() or run_id != _active_run_id:
-		return false
-	_last_processed_tick = -1
-	return true
-
-
 func sample_segment(
 	previous_world_position: Vector3,
 	current_world_position: Vector3,
@@ -52,17 +45,19 @@ func sample_segment(
 		return false
 	if not _is_finite_vector(previous_world_position) or not _is_finite_vector(current_world_position):
 		return false
+	if not is_finite(half_extents.x) or not is_finite(half_extents.y) or half_extents.x <= 0.0 or half_extents.y <= 0.0:
+		return false
 	_last_processed_tick = physics_tick
 
 	var previous_local := to_local(previous_world_position)
 	var current_local := to_local(current_world_position)
 	var crosses_forward := (
 		previous_local.z < -plane_epsilon
-		and current_local.z >= -plane_epsilon
+		and current_local.z >= 0.0
 	)
 	var crosses_backward := (
 		previous_local.z > plane_epsilon
-		and current_local.z <= plane_epsilon
+		and current_local.z <= 0.0
 	)
 	if allowed_direction == Direction.NEGATIVE_TO_POSITIVE and not crosses_forward:
 		return false
