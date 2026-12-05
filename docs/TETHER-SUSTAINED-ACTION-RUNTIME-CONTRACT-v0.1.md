@@ -341,3 +341,13 @@ RootBridgeController 自己组合：
 - Godot 4.7.2 Stable CI Run `47487366930`（run #444）completed / success：完整回归 **1258 assertions passed，0 failed**，23 suites 全部通过；TouchControls layout 121/121。
 - 该结果验证输入 owner 生命周期隔离，不证明真实设备的触控采样率、触摸坐标映射或系统手势行为。
 
+## 12.6 TouchControls 的 Android Safe Area 适配（2026-12-05）
+
+- TouchControls 现在与顶部 SafeAreaHudLabel 一样读取 Android `DisplayServer.get_display_safe_area()`。
+- 将物理屏幕 safe rect 的两个角点先通过 Viewport screen transform 转换到 viewport 坐标，再通过 TouchControls 的 canvas transform 转换到控件本地坐标；避免把物理屏幕像素直接当成 CanvasLayer 逻辑坐标。
+- MOVE、LOOK、跳跃、能力和交互区域都相对 safe rect 布局，并保留原先的按钮间距、动态摇杆和 MOVE/LOOK 分区规则。
+- `_layout_regions(safe_rect_override)` 提供确定性布局测试入口；生产运行时不传 override，由 Android DisplayServer 读取系统 safe area。非 Android 平台默认使用完整 viewport。
+- 布局测试对 8 种横屏尺寸分别执行正常视口和模拟 cutout inset（左右各 36、上下各 18 logical pixels）两种布局，验证五个命中区域均落在 safe rect 内，跳跃/能力按钮不重叠。
+- Godot 4.7.2 Stable CI Run `47487588249`（run #446）completed / success：TouchControls layout **169/169**；完整回归 **1306 assertions passed，0 failed**，23 suites 全部通过。
+- CI 仅模拟 safe rect 几何，不会在 Linux 上执行 Android DisplayServer 分支，也不能证明厂商系统返回的物理 safe rect 与 viewport transform 在 iQOO 13 上完全一致。仍需真机检查刘海/圆角、横屏导航手势区、旋转和恢复后输入取消。
+
