@@ -40,10 +40,15 @@ func _run_tests() -> void:
 	var far_anchor := encounter.get_node("Mechanisms/VineConnectionTargets/FarVineTarget") as TetherableAnchor
 	var bridge := encounter.get_node("Mechanisms/RootBridge") as RootBridgeController
 	var wind := encounter.get_node("Mechanisms/WindCycle") as WindCycleController
+	var bridge_motion := encounter.get_node("Mechanisms/BridgeMotion") as RootBridgeMotionController
+	var bridge_body := encounter.get_node("Geometry/BridgeDeck") as AnimatableBody3D
 	var companion := encounter.get_node("Characters/LittleTimid") as LittleTimidCompanion
 	_expect(is_instance_valid(controller), "encounter controller exists")
 	_expect(is_instance_valid(bridge), "root bridge rule controller exists")
 	_expect(is_instance_valid(wind), "wind cycle controller exists")
+	_expect(is_instance_valid(bridge_motion), "bridge motion controller exists")
+	_expect(is_instance_valid(bridge_body) and bridge_body.sync_to_physics, "bridge is an AnimatableBody3D synchronized with physics")
+	_expect(bridge_motion.get_bridge_body() == bridge_body, "bridge motion controller owns the authored collision platform")
 	_expect(is_instance_valid(companion), "little timid behavior controller exists")
 	_expect(encounter.get_node_or_null("RouteEvidence/Gates/DirectEntry") is DirectedRouteGate, "direct route gate is authored in the encounter scene")
 	_expect(controller.bind_runtime(tether, resolver, player, motor), "encounter accepts parent-owned player services")
@@ -59,6 +64,8 @@ func _run_tests() -> void:
 	_expect(not first_run.is_empty() and controller.is_run_active(), "begin_run creates an active encounter context")
 	_expect(first_run == tether_context(tether), "encounter run context is installed in tether authority")
 	_expect(bridge.get_run_id() == first_run, "root bridge receives the same encounter run identity")
+	await physics_frame
+	_expect(bridge_motion.get_motion_amplitude_degrees() > bridge_motion.stable_sway_degrees, "unstable passage gives the physical bridge a larger wind-driven motion envelope")
 	_expect(controller.get_selected_route_id().is_empty(), "route remains unselected before physical gate evidence")
 
 	var intent := InputIntent.new(
@@ -86,9 +93,13 @@ func _run_tests() -> void:
 	_expect(companion.is_on_floor(), "little timid remains grounded across the connected root platforms")
 	_expect(companion.is_anchor_fact_active(), "little timid reaches the authored anchor and confirms a settled fixed state")
 	_expect(bridge.is_passage_stable(), "player tension + behavior-confirmed companion anchor + safe weak wind opens passage")
+	await physics_frame
+	_expect(bridge_motion.get_motion_amplitude_degrees() == bridge_motion.stable_sway_degrees, "stable passage damps bridge motion to its low residual sway")
 	wind.advance_cycle(0.2)
 	_expect(wind.get_phase_id() == &"GUST", "wind cycle advances weak → building → gust")
 	_expect(bridge.get_state() == RootBridgeController.State.RECOVERING, "unsafe gust closes stable passage")
+	await physics_frame
+	_expect(bridge_motion.get_motion_amplitude_degrees() > bridge_motion.stable_sway_degrees, "gust increases physical bridge motion after passage stability is lost")
 	_expect(not companion.set_player_tether_active(false, &"stale_run"), "companion rejects player tether facts from stale run")
 	wind.advance_cycle(0.2)
 	_expect(wind.get_phase_id() == &"WEAK", "wind cycle completes easing and returns to weak")
@@ -104,6 +115,8 @@ func _run_tests() -> void:
 	_expect(not companion.is_anchor_fact_active(), "aborting run revokes the companion contribution")
 	_expect(not controller.is_run_active(), "abort_run closes encounter run")
 	_expect(bridge.get_state() == RootBridgeController.State.UNSTABLE, "aborting run resets bridge rule state")
+	await physics_frame
+	_expect(bridge_motion.get_motion_amplitude_degrees() == 0.0, "ending the encounter restores the bridge motion envelope")
 	_expect(tether.get_state() == TetherSessionController.State.IDLE, "aborting encounter immediately cancels active tether session")
 	_expect(tether.get_last_snapshot().active == false, "aborting encounter publishes inactive tether snapshot")
 
