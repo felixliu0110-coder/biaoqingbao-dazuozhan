@@ -37,7 +37,7 @@ func _run_tests() -> void:
 
 func _test_chapter_route_range_default() -> void:
 	var controller := TetherSessionController.new()
-	_expect(is_equal_approx(controller.max_tether_distance, 14.0), "default tether range supports the authored direct bridge traversal")
+	_expect(is_equal_approx(controller.max_tether_distance, 20.0), "default tether range supports the authored direct bridge-and-gap traversal")
 	controller.free()
 
 
