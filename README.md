@@ -160,3 +160,11 @@ Godot 4.7.2 Stable CI Run [47487826213](https://github.com/felixliu0110-coder/bi
 
 该测试证明 Window/Viewport 尺寸变化时的输入失效边界；不替代 Android 真机旋转、系统手势抢占、应用暂停/恢复和 safe area 动态变化验收。
 
+### 应用暂停时取消持续牵念（2026-12-05）
+
+补充 TETHER 输入生命周期测试：持续按住牵念时触发 Godot 应用暂停通知，原 pointer 必须收到带 `APP_PAUSED` 原因的 CANCEL，TetherSessionController 回到 IDLE，不依赖系统再发送 touch release。与 viewport resize 测试共同覆盖坐标系变化和应用切后台两类中断。
+
+Godot 4.7.2 Stable CI Run [47488025824](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47488025824)（run #452）completed / success：Tether runtime lab **28/28**、TouchControls layout **169/169**，完整回归 **1324 assertions passed，0 failed**，24 个测试套件全部通过。
+
+该测试直接触发 Godot application-pause notification，不代表 Android OS 真正切后台/恢复的设备级验收；仍需真机检查系统通知时序、恢复焦点和旧触点不会复活。
+
