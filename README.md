@@ -36,6 +36,7 @@
 4. [小怂与断根风道：玩法体验重构裁决 v0.2](docs/LITTLE-TIMID-ENCOUNTER-GAMEPLAY-REDESIGN-v0.2.md)
 5. [小怂断根风道：双路线灰盒空间规格 v0.1](docs/LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)
 6. [回声树林：主动调查与错拍实验玩法重构 v0.2](docs/ECHO-FOREST-GAMEPLAY-REDESIGN-v0.2.md)
+22. [吓人团营地：荒诞协作与连锁反应玩法重构 v0.2](docs/SCARE-CAMP-GAMEPLAY-REDESIGN-v0.2.md)
 7. [笑声抢拍 v0.1（已整合为行为参考，不单独制作）](docs/ENCOUNTER-SPEC-LAUGH-OUT-OF-SYNC-v0.1.md)
 8. [首个切片操作与表达交互规格 v0.1](docs/EXPRESSION-CONTROL-UX-v0.1.md)
 9. [游戏设计总纲 GDD](docs/GDD.md)
