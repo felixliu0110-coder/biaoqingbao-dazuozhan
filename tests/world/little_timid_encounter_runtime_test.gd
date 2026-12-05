@@ -66,10 +66,6 @@ func _run_tests() -> void:
 	_expect(not wind.is_active(), "wind timing does not burn while the player is only entering and aiming")
 	_expect(first_run == tether_context(tether), "encounter run context is installed in tether authority")
 	_expect(bridge.get_run_id() == first_run, "root bridge receives the same encounter run identity")
-	for frame_unstable_index in range(2):
-		await physics_frame
-	_expect(bridge_motion.get_motion_amplitude_degrees() > bridge_motion.stable_sway_degrees, "unstable passage gives the physical bridge a larger wind-driven motion envelope")
-	_expect(not is_equal_approx(bridge_body.rotation.x, bridge_rest_rotation_x), "wind-driven motion changes the AnimatableBody3D collision transform")
 	_expect(controller.get_selected_route_id().is_empty(), "route remains unselected before physical gate evidence")
 
 	# A valid active link remains a connection even when geometric slack makes tension zero.
@@ -88,6 +84,10 @@ func _run_tests() -> void:
 	tether.handle_tether_intent(intent)
 	_expect(wind.is_active(), "first successful player tether starts the encounter wind cycle")
 	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "active encounter allows tether BEGIN against its anchor")
+	for frame_unstable_index in range(2):
+		await physics_frame
+	_expect(bridge_motion.get_motion_amplitude_degrees() > bridge_motion.stable_sway_degrees, "unstable passage gives the physical bridge a larger wind-driven motion envelope")
+	_expect(not is_equal_approx(bridge_body.rotation.x, bridge_rest_rotation_x), "wind-driven motion changes the AnimatableBody3D collision transform")
 	_expect(tether.get_last_snapshot().normalized_tension == 0.0, "test link is active while geometric tension is below the former threshold")
 	_expect(bridge.get_state() == RootBridgeController.State.PLAYER_TENSIONED, "bridge consumes a valid active player connection even with zero geometric tension")
 	var fake_source := Node.new()
