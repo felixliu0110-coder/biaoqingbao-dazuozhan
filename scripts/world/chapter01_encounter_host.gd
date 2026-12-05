@@ -62,6 +62,8 @@ func _ready() -> void:
 		_encounter.run_aborted.connect(_on_run_aborted)
 	if not _tether.session_rejected.is_connected(_on_tether_session_rejected):
 		_tether.session_rejected.connect(_on_tether_session_rejected)
+	if not _tether.session_state_changed.is_connected(_on_tether_session_state_changed):
+		_tether.session_state_changed.connect(_on_tether_session_state_changed)
 	if not _companion.state_changed.is_connected(_on_companion_state_changed):
 		_companion.state_changed.connect(_on_companion_state_changed)
 	if not _root_bridge.bridge_state_changed.is_connected(_on_bridge_state_changed):
@@ -124,7 +126,7 @@ func _on_encounter_bounds_body_entered(body: Node3D) -> void:
 		return
 	_touch_controls.set_tether_mode(true)
 	_tether_presenter.begin_run(run_id)
-	_set_instruction("前方的根桥断开了。观察风和藤蔓，按住「牵念」建立连接。")
+	_set_instruction("前方的根桥断开了。观察风和藤蔓，点按「牵念」建立连接；连接后可以自由移动和跳跃。再点一次可主动断开。")
 
 
 func _on_encounter_bounds_body_exited(body: Node3D) -> void:
@@ -166,9 +168,9 @@ func _on_tether_session_rejected(reason: StringName, _input_sequence: int) -> vo
 		return
 	match reason:
 		&"no_target":
-			_set_instruction("先把镜头对准藤蔓锚点，再按住牵念。")
+			_set_instruction("先把镜头对准藤蔓锚点，再点按牵念建立连接。")
 		&"out_of_range":
-			_set_instruction("离藤蔓太远或角度偏了。靠近一些，再把镜头对准锚点。")
+			_set_instruction("离藤蔓太远或角度偏了。靠近一些，再把镜头对准锚点并重新点按。")
 		&"occluded":
 			_set_instruction("藤蔓被遮住了。换个位置或角度，让它出现在视线里。")
 		&"target_busy":
@@ -176,7 +178,12 @@ func _on_tether_session_rejected(reason: StringName, _input_sequence: int) -> vo
 		&"unsupported":
 			_set_instruction("这里还不能建立牵念。寻找带有藤蔓的连接点。")
 		_:
-			_set_instruction("牵念没有接上。重新对准藤蔓，再试一次。")
+			_set_instruction("牵念没有接上。重新对准藤蔓，再点按一次。")
+
+
+func _on_tether_session_state_changed(state: int, _session_id: StringName) -> void:
+	if is_instance_valid(_touch_controls):
+		_touch_controls.set_tether_active(state == TetherSessionController.State.ACTIVE)
 
 
 func _on_companion_state_changed(state: int, run_id: StringName) -> void:
@@ -186,15 +193,15 @@ func _on_companion_state_changed(state: int, run_id: StringName) -> void:
 		LittleTimidCompanion.State.ALERTED:
 			_set_instruction("小怂注意到了你的牵念。")
 		LittleTimidCompanion.State.SIGNALING:
-			_set_instruction("小怂正在回应你，先稳住牵念。")
+			_set_instruction("小怂正在回应牵念。连接已建立，你可以调整站位。")
 		LittleTimidCompanion.State.APPROACHING_ANCHOR:
 			_set_instruction("小怂正沿着根枝，去固定另一端。")
 		LittleTimidCompanion.State.ANCHORING:
 			_set_instruction("小怂正在固定藤蔓……")
 		LittleTimidCompanion.State.FIXED_ANCHOR_ACTIVE:
-			_set_instruction("小怂已经固定住另一端！保持牵念，留意风势。")
+			_set_instruction("小怂已经固定住另一端！留意风势，准备选择跨越时机。")
 		LittleTimidCompanion.State.RECOVERING:
-			_set_instruction("牵念松开或风势太急，小怂暂时停下了。等风势减弱再试。")
+			_set_instruction("连接中断或风势太急，小怂暂时停下了。重新建立连接或观察风势后再试。")
 
 
 func _on_bridge_state_changed(state: int, run_id: StringName) -> void:
@@ -202,15 +209,15 @@ func _on_bridge_state_changed(state: int, run_id: StringName) -> void:
 		return
 	match state:
 		RootBridgeController.State.UNSTABLE:
-			_set_instruction("藤桥还没稳住。瞄准藤蔓并按住牵念。")
+			_set_instruction("藤桥还没稳住。镜头对准藤端，点按牵念建立连接。")
 		RootBridgeController.State.PLAYER_TENSIONED:
-			_set_instruction("牵念已经绷紧。保持按住，让小怂靠近另一端。")
+			_set_instruction("牵念已连接。让小怂靠近另一端；你可以移动、观察和跳跃。")
 		RootBridgeController.State.COMPANION_ANCHORED:
-			_set_instruction("小怂固定住了另一端。保持牵念，等待风势减弱。")
+			_set_instruction("小怂固定住了另一端。观察风势与桥面摆动，选择通过时机。")
 		RootBridgeController.State.PASSAGE_STABLE:
-			_set_instruction("风势减弱，藤桥稳定了！沿桥通过。")
+			_set_instruction("风势减弱，藤桥稳定了！沿桥通过。牵念会保持连接，再点按可断开。")
 		RootBridgeController.State.RECOVERING:
-			_set_instruction("风势太强，藤桥还不稳定。保持牵念，等风减弱。")
+			_set_instruction("风势太强，藤桥暂时不稳定。观察风向，等待安全窗口或选择观察路线。")
 
 
 func _is_current_run(run_id: StringName) -> bool:
