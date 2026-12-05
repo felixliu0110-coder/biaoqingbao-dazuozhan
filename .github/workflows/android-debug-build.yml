@@ -7,6 +7,7 @@ on:
       - reconstructed/prototype-4.1-r-phase7-k
     paths:
       - "export_presets.cfg"
+      - "project.godot"
       - ".github/workflows/android-debug-build.yml"
 
 permissions:
