@@ -30,6 +30,7 @@
 
 ## 当前权威文档
 
+1. [玩法优先：首个可玩原型决策与推进章程 v0.1](docs/GAMEPLAY-FIRST-PROTOTYPE-CHARTER-v0.1.md)
 1. [核心玩法方向与交互总纲 v1.0](docs/GAMEPLAY-DIRECTION-AND-CORE-LOOP-v1.0.md)
 2. [现有玩法资产审查与第一章整合决策 v0.1](docs/EXISTING-GAMEPLAY-ASSET-AUDIT-AND-CHAPTER-INTEGRATION-v0.1.md)
 3. [第一章首段玩家体验节拍表 v0.1](docs/CHAPTER-01-OPENING-PLAYER-EXPERIENCE-BEATMAP-v0.1.md)
