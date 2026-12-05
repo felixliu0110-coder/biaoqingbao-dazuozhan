@@ -306,3 +306,21 @@ RootBridgeController 自己组合：
 - Godot 4.7.2 Stable CI Run `47487072940`（run #442）completed / success：Tether runtime lab **18/18**；完整回归 **1184 assertions passed，0 failed**，23 suites 全部通过。
 - 本测试使用真实 Godot 触屏事件对象和真实 UI/输入链，但事件由自动化测试注入；没有在 Android 设备上执行真实手指操作。因此只证明控件映射、并发 owner 仲裁、模式切换取消和释放语义，不代表 Android 多指触控、屏幕比例/刘海安全区、实际相机灵敏度或用户手感已验收。
 
+## 13. TouchControls → TETHER 真实输入链路验收（2026-12-05）
+
+前文第 9–12 节中的“尚未接入正式游戏 UI/装备状态驱动”和“尚未进行 Android 真机双指牵念测试”是当时的阶段记录。此处补充后续自动化验证结果，不将其误读为真机验收：
+
+- `tests/world/tether_runtime_lab_test.gd` 现加载真实 `scenes/player_runtime_lab.tscn`，并挂载真实 `scripts/input/touch_controls.gd` 控件；测试通过 `InputEventScreenTouch` / `InputEventScreenDrag` 事件进入 InputAdapter，而非直接调用 TetherSessionController 的 begin/end 方法。
+- 输入路径为 `TouchControls → InputAdapter → InputRouter → PlayerInputBridge → TetherSessionController`，TetherTargetResolver 与 TetherableAnchor 使用真实 runtime lab 节点。
+- 横屏视口设为 1152×648，验证三个独立触点并行：
+  - pointer 1 持续 MOVE；
+  - pointer 2 持续 LOOK；
+  - pointer 3 BEGIN TETHER 并成为唯一 owner；
+  - pointer 4 同时按下 TETHER 区域时被拒绝，不能抢占 owner。
+- 运行期间 MOVE/LOOK/TETHER 三个 action 同时保持有效；将共享能力区从 TETHER 切换回 EXPRESSION 时，pointer 3 收到 CANCEL，TetherSessionController 回到 IDLE；再次切换为 TETHER 后，pointer 5 真实按下/松开产生 BEGIN/END，session 正确关闭。
+- 专项由原 7 项扩展为 **18/18 assertions passed**。
+- Godot 4.7.2 Stable CI Run `47487072940`（run #442）completed / success；完整回归 **1184 assertions passed，0 failed**，23 个 suites 全部通过。双路线 Encounter route physical 39/39、移动桥承载 21/21 同时回归通过。
+- 期间发现 headless CI 的 DisplayServer window size 为 (0,0)，默认 SubViewport 为 64×64；原测试 LOOK 触点实际落在控件区域外。修正测试视口为 1152×648 后，LOOK 真实触摸拖动被正确采集。没有放宽 LOOK 断言，也没有绕过 Adapter/Router。
+
+**验收边界：** 以上证明触摸事件对象在 Godot 自动化环境中经过真实控件与输入管线，并证明三指 action owner 仲裁、TETHER BEGIN/END/CANCEL 生命周期；不证明 Android 设备实际多指采样、系统手势冲突、设备分辨率适配、屏幕安全区、摄像机灵敏度和操作手感。正式 UI 的能力装备/解锁驱动仍未接入；当前测试通过 `set_tether_mode()` 显式切换模式。Android 真机验证仍是下一道门槛。
+
