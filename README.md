@@ -83,3 +83,7 @@
 当前世界交互中的欢笑仍是单次脉冲；喜爱牵念已完成 TETHER 输入管线、独立 generation-safe 锚点解析、单活动会话状态机和 Motor tick 张力快照，并通过自动化测试。并已在独立 `player_runtime_lab.tscn` 中完成真实场景接线与 BEGIN/END 集成测试；但第一章正式关卡/小怂遭遇尚未配置这些服务和正式锚点，RootBridgeController 已消费牵念张力、伙伴固定事实和风压阶段形成通行规则；独立 RootBridgeMotionController 已驱动桥面碰撞体，但真实玩家动态碰撞稳定性仍待实测；小怂真实行为状态机、路线门和 Android 真机双指牵念仍待验证。不得把运行时核心完成描述成游戏场景已可玩。
 
 喜爱牵念连结首版采用按住维持、松开结束、系统异常取消的持续行动模型，拥有独立 TETHER 输入 action、锚点句柄、session 生命周期和 Motor tick 张力快照；不复用欢笑 pulse，不写玩家运动。最新 Godot 4.7.2 Stable CI Run `47481242358` completed / success；Encounter route sampling **30/30**、Encounter route physical **30/30**、RootBridgeMotionController **17/17**，完整回归 **1135 assertions passed，0 failed**。新增独立桥体物理运动集成测试，直接实例化小怂遭遇场景，验证风压阵风使 AnimatableBody3D 桥面产生更大俯仰、同 run 的有效 TETHER + 伙伴固定 + 安全风压将摆幅收敛、阵风重新出现时恢复较大摆幅，以及 run 结束后精确回到作者初始姿态。现阶段验证的是桥体物理 Transform/碰撞体载体运动和规则状态联动，不等同于玩家长时间站立/移动时的动态平台承载稳定性；观察路线在有效贡献下的完整真实玩家物理成功路径、Android 真机触控与手感仍未完成。完整实现状态和剩余接线门槛见[喜爱牵念连结运行时契约](docs/TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。
+
+### 运动桥面玩家承载专项（2026-12-05）
+
+CharacterMotor 已显式声明移动平台契约：检测全部地板碰撞层，并在离开移动平台时继承最后的平台速度。新增 `moving_bridge_player_carry_test.gd`，使用真实玩家 CharacterBody3D 与遭遇场景 BridgeDeck，自动验证稳定微摆、GUST 强风摆动、run 结束复位期间的实际承托与桥面局部漂移，以及从运动桥面跳离和 Motor 重生重置。该专项通过前不把“桥面运动”描述为“玩家承载已验收”；CI 结果与 Android 真机体验分别记录。
