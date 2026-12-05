@@ -15,6 +15,7 @@ class_name Chapter01EncounterHost
 @export var recovery_trigger_path: NodePath
 @export var root_bridge_path: NodePath
 @export var companion_path: NodePath
+@export var tether_presenter_path: NodePath
 
 var _player: CharacterBody3D
 var _motor: CharacterMotor
@@ -28,6 +29,7 @@ var _level_flow: LevelFlow
 var _recovery_trigger: Area3D
 var _root_bridge: RootBridgeController
 var _companion: LittleTimidCompanion
+var _tether_presenter: TetherConnectionPresenter
 var _completed_this_session: bool = false
 var _initialized: bool = false
 
@@ -41,6 +43,8 @@ func _ready() -> void:
 	# TETHER is unavailable outside the encounter's explicit run context.
 	_tether.set_context(&"", false)
 	_touch_controls.set_tether_mode(false)
+
+	_tether_presenter.bind_controller(_tether)
 
 	if not _encounter.bind_runtime(_tether, _resolver, _player, _motor):
 		push_error("Chapter01EncounterHost: encounter rejected shared runtime binding.")
@@ -67,6 +71,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_tether_presenter):
+		_tether_presenter.end_run()
 	if _initialized and is_instance_valid(_encounter) and _encounter.is_run_active():
 		_encounter.abort_run(&"chapter_scene_unloaded")
 
@@ -88,6 +94,7 @@ func _resolve_runtime_nodes() -> void:
 	_recovery_trigger = get_node_or_null(recovery_trigger_path) as Area3D
 	_root_bridge = get_node_or_null(root_bridge_path) as RootBridgeController
 	_companion = get_node_or_null(companion_path) as LittleTimidCompanion
+	_tether_presenter = get_node_or_null(tether_presenter_path) as TetherConnectionPresenter
 
 
 func _has_valid_runtime() -> bool:
@@ -104,6 +111,7 @@ func _has_valid_runtime() -> bool:
 		and is_instance_valid(_recovery_trigger)
 		and is_instance_valid(_root_bridge)
 		and is_instance_valid(_companion)
+		and is_instance_valid(_tether_presenter)
 	)
 
 
@@ -115,6 +123,7 @@ func _on_encounter_bounds_body_entered(body: Node3D) -> void:
 		push_error("Chapter01EncounterHost: encounter run could not start.")
 		return
 	_touch_controls.set_tether_mode(true)
+	_tether_presenter.begin_run(run_id)
 	_set_instruction("前方的根桥断开了。观察风和藤蔓，按住「牵念」建立连接。")
 
 
@@ -146,6 +155,7 @@ func _on_challenge_completed(
 	_completed_this_session = true
 	var route_label := "观察绕行" if route_id == &"observation_detour" else "直接跨越"
 	_set_instruction("小怂主动帮你固定了藤桥。\n你们一起通过了断根风道（%s）。" % route_label)
+	_tether_presenter.end_run(run_id)
 	_encounter.finish_run()
 	_touch_controls.set_tether_mode(false)
 
@@ -212,7 +222,9 @@ func _is_current_run(run_id: StringName) -> bool:
 	)
 
 
-func _on_run_aborted(_run_id: StringName, reason: StringName) -> void:
+func _on_run_aborted(run_id: StringName, reason: StringName) -> void:
+	if is_instance_valid(_tether_presenter):
+		_tether_presenter.end_run(run_id)
 	if is_instance_valid(_touch_controls):
 		_touch_controls.set_tether_mode(false)
 	if reason == &"player_left_encounter_bounds":
