@@ -1,6 +1,6 @@
 # 小怂断根风道：Godot 场景树与模块职责拆分 v0.1
 
-> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建 `scenes/encounters/little_timid_root_gorge.tscn`、基础空间方块、两枚 TetherableAnchor 和 LittleTimidEncounterController run/context 生命周期；14 项遭遇运行时集成断言通过。风周期与桥体规则控制器已实现并通过自动化；小怂行为状态机与 CharacterBody3D 作者路径碰撞移动首版已实现；DirectedRouteGate 几何原语已实现并通过 22/22 自动化；遭遇路线状态机接线、NavMesh 寻路、真实桥体受力表现和完整玩法仍未实现。
+> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建小怂遭遇场景、风周期/桥体规则、小怂行为状态机和物理作者路径；DirectedRouteGate 几何原语 22/22、EncounterRouteSequence 路线顺序权威 32/32 自动化通过。两者尚未接入真实玩家物理采样、场景 gate 摆放和有效落脚结算；完整双路线玩法、NavMesh 寻路、真实桥体受力表现和 Android 真机体验仍未完成。
 > 引擎基线：Godot 4.7.2 Stable / GDScript / Android Mobile Renderer。
 > 目标：把双路线灰盒规格映射成可维护的 Godot 场景结构，复用现有玩家/输入/交互/存档权威，不复制它们。
 > 上位规格：[双路线灰盒空间规格](LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)、[经历记录与表情簿 ADR](EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
@@ -444,3 +444,13 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 路线选择/完成信号只报告序列事实，不直接确认伙伴贡献、挑战经历或存档。
 
 自动化覆盖两条路线、共享桥段、跳门、混合路线、旧 run、重复完成、配置冲突和新 run 隔离。该模块是路线接线的中间层；仍未连接 DirectedRouteGate 的真实物理采样，也未验证必要落脚 gate 的 grounded/floor collider/stable ticks。下一阶段由 EncounterController 将 Motor 物理快照、gate 几何事件与该序列权威接通，并在 Motor reset/out-of-bounds 时废弃当前 run。
+
+
+## 21. 路线顺序权威 CI 验证（2026-12-05）
+
+- Godot 4.7.2 Stable Workflow Run `47467231757`：completed / success。
+- `EncounterRouteSequence`：32/32；`DirectedRouteGate`：22/22。
+- 本次完整回归：**1040 assertions passed，0 failed**。
+- 路线序列模块已通过真实 Godot CI 导入、全局类扫描和脚本执行；README 与本文件状态同步。
+- 当前仍未将 Motor 的物理 tick 位置采样接入 EncounterController，场景中也未实例化/摆放各 route gate；没有证明 observation 落脚、桥段稳定通行、重生跨线作废或完整路线在 Android 真机上可玩。
+- 下一阶段应先补齐 Motor reset 的明确生命周期事实，再接物理采样与 gate 序列，避免用位置跳变猜测重生/传送。
