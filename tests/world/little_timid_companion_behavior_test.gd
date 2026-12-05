@@ -53,6 +53,7 @@ func _run_tests() -> void:
 	var encounter2 := packed.instantiate()
 	runtime_host.add_child(encounter2)
 	await process_frame
+	await physics_frame
 	var controller2 := encounter2.get_node("RouteEvidence/EncounterController") as LittleTimidEncounterController
 	var companion2 := encounter2.get_node("Characters/LittleTimid") as LittleTimidCompanion
 	var bridge2 := encounter2.get_node("Mechanisms/RootBridge") as RootBridgeController
