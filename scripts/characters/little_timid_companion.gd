@@ -22,7 +22,6 @@ enum State {
 @export_range(0.1, 5.0, 0.1) var approach_speed: float = 1.6
 @export_range(0.1, 2.0, 0.05) var anchor_arrival_radius: float = 0.85
 @export_range(0.1, 3.0, 0.05) var anchor_settle_duration: float = 0.65
-@export_range(0.0, 1.0, 0.01) var safe_pressure_max: float = 0.55
 @export_range(0.0, 1.0, 0.01) var waypoint_arrival_radius: float = 0.18
 
 var _state: int = State.OBSERVING
