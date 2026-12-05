@@ -16,3 +16,14 @@ CharacterMotor explicitly sets platform_floor_layers to 0xFFFFFFFF and platform_
 
 ## Evidence boundaries
 Passing Godot 4.7.2 CI proves automated physics behavior in the authored graybox only. It does not replace Android touch playtesting, frame-time/thermal measurement, final angular amplitude/frequency tuning, or a full encounter route on device.
+## Godot 4.7.2 CI result
+
+- Workflow Run `47484038745` (run #424): completed / success.
+- Moving bridge player carry: **21/21 passed**.
+- Full regression: **1164 assertions passed, 0 failed** across 23 test suites.
+- Stable sway and GUST each retained grounded support and BridgeDeck collider identity for all 180 sampled physics frames; measured maximum bridge-local horizontal drift was 0.000 m in both segments.
+- During run-end bridge restoration, the player remained supported for at least 100 of 120 sampled frames and the bridge returned to its authored rest rotation.
+- The jump-leave probe measured the platform contact-point velocity before takeoff and confirmed that the resulting Motor velocity includes it within the test tolerance.
+- Reset was checked immediately after `Motor.reset_motion()`, before gravity advanced another physics tick.
+
+The Motor now preserves the last confirmed floor collider ID across grounded ticks that contain no new slide-collision record, and clears that cached identity as soon as the body is no longer grounded. This makes the snapshot represent continuous confirmed support without inventing a new collider during airborne frames.
