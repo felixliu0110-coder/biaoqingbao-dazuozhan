@@ -130,6 +130,46 @@ func _run_tests() -> void:
 	var second := first.duplicate_snapshot()
 	second.confirm_milestone(LevelFlow.MILESTONE_SEED_LANDED_VALID)
 	_expect(repository.save_snapshot(second), "second save rotates previous primary to backup")
+	_expect(
+		repository.save_snapshot(second.duplicate_snapshot()),
+		"an identical same-revision retry is accepted idempotently"
+	)
+	var stale_write_failures: Array[StringName] = []
+	repository.save_failed.connect(
+		func(reason: StringName): stale_write_failures.append(reason)
+	)
+	_expect(
+		not repository.save_snapshot(first.duplicate_snapshot()),
+		"a stale snapshot from an older runtime instance is rejected"
+	)
+	_expect(
+		stale_write_failures.has(&"stale_snapshot"),
+		"stale snapshot rejection exposes an explicit conflict reason"
+	)
+	var after_stale_write := repository.load_snapshot()
+	_expect(
+		is_instance_valid(after_stale_write)
+		and after_stale_write.revision == second.revision
+		and after_stale_write.has_milestone(LevelFlow.MILESTONE_SEED_LANDED_VALID),
+		"rejecting a stale writer preserves the newest confirmed progress"
+	)
+	var same_revision_conflict := second.duplicate_snapshot()
+	same_revision_conflict.confirm_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
+	same_revision_conflict.revision = second.revision
+	_expect(
+		not repository.save_snapshot(same_revision_conflict),
+		"a divergent snapshot cannot reuse an existing revision number"
+	)
+	_expect(
+		stale_write_failures.has(&"revision_conflict"),
+		"same-revision divergent write exposes an explicit conflict reason"
+	)
+	var after_revision_conflict := repository.load_snapshot()
+	_expect(
+		is_instance_valid(after_revision_conflict)
+		and after_revision_conflict.to_dictionary() == second.to_dictionary(),
+		"same-revision conflict leaves the persisted snapshot unchanged"
+	)
 
 	var corrupt := FileAccess.open(repository.save_file_path, FileAccess.WRITE)
 	_expect(is_instance_valid(corrupt), "test can open primary save for corruption probe")
