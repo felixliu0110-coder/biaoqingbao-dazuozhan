@@ -179,7 +179,6 @@ func _run_tests() -> void:
 			await physics_frame
 			if controller._route_sequence.get_next_gate_id() == &"east_exit":
 				break
-		motor.stop_horizontal_motion()
 		_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "physical observation route crosses bridge_commit while BridgeDeck supports the player")
 		var observation_east := encounter.get_node("Geometry/EastLanding") as StaticBody3D
 		var observation_landed_east := false
