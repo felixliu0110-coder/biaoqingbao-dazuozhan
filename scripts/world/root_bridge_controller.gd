@@ -72,9 +72,7 @@ func end_run() -> void:
 	_wind_pressure = 0.0
 	_last_tether_tick = -1
 	_active_tether_session_id = &""
-	_set_state(State.UNSTABLE)
-	if not previous_id.is_empty():
-		passage_stability_changed.emit(false, previous_id)
+	_set_state(State.UNSTABLE, previous_id)
 
 
 func set_companion_anchor_active(active: bool, run_id: StringName) -> bool:
@@ -164,12 +162,13 @@ func _recompute_state() -> void:
 		_set_state(State.UNSTABLE)
 
 
-func _set_state(next_state: int) -> void:
+func _set_state(next_state: int, event_run_id: StringName = &"") -> void:
 	if _state == next_state:
 		return
+	var emitted_run_id := event_run_id if not event_run_id.is_empty() else _run_id
 	var was_stable := _state == State.PASSAGE_STABLE
 	_state = next_state
-	bridge_state_changed.emit(_state, _run_id)
+	bridge_state_changed.emit(_state, emitted_run_id)
 	var is_stable := _state == State.PASSAGE_STABLE
 	if was_stable != is_stable:
-		passage_stability_changed.emit(is_stable, _run_id)
+		passage_stability_changed.emit(is_stable, emitted_run_id)
