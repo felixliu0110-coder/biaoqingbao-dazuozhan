@@ -1,0 +1,136 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/little_timid_encounter_controller.gd" id="1_encounter"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_blockout"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_blockout"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape_anchor"]
+radius = 0.28
+
+[sub_resource type="SphereMesh" id="SphereMesh_anchor"]
+radius = 0.28
+height = 0.56
+
+[node name="LittleTimidRootGorge" type="Node3D"]
+
+[node name="Geometry" type="Node3D" parent="."]
+
+[node name="StartSafeGround" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -0.5, 0)
+scale = Vector3(8, 1, 8)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/StartSafeGround"]
+shape = SubResource("BoxShape_blockout")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/StartSafeGround"]
+mesh = SubResource("BoxMesh_blockout")
+
+[node name="DirectApproach" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -0.25, -6)
+scale = Vector3(3, 0.5, 5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/DirectApproach"]
+shape = SubResource("BoxShape_blockout")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/DirectApproach"]
+mesh = SubResource("BoxMesh_blockout")
+
+[node name="ObservationSlope" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-5, 0.8, -4)
+scale = Vector3(2.5, 0.5, 2.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/ObservationSlope"]
+shape = SubResource("BoxShape_blockout")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/ObservationSlope"]
+mesh = SubResource("BoxMesh_blockout")
+
+[node name="LowRootBranch" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-4, 0.8, -8)
+scale = Vector3(1.5, 0.35, 2.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/LowRootBranch"]
+shape = SubResource("BoxShape_blockout")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/LowRootBranch"]
+mesh = SubResource("BoxMesh_blockout")
+
+[node name="AnchorSidePlatform" type="StaticBody3D" parent="Geometry"]
+position = Vector3(-3, 0.8, -11)
+scale = Vector3(2.5, 0.5, 2.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/AnchorSidePlatform"]
+shape = SubResource("BoxShape_blockout")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/AnchorSidePlatform"]
+mesh = SubResource("BoxMesh_blockout")
+
+[node name="BridgeDeck" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -0.15, -14)
+scale = Vector3(2, 0.3, 6)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/BridgeDeck"]
+shape = SubResource("BoxShape_blockout")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/BridgeDeck"]
+mesh = SubResource("BoxMesh_blockout")
+
+[node name="EastLanding" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -0.5, -22)
+scale = Vector3(6, 1, 4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/EastLanding"]
+shape = SubResource("BoxShape_blockout")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/EastLanding"]
+mesh = SubResource("BoxMesh_blockout")
+
+[node name="MossRecoveryGround" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -5, -14)
+scale = Vector3(8, 0.5, 10)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/MossRecoveryGround"]
+shape = SubResource("BoxShape_blockout")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/MossRecoveryGround"]
+mesh = SubResource("BoxMesh_blockout")
+
+[node name="Mechanisms" type="Node3D" parent="."]
+
+[node name="TetherTargetResolver" type="Node" parent="Mechanisms"]
+# Resolver is injected from the parent player runtime; this marker keeps the dependency boundary explicit.
+
+[node name="VineConnectionTargets" type="Node3D" parent="Mechanisms"]
+
+[node name="NearVineTarget" type="StaticBody3D" parent="Mechanisms/VineConnectionTargets"]
+position = Vector3(0, 1.35, -4)
+script = ExtResource("1_encounter")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Mechanisms/VineConnectionTargets/NearVineTarget"]
+shape = SubResource("SphereShape_anchor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Mechanisms/VineConnectionTargets/NearVineTarget"]
+mesh = SubResource("SphereMesh_anchor")
+
+[node name="FarVineTarget" type="StaticBody3D" parent="Mechanisms/VineConnectionTargets"]
+position = Vector3(-3, 1.8, -11)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Mechanisms/VineConnectionTargets/FarVineTarget"]
+shape = SubResource("SphereShape_anchor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Mechanisms/VineConnectionTargets/FarVineTarget"]
+mesh = SubResource("SphereMesh_anchor")
+
+[node name="RouteEvidence" type="Node3D" parent="."]
+
+[node name="EncounterController" type="Node" parent="RouteEvidence"]
+script = ExtResource("1_encounter")
+tether_resolver_path = NodePath("../../Mechanisms/TetherTargetResolver")
+near_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/NearVineTarget")
+far_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/FarVineTarget")
+
+[node name="Presentation" type="Node3D" parent="."]
