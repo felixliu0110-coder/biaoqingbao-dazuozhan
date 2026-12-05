@@ -1,7 +1,7 @@
-extends Node3D
+extends CharacterBody3D
 class_name LittleTimidCompanion
-## First graybox behavior authority for Little Timid.
-## Movement is waypoint-based blockout movement; it is not a navmesh or collision-validated NPC controller.
+## First collision-aware graybox behavior authority for Little Timid.
+## Waypoints define intent; CharacterBody3D physics decides whether the route is traversable.
 
 signal state_changed(state: int, run_id: StringName)
 signal anchor_fact_changed(active: bool, run_id: StringName)
@@ -17,11 +17,13 @@ enum State {
 }
 
 @export var anchor_target_path: NodePath
+## Waypoints are authored in the encounter parent's local coordinate space.
 @export var approach_waypoints: Array[Vector3] = []
 @export_range(0.1, 5.0, 0.1) var approach_speed: float = 1.6
 @export_range(0.1, 2.0, 0.05) var anchor_arrival_radius: float = 0.85
 @export_range(0.1, 3.0, 0.05) var anchor_settle_duration: float = 0.65
 @export_range(0.0, 1.0, 0.01) var safe_pressure_max: float = 0.55
+@export_range(0.0, 1.0, 0.01) var waypoint_arrival_radius: float = 0.18
 
 var _state: int = State.OBSERVING
 var _run_id: StringName = &""
@@ -40,8 +42,29 @@ func _process(delta: float) -> void:
 	advance_behavior(delta)
 
 
+func _physics_process(delta: float) -> void:
+	if _run_active and _state == State.APPROACHING_ANCHOR:
+		_update_approach_velocity()
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, approach_speed * 4.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, approach_speed * 4.0 * delta)
+
+	var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	elif velocity.y < 0.0:
+		velocity.y = 0.0
+
+	move_and_slide()
+
+	if _run_active and _state == State.APPROACHING_ANCHOR:
+		_check_approach_arrival()
+
+
 func _ready() -> void:
 	_home_position = global_position
+	floor_snap_length = 0.25
+	floor_max_angle = deg_to_rad(50.0)
 	_resolve_anchor()
 
 
@@ -66,6 +89,7 @@ func begin_run(run_id: StringName) -> bool:
 	_waypoint_index = 0
 	_settle_elapsed = 0.0
 	_anchor_fact_active = false
+	velocity = Vector3.ZERO
 	global_position = _home_position
 	_set_state(State.OBSERVING)
 	return true
@@ -82,6 +106,8 @@ func end_run(run_id: StringName = &"") -> void:
 	_player_tether_active = false
 	_waypoint_index = 0
 	_settle_elapsed = 0.0
+	velocity.x = 0.0
+	velocity.z = 0.0
 	_set_state(State.OBSERVING)
 
 
@@ -142,7 +168,7 @@ func advance_behavior(delta: float) -> void:
 		State.SIGNALING:
 			_set_state(State.APPROACHING_ANCHOR)
 		State.APPROACHING_ANCHOR:
-			_advance_toward_anchor(delta)
+			pass # Movement and arrival are exclusively physics-driven.
 		State.ANCHORING:
 			_settle_elapsed += delta
 			if _settle_elapsed >= anchor_settle_duration:
@@ -167,25 +193,56 @@ func is_anchor_fact_active() -> bool:
 	return _anchor_fact_active and _run_active
 
 
-func _advance_toward_anchor(delta: float) -> void:
+func get_waypoint_index() -> int:
+	return _waypoint_index
+
+
+func _update_approach_velocity() -> void:
 	if not is_instance_valid(_anchor_target):
+		velocity.x = 0.0
+		velocity.z = 0.0
 		_set_state(State.RECOVERING)
 		return
+	var target_position := _get_current_waypoint()
+	var offset := target_position - global_position
+	offset.y = 0.0
+	if offset.length() <= waypoint_arrival_radius and is_on_floor():
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
+	var direction := offset.normalized()
+	velocity.x = direction.x * approach_speed
+	velocity.z = direction.z * approach_speed
+
+
+func _check_approach_arrival() -> void:
+	if not is_on_floor():
+		return
 	if _waypoint_index < approach_waypoints.size():
-		var waypoint := approach_waypoints[_waypoint_index]
-		global_position = global_position.move_toward(waypoint, approach_speed * delta)
-		if global_position.distance_to(waypoint) <= 0.08:
+		var waypoint := _get_current_waypoint()
+		var offset := waypoint - global_position
+		offset.y = 0.0
+		if offset.length() <= waypoint_arrival_radius:
 			_waypoint_index += 1
 		return
 	if _is_at_anchor():
+		velocity.x = 0.0
+		velocity.z = 0.0
 		_settle_elapsed = 0.0
 		_set_state(State.ANCHORING)
-	else:
-		global_position = global_position.move_toward(_anchor_target.global_position, approach_speed * delta)
+
+
+func _get_current_waypoint() -> Vector3:
+	if _waypoint_index < approach_waypoints.size():
+		var authored_waypoint := approach_waypoints[_waypoint_index]
+		if is_instance_valid(get_parent()):
+			return get_parent().to_global(authored_waypoint)
+		return authored_waypoint
+	return _anchor_target.global_position
 
 
 func _is_at_anchor() -> bool:
-	if not is_instance_valid(_anchor_target):
+	if not is_instance_valid(_anchor_target) or not is_on_floor():
 		return false
 	var here := Vector2(global_position.x, global_position.z)
 	var there := Vector2(_anchor_target.global_position.x, _anchor_target.global_position.z)

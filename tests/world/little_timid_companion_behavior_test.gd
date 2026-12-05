@@ -17,6 +17,11 @@ func _run_tests() -> void:
 	await process_frame
 	var companion := encounter.get_node("Characters/LittleTimid") as LittleTimidCompanion
 	_expect(is_instance_valid(companion), "little timid companion instance exists")
+	_expect(companion is CharacterBody3D, "little timid is driven by CharacterBody3D physics")
+	_expect(companion.get_node_or_null("CollisionShape3D") is CollisionShape3D, "little timid has a physical capsule collider")
+	await physics_frame
+	_expect(companion.is_on_floor(), "little timid starts grounded on the observation platform")
+	companion.approach_speed = 5.0
 	var run_id := StringName("companion_behavior_test:1")
 	_expect(companion.begin_run(run_id), "companion accepts a non-empty run")
 	_expect(companion.get_state() == LittleTimidCompanion.State.OBSERVING, "new run begins in observing state")
@@ -28,9 +33,11 @@ func _run_tests() -> void:
 		companion.advance_behavior(0.1)
 	_expect(companion.get_state() == LittleTimidCompanion.State.ALERTED, "unsafe gust prevents approach")
 	companion.set_wind_state(&"WEAK", 0.12, run_id)
-	for i in range(100):
-		companion.advance_behavior(0.1)
-	_expect(companion.is_anchor_fact_active(), "safe tethered behavior reaches and settles at fixed anchor")
+	for i in range(180):
+		await physics_frame
+	_expect(companion.get_waypoint_index() == companion.approach_waypoints.size(), "physics movement traverses both authored approach waypoints")
+	_expect(companion.is_on_floor(), "companion remains grounded while traversing the connected root path")
+	_expect(companion.is_anchor_fact_active(), "safe tethered behavior physically reaches and settles at fixed anchor")
 	_expect(companion.get_state() == LittleTimidCompanion.State.FIXED_ANCHOR_ACTIVE, "fixed contribution has an explicit active state")
 	_expect(companion.set_player_tether_active(false, run_id), "player may release tether after companion has fixed the anchor")
 	_expect(companion.is_anchor_fact_active(), "completed companion contribution persists independently of player tether")
@@ -58,6 +65,7 @@ func _run_tests() -> void:
 	var companion2 := encounter2.get_node("Characters/LittleTimid") as LittleTimidCompanion
 	var bridge2 := encounter2.get_node("Mechanisms/RootBridge") as RootBridgeController
 	_expect(controller2.bind_runtime(tether, resolver, player, motor), "encounter controller binds parent-owned runtime services")
+	companion2.approach_speed = 5.0
 	var integrated_run := controller2.begin_run()
 	var validated_snapshot := TetherSnapshot.new(
 		&"companion_behavior_test_session",
@@ -74,8 +82,10 @@ func _run_tests() -> void:
 	)
 	tether.tether_snapshot_updated.emit(validated_snapshot)
 	_expect(companion2.get_state() == LittleTimidCompanion.State.ALERTED, "encounter forwards a validated current-run TETHER snapshot to the companion")
-	for i in range(100):
-		companion2.advance_behavior(0.1)
+	for i in range(180):
+		await physics_frame
+	_expect(companion2.get_waypoint_index() == companion2.approach_waypoints.size(), "integrated companion physically traverses the encounter path")
+	_expect(companion2.is_on_floor(), "integrated companion remains grounded on the root path")
 	_expect(companion2.is_anchor_fact_active(), "valid TETHER snapshots drive companion to its anchor through encounter authority")
 	_expect(bridge2.get_state() == RootBridgeController.State.PASSAGE_STABLE, "bridge opens only after behavior-confirmed companion fact")
 	controller2.abort_run(&"integration_cleanup")
