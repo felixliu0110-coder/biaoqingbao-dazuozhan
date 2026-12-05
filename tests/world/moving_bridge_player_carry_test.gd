@@ -104,6 +104,8 @@ func _run_tests() -> void:
 	rules.set_wind_state(wind.get_phase_id(), wind.get_normalized_pressure(), jump_run)
 	await _wait_physics_frames(24)
 	var jump_origin := player.global_position
+	var platform_velocity_before_jump := player.get_platform_velocity()
+	_expect(platform_velocity_before_jump.length() > 0.05, "moving bridge exposes measurable velocity at the player's contact point")
 	_expect(motor.request_jump(7701), "Motor accepts a jump request while supported by moving bridge")
 	var became_airborne := false
 	for index in range(12):
@@ -112,7 +114,9 @@ func _run_tests() -> void:
 			became_airborne = true
 			break
 	_expect(became_airborne, "player leaves moving platform through normal Motor jump path")
+	var expected_leave_velocity := platform_velocity_before_jump + Vector3(0.0, motor.jump_velocity - motor.gravity / float(Engine.get_physics_ticks_per_second()), 0.0)
 	_expect(player.global_position.y > jump_origin.y + 0.08 and is_finite(player.velocity.x) and is_finite(player.velocity.y) and is_finite(player.velocity.z), "moving-platform jump has upward displacement and finite inherited velocity")
+	_expect(player.velocity.distance_to(expected_leave_velocity) < 0.2, "jump velocity includes the moving platform's measured contact-point velocity")
 
 
 	motor.stop_horizontal_motion()
