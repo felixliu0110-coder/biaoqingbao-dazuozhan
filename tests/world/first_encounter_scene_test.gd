@@ -127,6 +127,25 @@ func _run_tests() -> void:
 		"interaction HUD presenter restores the current focus instead of showing stale prompt state"
 	)
 
+	var completion_presenter := scene.get_node("LevelCompletionPresenter") as LevelCompletionPresenter
+	scene.remove_child(completion_presenter)
+	_expect(
+		not level_flow.level_completed.is_connected(completion_presenter._on_level_completed)
+		and not level_flow.level_completion_saved.is_connected(completion_presenter._on_level_completion_saved)
+		and not level_flow.progress_save_failed.is_connected(completion_presenter._on_progress_save_failed)
+		and not level_flow.progress_restored.is_connected(completion_presenter._on_progress_restored),
+		"level completion presenter disconnects all LevelFlow events while detached"
+	)
+	scene.add_child(completion_presenter)
+	await process_frame
+	_expect(
+		level_flow.level_completed.is_connected(completion_presenter._on_level_completed)
+		and level_flow.level_completion_saved.is_connected(completion_presenter._on_level_completion_saved)
+		and level_flow.progress_save_failed.is_connected(completion_presenter._on_progress_save_failed)
+		and level_flow.progress_restored.is_connected(completion_presenter._on_progress_restored),
+		"level completion presenter reconnects all LevelFlow events after re-entry"
+	)
+
 	scene.remove_child(interaction_system)
 	_expect(
 		not is_instance_valid(interaction_system._actor)
