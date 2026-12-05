@@ -10,11 +10,13 @@ signal run_finished(run_id: StringName)
 @export var tether_resolver_path: NodePath = NodePath("../Mechanisms/TetherTargetResolver")
 @export var near_anchor_path: NodePath = NodePath("../Mechanisms/VineConnectionTargets/NearVineTarget")
 @export var far_anchor_path: NodePath = NodePath("../Mechanisms/VineConnectionTargets/FarVineTarget")
+@export var root_bridge_path: NodePath = NodePath("../Mechanisms/RootBridge")
 
 var _tether_controller: TetherSessionController
 var _resolver: TetherTargetResolver
 var _player: Node3D
 var _motor: CharacterMotor
+var _root_bridge: RootBridgeController
 var _run_sequence: int = 0
 var _run_id: StringName = &""
 var _run_active: bool = false
@@ -51,6 +53,8 @@ func bind_runtime(
 		_abort_active_run(&"runtime_rebound")
 	_tether_controller = tether_controller
 	_resolver = resolver
+	if is_instance_valid(_root_bridge):
+		_root_bridge.bind_tether_controller(_tether_controller)
 	_player = player
 	_motor = motor
 	_resolve_local_targets()
@@ -68,6 +72,8 @@ func begin_run() -> StringName:
 	_run_id = StringName("little_timid_root_gorge:%d" % _run_sequence)
 	_run_active = true
 	_tether_controller.set_context(_run_id, true)
+	if is_instance_valid(_root_bridge):
+		_root_bridge.begin_run(_run_id)
 	run_started.emit(_run_id)
 	return _run_id
 
@@ -84,6 +90,8 @@ func finish_run() -> void:
 	_run_id = &""
 	if is_instance_valid(_tether_controller):
 		_tether_controller.set_context(&"", false)
+	if is_instance_valid(_root_bridge):
+		_root_bridge.end_run()
 	run_finished.emit(finished_id)
 
 
@@ -96,6 +104,9 @@ func get_run_id() -> StringName:
 
 
 func _resolve_local_targets() -> void:
+	_root_bridge = get_node_or_null(root_bridge_path) as RootBridgeController
+	if is_instance_valid(_root_bridge) and is_instance_valid(_tether_controller):
+		_root_bridge.bind_tether_controller(_tether_controller)
 	var resolver := get_node_or_null(tether_resolver_path) as TetherTargetResolver
 	if is_instance_valid(resolver):
 		_resolver = resolver
@@ -117,4 +128,6 @@ func _abort_active_run(reason: StringName) -> void:
 	_run_id = &""
 	if is_instance_valid(_tether_controller):
 		_tether_controller.set_context(&"", false)
+	if is_instance_valid(_root_bridge):
+		_root_bridge.end_run()
 	run_aborted.emit(aborted_id, reason)

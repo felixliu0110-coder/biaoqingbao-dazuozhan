@@ -38,13 +38,16 @@ func _run_tests() -> void:
 	var controller := encounter.get_node("RouteEvidence/EncounterController") as LittleTimidEncounterController
 	var near_anchor := encounter.get_node("Mechanisms/VineConnectionTargets/NearVineTarget") as TetherableAnchor
 	var far_anchor := encounter.get_node("Mechanisms/VineConnectionTargets/FarVineTarget") as TetherableAnchor
+	var bridge := encounter.get_node("Mechanisms/RootBridge") as RootBridgeController
 	_expect(is_instance_valid(controller), "encounter controller exists")
+	_expect(is_instance_valid(bridge), "root bridge rule controller exists")
 	_expect(controller.bind_runtime(tether, resolver, player, motor), "encounter accepts parent-owned player services")
 	_expect(near_anchor.supports_tether() and far_anchor.supports_tether(), "both encounter vine anchors register through injected resolver")
 
 	var first_run := controller.begin_run()
 	_expect(not first_run.is_empty() and controller.is_run_active(), "begin_run creates an active encounter context")
 	_expect(first_run == tether_context(tether), "encounter run context is installed in tether authority")
+	_expect(bridge.get_run_id() == first_run, "root bridge receives the same encounter run identity")
 
 	var intent := InputIntent.new(
 		InputIntent.Action.TETHER,
@@ -59,8 +62,16 @@ func _run_tests() -> void:
 	)
 	tether.handle_tether_intent(intent)
 	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "active encounter allows tether BEGIN against its anchor")
+	_expect(bridge.get_state() == RootBridgeController.State.PLAYER_TENSIONED, "bridge consumes valid player tether snapshot")
+	_expect(bridge.set_companion_anchor_active(true, first_run), "bridge accepts companion anchor fact for current run")
+	_expect(bridge.set_wind_state(&"WEAK", 0.2, first_run), "bridge accepts wind state for current run")
+	_expect(bridge.is_passage_stable(), "player tension + companion anchor + safe wind opens passage")
+	_expect(bridge.set_wind_state(&"GUST", 0.9, first_run), "bridge accepts gust pressure update")
+	_expect(bridge.get_state() == RootBridgeController.State.RECOVERING, "unsafe gust closes stable passage")
+	_expect(not bridge.set_companion_anchor_active(false, &"stale_run"), "bridge rejects companion facts from stale run")
 	controller.abort_run(&"test_reset")
 	_expect(not controller.is_run_active(), "abort_run closes encounter run")
+	_expect(bridge.get_state() == RootBridgeController.State.UNSTABLE, "aborting run resets bridge rule state")
 	_expect(tether.get_state() == TetherSessionController.State.IDLE, "aborting encounter immediately cancels active tether session")
 	_expect(tether.get_last_snapshot().active == false, "aborting encounter publishes inactive tether snapshot")
 

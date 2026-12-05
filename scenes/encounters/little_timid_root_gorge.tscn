@@ -1,7 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/little_timid_encounter_controller.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/tetherable_anchor.gd" id="2_tether_anchor"]
+[ext_resource type="Script" path="res://scripts/world/root_bridge_controller.gd" id="3_root_bridge"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_blockout"]
 size = Vector3(1, 1, 1)
@@ -102,6 +103,9 @@ mesh = SubResource("BoxMesh_blockout")
 
 [node name="Mechanisms" type="Node3D" parent="."]
 
+[node name="RootBridge" type="Node" parent="Mechanisms"]
+script = ExtResource("3_root_bridge")
+
 [node name="VineConnectionTargets" type="Node3D" parent="Mechanisms"]
 
 [node name="NearVineTarget" type="StaticBody3D" parent="Mechanisms/VineConnectionTargets"]
@@ -131,6 +135,7 @@ mesh = SubResource("SphereMesh_anchor")
 [node name="EncounterController" type="Node" parent="RouteEvidence"]
 script = ExtResource("1_encounter")
 tether_resolver_path = NodePath("")
+root_bridge_path = NodePath("../../Mechanisms/RootBridge")
 near_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/NearVineTarget")
 far_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/FarVineTarget")
 
