@@ -21,15 +21,33 @@ var _focused_target: Node3D
 var _focused_label: StringName = &""
 var _explicit_target_id: int = 0
 var _last_interaction_sequence: int = 0
+var _initialized: bool = false
 
 
 func _ready() -> void:
-	if not actor_path.is_empty():
-		var actor_candidate := get_node_or_null(actor_path)
-		if actor_candidate is Node3D:
-			_actor = actor_candidate as Node3D
-	if not camera_controller_path.is_empty():
-		_camera_controller = get_node_or_null(camera_controller_path)
+	_initialized = true
+	_resolve_scene_references()
+
+
+func _enter_tree() -> void:
+	if _initialized:
+		_resolve_scene_references()
+
+
+func _exit_tree() -> void:
+	cancel_input()
+	_actor = null
+	_camera_controller = null
+
+
+func _resolve_scene_references() -> void:
+	var actor_candidate := get_node_or_null(actor_path) if not actor_path.is_empty() else null
+	_actor = actor_candidate as Node3D if actor_candidate is Node3D else null
+	_camera_controller = (
+		get_node_or_null(camera_controller_path)
+		if not camera_controller_path.is_empty()
+		else null
+	)
 
 
 func bind_actor(actor: Node3D, camera_controller: Node) -> void:
@@ -48,12 +66,14 @@ func register_interactable(
 	if _registered.has(target_id):
 		return false
 
+	var exit_callable := Callable(self, "_on_target_tree_exiting").bind(target_id)
 	_registered[target_id] = {
 		"target": target,
 		"priority": priority,
 		"label": display_label,
+		"exit_callable": exit_callable,
 	}
-	target.tree_exiting.connect(_on_target_tree_exiting.bind(target_id), CONNECT_ONE_SHOT)
+	target.tree_exiting.connect(exit_callable, CONNECT_ONE_SHOT)
 	return true
 
 
@@ -61,7 +81,7 @@ func unregister_interactable(target: Node3D) -> void:
 	if not is_instance_valid(target):
 		return
 	var target_id := target.get_instance_id()
-	_registered.erase(target_id)
+	_unregister_target_id(target_id)
 	if _explicit_target_id == target_id:
 		_explicit_target_id = 0
 	if _focused_target == target:
@@ -275,6 +295,17 @@ func _set_focus(target: Node3D, display_label: StringName) -> void:
 	_focused_target = target
 	_focused_label = display_label
 	focus_changed.emit(_focused_target, _focused_label)
+
+
+func _unregister_target_id(target_id: int) -> void:
+	if not _registered.has(target_id):
+		return
+	var entry: Dictionary = _registered[target_id]
+	var target: Node3D = entry.get("target") as Node3D
+	var exit_callable: Callable = entry.get("exit_callable", Callable())
+	if is_instance_valid(target) and target.tree_exiting.is_connected(exit_callable):
+		target.tree_exiting.disconnect(exit_callable)
+	_registered.erase(target_id)
 
 
 func _on_target_tree_exiting(target_id: int) -> void:
