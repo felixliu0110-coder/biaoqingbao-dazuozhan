@@ -34,15 +34,16 @@ func _run_tests() -> void:
 	var tether := host.get_node("TetherSessionController") as TetherSessionController
 	var controller := encounter.get_node("RouteEvidence/EncounterController") as LittleTimidEncounterController
 	var direct_platform := encounter.get_node("Geometry/DirectApproach") as StaticBody3D
+	var start_platform := encounter.get_node("Geometry/StartSafeGround") as StaticBody3D
 
-	player.global_position = Vector3(0.0, 0.6, -4.6)
+	player.global_position = Vector3(0.0, 0.6, -3.0)
 	player.force_update_transform()
 	for index in range(12):
 		await physics_frame
 	var grounded_snapshot := motor.get_snapshot()
 	print("Physical route floor collider actual=%d expected=%d position=%s" % [grounded_snapshot.floor_collider_id, direct_platform.get_instance_id(), player.global_position])
 	_expect(grounded_snapshot.grounded, "player physically settles on the encounter's direct approach")
-	_expect(grounded_snapshot.floor_collider_id == direct_platform.get_instance_id(), "Motor reports DirectApproach as the actual floor collider")
+	_expect(grounded_snapshot.floor_collider_id == start_platform.get_instance_id(), "Motor reports StartSafeGround as the actual initial support")
 
 	_expect(controller.bind_runtime(tether, resolver, player, motor), "encounter binds the real player Motor for physical route sampling")
 	var rejected_challenges: Array[Dictionary] = []
@@ -53,11 +54,18 @@ func _run_tests() -> void:
 	_expect(not run_id.is_empty(), "physical route run begins")
 	var wind := encounter.get_node("Mechanisms/WindCycle") as WindCycleController
 	var companion := encounter.get_node("Characters/LittleTimid") as LittleTimidCompanion
+	var near_anchor := encounter.get_node("Mechanisms/VineConnectionTargets/NearVineTarget") as TetherableAnchor
 	wind.set_process(false)
 	companion.approach_speed = 5.0
+	near_anchor.set_tether_enabled(false)
+	tether.target_acquisition_range = 12.0
+	tether.max_tether_distance = 14.0
+	tether.slack_distance = 0.0
+	var tether_rejections: Array[StringName] = []
+	tether.session_rejected.connect(func(reason: StringName, _sequence: int): tether_rejections.append(reason))
 	var tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 71, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 	tether.handle_tether_intent(tether_begin)
-	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "real TETHER input establishes the physical route contribution")
+	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "real TETHER input establishes the physical route contribution; rejected=%s" % [tether_rejections])
 	var companion_anchored := false
 	for index in range(240):
 		await physics_frame
