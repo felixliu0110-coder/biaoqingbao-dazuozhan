@@ -318,7 +318,7 @@ Presentation 可订阅以上事实；不能反向发出事实。
 
 ## 9. 当前结论
 
-小怂遭遇首轮只需要五个玩法权威：`WindCycleController`、`RootBridgeController`、`LittleTimidController`、`LittleTimidEncounterController`，以及现有父场景提供的 Player/CharacterMotor/WorldInteraction/LevelFlow。路线 gate 先作为数据标记，由遭遇权威统一采样；表现独立订阅事实。
+小怂遭遇首轮的场景/玩法权威是 `WindCycleController`、`RootBridgeController`、`LittleTimidController`、`LittleTimidEncounterController`，以及父场景提供的 Player/CharacterMotor/WorldInteraction/LevelFlow。真正实现喜爱持续连接时，再增加独立的 `TetherSessionController`；当前不得把它视为已有模块。路线 gate 先作为数据标记，由遭遇权威统一采样；表现独立订阅事实。
 
 这是一套足以搭建和验证双路线遭遇的最小结构，不是通用框架。先验证空间与因果，再决定是否增加真实桥体运动和更复杂角色行为。
 
