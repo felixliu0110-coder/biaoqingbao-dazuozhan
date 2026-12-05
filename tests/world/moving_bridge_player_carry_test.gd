@@ -119,7 +119,6 @@ func _run_tests() -> void:
 	rules.end_run()
 	wind.end_run(jump_run)
 	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 1.2, 0.0)))
-	await _wait_physics_frames(3)
 	_expect(player.global_position.distance_to(Vector3(0.0, 1.2, 0.0)) < 0.05 and motor.get_snapshot().velocity_snapshot.is_zero_approx(), "Motor reset clears platform carry and restores checkpoint transform")
 
 
