@@ -192,6 +192,16 @@ func _run_tests() -> void:
 		and not recovered.has_milestone(LevelFlow.MILESTONE_SEED_LANDED_VALID),
 		"corrupt primary recovers the last known-good backup"
 	)
+	_expect(
+		repository.save_snapshot(recovered.duplicate_snapshot()),
+		"an identical snapshot recovered from backup can repair a corrupt primary"
+	)
+	var repaired_primary := repository._read_snapshot(repository.save_file_path)
+	_expect(
+		is_instance_valid(repaired_primary)
+		and repaired_primary.to_dictionary() == recovered.to_dictionary(),
+		"backup-based idempotent recovery restores a valid primary without losing progress"
+	)
 
 	var repaired := recovered.duplicate_snapshot()
 	repaired.confirm_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
