@@ -90,7 +90,7 @@ func _run_tests() -> void:
 				landed_on_east = true
 				break
 		if not landed_on_east:
-			print("Direct bridge exit diagnostic position=%s velocity=%s grounded=%s floor=%d bridge_rotation=%s" % [player.global_position, player.velocity, motor.get_snapshot().grounded, motor.get_snapshot().floor_collider_id, bridge_platform.rotation])
+			print("Direct bridge exit diagnostic position=%s velocity=%s grounded=%s floor=%d east_floor=%d bridge_floor=%d bridge_rotation=%s" % [player.global_position, player.velocity, motor.get_snapshot().grounded, motor.get_snapshot().floor_collider_id, east_platform.get_instance_id(), bridge_platform.get_instance_id(), bridge_platform.rotation])
 		_expect(landed_on_east, "player physically reaches EastLanding without fabricating bridge passage evidence")
 		_expect(rejected_challenges.is_empty(), "unstable physical crossing is deferred rather than settled as a failed challenge")
 		_expect(controller.is_run_active(), "encounter remains retryable after an unstable bridge crossing")
