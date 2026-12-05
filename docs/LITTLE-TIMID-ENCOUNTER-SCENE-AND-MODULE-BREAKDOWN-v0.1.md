@@ -603,3 +603,15 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 直接路线的真实物理正向闭环已通过 CI：禁用近端藤端后，玩家从 DirectApproach 对准远端藤端建立真实 TETHER；小怂以 CharacterBody3D 走完作者路径并确认固定端；RootBridge 进入稳定状态；玩家主动跳上 AnimatableBody3D BridgeDeck，跨过 `bridge_commit`，转移到 EastLanding，等待稳定接地后穿过 `east_exit`；`challenge_completed` 确认 `little_timid_fixed_anchor` 贡献。
 - `east_exit` 已从桥边缘后方移到 EastLanding 更深处（z=-22.5），给真实平台切换和稳定接地门槛留出足够物理距离，避免玩家在刚离开 BridgeDeck 时就越过终点门。
 - 观察路线仍通过真实 CharacterMotor 验证了运动桥面跨越和无贡献时不伪造通关；观察路线在真实动态桥面上携带有效 TETHER/伙伴贡献的正向物理成功路径尚未专项实走。长时间站立/移动碰撞稳定性、Android 真机触控与实际手感仍是下一道 Gate。
+
+
+## 36. RootBridgeMotionController 独立物理运动集成验收（2026-12-05）
+
+- 新增 `tests/world/root_bridge_motion_controller_test.gd`，直接实例化正式小怂遭遇场景，不用测试替身替换 BridgeDeck / RootBridge / WindCycle / BridgeMotion 节点。
+- 测试验证场景中的 `Mechanisms/BridgeMotion` 成功解析 `Geometry/BridgeDeck` 的 `AnimatableBody3D`，且 idle / run mismatch 边界下保持作者初始姿态。
+- 通过确定性推进 WindCycle 到 GUST 高压阶段，确认同 run RootBridge 接收风压后，运动模块把桥面运动幅度提高到失稳包络，并在物理帧中实际改变 AnimatableBody3D 的 pitch Transform。
+- 再将风周期重置到弱风，使用同 run 的有效 TetherSnapshot 与授权小怂实例固定事实使 RootBridge 进入 `PASSAGE_STABLE`；运动幅度下降至 `stable_sway_degrees`。随后再次提高风压，确认通行稳定性撤销且桥面运动幅度重新增加。
+- 结束 RootBridge / WindCycle run 后，运动模块将幅度清零并平滑恢复到 `_ready()` 捕获的作者初始旋转。
+- 新增独立测试 **17/17**；GitHub Actions Godot 4.7.2 Stable Run `47481242358` completed / success；完整回归 **1135 assertions passed，0 failed**，日志无 GDScript parse/runtime ERROR。
+- 本测试证明的是规则事实→运动幅度→AnimatableBody3D 物理载体 Transform→run 结束复位的自动化链路。它没有证明玩家长期站在运动桥面上不会滑移/抖动，也没有验证桥面倾斜时 CharacterBody3D 的跨帧平台速度继承、玩家跳离桥面的运动连续性、观察路线在有效贡献下的完整真实玩家物理成功，以及 Android 真机触控/帧率/手感。这些仍是下一阶段的专项验收门槛。
+- 当前 0.5°–3° 失稳倾角、0.2° 稳定残余摆幅与 0.28Hz 频率继续只是灰盒参数，不冻结为最终设计数值。
