@@ -343,3 +343,7 @@ EncounterRunContext
 ## 15. Godot 场景与模块职责映射（2026-12-05）
 
 双路线空间与遭遇证据协议的 Godot 实现场景树、模块唯一权威、Motor 物理 tick 采样、重生基线失效和分阶段灰盒顺序，见 [小怂断根风道：Godot 场景树与模块职责拆分](LITTLE-TIMID-ENCOUNTER-SCENE-AND-MODULE-BREAKDOWN-v0.1.md)。该文档明确遭遇是由父场景注入 Player、Motor、WorldInteraction、LevelFlow 的子场景，不复制全局服务；当前仍是实现前设计，未创建小怂场景或运行时脚本。
+
+## 16. 喜爱能力运行时缺口（2026-12-05）
+
+代码审查确认当前 `ExpressionSystem` 只接受 `laugh`，现有 `WorldInteraction` 是单次 pulse 结算；喜爱牵念连结尚未实现。未来小怂桥体玩法必须先有持续连接 begin/update/end/cancel 契约及独立会话权威，不能假设已有喜爱能力，也不能把每帧连接更新伪装成 pulse。
