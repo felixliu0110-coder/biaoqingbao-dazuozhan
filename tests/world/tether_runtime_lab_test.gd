@@ -49,11 +49,13 @@ func _run_tests() -> void:
 
 	var tether_phases: Array[int] = []
 	var tether_pointers: Array[int] = []
+	var tether_cancel_reasons: Array[int] = []
 	var move_values: Array[Vector2] = []
 	var look_values: Array[Vector2] = []
 	var on_tether := func(intent: InputIntent) -> void:
 		tether_phases.append(intent.phase)
 		tether_pointers.append(intent.pointer_id)
+		tether_cancel_reasons.append(intent.cancel_reason)
 	var on_move := func(direction: Vector2, _sequence: int) -> void:
 		move_values.append(direction)
 	var on_look := func(delta: Vector2, _sequence: int) -> void:
@@ -119,6 +121,21 @@ func _run_tests() -> void:
 	router._physics_process(0.016)
 	_expect(controller.get_state() == TetherSessionController.State.IDLE, "actual touch release emits END and closes the matching TETHER owner")
 	_expect(tether_phases.size() == 4 and tether_phases[2] == InputIntent.Phase.BEGIN and tether_phases[3] == InputIntent.Phase.END and tether_pointers[2] == 5 and tether_pointers[3] == 5, "fresh touch session preserves pointer identity across BEGIN and END")
+
+	# A viewport resize (including a device orientation change) invalidates the
+	# captured coordinate system and must cancel every active touch owner.
+	ability_zone = controls.get("_expression_zone") as Control
+	ability_center = ability_zone.get_global_transform_with_canvas() * (ability_zone.size * 0.5)
+	_send_touch(adapter, 6, ability_center, true)
+	router._physics_process(0.016)
+	_expect(controller.get_state() == TetherSessionController.State.ACTIVE, "TETHER is active before viewport resize")
+	test_window.size = Vector2i(1280, 720)
+	await process_frame
+	await process_frame
+	router._physics_process(0.016)
+	_expect(controller.get_state() == TetherSessionController.State.IDLE, "viewport resize cancels active TETHER session")
+	_expect(tether_phases.size() == 6 and tether_phases[4] == InputIntent.Phase.BEGIN and tether_phases[5] == InputIntent.Phase.CANCEL and tether_pointers[4] == 6 and tether_pointers[5] == 6, "viewport resize sends CANCEL to the exact captured pointer")
+	_expect(tether_cancel_reasons.size() == 6 and tether_cancel_reasons[5] == InputIntent.CancelReason.VIEWPORT_RESIZED, "viewport resize cancellation carries VIEWPORT_RESIZED reason")
 
 	scene.free()
 	print("")
