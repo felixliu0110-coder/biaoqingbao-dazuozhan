@@ -37,7 +37,9 @@ func _run_tests() -> void:
 	_expect(presenter.get_target_label() == "远端藤端", "far anchor identity is explicitly presented")
 	_expect(presenter.is_connection_visible(), "valid replacement session remains visible")
 
-	controller.tether_snapshot_updated.emit(_snapshot(&"session-a", &"run-a", &"little_timid_near_vine", false, 13, Vector3.ZERO, Vector3.ZERO, 0.0, &"released"))
+	controller.tether_snapshot_updated.emit(_snapshot(&"session-a", &"run-a", &"little_timid_near_vine", true, 13, Vector3.ZERO, Vector3.ONE, 0.1))
+	_expect(presenter.get_target_label() == "远端藤端", "delayed active snapshot from a retired session cannot replace a newer session")
+	controller.tether_snapshot_updated.emit(_snapshot(&"session-a", &"run-a", &"little_timid_near_vine", false, 14, Vector3.ZERO, Vector3.ZERO, 0.0, &"released"))
 	_expect(presenter.is_connection_visible(), "terminal event from an older session cannot clear a newer session")
 
 	controller.tether_snapshot_updated.emit(_snapshot(&"session-b", &"run-a", &"little_timid_far_vine", false, 13, Vector3.ZERO, Vector3.ZERO, 0.0, &"released"))
