@@ -34,13 +34,36 @@ var _expression_system: ExpressionSystem
 var _actor: Node3D
 var _camera_controller: Node
 var _ledger: Dictionary = {} # Retained until clear_session_ledger(): pulse tokens are session-lifetime idempotency keys.
+var _initialized: bool = false
 
 
 func _ready() -> void:
-	_resolver = _resolve_node(target_resolver_path) as TargetResolver
-	_expression_system = _resolve_node(expression_system_path) as ExpressionSystem
-	_actor = _resolve_node(actor_path) as Node3D
-	_camera_controller = _resolve_node(camera_controller_path)
+	_initialized = true
+	_bind_runtime_from_paths()
+
+
+func _enter_tree() -> void:
+	# Keep the session ledger, but restore the event subscription after re-entry.
+	if _initialized:
+		_bind_runtime_from_paths()
+
+
+func _exit_tree() -> void:
+	_disconnect_expression_hook()
+
+
+func _bind_runtime_from_paths() -> void:
+	if not target_resolver_path.is_empty():
+		_resolver = _resolve_node(target_resolver_path) as TargetResolver
+	if not expression_system_path.is_empty():
+		var next_expression_system := _resolve_node(expression_system_path) as ExpressionSystem
+		if next_expression_system != _expression_system:
+			_disconnect_expression_hook()
+			_expression_system = next_expression_system
+	if not actor_path.is_empty():
+		_actor = _resolve_node(actor_path) as Node3D
+	if not camera_controller_path.is_empty():
+		_camera_controller = _resolve_node(camera_controller_path)
 
 	if not is_instance_valid(_resolver):
 		_diagnostic(&"resolver_missing", {"path": str(target_resolver_path)})
@@ -48,7 +71,16 @@ func _ready() -> void:
 	if not is_instance_valid(_expression_system):
 		_diagnostic(&"expression_system_missing", {"path": str(expression_system_path)})
 		return
-	_expression_system.pulse_released.connect(_on_pulse_released)
+	if not _expression_system.pulse_released.is_connected(_on_pulse_released):
+		_expression_system.pulse_released.connect(_on_pulse_released)
+
+
+func _disconnect_expression_hook() -> void:
+	if (
+		is_instance_valid(_expression_system)
+		and _expression_system.pulse_released.is_connected(_on_pulse_released)
+	):
+		_expression_system.pulse_released.disconnect(_on_pulse_released)
 
 
 func bind_runtime(
