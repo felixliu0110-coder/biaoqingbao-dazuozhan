@@ -137,9 +137,16 @@ func _run_tests() -> void:
 	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == observation_platform.get_instance_id(), "player physically settles on ObservationSlope before observation route")
 	var observation_run := controller.begin_run()
 	_expect(not observation_run.is_empty(), "physical observation route run begins")
+	var observation_tether_rejections: Array[StringName] = []
+	var observation_rejection_callable := func(reason: StringName, _sequence: int): observation_tether_rejections.append(reason)
+	tether.session_rejected.connect(observation_rejection_callable)
+	var observation_camera := host.get_node("Player/CameraRig/CameraController") as CameraController
+	var observation_origin := player.global_position + Vector3.UP * tether.eye_height
+	var observation_probe := resolver.resolve_target(observation_origin, observation_camera.get_aim_forward(), tether.target_acquisition_range, tether.target_max_angle_degrees, player)
+	print("Observation tether probe origin=%s aim=%s player_rotation=%s camera_rotation=%s target=%s probe=%s" % [observation_origin, observation_camera.get_aim_forward(), player.global_rotation, observation_camera.global_rotation, encounter.get_node("Mechanisms/VineConnectionTargets/FarVineTarget").global_position, observation_probe])
 	var observation_tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 	tether.handle_tether_intent(observation_tether_begin)
-	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "real TETHER input establishes the observation run's own contribution")
+	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "real TETHER input establishes the observation run's own contribution; rejected=%s" % [observation_tether_rejections])
 	var observation_companion_anchored := false
 	for index in range(240):
 		await physics_frame
