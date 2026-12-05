@@ -89,6 +89,9 @@ jobs:
       - name: Run tether anchor lifecycle tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tetherable_anchor_test.gd
 
+      - name: Run tether runtime lab integration tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tether_runtime_lab_test.gd
+
       - name: Run first encounter scene smoke test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_scene_test.gd
 
