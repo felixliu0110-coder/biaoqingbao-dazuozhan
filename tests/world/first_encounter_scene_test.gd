@@ -326,7 +326,6 @@ func _run_tests() -> void:
 		)
 		_expect(
 			a_xiao._laugh_reaction_count == 3
-			and a_xiao._laugh_reaction_count == 3
 			and level_flow.get_progress_snapshot().revision == learned_revision_before_repeat,
 			"post-learning laughter does not repeat or rewrite the persistent learning milestone"
 		)
