@@ -32,6 +32,7 @@ func _run_tests() -> void:
 	var level_flow := scene.get_node("LevelFlow") as LevelFlow
 	var encounter := scene.get_node("World/Encounters/LittleTimidRootGorge/RouteEvidence/EncounterController") as LittleTimidEncounterController
 	var bounds := scene.get_node("World/Encounters/LittleTimidRootGorge/RouteEvidence/EncounterBounds") as Area3D
+	var recovery_trigger := scene.get_node("World/Encounters/LittleTimidRootGorge/RouteEvidence/MossRecoveryTrigger") as Area3D
 	var host := scene.get_node("Chapter01EncounterHost") as Chapter01EncounterHost
 	var near_anchor := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/VineConnectionTargets/NearVineTarget") as TetherableAnchor
 	var far_anchor := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/VineConnectionTargets/FarVineTarget") as TetherableAnchor
@@ -61,6 +62,7 @@ func _run_tests() -> void:
 	_expect(direct_max_z < ground_min_z, "direct approach route floor does not overlap the first encounter's main ground")
 	_expect(encounter_entry_z < ground_min_z, "encounter boundary begins beyond the first encounter ground edge")
 	_expect(bounds.body_entered.is_connected(Callable(host, "_on_encounter_bounds_body_entered")), "encounter boundary signal is connected to the chapter host")
+	_expect(recovery_trigger.body_entered.is_connected(Callable(host, "_on_moss_recovery_trigger_body_entered")), "moss recovery trigger is connected to the shared LevelFlow")
 	_expect(is_instance_valid(encounter) and not encounter.is_run_active(), "encounter scene is composed but remains dormant before entry")
 	_expect(is_instance_valid(resolver) and resolver._registered.size() == 2, "both encounter anchors register with the shared resolver")
 	_expect(is_instance_valid(near_anchor) and near_anchor.supports_tether(), "near vine remains a valid tether target")
@@ -86,6 +88,19 @@ func _run_tests() -> void:
 	var after_abort := level_flow.get_progress_snapshot()
 	_expect(after_abort.revision == before.revision, "aborted encounter does not mutate the chapter save revision")
 	_expect(after_abort.confirmed_milestones == before.confirmed_milestones, "aborted encounter does not write encounter facts into schema v1")
+
+	host._on_encounter_bounds_body_entered(player)
+	var recovery_run_id := encounter.get_run_id()
+	player.global_position = recovery_trigger.global_position + Vector3.UP * 0.5
+	host._on_moss_recovery_trigger_body_entered(player)
+	await process_frame
+	var checkpoint := scene.get_node("Checkpoint") as Checkpoint
+	_expect(not recovery_run_id.is_empty() and not encounter.is_run_active(), "moss recovery resets the player and aborts the active encounter run")
+	_expect(player.global_position.is_equal_approx(checkpoint.global_position), "moss recovery returns the player to the one authored chapter checkpoint")
+	_expect(not tether.get("_context_active"), "checkpoint recovery closes the active tether context")
+	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "checkpoint recovery restores the laugh control")
+	var after_recovery := level_flow.get_progress_snapshot()
+	_expect(after_recovery.revision == before.revision, "failed encounter recovery does not create or overwrite chapter progress")
 
 	host._on_encounter_bounds_body_entered(player)
 	var second_run_id := encounter.get_run_id()

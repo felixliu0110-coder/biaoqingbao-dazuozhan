@@ -436,6 +436,8 @@ encounter_controller_path = NodePath("../World/Encounters/LittleTimidRootGorge/R
 encounter_bounds_path = NodePath("../World/Encounters/LittleTimidRootGorge/RouteEvidence/EncounterBounds")
 touch_controls_path = NodePath("../HUD/TouchControls")
 instructions_label_path = NodePath("../HUD/Instructions")
+level_flow_path = NodePath("../LevelFlow")
+recovery_trigger_path = NodePath("../World/Encounters/LittleTimidRootGorge/RouteEvidence/MossRecoveryTrigger")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, 28, 0)

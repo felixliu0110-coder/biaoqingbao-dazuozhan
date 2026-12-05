@@ -30,6 +30,7 @@
 2. 玩家进入断根风道边界时，遭遇控制器创建唯一 run_id，牵念服务切换到该 run context，HUD 的同一个能力按钮切换为牵念。
 3. 玩家离开遭遇边界、运动重置或场景卸载时，遭遇 run 中止；牵念 context 关闭，能力按钮恢复欢笑。
 4. 路线挑战成功后，主场景接收 `challenge_completed(route_id, run_id, contribution_ids)`，结束 run 并恢复欢笑模式。
+5. 玩家跌入苔垫回落区时，由遭遇子场景的 `MossRecoveryTrigger` 请求现有 `LevelFlow.respawn()`；`motion_reset` 使当前遭遇 run 中止、牵念会话关闭，并回到唯一已配置章节检查点。
 
 ## 存档边界
 
@@ -76,3 +77,10 @@ CI 与 Android 真机结果必须分别记录；本文件不把待运行 CI 或�
 - 主场景导入、主场景实例化、既有输入/牵念/遭遇/路线/桥体/存档回归均通过。
 
 本次 CI 只证明 Godot headless 自动化与场景组合测试通过；不证明连续路线的实际手感、真实触屏边界、Android Safe Area 返回值或动态桥面真机碰撞稳定性。代码提交之后的文档更新提交不改变本次 CI 所覆盖的运行时代码。
+
+
+## 苔垫失败恢复补充（2026-12-05）
+
+断根风道的苔垫是安全失败面，不是第三条通关路线。由于它位于桥面下方，玩家落地后不能合理地自行跳回桥面。本轮为它增加独立 `MossRecoveryTrigger`，由主场景的 `Chapter01EncounterHost` 调用现有 `LevelFlow.respawn()`。
+
+这一处理不创建遭遇专属检查点，不修改 ProgressSnapshot schema v1，也不写入遭遇里程碑。遭遇控制器通过已存在的 CharacterMotor `motion_reset` 订阅中止 run；TetherSessionController 由 run context 结束自动清理。整合测试覆盖该恢复链路及存档 revision 不变。

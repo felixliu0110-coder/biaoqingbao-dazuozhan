@@ -11,6 +11,8 @@ class_name Chapter01EncounterHost
 @export var encounter_bounds_path: NodePath
 @export var touch_controls_path: NodePath
 @export var instructions_label_path: NodePath
+@export var level_flow_path: NodePath
+@export var recovery_trigger_path: NodePath
 
 var _player: CharacterBody3D
 var _motor: CharacterMotor
@@ -20,6 +22,8 @@ var _encounter: LittleTimidEncounterController
 var _bounds: Area3D
 var _touch_controls: TouchControls
 var _instructions: Label
+var _level_flow: LevelFlow
+var _recovery_trigger: Area3D
 var _completed_this_session: bool = false
 var _initialized: bool = false
 
@@ -42,6 +46,8 @@ func _ready() -> void:
 		_bounds.body_entered.connect(_on_encounter_bounds_body_entered)
 	if not _bounds.body_exited.is_connected(_on_encounter_bounds_body_exited):
 		_bounds.body_exited.connect(_on_encounter_bounds_body_exited)
+	if not _recovery_trigger.body_entered.is_connected(_on_moss_recovery_trigger_body_entered):
+		_recovery_trigger.body_entered.connect(_on_moss_recovery_trigger_body_entered)
 	if not _encounter.challenge_completed.is_connected(_on_challenge_completed):
 		_encounter.challenge_completed.connect(_on_challenge_completed)
 	if not _encounter.run_aborted.is_connected(_on_run_aborted):
@@ -68,6 +74,8 @@ func _resolve_runtime_nodes() -> void:
 	_bounds = get_node_or_null(encounter_bounds_path) as Area3D
 	_touch_controls = get_node_or_null(touch_controls_path) as TouchControls
 	_instructions = get_node_or_null(instructions_label_path) as Label
+	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
+	_recovery_trigger = get_node_or_null(recovery_trigger_path) as Area3D
 
 
 func _has_valid_runtime() -> bool:
@@ -80,6 +88,8 @@ func _has_valid_runtime() -> bool:
 		and is_instance_valid(_bounds)
 		and is_instance_valid(_touch_controls)
 		and is_instance_valid(_instructions)
+		and is_instance_valid(_level_flow)
+		and is_instance_valid(_recovery_trigger)
 	)
 
 
@@ -98,6 +108,16 @@ func _on_encounter_bounds_body_exited(body: Node3D) -> void:
 	if body != _player or not _encounter.is_run_active():
 		return
 	_encounter.abort_run(&"player_left_encounter_bounds")
+
+
+func _on_moss_recovery_trigger_body_entered(body: Node3D) -> void:
+	if body != _player:
+		return
+	# The moss shelf is a safe failure surface, not a second route. Return to the
+	# one authored chapter checkpoint; LevelFlow's motion_reset aborts the run and
+	# closes any held tether session before the player becomes controllable again.
+	_level_flow.respawn()
+	_set_instruction("你落在柔软的苔垫上，已安全返回起点。")
 
 
 func _on_challenge_completed(
