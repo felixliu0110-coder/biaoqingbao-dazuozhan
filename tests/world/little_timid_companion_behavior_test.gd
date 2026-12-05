@@ -19,7 +19,8 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(companion), "little timid companion instance exists")
 	_expect(companion is CharacterBody3D, "little timid is driven by CharacterBody3D physics")
 	_expect(companion.get_node_or_null("CollisionShape3D") is CollisionShape3D, "little timid has a physical capsule collider")
-	await physics_frame
+	for i in range(3):
+		await physics_frame
 	_expect(companion.is_on_floor(), "little timid starts grounded on the observation platform")
 	companion.approach_speed = 5.0
 	var run_id := StringName("companion_behavior_test:1")
