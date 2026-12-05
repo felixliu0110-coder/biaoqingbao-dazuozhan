@@ -54,9 +54,50 @@ func _run_tests() -> void:
 		await physics_frame
 		if controller.get_selected_route_id() == &"direct_bridge":
 			break
-	motor.stop_horizontal_motion()
 	_expect(controller.get_selected_route_id() == &"direct_bridge", "real CharacterMotor movement crosses direct_entry and selects direct_bridge")
 	_expect(motor.get_snapshot().floor_collider_id == direct_platform.get_instance_id(), "route selection remains supported by the authored direct platform")
+
+	# Reach the authored edge, jump the physical gap, and land on BridgeDeck.
+	for index in range(40):
+		await physics_frame
+		if player.global_position.z <= -7.3:
+			break
+	_expect(player.global_position.z <= -7.3 and motor.get_snapshot().grounded, "player reaches the direct platform's bridge approach while grounded")
+	_expect(motor.request_jump(901), "Motor accepts the physical bridge-gap jump request")
+	var bridge_platform := encounter.get_node("Geometry/BridgeDeck") as StaticBody3D
+	var landed_on_bridge := false
+	for index in range(90):
+		await physics_frame
+		var snapshot := motor.get_snapshot()
+		if snapshot.grounded and snapshot.floor_collider_id == bridge_platform.get_instance_id():
+			landed_on_bridge = true
+			break
+	_expect(landed_on_bridge, "real CharacterMotor jumps the gap and lands on the authored BridgeDeck collider")
+	if landed_on_bridge:
+		for index in range(100):
+			await physics_frame
+			if controller._route_sequence.get_next_gate_id() == &"east_exit":
+				break
+			if player.global_position.z <= -13.2:
+				break
+		_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "physical bridge traversal crosses bridge_commit while BridgeDeck supports the player")
+		var east_platform := encounter.get_node("Geometry/EastLanding") as StaticBody3D
+		var landed_on_east := false
+		for index in range(100):
+			await physics_frame
+			var snapshot := motor.get_snapshot()
+			if snapshot.grounded and snapshot.floor_collider_id == east_platform.get_instance_id():
+				landed_on_east = true
+				break
+		_expect(landed_on_east, "player physically transfers from BridgeDeck onto EastLanding")
+		if landed_on_east:
+			for index in range(60):
+				await physics_frame
+				if not controller.is_run_active():
+					break
+			_expect(controller.get_completed_route_id() == &"direct_bridge", "real physical traversal reaches EastLanding and completes direct route evidence")
+			_expect(not controller.is_run_active(), "route without live bridge contribution is rejected and closes the temporary run")
+	motor.stop_horizontal_motion()
 	controller.abort_run(&"physical_route_test_cleanup")
 
 	host.free()
