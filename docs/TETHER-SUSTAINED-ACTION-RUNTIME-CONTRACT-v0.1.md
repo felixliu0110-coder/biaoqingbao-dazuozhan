@@ -267,3 +267,13 @@ RootBridgeController 自己组合：
 - 尚未进行 Android 真机双指牵念测试、真实遮挡物测试或桥体灰盒体验验证。
 
 下一步：实现小怂自身行为状态机，让伙伴固定事实来自真实行为完成和固定端生效，而不是测试/外部手动调用；随后再接 DirectedRouteGate。桥面仍保持静态碰撞，风周期参数也仍是灰盒待调值。
+
+
+## Motor reset 与遭遇 run 边界补充（2026-12-05）
+
+- CharacterMotor 的 `reset_motion()` 现在在同步重置速度、输入、位置和快照后发出 `motion_reset(snapshot)`；该通知不是输入/动画事件，而是 Motor 权威运动生命周期事实。
+- LittleTimidEncounterController 在注入 Motor 时订阅 `motion_reset` 与 `out_of_bounds`；任一发生且遭遇 run 活跃时，立即 abort 当前 run，关闭 Tether context、撤销小怂固定贡献并重置 RootBridge/WindCycle。
+- Motor reset 后不能沿用原 run_id；玩家若重新进入遭遇，必须显式 begin_run 创建新 run。
+- 遭遇离场和 Motor 服务重新绑定时会断开旧 Motor 信号，避免陈旧服务继续废弃新 run。
+- 自动化增加 Motor.reset_motion → encounter abort → tether cancel → companion contribution revoke → fresh run 重启闭环。
+- 这一步只建立生命周期失效边界；物理位置采样、DirectedRouteGate 场景实例与路线顺序接线仍未完成。

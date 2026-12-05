@@ -6,6 +6,7 @@ signal snapshot_updated(snapshot: MotorSnapshot)
 signal landed(snapshot: MotorSnapshot)
 signal left_ground(snapshot: MotorSnapshot)
 signal out_of_bounds(snapshot: MotorSnapshot)
+signal motion_reset(snapshot: MotorSnapshot)
 signal impulse_rejected(source_token: StringName, reason: StringName)
 
 @export var body_path: NodePath = NodePath("..")
@@ -229,6 +230,7 @@ func reset_motion(destination: Transform3D) -> void:
 		_landed_event_id
 	)
 	snapshot_updated.emit(_snapshot.duplicate_snapshot())
+	motion_reset.emit(_snapshot.duplicate_snapshot())
 
 
 func get_snapshot() -> MotorSnapshot:

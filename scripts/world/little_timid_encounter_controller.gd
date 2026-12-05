@@ -39,6 +39,7 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	_abort_active_run(&"scene_unloaded")
+	_disconnect_motor_signals()
 	if is_instance_valid(_tether_controller):
 		_tether_controller.set_context(&"", false)
 
@@ -55,12 +56,14 @@ func bind_runtime(
 		return false
 	if _run_active:
 		_abort_active_run(&"runtime_rebound")
+	_disconnect_motor_signals()
 	_tether_controller = tether_controller
 	_resolver = resolver
 	if is_instance_valid(_root_bridge):
 		_root_bridge.bind_tether_controller(_tether_controller)
 	_player = player
 	_motor = motor
+	_connect_motor_signals()
 	_resolve_local_targets()
 	return true
 
@@ -189,3 +192,31 @@ func _abort_active_run(reason: StringName) -> void:
 	if is_instance_valid(_root_bridge):
 		_root_bridge.end_run()
 	run_aborted.emit(aborted_id, reason)
+
+
+func _connect_motor_signals() -> void:
+	if not is_instance_valid(_motor):
+		return
+	if not _motor.motion_reset.is_connected(_on_motor_motion_reset):
+		_motor.motion_reset.connect(_on_motor_motion_reset)
+	if not _motor.out_of_bounds.is_connected(_on_motor_out_of_bounds):
+		_motor.out_of_bounds.connect(_on_motor_out_of_bounds)
+
+
+func _disconnect_motor_signals() -> void:
+	if not is_instance_valid(_motor):
+		return
+	if _motor.motion_reset.is_connected(_on_motor_motion_reset):
+		_motor.motion_reset.disconnect(_on_motor_motion_reset)
+	if _motor.out_of_bounds.is_connected(_on_motor_out_of_bounds):
+		_motor.out_of_bounds.disconnect(_on_motor_out_of_bounds)
+
+
+func _on_motor_motion_reset(_snapshot: MotorSnapshot) -> void:
+	if _run_active:
+		_abort_active_run(&"player_motion_reset")
+
+
+func _on_motor_out_of_bounds(_snapshot: MotorSnapshot) -> void:
+	if _run_active:
+		_abort_active_run(&"player_out_of_bounds")
