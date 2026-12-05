@@ -227,7 +227,7 @@ allowed_direction = 1
 half_extents = Vector2(1.2, 1.2)
 
 [node name="EastExit" type="Node3D" parent="RouteEvidence/Gates"]
-position = Vector3(0, 1.2, -21)
+position = Vector3(0, 1.2, -22.5)
 script = ExtResource("6_route_gate")
 stable_gate_id = &"east_exit"
 allowed_direction = 1
