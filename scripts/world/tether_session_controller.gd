@@ -1,6 +1,6 @@
 extends Node
 class_name TetherSessionController
-## Owns one held tether session. Reads Motor facts; never writes player motion.
+## Owns one tap-toggled tether connection. Reads Motor facts; never writes player motion.
 
 signal tether_snapshot_updated(snapshot: TetherSnapshot)
 signal session_state_changed(state: int, session_id: StringName)
@@ -106,23 +106,18 @@ func handle_tether_intent(intent: InputIntent) -> void:
 	var owner_key := _input_owner_key(intent)
 	match intent.phase:
 		InputIntent.Phase.BEGIN:
+			if _state == State.ACTIVE:
+				if owner_key != _active_owner_key:
+					_cancel_active(&"released_by_player")
+				return
 			_begin_session(intent, owner_key)
 		InputIntent.Phase.END:
+			# Releasing the touch only releases pointer capture, not the world link.
 			if owner_key == _active_owner_key:
-				_cancel_active(&"released")
-			elif _state == State.ACTIVE:
-				controller_diagnostic.emit(&"non_owner_terminal_ignored", {
-					"sequence": intent.sequence,
-					"owner": owner_key,
-				})
+				_active_owner_key = ""
 		InputIntent.Phase.CANCEL:
 			if owner_key == _active_owner_key:
 				_cancel_active(&"input_cancelled")
-			elif _state == State.ACTIVE:
-				controller_diagnostic.emit(&"non_owner_terminal_ignored", {
-					"sequence": intent.sequence,
-					"owner": owner_key,
-				})
 
 
 func cancel_input(reason: int) -> void:
