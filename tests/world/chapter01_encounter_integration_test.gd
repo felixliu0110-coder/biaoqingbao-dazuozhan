@@ -62,6 +62,9 @@ func _run_tests() -> void:
 	_expect(direct_max_z < ground_min_z, "direct approach route floor does not overlap the first encounter's main ground")
 	_expect(encounter_entry_z < ground_min_z, "encounter boundary begins beyond the first encounter ground edge")
 	_expect(bounds.body_entered.is_connected(Callable(host, "_on_encounter_bounds_body_entered")), "encounter boundary signal is connected to the chapter host")
+	_expect(host._initialized, "chapter host validates and binds every shared encounter dependency")
+	_expect(host._companion.state_changed.is_connected(Callable(host, "_on_companion_state_changed")), "companion state changes are connected to the shared chapter HUD")
+	_expect(host._root_bridge.bridge_state_changed.is_connected(Callable(host, "_on_bridge_state_changed")), "bridge stability changes are connected to the shared chapter HUD")
 	_expect(recovery_trigger.body_entered.is_connected(Callable(host, "_on_moss_recovery_trigger_body_entered")), "moss recovery trigger is connected to the shared LevelFlow")
 	_expect(is_instance_valid(encounter) and not encounter.is_run_active(), "encounter scene is composed but remains dormant before entry")
 	_expect(is_instance_valid(resolver) and resolver._registered.size() == 2, "both encounter anchors register with the shared resolver")
@@ -79,6 +82,10 @@ func _run_tests() -> void:
 	_expect(controls._ability_action == InputIntent.Action.TETHER, "encounter entry switches the shared ability control to tether")
 	_expect(tether.get("_context_id") == first_run_id and tether.get("_context_active"), "shared tether service receives the encounter run context")
 	_expect(bridge.get_run_id() == first_run_id and companion.get_run_id() == first_run_id, "bridge and Little Timid receive the same run identity")
+	host._on_companion_state_changed(LittleTimidCompanion.State.APPROACHING_ANCHOR, first_run_id)
+	_expect(instructions.text.contains("沿着根枝"), "HUD explains that Little Timid is moving to the far anchor")
+	host._on_bridge_state_changed(RootBridgeController.State.RECOVERING, first_run_id)
+	_expect(instructions.text.contains("风势太强"), "HUD explains that strong wind is preventing a stable crossing")
 
 	encounter.abort_run(&"integration_test_abort")
 	await process_frame
