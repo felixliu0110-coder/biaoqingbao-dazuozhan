@@ -18,7 +18,8 @@ func save_snapshot(snapshot: ProgressSnapshot) -> bool:
 	# A stale scene/runtime instance must never overwrite newer confirmed progress.
 	# Equal revisions are accepted only for an identical idempotent retry.
 	var current := _read_snapshot(save_file_path)
-	if not is_instance_valid(current):
+	var primary_is_valid := is_instance_valid(current)
+	if not primary_is_valid:
 		current = _read_snapshot(save_file_path + ".bak")
 	if is_instance_valid(current):
 		if snapshot.revision < current.revision:
@@ -28,10 +29,11 @@ func save_snapshot(snapshot: ProgressSnapshot) -> bool:
 			if snapshot.to_dictionary() != current.to_dictionary():
 				save_failed.emit(&"revision_conflict")
 				return false
-			# The exact same committed snapshot is already durable. Do not rotate
-			# the backup or rewrite disk state for an idempotent retry.
-			save_succeeded.emit(snapshot.revision)
-			return true
+			# If the primary is valid, this is already durable and needs no write.
+			# If only the backup is valid, continue below to repair the primary.
+			if primary_is_valid:
+				save_succeeded.emit(snapshot.revision)
+				return true
 
 	var temporary_path := save_file_path + ".tmp"
 	var backup_path := save_file_path + ".bak"
