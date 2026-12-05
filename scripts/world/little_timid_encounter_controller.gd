@@ -253,7 +253,7 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 		return
 	if snapshot.physics_tick != _last_motor_tick + 1:
 		_grounded_stable_ticks = 0
-		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal)
+		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal, snapshot.floor_collider_id)
 		return
 	var stable_before_tick := _grounded_stable_ticks
 	if current_grounded:
@@ -263,7 +263,7 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 	var can_prove_crossing := _previous_grounded and current_grounded and stable_before_tick >= required_grounded_ticks and _previous_floor_normal.y >= cos(deg_to_rad(50.0)) and _previous_floor_collider_id == snapshot.floor_collider_id
 	if can_prove_crossing:
 		_sample_expected_route_gate(_previous_player_position, current_position, snapshot.physics_tick, snapshot.floor_collider_id)
-	_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal)
+	_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal, snapshot.floor_collider_id)
 
 
 func _sample_expected_route_gate(previous_position: Vector3, current_position: Vector3, physics_tick: int, floor_collider_id: int) -> void:
