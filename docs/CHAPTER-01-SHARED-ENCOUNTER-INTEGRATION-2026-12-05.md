@@ -1,0 +1,64 @@
+# 第一章主场景与小怂遭遇整合记录（2026-12-05）
+
+## 本轮目标
+
+把已经独立验证的首关核心路线与小怂断根风道接成一个连续的第一章灰盒体验，同时保持全章只有一套玩家与全局运行时服务。
+
+## 场景组合
+
+- 主场景仍为 `scenes/first_encounter_graybox.tscn`。
+- 小怂遭遇作为 `World/Encounters/LittleTimidRootGorge` 子场景实例化，放置在首关高台之后的连续空间。
+- 遭遇边界由遭遇子场景自己的 `EncounterBounds` 提供；进入边界才创建新的临时 run。
+- 小怂、风周期、根桥、藤蔓锚点、路线 gate 和遭遇控制器属于子场景。
+
+## 共享服务
+
+主场景唯一持有：
+
+- Player / CharacterMotor / PlayerState / CameraRig；
+- InputAdapter / InputRouter / TouchControls；
+- ExpressionSystem / InteractionSystem / TargetResolver / WorldInteraction；
+- TetherTargetResolver / TetherSessionController；
+- LevelFlow / SaveRepository / ProgressSnapshot；
+- 全局 HUD。
+
+小怂遭遇不创建第二个 Player、相机、输入系统、HUD、LevelFlow 或 SaveRepository。主场景通过 `Chapter01EncounterHost` 把现有 Tether 服务、Player 和 CharacterMotor 注入 `LittleTimidEncounterController.bind_runtime()`。
+
+## 牵念模式生命周期
+
+1. 主场景初始保持欢笑模式，牵念 context 关闭。
+2. 玩家进入断根风道边界时，遭遇控制器创建唯一 run_id，牵念服务切换到该 run context，HUD 的同一个能力按钮切换为牵念。
+3. 玩家离开遭遇边界、运动重置或场景卸载时，遭遇 run 中止；牵念 context 关闭，能力按钮恢复欢笑。
+4. 路线挑战成功后，主场景接收 `challenge_completed(route_id, run_id, contribution_ids)`，结束 run 并恢复欢笑模式。
+
+## 存档边界
+
+本轮不修改 `ProgressSnapshot` schema v1、`SaveRepository` 或当前存档文件。
+
+- 遭遇 run_id、路线 gate 进度和小怂固定端贡献属于临时 run 状态。
+- 挑战成功只在当前主场景会话内标记完成并更新 HUD。
+- 不把遭遇完成、路线 ID 或伙伴贡献写入当前首关扁平里程碑。
+- 这遵循 `CHAPTER-PROGRESS-NAMESPACE-ADR-2026-12-05.md`：第二章接入前再设计版本化 campaign save 与章节隔离。
+
+## 自动化验收
+
+新增 `tests/world/chapter01_encounter_integration_test.gd`，验证：
+
+- 主场景只有一套 Player、InputAdapter、InputRouter、CameraRig、TouchControls、LevelFlow 和 SaveRepository；
+- 两个藤蔓锚点注册到主场景唯一 TetherTargetResolver；
+- 遭遇未进入前不启动 run，牵念 context 关闭；
+- 进入边界后 Player/Motor/Tether/Bridge/LittleTimid 使用同一 run_id；
+- abort 与完成都会结束 run 并恢复欢笑按钮；
+- 遭遇 abort/complete 均不改变 schema v1 进度 revision 或里程碑。
+
+CI 与 Android 真机结果必须分别记录；本文件不把待运行 CI 或真机体验写成已通过。
+
+## 尚未验收
+
+- Godot 4.7.2 CI 对整合主场景的导入、实例化与新测试；
+- 高台至断根风道的连续路线是否符合预期节奏；
+- iQOO 13 上的实际系统 Safe Area 返回值与三指触控手感；
+- 动态桥面上的站立、移动、跳跃、跨越稳定性；
+- 首章整体首通时长与玩家理解度。
+
+在上述 CI 通过后，再按设备准入门槛安排真机整合体验；不得把自动化场景组合测试等同于设备验收。

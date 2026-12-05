@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/little_timid_encounter_controller.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/tetherable_anchor.gd" id="2_tether_anchor"]
@@ -10,6 +10,9 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape_blockout"]
 size = Vector3(1, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape_encounter_bounds"]
+size = Vector3(14, 14, 26)
 
 [sub_resource type="BoxMesh" id="BoxMesh_blockout"]
 size = Vector3(1, 1, 1)
@@ -170,6 +173,14 @@ position = Vector3(0, 0.5, 0)
 mesh = SubResource("CapsuleMesh_little_timid")
 
 [node name="RouteEvidence" type="Node3D" parent="."]
+
+[node name="EncounterBounds" type="Area3D" parent="RouteEvidence"]
+position = Vector3(0, 1.5, -13.5)
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RouteEvidence/EncounterBounds"]
+shape = SubResource("BoxShape_encounter_bounds")
 
 [node name="EncounterController" type="Node" parent="RouteEvidence"]
 script = ExtResource("1_encounter")

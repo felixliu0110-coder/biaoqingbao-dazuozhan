@@ -122,6 +122,9 @@ jobs:
       - name: Run Little Timid encounter playground composition test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/little_timid_encounter_playground_test.gd
 
+      - name: Run chapter one shared-runtime encounter integration test
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/chapter01_encounter_integration_test.gd
+
       - name: Run completion zone physics boundary tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/completion_zone_physics_test.gd
 

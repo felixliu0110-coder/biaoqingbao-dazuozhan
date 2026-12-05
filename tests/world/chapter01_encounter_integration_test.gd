@@ -1,0 +1,112 @@
+extends SceneTree
+
+var _passed: int = 0
+var _failed: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
+	var packed := load("res://scenes/first_encounter_graybox.tscn") as PackedScene
+	_expect(is_instance_valid(packed), "chapter one main scene resource loads")
+	if not is_instance_valid(packed):
+		quit(1)
+		return
+
+	var scene := packed.instantiate() as Node3D
+	var save_repository := scene.get_node("SaveRepository") as SaveRepository
+	save_repository.save_file_path = "user://chapter01_encounter_integration_validation.json"
+	save_repository.delete_snapshot()
+	root.add_child(scene)
+	await process_frame
+	await physics_frame
+	await physics_frame
+
+	var player := scene.get_node("Player") as CharacterBody3D
+	var motor := scene.get_node("Player/CharacterMotor") as CharacterMotor
+	var resolver := scene.get_node("TetherTargetResolver") as TetherTargetResolver
+	var tether := scene.get_node("TetherSessionController") as TetherSessionController
+	var controls := scene.get_node("HUD/TouchControls") as TouchControls
+	var level_flow := scene.get_node("LevelFlow") as LevelFlow
+	var encounter := scene.get_node("World/Encounters/LittleTimidRootGorge/RouteEvidence/EncounterController") as LittleTimidEncounterController
+	var bounds := scene.get_node("World/Encounters/LittleTimidRootGorge/RouteEvidence/EncounterBounds") as Area3D
+	var host := scene.get_node("Chapter01EncounterHost") as Chapter01EncounterHost
+	var near_anchor := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/VineConnectionTargets/NearVineTarget") as TetherableAnchor
+	var far_anchor := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/VineConnectionTargets/FarVineTarget") as TetherableAnchor
+	var bridge := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/RootBridge") as RootBridgeController
+	var companion := scene.get_node("World/Encounters/LittleTimidRootGorge/Characters/LittleTimid") as LittleTimidCompanion
+	var instructions := scene.get_node("HUD/Instructions") as Label
+
+	_expect(is_instance_valid(player) and is_instance_valid(motor), "chapter scene has one authoritative player and motor")
+	_expect(_count_named_nodes(scene, &"Player") == 1, "encounter integration does not create a second Player")
+	_expect(_count_named_nodes(scene, &"InputAdapter") == 1, "encounter integration reuses the chapter InputAdapter")
+	_expect(_count_named_nodes(scene, &"InputRouter") == 1, "encounter integration reuses the chapter InputRouter")
+	_expect(_count_named_nodes(scene, &"CameraRig") == 1, "encounter integration reuses the chapter camera")
+	_expect(_count_named_nodes(scene, &"TouchControls") == 1, "encounter integration reuses the chapter touch HUD")
+	_expect(_count_named_nodes(scene, &"LevelFlow") == 1, "encounter integration reuses the chapter LevelFlow")
+	_expect(_count_named_nodes(scene, &"SaveRepository") == 1, "encounter integration reuses the chapter SaveRepository")
+	_expect(_count_named_nodes(scene, &"TetherTargetResolver") == 1, "chapter composes one tether target resolver")
+	_expect(_count_named_nodes(scene, &"TetherSessionController") == 1, "chapter composes one tether session controller")
+	_expect(is_instance_valid(host) and is_instance_valid(bounds), "chapter host binds the encounter boundary")
+	_expect(is_instance_valid(encounter) and not encounter.is_run_active(), "encounter scene is composed but remains dormant before entry")
+	_expect(is_instance_valid(resolver) and resolver._registered.size() == 2, "both encounter anchors register with the shared resolver")
+	_expect(is_instance_valid(near_anchor) and near_anchor.supports_tether(), "near vine remains a valid tether target")
+	_expect(is_instance_valid(far_anchor) and far_anchor.supports_tether(), "far vine remains a valid tether target")
+	_expect(is_instance_valid(bridge) and is_instance_valid(companion), "encounter owns its bridge and companion, not player services")
+	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "chapter begins in laugh mode outside the encounter")
+	_expect(not tether.get("_context_active"), "tether context is inactive outside the encounter")
+	
+	var before := level_flow.get_progress_snapshot()
+	host._on_encounter_bounds_body_entered(player)
+	await process_frame
+	var first_run_id := encounter.get_run_id()
+	_expect(encounter.is_run_active() and not first_run_id.is_empty(), "entering the encounter boundary starts a unique run")
+	_expect(controls._ability_action == InputIntent.Action.TETHER, "encounter entry switches the shared ability control to tether")
+	_expect(tether.get("_context_id") == first_run_id and tether.get("_context_active"), "shared tether service receives the encounter run context")
+	_expect(bridge.get_run_id() == first_run_id and companion.get_run_id() == first_run_id, "bridge and Little Timid receive the same run identity")
+
+	encounter.abort_run(&"integration_test_abort")
+	await process_frame
+	_expect(not encounter.is_run_active(), "aborting the encounter closes its temporary run")
+	_expect(not tether.get("_context_active"), "aborting the run cancels and deactivates tether context")
+	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "aborting the run restores the laugh control")
+	var after_abort := level_flow.get_progress_snapshot()
+	_expect(after_abort.revision == before.revision, "aborted encounter does not mutate the chapter save revision")
+	_expect(after_abort.confirmed_milestones == before.confirmed_milestones, "aborted encounter does not write encounter facts into schema v1")
+
+	host._on_encounter_bounds_body_entered(player)
+	var second_run_id := encounter.get_run_id()
+	var contribution_ids: Array[StringName] = [&"little_timid_fixed_anchor"]
+	host._on_challenge_completed(&"direct_bridge", second_run_id, contribution_ids)
+	await process_frame
+	_expect(host.get_completed_this_session(), "challenge completion is surfaced by the chapter host")
+	_expect(not encounter.is_run_active(), "successful challenge closes its temporary run")
+	_expect(not tether.get("_context_active"), "successful challenge ends the tether context")
+	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "successful challenge restores the laugh control")
+	_expect(instructions.text.contains("断根风道"), "successful challenge updates the shared chapter HUD")
+	var after_complete := level_flow.get_progress_snapshot()
+	_expect(after_complete.revision == before.revision, "encounter completion remains transient and does not mutate schema v1")
+
+	save_repository.delete_snapshot()
+	scene.free()
+	print("")
+	print("Chapter one encounter integration tests: %d passed, %d failed" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+func _count_named_nodes(node: Node, target_name: StringName) -> int:
+	var count := 1 if node.name == target_name else 0
+	for child in node.get_children():
+		count += _count_named_nodes(child, target_name)
+	return count
+
+
+func _expect(condition: bool, description: String) -> void:
+	if condition:
+		_passed += 1
+		print("PASS: " + description)
+	else:
+		_failed += 1
+		push_error("FAIL: " + description)
