@@ -130,7 +130,7 @@ func _run_tests() -> void:
 	controller.abort_run(&"physical_route_test_cleanup")
 
 	# Repeat the route from ObservationSlope using only real Motor displacement.
-	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-5.8, 1.65, -3.0)))
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(-6.05, 1.65, -3.0)))
 	for index in range(12):
 		await physics_frame
 	var observation_platform := encounter.get_node("Geometry/ObservationSlope") as StaticBody3D
@@ -140,11 +140,11 @@ func _run_tests() -> void:
 	var observation_tether_rejections: Array[StringName] = []
 	var observation_rejection_callable := func(reason: StringName, _sequence: int): observation_tether_rejections.append(reason)
 	tether.session_rejected.connect(observation_rejection_callable)
-	near_anchor.set_tether_enabled(true)
 	var observation_camera := host.get_node("Player/CameraRig/CameraController") as CameraController
-	var near_anchor_offset: Vector3 = near_anchor.global_position - player.global_position
-	near_anchor_offset.y = 0.0
-	var desired_camera_yaw := atan2(-near_anchor_offset.x, -near_anchor_offset.z)
+	var far_anchor := encounter.get_node("Mechanisms/VineConnectionTargets/FarVineTarget") as TetherableAnchor
+	var far_anchor_offset: Vector3 = far_anchor.global_position - player.global_position
+	far_anchor_offset.y = 0.0
+	var desired_camera_yaw := atan2(-far_anchor_offset.x, -far_anchor_offset.z)
 	var look_delta_x := -desired_camera_yaw / deg_to_rad(observation_camera.look_sensitivity_degrees)
 	observation_camera.add_look_delta(Vector2(look_delta_x, 0.0), 73)
 	await process_frame
@@ -152,7 +152,7 @@ func _run_tests() -> void:
 	var observation_origin := player.global_position + Vector3.UP * tether.eye_height
 	var observation_probe := resolver.resolve_target(observation_origin, observation_camera.get_aim_forward(), tether.target_acquisition_range, tether.target_max_angle_degrees, player)
 	var probe_handle: TetherTargetHandle = observation_probe.get("handle")
-	print("Observation tether probe origin=%s aim=%s near_anchor=%s selected=%s probe=%s" % [observation_origin, observation_camera.get_aim_forward(), near_anchor.global_position, probe_handle.stable_target_id if is_instance_valid(probe_handle) else &"none", observation_probe])
+	print("Observation tether probe origin=%s aim=%s far_anchor=%s selected=%s probe=%s" % [observation_origin, observation_camera.get_aim_forward(), far_anchor.global_position, probe_handle.stable_target_id if is_instance_valid(probe_handle) else &"none", observation_probe])
 	var observation_tether_begin := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 1, InputIntent.Source.TOUCH, 0, 72, Time.get_ticks_usec(), InputIntent.CancelReason.NONE)
 	tether.handle_tether_intent(observation_tether_begin)
 	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "real LOOK + TETHER input establishes the observation run's own contribution; rejected=%s" % [observation_tether_rejections])
