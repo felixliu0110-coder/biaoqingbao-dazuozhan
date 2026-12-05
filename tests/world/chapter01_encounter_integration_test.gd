@@ -62,6 +62,7 @@ func _run_tests() -> void:
 	_expect(_count_named_nodes(scene, &"TetherSessionController") == 1, "chapter composes one tether session controller")
 	_expect(is_instance_valid(host) and is_instance_valid(bounds), "chapter host binds the encounter boundary")
 	_expect(is_instance_valid(tether_presenter), "encounter presentation owns one tether connection presenter")
+	_expect(is_equal_approx(tether.max_tether_distance, 14.0), "chapter tether range matches the verified direct-bridge traversal distance")
 	_expect(tether_presenter._controller == tether, "presenter consumes the chapter shared tether controller")
 	_expect(direct_max_z < ground_min_z, "direct approach route floor does not overlap the first encounter's main ground")
 	_expect(encounter_entry_z < ground_min_z, "encounter boundary begins beyond the first encounter ground edge")
