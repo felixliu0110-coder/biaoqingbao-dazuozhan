@@ -1,6 +1,6 @@
 # 喜爱牵念连结：持续行动运行时契约 v0.1
 
-> 状态：架构/输入/运行时契约；未实现、未进入灰盒、未做 CI 或真机验证。  
+> 状态：玩家侧持续连接核心与独立运行时验证场景已实现并通过 CI；小怂遭遇已接入独立 run context 与两枚藤端锚点；RootBridge 消费、路线证据、正式关卡接线和 Android 真机验收仍未完成。  
 > 日期：2026-12-05
 
 ## 1. 决策摘要
@@ -257,13 +257,13 @@ RootBridgeController 自己组合：
 - **物理快照：** 只订阅 CharacterMotor.snapshot_updated；严格递增 physics_tick 去重；读取玩家/锚点端点，验证 finite、距离、视线和目标状态；按 slack/max_distance 生成 0..1 normalized_tension；距离越界、Motor motion_locked、falling_out_of_bounds、context 变化均发布 inactive/zero-tension 快照。没有写玩家 velocity/transform。
 - **锚点组件：** 新增 TetherableAnchor，可绑定 resolver、稳定 ID、可选独立连接点，支持 enabled/busy；禁用/离树注销旧 generation，重新启用注册新 generation。控制器每 tick 复验 supports_tether 与 busy 状态。
 - **端到端验证：** `scenes/player_runtime_lab.tscn` 已接入 TetherTargetResolver、TetherSessionController、TetherableAnchor，并通过 InputRouter → PlayerInputBridge → Controller → Resolver → Anchor 的 BEGIN/END 集成测试。该场景是专用运行时验证场景，不是第一章正式关卡接入。
-- **自动化：** InputRouter 55/55；TetherTargetResolver 14/14；TetherSessionController 15/15；TetherableAnchor 5/5；Tether runtime lab 7/7。完整 CI Run `47461595255` completed / success；未发现脚本/运行时 ERROR。全套回归合计 **930 assertions passed，0 failed**。
+- **自动化：** InputRouter 55/55；TetherTargetResolver 14/14；TetherSessionController 15/15；TetherableAnchor 5/5；Tether runtime lab 7/7。完整 CI Run `47462037518` completed / success；未发现脚本/运行时 ERROR。新增小怂遭遇运行时 14/14，全套回归合计 **944 assertions passed，0 failed**。
 
 **尚未完成：**
 - 未在正式游戏场景中实例化并配置 TetherSessionController；PlayerInputBridge 的导出路径仍需由实际玩家场景配置。
-- TetherableAnchor 组件已实现，并在 PlayerRuntimeLab 中有一个验证用静态锚点；第一章/小怂正式遭遇尚未布置正式锚点。
+- TetherableAnchor 已在独立小怂断根风道 blockout 场景中布置 NearVineTarget / FarVineTarget 两枚静态藤端锚点，并由遭遇控制器注入父场景 resolver 注册；当前仅是环境端点，不代表藤蔓受力/桥体已实现。
 - 尚未接入能力装备/解锁系统；TouchControls 的模式切换 API 已有，但没有正式游戏 UI/装备状态驱动。
-- 尚未接入 RootBridgeController、小怂固定端或遭遇 EncounterRun；context_id 目前由外部显式 set_context。
+- 已新增 LittleTimidEncounterController 管理本遭遇临时 run_id，并在 begin/abort/finish 时设置或关闭 Tether context；未完成 DirectedRouteGate、RootBridgeController 和小怂行为状态机。
 - 尚未进行 Android 真机双指牵念测试、真实遮挡物测试或桥体灰盒体验验证。
 
-下一步：把 TetherSessionController / TetherTargetResolver / TetherableAnchor 接入小怂独立遭遇场景，并用 EncounterRun 设置 context_id；先验证真实桥段锚点的 BEGIN→ACTIVE→Motor tick→END/CANCEL，再接 RootBridgeController。此时仍不实现真实绳索物理。
+下一步：实现 RootBridgeController 的最小规则状态（先不移动碰撞桥面），消费 TetherSnapshot 与小怂固定事实，验证连接张力 + 伙伴固定 + 风阶段如何形成可通过窗口；之后再做小怂状态机和 DirectedRouteGate。此时仍不实现真实绳索物理。

@@ -1,6 +1,6 @@
 # 小怂断根风道：Godot 场景树与模块职责拆分 v0.1
 
-> 状态：实现前技术设计；尚未创建场景、脚本或运行测试。
+> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建 `scenes/encounters/little_timid_root_gorge.tscn`、基础空间方块、两枚 TetherableAnchor 和 LittleTimidEncounterController run/context 生命周期；14 项遭遇运行时集成断言通过。小怂角色、风周期、桥体控制器、路线门和完整玩法仍未实现。
 > 引擎基线：Godot 4.7.2 Stable / GDScript / Android Mobile Renderer。
 > 目标：把双路线灰盒规格映射成可维护的 Godot 场景结构，复用现有玩家/输入/交互/存档权威，不复制它们。
 > 上位规格：[双路线灰盒空间规格](LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)、[经历记录与表情簿 ADR](EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
@@ -171,16 +171,16 @@ LittleTimidRootGorge (Node3D)                         [scene root]
 - 固定状态失效时发出明确事实；不能只停播动画而让 BridgeController 继续认为贡献有效。
 - 小怂不能因为玩家失败而永久失去协作资格；失败后回到观察/警觉状态，等待下一次尝试。
 
-### 3.4 TetherSessionController（后续能力门槛，不属于当前已实现模块）
+### 3.4 TetherSessionController（玩家侧已实现；遭遇消费仍待完成）
 
 代码审查确认当前 `ExpressionSystem` 只允许装备 `laugh`：`set_equipped_expression()` 对其他 ID 返回 `unsupported_expression`，起手阶段也只接受 `laugh`。当前 `WorldInteraction` 虽然通过通用 `expression_id` 和目标接口结算，但它只能消费 `ExpressionSystem.pulse_released` 发出的单次释放脉冲。因此，当前代码**没有喜爱能力，也没有持续藤蔓连接会话**。
 
-喜爱不是把 laugh 改名为 love 就能完成。欢笑是单次 pulse；牵念连结需要持续状态和明确结束边界。未来实现前必须单独定义并验证：
-- `begin`：选择一个可连接锚点并创建唯一 `tether_session_id`；
-- `maintain/update`：根据玩家位置/方向更新连接张力和桥端受力，不写玩家速度；
-- `end/cancel`：玩家主动松开、失焦、目标失效、重生或场景卸载时结束会话；
-- 同一 session 重复 begin/end 幂等，旧 session 不能在重生后复活；
-- 目标句柄必须二次校验；连接不可拖拽有自主意志的角色，小怂不是可被牵引的 tether target。
+喜爱不是把 laugh 改名为 love 就能完成。欢笑是单次 pulse；牵念连结需要持续状态和明确结束边界。已实现并通过 CI 的能力包括：
+- `begin`：解析锚点并创建唯一 `tether_session_id`；
+- `maintain/update`：Motor physics_tick 驱动只读张力快照，不写玩家速度；
+- `end/cancel`：松开、失焦、目标失效、重生或场景卸载结束会话；
+- owner/context 校验、目标 generation 二次校验和 inactive/zero-tension 取消快照；
+- TetherableAnchor 不允许连接小怂等有自主意志的角色。
 
 该持续动作应由独立的 `TetherSessionController` 管理；`WorldInteraction` 继续负责现有单次 pulse 结算，不把每个物理 tick 伪装成新的 pulse。RootBridgeController 只消费已确认的连接状态，不管理输入手势。具体输入采用按住维持还是点按切换，需结合触屏可用性验证后冻结，不能假设当前 ExpressionSystem 已支持。
 
@@ -349,11 +349,11 @@ Presentation 可订阅以上事实；不能反向发出事实。
 实现顺序必须先验证输入终止事件可靠性、目标句柄生命周期和会话取消，再接藤蔓测试目标，最后接 RootBridgeController。当前代码仍没有 TETHER action 或连接会话；本节只引用实现契约，不代表已实现。
 
 
-## 12. 喜爱持续连接的代码阶段状态（2026-12-05）
+## 12. 喜爱持续连接与小怂遭遇骨架阶段状态（2026-12-05）
 
 玩家侧持续连接核心现已实现：独立 TETHER 输入、generation-guarded 锚点解析、单活动 session 状态机、owner/context 生命周期，以及基于 CharacterMotor `physics_tick` 的只读张力快照。控制器不写玩家运动。对应自动化：TetherTargetResolver 14/14、TetherSessionController 15/15；完整 Godot 4.7.2 CI Run `47461162316` 成功。
 
-但小怂遭遇尚未接入这套能力：正式玩家场景尚未配置 `tether_session_controller_path`，尚无正式 `TetherableAnchor` 场景节点，尚无 RootBridgeController 消费快照，也未做 Android 真机双指测试。下一步先完成最小目标节点与真实场景接线，不直接跳到桥体运动。
+小怂遭遇场景现已存在，包含 StartSafeGround、DirectApproach、ObservationSlope、LowRootBranch、AnchorSidePlatform、静态 BridgeDeck、EastLanding、MossRecoveryGround，以及 NearVineTarget / FarVineTarget 两枚 TetherableAnchor。LittleTimidEncounterController 通过 bind_runtime 接收父场景 TetherSessionController、Resolver、Player 和 Motor；begin_run 创建唯一临时 run_id 并启用 tether context，abort/finish/scene_unload 立即取消连接。它没有复制玩家、输入、存档或全局服务。当前仍未创建小怂角色、WindCycleController、RootBridgeController、DirectedRouteGate，也未做 Android 真机双指测试。
 
 
 ## 13. TETHER 运行时验证场景（2026-12-05）
@@ -361,3 +361,15 @@ Presentation 可订阅以上事实；不能反向发出事实。
 `scenes/player_runtime_lab.tscn` 已作为独立验证场景接入 TetherTargetResolver、TetherSessionController、TetherableAnchor 与 PlayerInputBridge。自动化测试真实实例化该场景，并通过 InputRouter 路由 TETHER BEGIN/END，验证会话确实进入 ACTIVE 并可靠回到 IDLE。
 
 此场景不属于第一章正式关卡，不把测试锚点视为小怂遭遇内容。正式遭遇仍需按本文件职责边界配置控制器、EncounterRun context、藤端和桥体状态。
+
+
+## 14. 小怂遭遇运行时骨架（2026-12-05）
+
+新增：
+- `scenes/encounters/little_timid_root_gorge.tscn`：独立可实例化子场景，不复制 Player/Input/LevelFlow/SaveRepository；当前包含第一版比例未定的方块空间和静态桥面。
+- `scripts/world/little_timid_encounter_controller.gd`：接收父场景服务注入，拥有本遭遇 run 生命周期；每次 begin 创建新 run_id，并将它设置为 TetherSessionController context；abort/finish/卸载关闭 context，自动取消活动连接。
+- NearVineTarget / FarVineTarget：两枚独立稳定 ID 的 TetherableAnchor，由遭遇控制器绑定父场景 resolver，不自行创建第二套 Resolver。
+
+自动化测试真实实例化 PlayerRuntimeLab + 小怂遭遇场景，注入父级 Player/Motor/Resolver/TetherController，验证两枚锚点注册、run context 生效、有效 run 内 BEGIN 成功、abort 立即取消活动 session 并发布 inactive 快照、重试使用新 run_id、finish 关闭活动连接。测试 14/14。
+
+Godot 4.7.2 Stable CI Run `47462037518` completed / success；完整回归 **944 assertions passed，0 failed**。这只证明遭遇场景骨架和 tether context 生命周期成立，不代表小怂、桥体受力、风周期、路线证据或玩家体验已经实现。
