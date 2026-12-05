@@ -1,6 +1,7 @@
 [gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/little_timid_encounter_controller.gd" id="1_encounter"]
+[ext_resource type="Script" path="res://scripts/world/tetherable_anchor.gd" id="2_tether_anchor"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_blockout"]
 size = Vector3(1, 1, 1)
@@ -101,14 +102,12 @@ mesh = SubResource("BoxMesh_blockout")
 
 [node name="Mechanisms" type="Node3D" parent="."]
 
-[node name="TetherTargetResolver" type="Node" parent="Mechanisms"]
-# Resolver is injected from the parent player runtime; this marker keeps the dependency boundary explicit.
-
 [node name="VineConnectionTargets" type="Node3D" parent="Mechanisms"]
 
 [node name="NearVineTarget" type="StaticBody3D" parent="Mechanisms/VineConnectionTargets"]
 position = Vector3(0, 1.35, -4)
-script = ExtResource("1_encounter")
+script = ExtResource("2_tether_anchor")
+stable_target_id = &"little_timid_near_vine"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Mechanisms/VineConnectionTargets/NearVineTarget"]
 shape = SubResource("SphereShape_anchor")
@@ -118,6 +117,8 @@ mesh = SubResource("SphereMesh_anchor")
 
 [node name="FarVineTarget" type="StaticBody3D" parent="Mechanisms/VineConnectionTargets"]
 position = Vector3(-3, 1.8, -11)
+script = ExtResource("2_tether_anchor")
+stable_target_id = &"little_timid_far_vine"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Mechanisms/VineConnectionTargets/FarVineTarget"]
 shape = SubResource("SphereShape_anchor")
@@ -129,7 +130,7 @@ mesh = SubResource("SphereMesh_anchor")
 
 [node name="EncounterController" type="Node" parent="RouteEvidence"]
 script = ExtResource("1_encounter")
-tether_resolver_path = NodePath("../../Mechanisms/TetherTargetResolver")
+tether_resolver_path = NodePath("")
 near_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/NearVineTarget")
 far_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/FarVineTarget")
 
