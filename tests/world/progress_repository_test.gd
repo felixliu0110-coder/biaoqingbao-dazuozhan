@@ -134,6 +134,13 @@ func _run_tests() -> void:
 		repository.save_snapshot(second.duplicate_snapshot()),
 		"an identical same-revision retry is accepted idempotently"
 	)
+	var backup_after_idempotent_retry := repository._read_snapshot(repository.save_file_path + ".bak")
+	_expect(
+		is_instance_valid(backup_after_idempotent_retry)
+		and backup_after_idempotent_retry.revision == first.revision
+		and not backup_after_idempotent_retry.has_milestone(LevelFlow.MILESTONE_SEED_LANDED_VALID),
+		"idempotent retry does not rotate the previous valid snapshot out of the backup"
+	)
 	var stale_write_failures: Array[StringName] = []
 	repository.save_failed.connect(
 		func(reason: StringName): stale_write_failures.append(reason)
