@@ -80,6 +80,7 @@ func _run_tests() -> void:
 	_expect(companion.get_state() == LittleTimidCompanion.State.ALERTED, "valid player tether makes little timid alert")
 	for i in range(180):
 		await physics_frame
+	print("DEBUG little timid: state=%s pos=%s velocity=%s waypoint=%d floor=%s" % [companion.get_state(), companion.global_position, companion.velocity, companion.get_waypoint_index(), companion.is_on_floor()])
 	_expect(companion.get_waypoint_index() == companion.approach_waypoints.size(), "little timid physically traverses the authored approach waypoints")
 	_expect(companion.is_on_floor(), "little timid remains grounded across the connected root platforms")
 	_expect(companion.is_anchor_fact_active(), "little timid reaches the authored anchor and confirms a settled fixed state")

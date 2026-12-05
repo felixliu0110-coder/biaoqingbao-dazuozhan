@@ -152,6 +152,7 @@ anchor_target_path = NodePath("../../Mechanisms/VineConnectionTargets/FarVineTar
 approach_waypoints = Array[Vector3]([Vector3(-4, 1.05, -8), Vector3(-3, 1.05, -10.9)])
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Characters/LittleTimid"]
+position = Vector3(0, 0.5, 0)
 shape = SubResource("CapsuleShape_little_timid")
 
 [node name="VisualRoot" type="Node3D" parent="Characters/LittleTimid"]
