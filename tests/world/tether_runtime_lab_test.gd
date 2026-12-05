@@ -48,6 +48,10 @@ func _run_tests() -> void:
 	var tether_pointers: Array[int] = []
 	var move_values: Array[Vector2] = []
 	var look_values: Array[Vector2] = []
+	var emitted_intents: Array[InputIntent] = []
+	var on_intent := func(intent: InputIntent) -> void:
+		emitted_intents.append(intent.duplicate_intent())
+	adapter.intent_emitted.connect(on_intent)
 	var on_tether := func(intent: InputIntent) -> void:
 		tether_phases.append(intent.phase)
 		tether_pointers.append(intent.pointer_id)
@@ -76,6 +80,7 @@ func _run_tests() -> void:
 	_send_touch(adapter, 4, ability_center, true)
 	_send_drag(adapter, 1, move_center + Vector2(40.0, 0.0), Vector2(40.0, 0.0))
 	_send_drag(adapter, 2, look_center + Vector2(24.0, 12.0), Vector2(24.0, 12.0))
+	print("LOOK diagnostic center=%s rect=%s direct_normalized=%s emitted=%s viewport=%s window=%s" % [look_center, _control_rect(look_zone), adapter._normalize_screen_delta(Vector2(24.0, 12.0)), emitted_intents.map(func(intent: InputIntent): return [intent.action, intent.phase, intent.pointer_id, intent.vector2]), scene.get_viewport().get_visible_rect().size, DisplayServer.window_get_size()])
 	router._process(0.016)
 	router._physics_process(0.016)
 	await physics_frame
@@ -114,6 +119,10 @@ func _run_tests() -> void:
 	print("Tether runtime lab tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
+
+
+func _control_rect(control: Control) -> Rect2:
+	return Rect2(control.position, control.size)
 
 
 func _send_touch(adapter: InputAdapter, pointer_id: int, position: Vector2, pressed: bool) -> void:
