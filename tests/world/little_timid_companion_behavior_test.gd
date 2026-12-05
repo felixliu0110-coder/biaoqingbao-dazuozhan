@@ -45,9 +45,9 @@ func _run_tests() -> void:
 	_expect(companion.is_anchor_fact_active(), "wind changes do not falsify the companion's physical holding fact")
 	companion.end_run(run_id)
 	_expect(not companion.is_anchor_fact_active(), "run end revokes temporary companion contribution")
+	_expect(not companion.set_player_tether_active(true, run_id), "ended run rejects late tether input")
 	encounter.queue_free()
 	await process_frame
-	_expect(not companion.set_player_tether_active(true, run_id), "ended run rejects late tether input")
 
 	var runtime_host_scene := load("res://scenes/player_runtime_lab.tscn") as PackedScene
 	var runtime_host := runtime_host_scene.instantiate()
