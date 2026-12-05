@@ -175,7 +175,6 @@ func _on_tether_snapshot_updated(snapshot: TetherSnapshot) -> void:
 			and snapshot.validity == &"valid"
 			and snapshot.target_id in [&"little_timid_near_vine", &"little_timid_far_vine"]
 			and is_finite(snapshot.normalized_tension)
-			and snapshot.normalized_tension >= 0.15
 		)
 		_companion.set_player_tether_active(valid_tether, _run_id)
 
