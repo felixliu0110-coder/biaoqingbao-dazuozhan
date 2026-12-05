@@ -13,6 +13,8 @@ class_name Chapter01EncounterHost
 @export var instructions_label_path: NodePath
 @export var level_flow_path: NodePath
 @export var recovery_trigger_path: NodePath
+@export var root_bridge_path: NodePath
+@export var companion_path: NodePath
 
 var _player: CharacterBody3D
 var _motor: CharacterMotor
@@ -24,6 +26,8 @@ var _touch_controls: TouchControls
 var _instructions: Label
 var _level_flow: LevelFlow
 var _recovery_trigger: Area3D
+var _root_bridge: RootBridgeController
+var _companion: LittleTimidCompanion
 var _completed_this_session: bool = false
 var _initialized: bool = false
 
@@ -52,6 +56,10 @@ func _ready() -> void:
 		_encounter.challenge_completed.connect(_on_challenge_completed)
 	if not _encounter.run_aborted.is_connected(_on_run_aborted):
 		_encounter.run_aborted.connect(_on_run_aborted)
+	if not _companion.state_changed.is_connected(_on_companion_state_changed):
+		_companion.state_changed.connect(_on_companion_state_changed)
+	if not _root_bridge.bridge_state_changed.is_connected(_on_bridge_state_changed):
+		_root_bridge.bridge_state_changed.connect(_on_bridge_state_changed)
 
 	_initialized = true
 
@@ -76,6 +84,8 @@ func _resolve_runtime_nodes() -> void:
 	_instructions = get_node_or_null(instructions_label_path) as Label
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_recovery_trigger = get_node_or_null(recovery_trigger_path) as Area3D
+	_root_bridge = get_node_or_null(root_bridge_path) as RootBridgeController
+	_companion = get_node_or_null(companion_path) as LittleTimidCompanion
 
 
 func _has_valid_runtime() -> bool:
@@ -90,6 +100,8 @@ func _has_valid_runtime() -> bool:
 		and is_instance_valid(_instructions)
 		and is_instance_valid(_level_flow)
 		and is_instance_valid(_recovery_trigger)
+		and is_instance_valid(_root_bridge)
+		and is_instance_valid(_companion)
 	)
 
 
@@ -134,6 +146,49 @@ func _on_challenge_completed(
 	_set_instruction("小怂主动帮你固定了藤桥。\n你们一起通过了断根风道（%s）。" % route_label)
 	_encounter.finish_run()
 	_touch_controls.set_tether_mode(false)
+
+
+func _on_companion_state_changed(state: int, run_id: StringName) -> void:
+	if not _is_current_run(run_id):
+		return
+	match state:
+		LittleTimidCompanion.State.ALERTED:
+			_set_instruction("小怂注意到了你的牵念。")
+		LittleTimidCompanion.State.SIGNALING:
+			_set_instruction("小怂正在回应你，先稳住牵念。")
+		LittleTimidCompanion.State.APPROACHING_ANCHOR:
+			_set_instruction("小怂正沿着根枝，去固定另一端。")
+		LittleTimidCompanion.State.ANCHORING:
+			_set_instruction("小怂正在固定藤蔓……")
+		LittleTimidCompanion.State.FIXED_ANCHOR_ACTIVE:
+			_set_instruction("小怂已经固定住另一端！保持牵念，留意风势。")
+		LittleTimidCompanion.State.RECOVERING:
+			_set_instruction("牵念松开或风势太急，小怂暂时停下了。等风势减弱再试。")
+
+
+func _on_bridge_state_changed(state: int, run_id: StringName) -> void:
+	if not _is_current_run(run_id):
+		return
+	match state:
+		RootBridgeController.State.UNSTABLE:
+			_set_instruction("藤桥还没稳住。瞄准藤蔓并按住牵念。")
+		RootBridgeController.State.PLAYER_TENSIONED:
+			_set_instruction("牵念已经绷紧。保持按住，让小怂靠近另一端。")
+		RootBridgeController.State.COMPANION_ANCHORED:
+			_set_instruction("小怂固定住了另一端。保持牵念，等待风势减弱。")
+		RootBridgeController.State.PASSAGE_STABLE:
+			_set_instruction("风势减弱，藤桥稳定了！沿桥通过。")
+		RootBridgeController.State.RECOVERING:
+			_set_instruction("风势太强，藤桥还不稳定。保持牵念，等风减弱。")
+
+
+func _is_current_run(run_id: StringName) -> bool:
+	return (
+		not run_id.is_empty()
+		and is_instance_valid(_encounter)
+		and _encounter.is_run_active()
+		and _encounter.get_run_id() == run_id
+	)
 
 
 func _on_run_aborted(_run_id: StringName, reason: StringName) -> void:
