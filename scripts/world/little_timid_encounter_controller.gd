@@ -320,11 +320,18 @@ func _resolve_route_gates() -> void:
 	}
 	if not _route_sequence.configure_routes(routes):
 		return
+	if not _route_sequence.route_completed.is_connected(_on_route_sequence_completed):
+		_route_sequence.route_completed.connect(_on_route_sequence_completed)
 	for route_id in routes:
 		for gate_id in routes[route_id]:
 			if not _route_gates.has(gate_id):
 				return
 	_route_configuration_valid = true
+
+
+func _on_route_sequence_completed(route_id: StringName, run_id: StringName) -> void:
+	if _run_active and run_id == _run_id:
+		route_evidence_completed.emit(route_id, run_id)
 
 
 func get_selected_route_id() -> StringName:

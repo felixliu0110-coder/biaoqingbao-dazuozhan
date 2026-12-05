@@ -454,3 +454,15 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 路线序列模块已通过真实 Godot CI 导入、全局类扫描和脚本执行；README 与本文件状态同步。
 - 当前仍未将 Motor 的物理 tick 位置采样接入 EncounterController，场景中也未实例化/摆放各 route gate；没有证明 observation 落脚、桥段稳定通行、重生跨线作废或完整路线在 Android 真机上可玩。
 - 下一阶段应先补齐 Motor reset 的明确生命周期事实，再接物理采样与 gate 序列，避免用位置跳变猜测重生/传送。
+
+
+## 22. Motor 物理快照与路线 gate 接线（2026-12-05）
+
+- EncounterController 订阅 CharacterMotor 的 `snapshot_updated`，只使用 Motor 已完成 `move_and_slide()` 后发布的权威物理快照，并读取同一 tick 的玩家世界位置；不读取输入意图、动画或普通帧位移。
+- 首次快照只建立基线；physics_tick 必须严格连续，漏 tick 时丢弃跨段并重建基线；重复/倒退 tick 忽略。
+- 路线采样要求前后样本均 grounded、floor_normal 满足当前角色可站立坡度，并达到连续稳定 grounded tick 门槛；空中/锁定/越界快照不形成路线证据。
+- 每个物理 tick 只采样当前路线候选首 gate，选路后只采样下一有序 gate。因此即使一次异常大位移穿过多个空间门，也不能在一个 tick 内把整条路线连跳完成。
+- 场景现已布置 DirectEntry、ObservationEntry、ObservationStand、RootBranchPass、AnchorSideArrival、BridgeCommit、EastExit 七个有向 gate；两个路线共用后两个桥段 gate。
+- Motor reset 通知先于 reset snapshot；run abort/finish 时结束所有 gate run、清除路线序列与位置/grounded基线。重生前后位置不会跨 run 连接。
+- 自动化新增实际 Controller→MotorSnapshot→DirectedRouteGate→EncounterRouteSequence 路线采样测试，覆盖直接路线选择、观察入口旋转 gate、重复 tick、漏 tick、反向穿越，以及单 tick 大位移不能连跳多个 gate。
+- 重要限制：当前 MotorSnapshot 尚未携带 floor collider identity，因此 grounded + floor_normal + 稳定 tick 只能证明站立姿态，尚不能证明某个 gate 必须由特定 authored 平台承托；需下一步补足地面碰撞体身份并对观察落脚点/桥面/东岸逐一绑定。Gate 空间坐标仍为灰盒初始摆放，尚未通过玩家完整路线实走或 Android 真机验收。
