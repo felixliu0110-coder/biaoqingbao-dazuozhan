@@ -1,6 +1,6 @@
 # 小怂断根风道：Godot 场景树与模块职责拆分 v0.1
 
-> 状态：遭遇运行时骨架、双路线物理证据和首版桥体运动已落地。BridgeDeck 已改为单体 AnimatableBody3D，RootBridgeMotionController 根据当前 run 的风压与通行稳定事实驱动小幅确定性俯仰，并启用 physics sync；RootBridgeController 仍只负责规则。自动化验证覆盖失稳/稳定/阵风下运动幅度响应及 run 结束复位。真实玩家在运动桥面上的稳定性、有效贡献下完整双路线挑战和 Android 真机体验仍未完成。
+> 状态：遭遇运行时骨架、双路线物理证据和首版桥体运动已落地。BridgeDeck 已改为单体 AnimatableBody3D，RootBridgeMotionController 根据当前 run 的风压与通行稳定事实驱动小幅确定性俯仰，并启用 physics sync；RootBridgeController 仍只负责规则。自动化验证覆盖失稳/稳定/阵风下运动幅度响应及 run 结束复位；直接路线已通过真实 CharacterMotor + TETHER + 小怂固定贡献在运动桥面上完成挑战闭环。观察路线的有效贡献动态物理成功、长时间碰撞稳定性和 Android 真机体验仍未完成。
 > 引擎基线：Godot 4.7.2 Stable / GDScript / Android Mobile Renderer。
 > 目标：把双路线灰盒规格映射成可维护的 Godot 场景结构，复用现有玩家/输入/交互/存档权威，不复制它们。
 > 上位规格：[双路线灰盒空间规格](LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)、[经历记录与表情簿 ADR](EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
@@ -599,5 +599,7 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 首版采用单轴小幅正弦俯仰，最大倾角灰盒初值收敛为 3°，稳定残余摆幅 0.2°；避免多段刚体链、自由绳索求解或多个脚本争夺 Transform。参数仅为可调灰盒初值，不是最终难度或手感定值。
 - EastLanding 向桥下延伸，与 BridgeDeck 保持足够的水平重叠，避免运动桥面末端与东岸形成高度台阶/垂直碰撞墙；路线仍要求玩家实际由 EastLanding collider 承托后才可形成 east_exit 证据。
 - 遭遇运行时自动化新增检查：运动模块与作者桥面节点绑定、桥面为 physics-synced AnimatableBody3D、风压确实改变桥面碰撞 Transform、失稳幅度大于稳定残余幅度、阵风恢复失稳后幅度增大、run abort 后运动包络复位。
-- Godot 4.7.2 Stable CI Run `47478449753` completed / success；Little Timid encounter runtime **53/53**、Encounter route sampling **30/30**、Encounter route physical **26/26**，全套 **1122 assertions passed，0 failed**。真实 CharacterMotor 物理专项已覆盖 direct_bridge 与 observation_detour 在运动桥面上的跨越、未稳定时不消费 bridge gate，以及到达 EastLanding 时仍不伪造挑战完成。
-- 这仍不等于动态桥体玩法验收完成：有效牵念+小怂固定+安全风压条件下，玩家在真实移动桥面上完成两条路线的联合成功路径尚未专项实走；长时间站立/移动碰撞稳定性、Android 真机触控与实际手感仍是下一道 Gate。
+- Godot 4.7.2 Stable CI Run `47479589350` completed / success；Little Timid encounter runtime **53/53**、Encounter route sampling **30/30**、Encounter route physical **30/30**，全套 **1126 assertions passed，0 failed**。真实 CharacterMotor 物理专项已覆盖 direct_bridge 与 observation_detour 在运动桥面上的跨越、未稳定时不消费 bridge gate，以及到达 EastLanding 时仍不伪造挑战完成。
+- 直接路线的真实物理正向闭环已通过 CI：禁用近端藤端后，玩家从 DirectApproach 对准远端藤端建立真实 TETHER；小怂以 CharacterBody3D 走完作者路径并确认固定端；RootBridge 进入稳定状态；玩家主动跳上 AnimatableBody3D BridgeDeck，跨过 `bridge_commit`，转移到 EastLanding，等待稳定接地后穿过 `east_exit`；`challenge_completed` 确认 `little_timid_fixed_anchor` 贡献。
+- `east_exit` 已从桥边缘后方移到 EastLanding 更深处（z=-22.5），给真实平台切换和稳定接地门槛留出足够物理距离，避免玩家在刚离开 BridgeDeck 时就越过终点门。
+- 观察路线仍通过真实 CharacterMotor 验证了运动桥面跨越和无贡献时不伪造通关；观察路线在真实动态桥面上携带有效 TETHER/伙伴贡献的正向物理成功路径尚未专项实走。长时间站立/移动碰撞稳定性、Android 真机触控与实际手感仍是下一道 Gate。
