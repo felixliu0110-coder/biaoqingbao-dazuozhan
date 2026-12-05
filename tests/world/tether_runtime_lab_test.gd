@@ -9,6 +9,9 @@ func _initialize() -> void:
 
 
 func _run_tests() -> void:
+	var test_window := root as Window
+	test_window.size = Vector2i(1152, 648)
+	await process_frame
 	var packed := load("res://scenes/player_runtime_lab.tscn") as PackedScene
 	_expect(is_instance_valid(packed), "player runtime lab scene loads")
 	if not is_instance_valid(packed):
@@ -48,15 +51,6 @@ func _run_tests() -> void:
 	var tether_pointers: Array[int] = []
 	var move_values: Array[Vector2] = []
 	var look_values: Array[Vector2] = []
-	var emitted_intents: Array[InputIntent] = []
-	var on_intent := func(intent: InputIntent) -> void:
-		emitted_intents.append(intent.duplicate_intent())
-	adapter.intent_emitted.connect(on_intent)
-	var adapter_diagnostics: Array[StringName] = []
-	adapter.input_diagnostic.connect(func(code: StringName, details: Dictionary) -> void:
-		adapter_diagnostics.append(code)
-		print("InputAdapter diagnostic %s %s" % [code, details])
-	)
 	var on_tether := func(intent: InputIntent) -> void:
 		tether_phases.append(intent.phase)
 		tether_pointers.append(intent.pointer_id)
@@ -85,7 +79,6 @@ func _run_tests() -> void:
 	_send_touch(adapter, 4, ability_center, true)
 	_send_drag(adapter, 1, move_center + Vector2(40.0, 0.0), Vector2(40.0, 0.0))
 	_send_drag(adapter, 2, look_center + Vector2(24.0, 12.0), Vector2(24.0, 12.0))
-	print("LOOK diagnostic center=%s rect=%s direct_normalized=%s emitted=%s pointers=%s adapter_diagnostics=%s viewport=%s window=%s" % [look_center, _control_rect(look_zone), adapter._normalize_screen_delta(Vector2(24.0, 12.0)), emitted_intents.map(func(intent: InputIntent): return [intent.action, intent.phase, intent.pointer_id, intent.vector2]), adapter._pointers.keys(), adapter_diagnostics, scene.get_viewport().get_visible_rect().size, DisplayServer.window_get_size()])
 	router._process(0.016)
 	router._physics_process(0.016)
 	await physics_frame
@@ -126,10 +119,6 @@ func _run_tests() -> void:
 
 
 
-func _control_rect(control: Control) -> Rect2:
-	return Rect2(control.position, control.size)
-
-
 func _send_touch(adapter: InputAdapter, pointer_id: int, position: Vector2, pressed: bool) -> void:
 	var event := InputEventScreenTouch.new()
 	event.device = 0
@@ -145,22 +134,8 @@ func _send_drag(adapter: InputAdapter, pointer_id: int, position: Vector2, relat
 	event.index = pointer_id
 	event.position = position
 	event.screen_relative = relative
-	print("Send drag index=%d device=%d position=%s relative=%s screen_relative=%s" % [event.index, event.device, event.position, event.relative, event.screen_relative])
 	adapter._input(event)
 
-
-func _make_intent(phase: int, sequence: int, pointer_id: int) -> InputIntent:
-	return InputIntent.new(
-		InputIntent.Action.TETHER,
-		phase,
-		Vector2.ZERO,
-		sequence,
-		InputIntent.Source.TOUCH,
-		0,
-		pointer_id,
-		Time.get_ticks_usec(),
-		InputIntent.CancelReason.TOUCH_CANCELLED if phase == InputIntent.Phase.CANCEL else InputIntent.CancelReason.NONE
-	)
 
 
 func _expect(condition: bool, description: String) -> void:
