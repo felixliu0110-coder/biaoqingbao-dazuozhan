@@ -36,6 +36,10 @@ func _run_tests() -> void:
 	_expect(controller.bind_runtime(tether, resolver, player, motor), "encounter binds parent-owned Motor and player")
 	motor.set_physics_process(false)
 
+	var challenge_events: Array[Dictionary] = []
+	var rejected_events: Array[Dictionary] = []
+	controller.challenge_completed.connect(func(route_id: StringName, completed_run: StringName, contribution_ids: Array[StringName]): challenge_events.append({"route": route_id, "run": completed_run, "contributions": contribution_ids}))
+	controller.challenge_completion_rejected.connect(func(route_id: StringName, rejected_run: StringName, reason: StringName): rejected_events.append({"route": route_id, "run": rejected_run, "reason": reason}))
 	var run_id := controller.begin_run()
 	_expect(not run_id.is_empty(), "route sampling run begins")
 	var tick := motor.get_snapshot().physics_tick + 10
@@ -64,6 +68,14 @@ func _run_tests() -> void:
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -13.0), tick + 11, bridge_floor)
 	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "bridge_commit advances only after BridgeDeck contact evidence")
 	_expect(controller.get_completed_route_id().is_empty(), "crossing bridge_commit alone cannot complete the route")
+	# Inject the already-verified companion fact and a live tether through their authorities.
+	var companion := encounter.get_node("Characters/LittleTimid") as LittleTimidCompanion
+	companion._anchor_fact_active = true
+	_expect(controller._root_bridge.set_companion_anchor_active(true, run_id, companion), "RootBridge accepts the current-run companion authority fact")
+	var tether_fact := TetherSnapshot.new(&"route_test_tether", run_id, &"little_timid_near_vine", true, 1, Vector3.ZERO, Vector3.ONE, 1.0, 0.5, Vector3.RIGHT, &"valid")
+	_expect(controller._root_bridge.consume_tether_snapshot(tether_fact), "RootBridge accepts the current-run valid tether fact")
+	_expect(controller._root_bridge.set_wind_state(&"WEAK", 0.1, run_id), "RootBridge accepts the current safe wind fact")
+	_expect(controller._root_bridge.is_passage_stable(), "bridge passage is stable only after tether, companion and wind facts agree")
 	# East exit is crossed only after landing on the authored EastLanding platform.
 	var east_floor := _floor_id(encounter, "EastLanding")
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -20.5), tick + 12, east_floor)
@@ -71,6 +83,8 @@ func _run_tests() -> void:
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -20.5), tick + 14, east_floor)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -21.5), tick + 15, east_floor)
 	_expect(controller.get_completed_route_id() == &"direct_bridge", "direct route completes only after EastLanding-supported exit crossing")
+	_expect(challenge_events.size() == 1, "route evidence becomes a challenge completion only while RootBridge is stable")
+	_expect(challenge_events.size() == 1 and challenge_events[0]["contributions"] == [&"little_timid_fixed_anchor"], "challenge completion records the verified companion contribution separately from route ID")
 	controller.abort_run(&"test_direct_route")
 
 	var gap_run := controller.begin_run()
@@ -93,6 +107,10 @@ func _run_tests() -> void:
 	_emit_snapshot(motor, player, Vector3(-4.0, 1.2, -4.0), observation_tick + 3, observation_floor)
 	_expect(controller.get_selected_route_id() == &"observation_detour", "rotated observation entry requires ObservationSlope contact")
 	controller.abort_run(&"test_observation_route")
+	var rejected_run := controller.begin_run()
+	controller._on_route_sequence_completed(&"direct_bridge", rejected_run)
+	_expect(rejected_events.size() == 1 and rejected_events[0]["reason"] == &"bridge_passage_not_stable", "a completed route without stable bridge facts is rejected")
+	_expect(not controller.is_run_active(), "rejected challenge completion aborts and clears the temporary run")
 	_expect(not controller.is_run_active(), "aborting route run clears its temporary context")
 
 	host.free()

@@ -7,6 +7,8 @@ signal run_started(run_id: StringName)
 signal run_aborted(run_id: StringName, reason: StringName)
 signal run_finished(run_id: StringName)
 signal route_evidence_completed(route_id: StringName, run_id: StringName)
+signal challenge_completed(route_id: StringName, run_id: StringName, contribution_ids: Array[StringName])
+signal challenge_completion_rejected(route_id: StringName, run_id: StringName, reason: StringName)
 
 @export var tether_resolver_path: NodePath = NodePath("../Mechanisms/TetherTargetResolver")
 @export var near_anchor_path: NodePath = NodePath("../Mechanisms/VineConnectionTargets/NearVineTarget")
@@ -349,8 +351,25 @@ func _resolve_route_gates() -> void:
 
 
 func _on_route_sequence_completed(route_id: StringName, run_id: StringName) -> void:
-	if _run_active and run_id == _run_id:
-		route_evidence_completed.emit(route_id, run_id)
+	if not _run_active or run_id != _run_id:
+		return
+	if not _has_valid_challenge_completion_facts(run_id):
+		challenge_completion_rejected.emit(route_id, run_id, &"bridge_passage_not_stable")
+		_abort_active_run(&"route_completed_without_stable_passage")
+		return
+	var contribution_ids: Array[StringName] = [&"little_timid_fixed_anchor"]
+	route_evidence_completed.emit(route_id, run_id)
+	challenge_completed.emit(route_id, run_id, contribution_ids)
+
+
+func _has_valid_challenge_completion_facts(run_id: StringName) -> bool:
+	if not is_instance_valid(_root_bridge) or not is_instance_valid(_companion):
+		return false
+	if _root_bridge.get_run_id() != run_id or not _root_bridge.is_passage_stable():
+		return false
+	if _companion.get_run_id() != run_id or not _companion.is_anchor_fact_active():
+		return false
+	return true
 
 
 func get_selected_route_id() -> StringName:

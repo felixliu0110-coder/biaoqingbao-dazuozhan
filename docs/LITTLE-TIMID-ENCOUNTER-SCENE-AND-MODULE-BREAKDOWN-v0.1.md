@@ -494,3 +494,13 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - direct_bridge 测试继续验证 BridgeDeck 承托的 bridge_commit，以及 EastLanding 承托的 east_exit；只通过 bridge_commit 不会报告路线完成。
 - 观察入口 gate 朝向修正为玩家从观察坡台外侧进入时的有向穿越方向；EastLanding 出口 gate 移入平台内部，要求玩家先落在东岸再完成出口穿越。
 - BridgeDeck 灰盒延伸至 EastLanding 起始边界，消除原先桥面与东岸之间的几何断档。仍需真机校准空间尺寸与跳跃手感。
+
+
+## 26. 路线证据与遭遇挑战结算分离（2026-12-05）
+
+- 路线序列完整只产生 route evidence，不自动等于挑战成功或经历确认。
+- EncounterController 的唯一挑战结算门要求同一 run 下 RootBridge 仍处于 PASSAGE_STABLE，且 LittleTimidCompanion 的真实固定事实仍有效；RootBridge run ID、伙伴 run ID 必须与当前遭遇 run 完全一致。
+- 通过后发出临时 `challenge_completed(route_id, run_id, contribution_ids)`，其中 route_id 与 `little_timid_fixed_anchor` 分别表达路线和伙伴贡献，保持两个维度可组合。
+- 若路线出口完成时桥体已不稳定、伙伴贡献失效或 run 不匹配，则发出 `challenge_completion_rejected` 并 abort 当前 run；不发出挑战完成信号，不写存档、不创建经历条目。
+- 这只是运行时挑战事实接口，不是表情簿/持久化实现；ProgressSnapshot schema v1 保持不变。
+- 自动化覆盖：有效 tether + 当前 run 伙伴固定事实 + 安全风压共同使桥体稳定后，路线才产生挑战完成；缺少稳定桥体事实时挑战结算被拒绝并清理 run。
