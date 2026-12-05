@@ -80,6 +80,9 @@ jobs:
       - name: Run seed and bounce integration tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/seed_bounce_integration_test.gd
 
+      - name: Run tether target resolver tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tether_target_resolver_test.gd
+
       - name: Run first encounter scene smoke test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_scene_test.gd
 
