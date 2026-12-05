@@ -62,10 +62,10 @@ func _run_tests() -> void:
 
 	# Commit the bridge gate with two stable samples on BridgeDeck.
 	var bridge_floor := _floor_id(encounter, "BridgeDeck")
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -12.0), tick + 8, bridge_floor)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -12.0), tick + 9, bridge_floor)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -12.0), tick + 10, bridge_floor)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -13.0), tick + 11, bridge_floor)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -12.0), tick + 11, bridge_floor)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -13.0), tick + 12, bridge_floor)
 	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "bridge_commit advances only after BridgeDeck contact evidence")
 	_expect(controller.get_completed_route_id().is_empty(), "crossing bridge_commit alone cannot complete the route")
 	# Inject the already-verified companion fact and a live tether through their authorities.
@@ -78,10 +78,10 @@ func _run_tests() -> void:
 	_expect(controller._root_bridge.is_passage_stable(), "bridge passage is stable only after tether, companion and wind facts agree")
 	# East exit is crossed only after landing on the authored EastLanding platform.
 	var east_floor := _floor_id(encounter, "EastLanding")
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -20.5), tick + 12, east_floor)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -20.5), tick + 13, east_floor)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -20.5), tick + 14, east_floor)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -21.5), tick + 15, east_floor)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -20.5), tick + 15, east_floor)
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -21.5), tick + 16, east_floor)
 	_expect(controller.get_completed_route_id() == &"direct_bridge", "direct route completes only after EastLanding-supported exit crossing")
 	_expect(challenge_events.size() == 1, "route evidence becomes a challenge completion only while RootBridge is stable")
 	_expect(challenge_events.size() == 1 and challenge_events[0]["contributions"] == [&"little_timid_fixed_anchor"], "challenge completion records the verified companion contribution separately from route ID")
