@@ -247,7 +247,7 @@ func _run_tests() -> void:
 			"A-Xiao acknowledges that laughter does not always mean happiness"
 		)
 		var reactions_before_detach := a_xiao_reactions.size()
-		var a_xiao_registration := interaction_system._registered.get(a_xiao.get_instance_id(), {})
+		var a_xiao_registration: Dictionary = interaction_system._registered.get(a_xiao.get_instance_id(), {})
 		var a_xiao_exit_callable: Callable = a_xiao_registration.get("exit_callable", Callable())
 		scene.remove_child(a_xiao)
 		_expect(
