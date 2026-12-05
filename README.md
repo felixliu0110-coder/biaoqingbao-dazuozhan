@@ -110,3 +110,11 @@ Godot 4.7.2 Stable CI Run [47487072940](https://github.com/felixliu0110-coder/bi
 
 **边界：** 这是真实触摸事件对象经过游戏输入组件的自动化验证，不是 Android 设备的真实手指触控验收；仍需在 iQOO 13 上验证操作区域、三指同时触控、系统手势冲突、实际镜头灵敏度与 TETHER 切换手感。
 
+### 真实触屏控件到牵念会话的并发输入验证（2026-12-05）
+
+新增真实 UI 输入链专项：直接实例化 Player Runtime Lab 和 TouchControls，按下 MOVE、LOOK、TETHER 三个独立触点，验证三者并发；第四个触点不能抢占 TETHER owner；持有牵念时切换共享能力按钮到欢笑会发出 CANCEL 并关闭 session；重新切回牵念后，新的 pointer 能正常 BEGIN，松开同一 pointer 后 END。测试覆盖 TouchControls → InputAdapter → InputRouter → PlayerInputBridge → TetherSessionController 的真实节点链，而不只是直接调用 Controller。
+
+Godot 4.7.2 Stable CI Run [47487072940](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47487072940)（run #442）completed / success：Tether runtime lab **18/18**，完整回归 **1184 assertions passed，0 failed**，23 个测试套件全部通过。
+
+**边界：** 触屏事件由自动化测试注入，横屏测试窗口为 1152×648；这证明输入路由、并发触点所有权、模式切换取消和释放语义，不代表 Android 真机手指操作、刘海/安全区、不同屏幕比例、真实相机灵敏度与用户手感已验收。详见[TETHER持续行动运行时契约](docs/TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。
+
