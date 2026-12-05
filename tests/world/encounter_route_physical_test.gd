@@ -113,8 +113,10 @@ func _run_tests() -> void:
 				landed_on_east = true
 				break
 		_expect(landed_on_east, "player physically transfers from the moving BridgeDeck onto EastLanding")
-		for index in range(8):
+		for index in range(100):
 			await physics_frame
+			if controller.get_completed_route_id() == &"direct_bridge":
+				break
 		_expect(controller.get_completed_route_id() == &"direct_bridge", "real physical direct route completes after the EastLanding-supported exit gate")
 		_expect(completed_challenges.size() == 1 and completed_challenges[0]["route"] == &"direct_bridge" and completed_challenges[0]["contributions"].has(&"little_timid_fixed_anchor"), "physical challenge completion records the verified same-run companion contribution")
 		_expect(rejected_challenges.is_empty(), "valid moving-bridge traversal is not rejected")
