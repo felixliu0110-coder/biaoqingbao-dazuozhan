@@ -118,7 +118,16 @@ func _run_tests() -> void:
 		"replaying an old pulse never invokes the target a second time"
 	)
 
+	var previous_session_handle := replayed_resolution.target_handle
 	interaction.clear_session_ledger()
+	_expect(
+		not resolver.validate_handle(previous_session_handle),
+		"starting a new interaction session invalidates every prior-session target handle"
+	)
+	_expect(
+		resolver._registered.has(&"stable_target"),
+		"starting a new interaction session preserves live target registrations"
+	)
 	interaction.free()
 	root.remove_child(world)
 	world.free()
