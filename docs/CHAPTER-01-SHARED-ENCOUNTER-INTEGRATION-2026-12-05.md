@@ -142,3 +142,25 @@ CI 仍只代表 headless 自动化结果；风道完整路线的可达性、玩�
 - 第一章共享运行时整合测试：50 passed，0 failed。
 
 本轮所有结果仍属于 headless 自动化验收；iQOO 13 真机体验和 ENG-00J 设备准入签核仍未完成。
+
+
+## 首关到小怂遭遇的物理连续性验收（2026-12-05）
+
+本轮不再只检查场景节点和地面边界数值，而是在整合主场景中实际驱动 CharacterBody3D / CharacterMotor，逐段确认玩家能站在正确的碰撞地面上：
+
+1. 首关主地面边缘（z = -12.5）：确认主地面实际成为 Motor 的 floor collider，遭遇尚未启动，欢笑能力仍可用。
+2. 遭遇 StartSafeGround（z = -18）：确认玩家实际落在遭遇起始安全平台；跨入 EncounterBounds 后，才启动本次 run 并切换牵念。
+3. DirectApproach（z = -24）：确认玩家实际从安全平台转移到直接路线平台，且仍属于同一个 encounter run。
+4. 离开遭遇回到首关区域：确认临时 run 结束，能力按钮恢复欢笑。
+
+同时增加主地面与 StartSafeGround、StartSafeGround 与 DirectApproach 的世界空间重叠检查，避免平台之间存在不可见的地面断缝。该测试只覆盖直接路线的入口连续性，不代表完整直接路线或观察绕行路线已经在整合主场景完成玩家验收；两条路线的桥面与出口物理测试仍由既有专项测试覆盖。
+
+### 本轮最终 CI（包含连续入口物理验证）
+
+- Workflow Run：[`47504328639`](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47504328639)（#462）。
+- 对应运行时代码提交：`083304778a079eba08f0eb402d40851ad94ab68e`。
+- Godot 4.7.2 Stable，25 个测试套件，1383 assertions passed，0 failed。
+- 第一章共享运行时整合测试：59 passed，0 failed。
+- 新增物理入口验证：主地面 → StartSafeGround → DirectApproach 的实际 floor collider 顺序、进入遭遇后牵念切换、离开后欢笑恢复均通过。
+
+这仍然是 CI 中的 headless 物理模拟，不等同于 iQOO 13 真机的移动手感、跳跃容错、三指触控、Android Safe Area 或性能验收。
