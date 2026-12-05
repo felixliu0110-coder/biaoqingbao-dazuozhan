@@ -20,7 +20,7 @@ enum State {
 @export_range(0.5, 15.0, 0.1) var target_acquisition_range: float = 6.0
 @export_range(1.0, 89.0, 1.0) var target_max_angle_degrees: float = 35.0
 @export_range(0.0, 10.0, 0.05) var slack_distance: float = 1.0
-@export_range(1.1, 20.0, 0.1) var max_tether_distance: float = 14.0
+@export_range(1.1, 20.0, 0.1) var max_tether_distance: float = 20.0
 
 var _actor: Node3D
 var _motor: CharacterMotor
