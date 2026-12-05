@@ -78,11 +78,9 @@ func _run_tests() -> void:
 	if landed_on_bridge:
 		for index in range(100):
 			await physics_frame
-			if controller._route_sequence.get_next_gate_id() == &"east_exit":
-				break
 			if player.global_position.z <= -13.2:
 				break
-		_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "physical bridge traversal crosses bridge_commit while BridgeDeck supports the player")
+		_expect(controller._route_sequence.get_next_gate_id() == &"bridge_commit", "physical bridge crossing is not recorded while passage facts are unstable")
 		var east_platform := encounter.get_node("Geometry/EastLanding") as StaticBody3D
 		var landed_on_east := false
 		for index in range(100):
@@ -91,14 +89,9 @@ func _run_tests() -> void:
 			if snapshot.grounded and snapshot.floor_collider_id == east_platform.get_instance_id():
 				landed_on_east = true
 				break
-		_expect(landed_on_east, "player physically transfers from BridgeDeck onto EastLanding")
-		if landed_on_east:
-			for index in range(60):
-				await physics_frame
-				if not controller.is_run_active():
-					break
-			_expect(rejected_challenges.size() == 1 and rejected_challenges[0]["route"] == &"direct_bridge" and rejected_challenges[0]["reason"] == &"bridge_passage_not_stable", "real physical traversal reaches EastLanding and is rejected only because bridge contribution is absent")
-			_expect(not controller.is_run_active(), "route without live bridge contribution is rejected and closes the temporary run")
+		_expect(landed_on_east, "player physically reaches EastLanding without fabricating bridge passage evidence")
+		_expect(rejected_challenges.is_empty(), "unstable physical crossing is deferred rather than settled as a failed challenge")
+		_expect(controller.is_run_active(), "encounter remains retryable after an unstable bridge crossing")
 	motor.stop_horizontal_motion()
 	controller.abort_run(&"physical_route_test_cleanup")
 
@@ -177,9 +170,9 @@ func _run_tests() -> void:
 		motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
 		for index in range(100):
 			await physics_frame
-			if controller._route_sequence.get_next_gate_id() == &"east_exit":
+			if player.global_position.z <= -13.2:
 				break
-		_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "physical observation route crosses bridge_commit while BridgeDeck supports the player")
+		_expect(controller._route_sequence.get_next_gate_id() == &"bridge_commit", "physical observation bridge crossing is deferred while passage facts are unstable")
 		var observation_east := encounter.get_node("Geometry/EastLanding") as StaticBody3D
 		var observation_landed_east := false
 		for index in range(100):
@@ -189,12 +182,8 @@ func _run_tests() -> void:
 				observation_landed_east = true
 				break
 		_expect(observation_landed_east, "observation route physically transfers from BridgeDeck onto EastLanding")
-		for index in range(60):
-			await physics_frame
-			if not controller.is_run_active():
-				break
-	_expect(rejected_challenges.size() == 2 and rejected_challenges[1]["route"] == &"observation_detour", "real physical observation traversal reaches EastLanding and is rejected only because bridge contribution is absent")
-	_expect(not controller.is_run_active(), "observation route without live bridge contribution closes the temporary run")
+		_expect(rejected_challenges.is_empty(), "unstable observation crossing is deferred rather than settled as a failed challenge")
+		_expect(controller.is_run_active(), "observation encounter remains retryable after an unstable bridge crossing")
 	motor.stop_horizontal_motion()
 	controller.abort_run(&"physical_observation_test_cleanup")
 
