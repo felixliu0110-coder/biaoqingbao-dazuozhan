@@ -169,3 +169,19 @@ CI 仍只代表 headless 自动化结果；风道完整路线的可达性、玩�
 ### 物理入口测试范围说明
 
 入口专项把玩家定位到三个采样位置，再让真实 CharacterBody3D / CharacterMotor 运行物理帧，以检查每个位置的实际 floor collider、遭遇边界触发和能力模式切换；它没有通过连续摇杆输入模拟整段步行。因此它证明的是地面碰撞接触与平台重叠关系，不证明玩家从首关一路连续走到遭遇区的操控手感或无缝移动体验。连续移动、转向、跳跃和观察路线入口仍需后续输入驱动测试及设备验收。
+
+
+
+## 牵念连接表现层补齐（2026-12-05）
+
+本轮在现有遭遇子场景 `Presentation` 节点挂载 `TetherConnectionPresenter`，只消费主场景唯一 `TetherSessionController` 发布的 `TetherSnapshot`，不新建目标解析器、不修改牵念玩法或角色物理。
+
+- 有效快照驱动玩家端点至藤端锚点的实时连接线；每个新 physics_tick 更新端点与张力粗细。
+- 当前有效目标通过世界空间标签明确显示为“近端藤端”或“远端藤端”。
+- presenter 按 run_id、physics_tick 和 session_id 过滤跨 run、旧 tick 与已结束 session 的延迟快照；旧 session 即使携带更大的 tick，也不能覆盖新 session。
+- END/CANCEL 对应的 inactive snapshot、run abort、挑战完成和场景卸载都会清除连接线与目标标签。
+- 连接线使用纯视觉 Mesh，不创建绳索物理、不施加玩家力；桥体状态 HUD 继续复用既有 Chapter01EncounterHost，不重复创建 HUD。
+
+新增 `tests/world/tether_connection_presentation_test.gd`，覆盖有效连接、近端/远端身份、端点更新、旧 tick、旧 run、旧 session 延迟快照、终止快照清理、run 切换清理；章节共享运行时集成测试同时验证 presenter 复用共享 Tether 服务并随 run 生命周期清理。
+
+本节代码与测试已经提交；CI 结果以对应 GitHub Actions 最新运行记录为准。Android 真机的连接线可读性、目标标签遮挡、不同屏幕比例下的视觉尺寸仍待设备体验验收。
