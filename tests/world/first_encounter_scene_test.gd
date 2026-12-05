@@ -297,6 +297,10 @@ func _run_tests() -> void:
 		var old_expression_system := expression
 		scene.remove_child(a_xiao)
 		scene.remove_child(old_expression_system)
+		var retired_services := Node.new()
+		retired_services.name = "RetiredServices"
+		scene.add_child(retired_services)
+		retired_services.add_child(old_expression_system)
 		var replacement_expression_system := ExpressionSystem.new()
 		replacement_expression_system.name = "ExpressionSystem"
 		scene.add_child(replacement_expression_system)
@@ -311,10 +315,10 @@ func _run_tests() -> void:
 			and replacement_expression_system.pulse_released.is_connected(a_xiao._on_player_expression),
 			"A-Xiao disconnects the obsolete expression source and subscribes to the replacement"
 		)
-		old_expression_system.free()
 		_expect(
-			not is_instance_valid(old_expression_system),
-			"detached obsolete expression service is explicitly released by the test fixture"
+			is_instance_valid(old_expression_system)
+			and old_expression_system.get_parent() == retired_services,
+			"obsolete expression service remains owned by the scene fixture until teardown"
 		)
 		var reactions_before_replacement_event := a_xiao_reactions.size()
 		var learned_revision_before_repeat := level_flow.get_progress_snapshot().revision
