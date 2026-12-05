@@ -324,3 +324,11 @@ RootBridgeController 自己组合：
 
 **验收边界：** 以上证明触摸事件对象在 Godot 自动化环境中经过真实控件与输入管线，并证明三指 action owner 仲裁、TETHER BEGIN/END/CANCEL 生命周期；不证明 Android 设备实际多指采样、系统手势冲突、设备分辨率适配、屏幕安全区、摄像机灵敏度和操作手感。正式 UI 的能力装备/解锁驱动仍未接入；当前测试通过 `set_tether_mode()` 显式切换模式。Android 真机验证仍是下一道门槛。
 
+## 12.5 横屏触控布局的多宽高比边界验证（2026-12-05）
+
+- 扩展 `tests/input/touch_controls_layout_test.gd`，不只覆盖常见手机横屏，还覆盖 4:3 横屏、紧凑窗口、19.5:9 手机横屏和 32:9 超宽屏。
+- 当前覆盖尺寸：915×412、844×390、640×360、1280×720、800×600、1024×600、2340×1080、2560×1080。
+- 每种尺寸验证 MOVE 命中区域在屏幕内且不侵入右侧 LOOK 区；摇杆可视半径不侵入 LOOK；LOOK/JUMP/能力/交互命中区域在屏幕内；MOVE 与 LOOK 不重叠；跳跃/能力/交互按钮彼此不重叠；按钮命中边长至少 64 logical pixels。
+- Godot 4.7.2 Stable CI Run `47487315794`（run #443）completed / success：TouchControls layout **121/121**；完整回归 **1256 assertions passed，0 failed**，23 suites 全部通过。
+- 该验证只覆盖逻辑视口尺寸与控件矩形，不模拟刘海、圆角、系统手势区、Android DisplayServer safe area、屏幕旋转过程中的真实输入取消或厂商触控采样差异；这些仍需在 iQOO 13 真机验证。
+
