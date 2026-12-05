@@ -7,9 +7,9 @@ class_name RootBridgeMotionController
 @export var bridge_body_path: NodePath = NodePath("../../Geometry/BridgeDeck")
 @export var root_bridge_path: NodePath = NodePath("../RootBridge")
 @export var wind_cycle_path: NodePath = NodePath("../WindCycle")
-@export_range(0.1, 30.0, 0.1) var maximum_tilt_degrees: float = 10.0
-@export_range(0.0, 10.0, 0.1) var unstable_minimum_tilt_degrees: float = 2.0
-@export_range(0.0, 5.0, 0.1) var stable_sway_degrees: float = 0.8
+@export_range(0.1, 30.0, 0.1) var maximum_tilt_degrees: float = 3.0
+@export_range(0.0, 10.0, 0.1) var unstable_minimum_tilt_degrees: float = 0.5
+@export_range(0.0, 5.0, 0.1) var stable_sway_degrees: float = 0.2
 @export_range(0.05, 2.0, 0.05) var sway_frequency_hz: float = 0.28
 @export_range(0.1, 30.0, 0.1) var response_speed: float = 8.0
 
