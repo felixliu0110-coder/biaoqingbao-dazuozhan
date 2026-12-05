@@ -57,8 +57,10 @@ func _test_tether_begin_end_survives_queue_pressure() -> void:
 	router.max_pending_discrete_events = 8
 	router.tether_phase_received.connect(_on_tether)
 	router._on_intent_emitted(_make_intent(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, 1, 92))
-	for index in range(8):
-		router._on_intent_emitted(_make_intent(InputIntent.Action.JUMP, InputIntent.Phase.BEGIN, index + 2, 100 + index))
+	for index in range(4):
+		var pointer_id := 100 + index
+		router._on_intent_emitted(_make_intent(InputIntent.Action.JUMP, InputIntent.Phase.BEGIN, index * 2 + 2, pointer_id))
+		router._on_intent_emitted(_make_intent(InputIntent.Action.JUMP, InputIntent.Phase.CANCEL, index * 2 + 3, pointer_id, Vector2.ZERO, InputIntent.CancelReason.APP_PAUSED))
 	router._on_intent_emitted(_make_intent(InputIntent.Action.TETHER, InputIntent.Phase.END, 10, 92))
 	_expect(router._pending_discrete.size() == 10, "queue pressure may exceed soft limit to preserve terminal edges")
 	router._physics_process(0.016)
