@@ -1,6 +1,6 @@
 # 小怂断根风道：Godot 场景树与模块职责拆分 v0.1
 
-> 状态：第一阶段运行时骨架与自动化路线证据已落地。已创建小怂遭遇场景、风周期/桥体规则、小怂物理行为状态机、MotorSnapshot 路线采样、七个有向 gate、floor collider 身份校验、双路线顺序和桥体/伙伴联合挑战结算。合成快照验证覆盖完整双路线；新增真实 CharacterMotor 物理位移跨越 direct_entry 的专项测试。完整玩家路线物理实走、动态桥体、NavMesh 寻路和 Android 真机体验仍未完成。
+> 状态：遭遇运行时骨架、双路线物理证据和首版桥体运动已落地。BridgeDeck 已改为单体 AnimatableBody3D，RootBridgeMotionController 根据当前 run 的风压与通行稳定事实驱动小幅确定性俯仰，并启用 physics sync；RootBridgeController 仍只负责规则。自动化验证覆盖失稳/稳定/阵风下运动幅度响应及 run 结束复位。真实玩家在运动桥面上的稳定性、有效贡献下完整双路线挑战和 Android 真机体验仍未完成。
 > 引擎基线：Godot 4.7.2 Stable / GDScript / Android Mobile Renderer。
 > 目标：把双路线灰盒规格映射成可维护的 Godot 场景结构，复用现有玩家/输入/交互/存档权威，不复制它们。
 > 上位规格：[双路线灰盒空间规格](LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)、[经历记录与表情簿 ADR](EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
@@ -28,11 +28,11 @@
 
 ### 1.2 首轮不做真实绳索求解或全局风场
 
-- 风压是一个有限状态周期和强度值，只影响桥体机制与少量环境提示；不对玩家、所有植被和粒子施加全场物理力。
+- 风压是一个有限状态周期和强度值，只影响当前遭遇桥体与少量环境提示；不对玩家、所有植被和粒子施加全场物理力。
 - 两条藤蔓先作为受控连接/锚点玩法对象，不引入 Verlet rope、PinJoint3D 链、复杂绳索求解或自由摆荡。
-- 桥体运动由一个权威控制器驱动；不允许多个动画、风脚本和小怂脚本同时写桥体 Transform。
-- 先以静态桥面完成空间/路线验证；桥体实际碰撞运动是后续独立验收项。视觉摆动不能伪装成真实碰撞摆动。
-- 若进入碰撞运动验证，优先评估单个 `AnimatableBody3D` + 简单连续碰撞形状的确定性小幅运动；不得直接把多段刚体链加入首轮灰盒。碰撞稳定性未通过前，桥面保持静态碰撞。
+- 桥体规则与桥体运动分离：`RootBridgeController` 是通行规则权威；`RootBridgeMotionController` 是 `BridgeDeck` 的唯一 Transform 写入者，不允许风脚本、小怂脚本或动画同时写桥体。
+- 当前首版使用单个 `AnimatableBody3D` + 简单连续碰撞形状，以 `sync_to_physics` 在物理帧驱动小幅确定性俯仰；不是视觉假摆动，也不引入多段刚体链。
+- 这只完成了桥体运动接线与自动化状态响应，玩家站立时的动态碰撞稳定性仍需单独实测；若出现穿透、弹飞或抖动，应降低幅度/响应速度或退回静态碰撞，不为视觉效果牺牲可玩性。
 
 ### 1.3 一个遭遇权威，不建设通用事件总线
 
@@ -55,14 +55,15 @@ LittleTimidRootGorge (Node3D)                         [scene root]
 │   ├── BridgeAssembly (Node3D)
 │   │   ├── NearAnchor (StaticBody3D)
 │   │   ├── FarAnchor (StaticBody3D)
-│   │   ├── BridgeDeck (StaticBody3D -> later validated AnimatableBody3D)
+│   │   ├── BridgeDeck (AnimatableBody3D) [single moving collision body]
 │   │   └── BridgeVisuals (Node3D)
 │   ├── EastLanding (StaticBody3D)
 │   └── MossRecoveryGround (StaticBody3D)
 │
 ├── Mechanisms (Node3D)
 │   ├── WindCycle (Node)                              [WindCycleController]
-│   ├── RootBridge (Node)                             [RootBridgeController]
+│   ├── RootBridge (Node)                             [RootBridgeController: rules]
+│   ├── BridgeMotion (Node)                           [RootBridgeMotionController: sole bridge transform writer]
 │   ├── TetherSession (Node)                          [parent-owned TetherSessionController; injected]
 │   └── VineConnectionTargets (Node3D)
 │       ├── NearVineTarget (Node)                     [future interaction adapter]
@@ -105,7 +106,7 @@ LittleTimidRootGorge (Node3D)                         [scene root]
 - `EncounterBounds` 只负责判断遭遇上下文何时开始/离开，不承担路线完成判定。
 - 路径门是放置在世界中的有向平面标记；首版不需要每个 gate 都挂 Area3D 和独立脚本。
 - `RouteGateMarkers` 里的 Node3D 使用自身局部坐标定义平面朝向和有效截面；可用仅编辑器可见的 Gizmo/辅助 Mesh 展示，不参与碰撞。
-- `BridgeDeck` 首轮用静态碰撞几何。是否切换到 AnimatableBody3D，必须先有单独的物理验证，不是场景树创建时就默认开启。
+- `BridgeDeck` 当前为单体 `AnimatableBody3D`，以 `sync_to_physics` 驱动碰撞运动；是否保留该运动必须以玩家站立/跨越时无穿透、弹飞和抖动为准。
 - `LittleTimid` 是独立可复用角色场景；遭遇场景只设置它的路径点、行为参数和桥端位置，不把角色模型复制进多个关卡。
 
 ## 3. 模块职责与唯一写入权
@@ -113,7 +114,8 @@ LittleTimidRootGorge (Node3D)                         [scene root]
 | 模块 | 唯一权威 | 可以读取 | 不允许 |
 |---|---|---|---|
 | WindCycleController | 风阶段、相位与强度 | Encounter run active、暂停/重置命令 | 直接移动玩家、直接改桥体 Transform |
-| RootBridgeController | 桥体玩法状态与桥体物理/视觉目标 | 风阶段、藤端连接状态、小怂固定端事实 | 自己推断玩家路线、写玩家速度、写经历/存档 |
+| RootBridgeController | 桥体通行规则状态 | 风阶段、藤端连接状态、小怂固定端事实 | 写 BridgeDeck Transform、玩家速度、路线或存档 |
+| RootBridgeMotionController | 唯一驱动 BridgeDeck 的物理运动 | RootBridge 当前稳定状态、同 run 风压 | 改写通行规则、玩家速度、路线或存档 |
 | LittleTimidController | 小怂自身行为状态、NPC 自身移动与贡献事实 | 风阶段、桥体状态、玩家距离/可见性、遭遇允许条件 | 写玩家 Motor、替玩家完成挑战、直接写 ProgressSnapshot |
 | LittleTimidEncounterController | run 生命周期、路线证据、贡献有效期、遭遇结算 | Motor 已完成 tick 后的位置、桥体/小怂已确认事实、LevelFlow 恢复事实 | 写玩家运动、改输入、操作动画当事实、直接写存档 |
 | Directed gate markers | 只提供几何数据 | 自身 Transform/尺寸/方向 | 处理玩家状态或发放奖励 |
@@ -147,9 +149,9 @@ LittleTimidRootGorge (Node3D)                         [scene root]
 桥体控制器只负责桥的规则与桥体表现/碰撞代理。它不自行判定玩家从哪条路线来。小怂“开始抓住藤”不等于 `COMPANION_ANCHORED`；必须由行为状态机确认固定动作完成，且固定端实际约束已经生效。
 
 桥体物理实现分阶段：
-1. **空间阶段**：静态 BridgeDeck，验证宽度、跨距、路线和视线。
+1. **空间阶段（已完成自动化灰盒）**：验证 BridgeDeck 宽度、跨距、路线门与地面身份。
 2. **因果阶段**：静态碰撞 + 明确的桥体状态反馈，验证玩家连接与小怂固定是否改变“可通过窗口”。
-3. **运动阶段（单独 Gate）**：如确实需要，再把单一桥面换成受控 AnimatableBody3D；验证玩家站在桥上时碰撞体移动稳定、无穿透/弹飞/抖动。若不稳定，保留静态碰撞和确定性通行窗口，不为视觉摆动牺牲可玩性。
+3. **运动阶段（代码已接入，物理体验待验收）**：单一 BridgeDeck 已换为受控 AnimatableBody3D。必须在真实玩家站立、移动、跳跃与跨越时验证无穿透/弹飞/抖动；若不稳定，降低运动参数或回退静态碰撞，不为视觉摆动牺牲可玩性。
 
 ### 3.3 LittleTimidController
 
@@ -353,7 +355,7 @@ Presentation 可订阅以上事实；不能反向发出事实。
 
 玩家侧持续连接核心现已实现：独立 TETHER 输入、generation-guarded 锚点解析、单活动 session 状态机、owner/context 生命周期，以及基于 CharacterMotor `physics_tick` 的只读张力快照。控制器不写玩家运动。对应自动化：TetherTargetResolver 14/14、TetherSessionController 15/15；完整 Godot 4.7.2 CI Run `47461162316` 成功。
 
-小怂遭遇场景现已存在，包含 StartSafeGround、DirectApproach、ObservationSlope、LowRootBranch、AnchorSidePlatform、静态 BridgeDeck、EastLanding、MossRecoveryGround，以及 NearVineTarget / FarVineTarget 两枚 TetherableAnchor。LittleTimidEncounterController 通过 bind_runtime 接收父场景 TetherSessionController、Resolver、Player 和 Motor；begin_run 创建唯一临时 run_id 并启用 tether context，abort/finish/scene_unload 立即取消连接。它没有复制玩家、输入、存档或全局服务。当前仍未创建小怂角色/行为状态机、DirectedRouteGate 和 Android 真机双指测试仍未完成。
+小怂遭遇场景现已存在，包含 StartSafeGround、DirectApproach、ObservationSlope、LowRootBranch、AnchorSidePlatform、AnimatableBody3D BridgeDeck、EastLanding、MossRecoveryGround，以及 NearVineTarget / FarVineTarget 两枚 TetherableAnchor。LittleTimidEncounterController 通过 bind_runtime 接收父场景 TetherSessionController、Resolver、Player 和 Motor；begin_run 创建唯一临时 run_id 并启用 tether context，abort/finish/scene_unload 立即取消连接。它没有复制玩家、输入、存档或全局服务。当前仍未创建小怂角色/行为状态机、DirectedRouteGate 和 Android 真机双指测试仍未完成。
 
 
 ## 13. TETHER 运行时验证场景（2026-12-05）
@@ -586,4 +588,13 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 满足门槛时仍要求前后 Motor 快照连续、稳定接地、同一作者指定 floor collider、正确方向和有限截面穿越。通过 `bridge_commit` 后还必须在稳定事实仍成立时通过 `east_exit`，最终挑战结算再次校验同 run 的桥体与伙伴事实。
 - 自动化更新：Encounter route sampling **30/30**，Encounter route physical **26/26**；Godot 4.7.2 Stable CI Run `47476878222` completed / success，完整回归 **1114 assertions passed，0 failed**，没有失败测试。
 - 自动化已验证：直接路线和观察路线在失稳时都不能消费桥段 gate；同一 run 的真实小怂固定行为和有效 TETHER 建立稳定通行后，两条路线都可重新穿越并完成；真实 CharacterMotor 物理专项在没有贡献时可走到东岸，但不会伪造 bridge_commit / east_exit 证据，也不会提前产生挑战失败结算。
-- 这只是规则/证据层的门槛，不代表桥面已有动态碰撞、摆动或断裂表现。当前 BridgeDeck 仍是静态 StaticBody3D；动态桥体应由独立表现/物理模块消费 RootBridge 状态，不能让 RootBridgeController 越权直接写玩家运动或让路线门取代真实物理阻挡。Android 真机体验、触控时序、风压窗口和正式灰盒尺寸仍待验证。
+- 这只是规则/证据层的门槛，不代表桥面已有动态碰撞、摆动或断裂表现。BridgeDeck 已由独立 RootBridgeMotionController 驱动为 AnimatableBody3D；RootBridgeController 仍不直接写桥体 Transform 或玩家运动，路线门也不能取代真实物理阻挡。运动桥面上的玩家物理稳定性和 Android 真机体验仍待验证。Android 真机体验、触控时序、风压窗口和正式灰盒尺寸仍待验证。
+
+
+## 35. BridgeDeck 首版物理运动模块接入（2026-12-05）
+
+- 新增 `RootBridgeMotionController`，挂载于 `Mechanisms/BridgeMotion`。它是 `Geometry/BridgeDeck` 的唯一 Transform 写入者；不修改 RootBridge 状态，不写玩家速度，不参与路线结算。
+- `BridgeDeck` 从静态居中 StaticBody3D 改为以近端为旋转支点的单体 AnimatableBody3D。碰撞形状与网格沿局部 -Z 偏置，保留原有桥面空间覆盖范围；`sync_to_physics = true`，由物理帧同步移动碰撞体。
+- 每个物理帧读取当前 RootBridge run_id、同 run WindCycle 压力和 passage stability。失稳时运动幅度随风压从较小基线增加到最大倾角；通行稳定时压低为低幅残余摆动；run 结束、run 不匹配或依赖失效时平滑回到作者初始姿态。
+- 首版采用单轴小幅正弦俯仰，避免多段刚体链、自由绳索求解或多个脚本争夺 Transform。当前参数仅为可调灰盒初值，不是最终难度或手感定值。
+- 遭遇运行时自动化新增检查：运动模块与作者桥面节点绑定、桥面为 physics-synced AnimatableBody3D、失稳幅度大于稳定残余幅度、阵风恢复失稳后幅度增大、run abort 后运动包络复位。真实玩家站在运动桥面上的碰撞稳定性、有效贡献下双路线物理通关及 Android 真机测试仍是下一道 Gate。
