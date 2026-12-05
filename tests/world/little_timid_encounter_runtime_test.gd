@@ -71,6 +71,8 @@ func _run_tests() -> void:
 	_expect(not is_equal_approx(bridge_body.rotation.x, bridge_rest_rotation_x), "wind-driven motion changes the AnimatableBody3D collision transform")
 	_expect(controller.get_selected_route_id().is_empty(), "route remains unselected before physical gate evidence")
 
+	# A valid active link remains a connection even when geometric slack makes tension zero.
+	tether.slack_distance = 6.5
 	var intent := InputIntent.new(
 		InputIntent.Action.TETHER,
 		InputIntent.Phase.BEGIN,
@@ -84,7 +86,8 @@ func _run_tests() -> void:
 	)
 	tether.handle_tether_intent(intent)
 	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "active encounter allows tether BEGIN against its anchor")
-	_expect(bridge.get_state() == RootBridgeController.State.PLAYER_TENSIONED, "bridge consumes valid player tether snapshot")
+	_expect(tether.get_last_snapshot().normalized_tension == 0.0, "test link is active while geometric tension is below the former threshold")
+	_expect(bridge.get_state() == RootBridgeController.State.PLAYER_TENSIONED, "bridge consumes a valid active player connection even with zero geometric tension")
 	var fake_source := Node.new()
 	_expect(not bridge.set_companion_anchor_active(true, first_run, fake_source), "bridge rejects companion facts from unregistered sources")
 	fake_source.free()
