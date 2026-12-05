@@ -1,0 +1,309 @@
+# 小怂断根风道：Godot 场景树与模块职责拆分 v0.1
+
+> 状态：实现前技术设计；尚未创建场景、脚本或运行测试。
+> 引擎基线：Godot 4.7.2 Stable / GDScript / Android Mobile Renderer。
+> 目标：把双路线灰盒规格映射成可维护的 Godot 场景结构，复用现有玩家/输入/交互/存档权威，不复制它们。
+> 上位规格：[双路线灰盒空间规格](LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)、[经历记录与表情簿 ADR](EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
+
+## 1. 关键技术裁决
+
+### 1.1 遭遇是可实例化子场景，不是第二套完整关卡
+
+建议建立独立场景：
+
+`scenes/encounters/little_timid_root_gorge.tscn`
+
+由章节/地图主场景实例化到：
+
+`Chapter01/World/Encounters/LittleTimidRootGorge`
+
+它只拥有断根风道自己的几何、风压、桥体、小怂、路线证据和遭遇反馈。它**不拥有、不复制**：
+- Player / CharacterBody3D / CharacterMotor / PlayerState；
+- InputAdapter / InputRouter / TouchControls / CameraRig；
+- ExpressionSystem / TargetResolver / WorldInteraction；
+- LevelFlow / SaveRepository / ProgressSnapshot；
+- 全局 HUD、全局音频总线或章节入口。
+
+这些服务由父场景创建，再通过明确的 NodePath 或初始化接口注入遭遇场景。当前 `first_encounter_graybox.tscn` 把玩家、输入、世界交互、LevelFlow 和阿笑集中在同一技术灰盒根场景；小怂遭遇不能复制这种“单场景演示装配”作为正式地图架构。
+
+### 1.2 首轮不做真实绳索求解或全局风场
+
+- 风压是一个有限状态周期和强度值，只影响桥体机制与少量环境提示；不对玩家、所有植被和粒子施加全场物理力。
+- 两条藤蔓先作为受控连接/锚点玩法对象，不引入 Verlet rope、PinJoint3D 链、复杂绳索求解或自由摆荡。
+- 桥体运动由一个权威控制器驱动；不允许多个动画、风脚本和小怂脚本同时写桥体 Transform。
+- 先以静态桥面完成空间/路线验证；桥体实际碰撞运动是后续独立验收项。视觉摆动不能伪装成真实碰撞摆动。
+- 若进入碰撞运动验证，优先评估单个 `AnimatableBody3D` + 简单连续碰撞形状的确定性小幅运动；不得直接把多段刚体链加入首轮灰盒。碰撞稳定性未通过前，桥面保持静态碰撞。
+
+### 1.3 一个遭遇权威，不建设通用事件总线
+
+首轮只新增一个 `LittleTimidEncounterController`，负责 run 生命周期、路线证据、贡献有效性和最终结算。Wind、Bridge、LittleTimid 各自拥有自己的局部状态并向遭遇权威报告已发生事实。表现节点只订阅事实。
+
+不创建通用 CampaignEventBus、通用 EncounterFramework、通用 NPC Utility AI 或通用经历数据库。
+
+## 2. 建议场景树
+
+以下是职责结构，不要求一次性把所有节点实现出来。带 `[script]` 的节点才拥有逻辑脚本；纯几何和标记节点不需要脚本。
+
+```text
+LittleTimidRootGorge (Node3D)                         [scene root]
+├── Geometry (Node3D)
+│   ├── StartSafeGround (StaticBody3D)
+│   ├── DirectApproach (StaticBody3D)
+│   ├── ObservationSlope (StaticBody3D)
+│   ├── LowRootBranch (StaticBody3D)
+│   ├── AnchorSidePlatform (StaticBody3D)
+│   ├── BridgeAssembly (Node3D)
+│   │   ├── NearAnchor (StaticBody3D)
+│   │   ├── FarAnchor (StaticBody3D)
+│   │   ├── BridgeDeck (StaticBody3D -> later validated AnimatableBody3D)
+│   │   └── BridgeVisuals (Node3D)
+│   ├── EastLanding (StaticBody3D)
+│   └── MossRecoveryGround (StaticBody3D)
+│
+├── Mechanisms (Node3D)
+│   ├── WindCycle (Node)                              [WindCycleController]
+│   ├── RootBridge (Node)                             [RootBridgeController]
+│   └── VineConnectionTargets (Node3D)
+│       ├── NearVineTarget (Node)                     [future interaction adapter]
+│       └── FarVineTarget (Node)                      [future interaction adapter]
+│
+├── Characters (Node3D)
+│   └── LittleTimid (instance: little_timid.tscn)
+│       ├── CharacterBody3D
+│       ├── CollisionShape3D
+│       ├── VisualRoot
+│       ├── Waypoints (Node3D)
+│       └── LittleTimidController (Node)              [behavior authority]
+│
+├── RouteEvidence (Node3D)
+│   ├── EncounterBounds (Area3D)                      [run boundary only]
+│   ├── RouteGateMarkers (Node3D)                     [data-only directed gate markers]
+│   │   ├── Direct
+│   │   │   ├── DirectEntry (Node3D)
+│   │   │   ├── DirectBridgeCommit (Node3D)
+│   │   │   └── DirectEastExit (Node3D)
+│   │   └── Observation
+│   │       ├── ObservationEntry (Node3D)
+│   │       ├── ObservationStand (Node3D)
+│   │       ├── RootBranchPass (Node3D)
+│   │       ├── AnchorSideArrival (Node3D)
+│   │       ├── ObservationBridgeCommit (Node3D)
+│   │       └── ObservationEastExit (Node3D)
+│   └── EncounterController (Node)                    [LittleTimidEncounterController]
+│
+└── Presentation (Node3D)
+    ├── WindSignals (Node3D)
+    │   ├── LeafIndicators
+    │   └── SeedPodIndicators
+    ├── BridgeFeedback (Node3D)
+    ├── LittleTimidSpeech (Node3D)
+    └── AudioEmitters (Node3D)
+```
+
+说明：
+- `EncounterBounds` 只负责判断遭遇上下文何时开始/离开，不承担路线完成判定。
+- 路径门是放置在世界中的有向平面标记；首版不需要每个 gate 都挂 Area3D 和独立脚本。
+- `RouteGateMarkers` 里的 Node3D 使用自身局部坐标定义平面朝向和有效截面；可用仅编辑器可见的 Gizmo/辅助 Mesh 展示，不参与碰撞。
+- `BridgeDeck` 首轮用静态碰撞几何。是否切换到 AnimatableBody3D，必须先有单独的物理验证，不是场景树创建时就默认开启。
+- `LittleTimid` 是独立可复用角色场景；遭遇场景只设置它的路径点、行为参数和桥端位置，不把角色模型复制进多个关卡。
+
+## 3. 模块职责与唯一写入权
+
+| 模块 | 唯一权威 | 可以读取 | 不允许 |
+|---|---|---|---|
+| WindCycleController | 风阶段、相位与强度 | Encounter run active、暂停/重置命令 | 直接移动玩家、直接改桥体 Transform |
+| RootBridgeController | 桥体玩法状态与桥体物理/视觉目标 | 风阶段、藤端连接状态、小怂固定端事实 | 自己推断玩家路线、写玩家速度、写经历/存档 |
+| LittleTimidController | 小怂自身行为状态、NPC 自身移动与贡献事实 | 风阶段、桥体状态、玩家距离/可见性、遭遇允许条件 | 写玩家 Motor、替玩家完成挑战、直接写 ProgressSnapshot |
+| LittleTimidEncounterController | run 生命周期、路线证据、贡献有效期、遭遇结算 | Motor 已完成 tick 后的位置、桥体/小怂已确认事实、LevelFlow 恢复事实 | 写玩家运动、改输入、操作动画当事实、直接写存档 |
+| Directed gate markers | 只提供几何数据 | 自身 Transform/尺寸/方向 | 处理玩家状态或发放奖励 |
+| Presentation | 动画、材质、音效、提示 | 已确认事实/只读快照 | 改玩法状态或决定是否成功 |
+
+### 3.1 WindCycleController
+
+权威状态：
+- `WEAK`
+- `BUILDING`
+- `GUST`
+- `EASING`
+
+输出只包含 `phase_id`、`phase_elapsed`、`normalized_pressure`。弱风/蓄风/强风/回落的时间比例留待灰盒观察，不在文档中冻结具体秒数。
+
+规则：
+- 玩家可在安全区等待任意多个周期，不因等待超时失败。
+- 风周期不读取玩家心理/输入，不触发小怂自动躲藏。
+- 新 run 可从弱风相位开始，便于重试可预测；run 内正常循环。
+- 暂停/应用失焦时按游戏暂停语义停止推进，不用现实时间跳过阶段。
+
+### 3.2 RootBridgeController
+
+首轮权威状态建议：
+- `UNSTABLE`：桥体处于自然摆动/未满足固定条件；
+- `PLAYER_TENSIONED`：玩家的连接操作已被交互层确认并形成有效受力；
+- `COMPANION_ANCHORED`：小怂的固定端事实已确认；
+- `PASSAGE_STABLE`：玩家连接、小怂固定和风压窗口共同满足当前可通行条件；
+- `RECOVERING`：风压窗口结束或连接失效，回到非稳定状态。
+
+桥体控制器只负责桥的规则与桥体表现/碰撞代理。它不自行判定玩家从哪条路线来。小怂“开始抓住藤”不等于 `COMPANION_ANCHORED`；必须由行为状态机确认固定动作完成，且固定端实际约束已经生效。
+
+桥体物理实现分阶段：
+1. **空间阶段**：静态 BridgeDeck，验证宽度、跨距、路线和视线。
+2. **因果阶段**：静态碰撞 + 明确的桥体状态反馈，验证玩家连接与小怂固定是否改变“可通过窗口”。
+3. **运动阶段（单独 Gate）**：如确实需要，再把单一桥面换成受控 AnimatableBody3D；验证玩家站在桥上时碰撞体移动稳定、无穿透/弹飞/抖动。若不稳定，保留静态碰撞和确定性通行窗口，不为视觉摆动牺牲可玩性。
+
+### 3.3 LittleTimidController
+
+行为状态只描述小怂自己：
+- `OBSERVING`
+- `ALERTED`
+- `SIGNALING`
+- `APPROACHING_ANCHOR`
+- `ANCHORING`
+- `ANCHOR_ACTIVE`
+- `RECOVERING`
+- `POST_ENCOUNTER`
+
+规则：
+- 小怂的移动路径使用关卡作者放置的少量 Waypoints；首版不做 NavMesh、动态寻路或通用 Utility AI。
+- 小怂有自己的 NPC 移动/碰撞实现；它不调用玩家 CharacterMotor，也不修改 PlayerState。
+- 玩家满足“连接保持、桥体可控、存在安全窗口、侧台路线可达”等条件后，小怂才具备自主固定的机会；行为状态机结合自己的观察结果决定是否行动。
+- 小怂固定事实必须在固定动作结束、锚点有效、桥端约束实际生效后发出。
+- 固定状态失效时发出明确事实；不能只停播动画而让 BridgeController 继续认为贡献有效。
+- 小怂不能因为玩家失败而永久失去协作资格；失败后回到观察/警觉状态，等待下一次尝试。
+
+### 3.4 LittleTimidEncounterController
+
+只处理一个小怂遭遇，不做通用章节事件总线。
+
+输入依赖（由父场景注入）：
+- Player CharacterBody3D；
+- CharacterMotor；
+- LevelFlow（只读取/订阅重生与场景进度事实）；
+- RootBridgeController；
+- LittleTimidController；
+- 路线门标记集合。
+
+运行时状态：
+- `run_id`：每次遭遇尝试新建的临时唯一 ID；
+- `run_status`：inactive / active / completed / aborted；
+- `locked_route_id`：尚未锁定 / direct_bridge / observation_detour；
+- `route_gate_index`：当前路线下一个必需 gate；
+- `contribution_validity`：小怂固定端是否在当前 run 生效；
+- `completion_facts`：挑战是否完成、路线是否证明、伙伴贡献是否成立。
+
+规则：
+- 只有从遭遇边界进入后创建 run；内部观察坡台、固定端侧台、桥面各自的 Area 不创建/结束 run。
+- 角色路线 gate 只通过 Motor 完成物理 tick 后的采样判定，不依赖 Area overlap。
+- 进入某条路线的首个专属 gate 后锁定路线；若玩家回到共同起点并主动重选，清空旧路线序列后从新路线起点开始。
+- 玩家坠入软苔回落区、LevelFlow 执行重生/检查点传送、遭遇场景卸载时，当前未完成 run abort；所有路线进度与本次贡献关联失效。
+- 遭遇完成只在对岸有效落脚与稳定接触成立后结算；不是通过出口 Area 就立即成功。
+- 结算时分开确认 `root_bridge_crossed`、`route_id`、`shared_root_bridge` 和 `contribution_ids`；不能把它们压成一个布尔值。
+- 该控制器只发出遭遇已确认事实；未来由经历记录权威接收并幂等记录。当前不写 ProgressSnapshot schema v1。
+
+## 4. 路线门采样与 Motor 接入
+
+当前 CharacterMotor 在 `move_and_slide()` 之后发出 `snapshot_updated`，快照包含单调递增的 `physics_tick`。当前 MotorSnapshot 不包含玩家 position 字段，因此遭遇权威在收到该信号时读取 Player.global_position；该读取发生在 Motor 本 tick 物理移动完成之后。
+
+首轮推荐：
+1. `LittleTimidEncounterController` 只连接一次当前 CharacterMotor 的 `snapshot_updated`。
+2. 每个新 `physics_tick` 读取玩家根节点 global_position。
+3. 对每条当前有效的 gate marker，将前后位置转换到 gate 局部坐标。
+4. 计算线段与局部平面的交点，检查穿越方向、截面边界和 gate 的启用条件。
+5. 通过后只产生一次 gate-crossed 事实，再由当前路线有序状态推进。
+6. 需要稳定落脚的 ObservationStand、AnchorSideArrival、EastExit 还需读取 Motor grounded、有效 floor collider 与连续稳定 tick；不能只依赖平面穿越。
+7. 若同一 tick 重复发出 snapshot，按 physics_tick 去重。
+
+### 4.1 重要边界：重生与传送基线
+
+当前 `CharacterMotor.reset_motion()` 会把玩家移动到检查点并发出快照，但现有 `MotorSnapshot` 没有 reset_epoch 字段。不能仅凭位置跳变猜测这是传送还是高速移动。
+
+因此遭遇权威必须显式接收 LevelFlow 的恢复/重生事实，在 reset 完成后调用自己的 `invalidate_position_baseline()`：
+- 清除上一 tick 位置；
+- 清除所有尚未完成的 gate 候选；
+- abort 当前 run；
+- 等下一次真实物理 tick 重新建立基线。
+
+不为小怂遭遇擅自修改 CharacterMotor 运动契约；若将来全游戏需要统一 reset_epoch，再单独升级 MotorSnapshot 契约并补全全局测试。
+
+## 5. 对外事实接口（概念）
+
+小怂/桥/遭遇之间使用少量有意义的事实，而不是暴露内部状态变量：
+
+| 事实 | 唯一来源 | 含义 |
+|---|---|---|
+| `WindPhaseChanged` | WindCycleController | 风周期阶段已改变 |
+| `PlayerVineConnectionAccepted` | WorldInteraction / 藤蔓目标 | 玩家连接操作被接受并生效 |
+| `LittleTimidAnchorActivated` | LittleTimidController + Bridge 验证 | 小怂固定端真实生效 |
+| `LittleTimidAnchorReleased` | LittleTimidController / Bridge | 固定端失效 |
+| `BridgePassageBecameStable` | RootBridgeController | 当前桥体达到可通过状态 |
+| `RouteGateCrossed` | EncounterController | 玩家按有效方向穿越指定 gate |
+| `RootBridgeCrossed` | EncounterController | 玩家完成桥段并抵达有效出口 |
+| `LittleTimidEncounterCompleted` | EncounterController | 挑战完成事实，含路线/贡献证据 |
+
+Presentation 可订阅以上事实；不能反向发出事实。
+
+## 6. 灰盒制作与实现顺序
+
+按依赖拆开，避免同时调空间、物理、AI 和路线系统：
+
+1. **纯空间 Blockout**：只建 S/O1/O2/A/B/E/R 几何与碰撞；不放小怂、不做风、不做路线代码。验证 direct 与 observation 两条路径都可走，镜头看得见目标。
+2. **静态桥与玩家连接假体**：桥面保持静态；用一个可调连接状态替代真实藤蔓，验证连接方向和桥体反馈是否能让玩家理解因果。
+3. **风周期**：加入四阶段环境信号，桥体暂不移动；验证玩家不看文字也能观察到安全窗口。
+4. **小怂最小状态机**：加入观察、一次提示、按 Waypoints 到固定端、固定/松开；先不加完整同行和回访。
+5. **桥体因果闭环**：玩家连接 + 小怂固定 + 风窗口共同影响桥体可通过状态。
+6. **两条路线空间打磨**：确保观察绕行有信息收益、路线长度/难度合理，且两条路线均经过同一桥段。
+7. **路线证据**：加入 EncounterController 和 directed gate marker，先测试方向、截面、顺序、重生作废。
+8. **经历事实适配**：只输出 root_bridge_crossed / shared_root_bridge / route_id / contribution_ids，不写存档、不做表情簿 UI。
+9. **碰撞运动 Gate（可选）**：只有静态桥的因果玩法成立后，才验证 AnimatableBody3D 小幅运动。
+10. **Presentation 完善**：最后加入正式动画、材质、音效和镜头反馈。
+
+任何一步失败，优先缩减机制，不向前堆表现掩盖问题。
+
+## 7. 自动化测试分层
+
+### A. 场景/依赖
+- 遭遇场景单独实例化时不创建第二个 Player、InputSystem、ExpressionSystem、WorldInteraction、LevelFlow 或 SaveRepository。
+- 父场景注入的 Player/Motor/LevelFlow 引用无效时，场景明确失败关闭，不静默工作。
+- LittleTimid 离场/重入后不会重复订阅或继续接收旧服务事件。
+
+### B. 风与桥
+- 风阶段顺序固定且可暂停/恢复。
+- 等待多个风周期不会失败或扣资源。
+- 玩家连接失效时桥体不能继续维持 PLAYER_TENSIONED。
+- 小怂动画播放但锚点未真实激活时，桥体不得进入 COMPANION_ANCHORED。
+- 小怂松手/失去锚点时，桥体贡献状态同步失效。
+- 同一桥体状态输入重复到达不重复播放逻辑结算。
+
+### C. 路线证据
+- 仅进入 EncounterBounds 或 gate 可视范围不算路线完成。
+- 反向穿越、截面外擦过、倒序、跳 gate 均拒绝。
+- 单 tick 高速跨越可识别。
+- A 路线前半段不能与 B 路线后半段拼接。
+- 观察坡台与固定端侧台要求真实稳定落脚。
+- 同一 physics_tick 不重复推进 gate。
+- 重生/传送后第一段位移不生成虚假 gate-crossed。
+- 场景卸载后旧 run 不复活。
+
+### D. 经历结算
+- 玩家无小怂贡献完成挑战，只确认 root_bridge_crossed。
+- 小怂贡献与玩家完成在同一 run，才确认 shared_root_bridge。
+- observation_detour + little_timid_fixed_anchor 可以组合。
+- 路线证据缺失时仍保留已证明的共同经历，但 route_id 为空。
+- 重复出口事实不会重复确认经历或奖励。
+
+## 8. 明确不做
+
+- 不把当前首关技术灰盒复制成小怂场景的完整运行时服务集合；
+- 不把桥面、藤蔓、风和小怂状态写进一个脚本；
+- 不做通用 NPC AI、NavMesh 寻路或任意行为树；
+- 不做全局风场、复杂绳索求解、刚体链和多段桥体连锁；
+- 不让动画、Area overlap、对白或 HUD 决定路线/贡献；
+- 不修改 CharacterMotor 的运动写入权；
+- 不让小怂脚本直接写 LevelFlow/SaveRepository；
+- 不扩展 ProgressSnapshot schema v1；
+- 不把设计文档标记为已实现、已 CI 或真机通过。
+
+## 9. 当前结论
+
+小怂遭遇首轮只需要五个玩法权威：`WindCycleController`、`RootBridgeController`、`LittleTimidController`、`LittleTimidEncounterController`，以及现有父场景提供的 Player/CharacterMotor/WorldInteraction/LevelFlow。路线 gate 先作为数据标记，由遭遇权威统一采样；表现独立订阅事实。
+
+这是一套足以搭建和验证双路线遭遇的最小结构，不是通用框架。先验证空间与因果，再决定是否增加真实桥体运动和更复杂角色行为。
