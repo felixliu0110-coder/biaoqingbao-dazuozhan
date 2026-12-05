@@ -63,6 +63,7 @@ func _run_tests() -> void:
 	wind.set_process(false) # Keep this integration test deterministic; wind transitions are advanced explicitly below.
 	companion.approach_speed = 5.0
 	_expect(not first_run.is_empty() and controller.is_run_active(), "begin_run creates an active encounter context")
+	_expect(not wind.is_active(), "wind timing does not burn while the player is only entering and aiming")
 	_expect(first_run == tether_context(tether), "encounter run context is installed in tether authority")
 	_expect(bridge.get_run_id() == first_run, "root bridge receives the same encounter run identity")
 	for frame_unstable_index in range(2):
@@ -85,6 +86,7 @@ func _run_tests() -> void:
 		InputIntent.CancelReason.NONE
 	)
 	tether.handle_tether_intent(intent)
+	_expect(wind.is_active(), "first successful player tether starts the encounter wind cycle")
 	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "active encounter allows tether BEGIN against its anchor")
 	_expect(tether.get_last_snapshot().normalized_tension == 0.0, "test link is active while geometric tension is below the former threshold")
 	_expect(bridge.get_state() == RootBridgeController.State.PLAYER_TENSIONED, "bridge consumes a valid active player connection even with zero geometric tension")
