@@ -431,3 +431,16 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - gate 只发出 gate_crossed(gate_id, run_id, physics_tick, world_intersection)，不直接写路线进度、经历或存档。
 
 自动化：DirectedRouteGate 22/22；完整 Godot 4.7.2 Stable CI Run 47465669813 completed / success，**1016 assertions passed，0 failed**。当前尚未把该原语放入小怂遭遇场景，也没有接入 MotorSnapshot 采样、路线候选互斥、有序 gate 序列或重生基线清除；这些仍是下一阶段工作。
+
+
+## 20. 遭遇路线顺序权威（2026-12-05）
+
+新增 `EncounterRouteSequence` 作为纯路线序列权威：它不采样玩家位置、不判断地面接触、不写关卡完成或存档，只消费遭遇权威提交的 gate ID。它负责：
+
+- 用每条路线唯一的首 gate 锁定路线候选；起点 gate 冲突的配置拒绝加载。
+- 按作者定义的顺序消费后续 gate；跳过 gate、乱序 gate、另一条路线的 gate 混入均拒绝。
+- 允许 direct 与 observation 路线共享后段 `bridge_commit → east_exit`，但只有当前锁定路线的序列能推进。
+- run_id 隔离、同 run begin 幂等、结束 run 清空临时路线状态；完成后拒绝重复结算。
+- 路线选择/完成信号只报告序列事实，不直接确认伙伴贡献、挑战经历或存档。
+
+自动化覆盖两条路线、共享桥段、跳门、混合路线、旧 run、重复完成、配置冲突和新 run 隔离。该模块是路线接线的中间层；仍未连接 DirectedRouteGate 的真实物理采样，也未验证必要落脚 gate 的 grounded/floor collider/stable ticks。下一阶段由 EncounterController 将 Motor 物理快照、gate 几何事件与该序列权威接通，并在 Motor reset/out-of-bounds 时废弃当前 run。
