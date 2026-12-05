@@ -359,3 +359,11 @@ RootBridgeController 自己组合：
 - Godot 4.7.2 Stable CI Run `47487826213`（run #451）completed / success：Tether runtime lab **24/24**；TouchControls layout **169/169**；完整回归 **1320 assertions passed，0 failed**，24 个测试套件全部通过（包含 Little Timid encounter playground composition）。
 - 这是 Window/Viewport resize 自动化，不等同于 Android 实际旋转、系统手势抢占、应用暂停/恢复、DisplayServer safe area 动态变化的真机验收。
 
+## 12.8 应用切入后台时取消持续牵念（2026-12-05）
+
+- TETHER 按住期间触发 InputAdapter 的 `NOTIFICATION_APPLICATION_PAUSED`，验证旧 pointer 收到唯一 CANCEL、取消原因是 `APP_PAUSED`，TetherSessionController 从 ACTIVE 回到 IDLE。
+- 该路径不依赖系统额外发送普通触摸 release；避免应用切后台后遗留持续连接。
+- 与 viewport resize 取消测试共同覆盖两类移动设备常见输入生命周期中断：坐标系变化与应用暂停。
+- Godot 4.7.2 Stable CI Run `47488025824`（run #452）completed / success：Tether runtime lab **28/28**、TouchControls layout **169/169**；完整回归 **1324 assertions passed，0 failed**，24 个测试套件全部通过。
+- 测试直接触发 Godot Node application-pause notification，不是 Android OS 真正切后台/恢复的设备级验证；还需真机确认系统通知时序、音频/焦点恢复以及旧 pointer 不会复活。
+
