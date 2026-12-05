@@ -6,6 +6,7 @@ class_name LittleTimidEncounterController
 signal run_started(run_id: StringName)
 signal run_aborted(run_id: StringName, reason: StringName)
 signal run_finished(run_id: StringName)
+signal route_evidence_completed(route_id: StringName, run_id: StringName)
 
 @export var tether_resolver_path: NodePath = NodePath("../Mechanisms/TetherTargetResolver")
 @export var near_anchor_path: NodePath = NodePath("../Mechanisms/VineConnectionTargets/NearVineTarget")
@@ -13,6 +14,8 @@ signal run_finished(run_id: StringName)
 @export var root_bridge_path: NodePath = NodePath("../Mechanisms/RootBridge")
 @export var wind_cycle_path: NodePath = NodePath("../Mechanisms/WindCycle")
 @export var companion_path: NodePath = NodePath("../../Characters/LittleTimid")
+@export var route_gate_root_path: NodePath = NodePath("../Gates")
+@export_range(1, 10, 1) var required_grounded_ticks: int = 2
 
 var _tether_controller: TetherSessionController
 var _resolver: TetherTargetResolver
@@ -25,6 +28,14 @@ var _run_sequence: int = 0
 var _run_id: StringName = &""
 var _run_active: bool = false
 var _ready_once: bool = false
+var _route_sequence := EncounterRouteSequence.new()
+var _route_gates: Dictionary = {}
+var _route_configuration_valid: bool = false
+var _last_motor_tick: int = -1
+var _previous_player_position: Vector3 = Vector3.ZERO
+var _previous_grounded: bool = false
+var _previous_floor_normal: Vector3 = Vector3.UP
+var _grounded_stable_ticks: int = 0
 
 
 func _ready() -> void:
@@ -75,9 +86,15 @@ func begin_run() -> StringName:
 		return &""
 	if _run_active:
 		return _run_id
+	if not _route_configuration_valid:
+		return &""
 	_run_sequence += 1
 	_run_id = StringName("little_timid_root_gorge:%d:%d" % [Time.get_ticks_usec(), _run_sequence])
 	_run_active = true
+	_reset_route_sampling()
+	_route_sequence.begin_run(_run_id)
+	for gate in _route_gates.values():
+		(gate as DirectedRouteGate).begin_run(_run_id)
 	_tether_controller.set_context(_run_id, true)
 	if is_instance_valid(_root_bridge):
 		_root_bridge.begin_run(_run_id)
@@ -101,6 +118,7 @@ func finish_run() -> void:
 	var finished_id := _run_id
 	if is_instance_valid(_companion):
 		_companion.end_run(finished_id)
+	_end_route_evidence(finished_id)
 	_run_active = false
 	_run_id = &""
 	if is_instance_valid(_tether_controller):
@@ -127,6 +145,7 @@ func _resolve_local_targets() -> void:
 		_wind_cycle.wind_state_updated.connect(_on_wind_state_updated)
 	if is_instance_valid(_root_bridge) and is_instance_valid(_tether_controller):
 		_root_bridge.bind_tether_controller(_tether_controller)
+	_resolve_route_gates()
 	var companion := get_node_or_null(companion_path) as LittleTimidCompanion
 	if is_instance_valid(companion):
 		_companion = companion
@@ -183,6 +202,7 @@ func _abort_active_run(reason: StringName) -> void:
 	var aborted_id := _run_id
 	if is_instance_valid(_companion):
 		_companion.end_run(aborted_id)
+	_end_route_evidence(aborted_id)
 	_run_active = false
 	_run_id = &""
 	if is_instance_valid(_tether_controller):
@@ -199,6 +219,8 @@ func _connect_motor_signals() -> void:
 		return
 	if not _motor.motion_reset.is_connected(_on_motor_motion_reset):
 		_motor.motion_reset.connect(_on_motor_motion_reset)
+	if not _motor.snapshot_updated.is_connected(_on_motor_snapshot_updated):
+		_motor.snapshot_updated.connect(_on_motor_snapshot_updated)
 	if not _motor.out_of_bounds.is_connected(_on_motor_out_of_bounds):
 		_motor.out_of_bounds.connect(_on_motor_out_of_bounds)
 
@@ -208,8 +230,109 @@ func _disconnect_motor_signals() -> void:
 		return
 	if _motor.motion_reset.is_connected(_on_motor_motion_reset):
 		_motor.motion_reset.disconnect(_on_motor_motion_reset)
+	if _motor.snapshot_updated.is_connected(_on_motor_snapshot_updated):
+		_motor.snapshot_updated.disconnect(_on_motor_snapshot_updated)
 	if _motor.out_of_bounds.is_connected(_on_motor_out_of_bounds):
 		_motor.out_of_bounds.disconnect(_on_motor_out_of_bounds)
+
+
+func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
+	if not _run_active or not is_instance_valid(snapshot) or not is_instance_valid(_player):
+		return
+	if snapshot.falling_out_of_bounds:
+		_abort_active_run(&"player_out_of_bounds")
+		return
+	if snapshot.physics_tick <= 0 or snapshot.physics_tick <= _last_motor_tick:
+		return
+	var current_position := _player.global_position
+	var current_grounded := snapshot.grounded and not snapshot.motion_locked and snapshot.floor_normal.y >= cos(deg_to_rad(50.0))
+	if _last_motor_tick < 0:
+		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal)
+		return
+	if snapshot.physics_tick != _last_motor_tick + 1:
+		_grounded_stable_ticks = 0
+		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal)
+		return
+	var stable_before_tick := _grounded_stable_ticks
+	if current_grounded:
+		_grounded_stable_ticks += 1
+	else:
+		_grounded_stable_ticks = 0
+	var can_prove_crossing := _previous_grounded and current_grounded and stable_before_tick >= required_grounded_ticks and _previous_floor_normal.y >= cos(deg_to_rad(50.0))
+	if can_prove_crossing:
+		_sample_expected_route_gate(_previous_player_position, current_position, snapshot.physics_tick)
+	_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal)
+
+
+func _sample_expected_route_gate(previous_position: Vector3, current_position: Vector3, physics_tick: int) -> void:
+	var candidates: Array[StringName] = _route_sequence.get_start_gate_ids()
+	if not _route_sequence.get_selected_route_id().is_empty():
+		var next_gate := _route_sequence.get_next_gate_id()
+		if not next_gate.is_empty():
+			candidates.append(next_gate)
+	var crossed: Array[StringName] = []
+	for gate_id in candidates:
+		var gate: DirectedRouteGate = _route_gates.get(gate_id)
+		if is_instance_valid(gate) and gate.sample_segment(previous_position, current_position, _run_id, physics_tick):
+			crossed.append(gate_id)
+	# A single physics tick may prove at most one gate; large jumps cannot chain a route.
+	if crossed.size() == 1:
+		_route_sequence.consume_gate(crossed[0], _run_id)
+
+
+func _set_route_sampling_baseline(physics_tick: int, position: Vector3, grounded: bool, floor_normal: Vector3) -> void:
+	_last_motor_tick = physics_tick
+	_previous_player_position = position
+	_previous_grounded = grounded
+	_previous_floor_normal = floor_normal
+
+
+func _reset_route_sampling() -> void:
+	_last_motor_tick = -1
+	_previous_player_position = Vector3.ZERO
+	_previous_grounded = false
+	_previous_floor_normal = Vector3.UP
+	_grounded_stable_ticks = 0
+
+
+func _end_route_evidence(run_id: StringName) -> void:
+	_route_sequence.end_run(run_id)
+	for gate in _route_gates.values():
+		(gate as DirectedRouteGate).end_run(run_id)
+	_reset_route_sampling()
+
+
+func _resolve_route_gates() -> void:
+	_route_gates.clear()
+	_route_configuration_valid = false
+	var gate_root := get_node_or_null(route_gate_root_path)
+	if not is_instance_valid(gate_root):
+		return
+	for child in gate_root.get_children():
+		if child is DirectedRouteGate:
+			var gate := child as DirectedRouteGate
+			if gate.stable_gate_id.is_empty() or _route_gates.has(gate.stable_gate_id):
+				return
+			_route_gates[gate.stable_gate_id] = gate
+	var routes := {
+		&"direct_bridge": [&"direct_entry", &"bridge_commit", &"east_exit"],
+		&"observation_detour": [&"observation_entry", &"observation_stand", &"root_branch_pass", &"anchor_side_arrival", &"bridge_commit", &"east_exit"]
+	}
+	if not _route_sequence.configure_routes(routes):
+		return
+	for route_id in routes:
+		for gate_id in routes[route_id]:
+			if not _route_gates.has(gate_id):
+				return
+	_route_configuration_valid = true
+
+
+func get_selected_route_id() -> StringName:
+	return _route_sequence.get_selected_route_id()
+
+
+func get_completed_route_id() -> StringName:
+	return _route_sequence.get_completed_route_id()
 
 
 func _on_motor_motion_reset(_snapshot: MotorSnapshot) -> void:

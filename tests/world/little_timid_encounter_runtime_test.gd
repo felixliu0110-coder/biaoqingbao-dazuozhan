@@ -45,6 +45,7 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(bridge), "root bridge rule controller exists")
 	_expect(is_instance_valid(wind), "wind cycle controller exists")
 	_expect(is_instance_valid(companion), "little timid behavior controller exists")
+	_expect(encounter.get_node_or_null("RouteEvidence/Gates/DirectEntry") is DirectedRouteGate, "direct route gate is authored in the encounter scene")
 	_expect(controller.bind_runtime(tether, resolver, player, motor), "encounter accepts parent-owned player services")
 	_expect(near_anchor.supports_tether() and far_anchor.supports_tether(), "both encounter vine anchors register through injected resolver")
 
@@ -58,6 +59,7 @@ func _run_tests() -> void:
 	_expect(not first_run.is_empty() and controller.is_run_active(), "begin_run creates an active encounter context")
 	_expect(first_run == tether_context(tether), "encounter run context is installed in tether authority")
 	_expect(bridge.get_run_id() == first_run, "root bridge receives the same encounter run identity")
+	_expect(controller.get_selected_route_id().is_empty(), "route remains unselected before physical gate evidence")
 
 	var intent := InputIntent.new(
 		InputIntent.Action.TETHER,

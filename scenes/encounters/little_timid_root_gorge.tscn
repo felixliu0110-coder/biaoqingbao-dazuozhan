@@ -1,10 +1,11 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/little_timid_encounter_controller.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/tetherable_anchor.gd" id="2_tether_anchor"]
 [ext_resource type="Script" path="res://scripts/world/root_bridge_controller.gd" id="3_root_bridge"]
 [ext_resource type="Script" path="res://scripts/world/wind_cycle_controller.gd" id="4_wind_cycle"]
 [ext_resource type="Script" path="res://scripts/characters/little_timid_companion.gd" id="5_little_timid"]
+[ext_resource type="Script" path="res://scripts/world/directed_route_gate.gd" id="6_route_gate"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_blockout"]
 size = Vector3(1, 1, 1)
@@ -171,5 +172,58 @@ wind_cycle_path = NodePath("../../Mechanisms/WindCycle")
 companion_path = NodePath("../../Characters/LittleTimid")
 near_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/NearVineTarget")
 far_anchor_path = NodePath("../../Mechanisms/VineConnectionTargets/FarVineTarget")
+
+
+[node name="Gates" type="Node3D" parent="RouteEvidence"]
+
+[node name="DirectEntry" type="Node3D" parent="RouteEvidence/Gates"]
+position = Vector3(0, 1.2, -3)
+script = ExtResource("6_route_gate")
+stable_gate_id = &"direct_entry"
+allowed_direction = 1
+half_extents = Vector2(1.6, 1.2)
+
+[node name="ObservationEntry" type="Node3D" parent="RouteEvidence/Gates"]
+position = Vector3(-2.5, 1.2, -4.5)
+rotation = Vector3(0, 1.570796, 0)
+script = ExtResource("6_route_gate")
+stable_gate_id = &"observation_entry"
+allowed_direction = 1
+half_extents = Vector2(1.4, 1.2)
+
+[node name="ObservationStand" type="Node3D" parent="RouteEvidence/Gates"]
+position = Vector3(-5, 1.2, -5.8)
+script = ExtResource("6_route_gate")
+stable_gate_id = &"observation_stand"
+allowed_direction = 1
+half_extents = Vector2(1.2, 1.2)
+
+[node name="RootBranchPass" type="Node3D" parent="RouteEvidence/Gates"]
+position = Vector3(-4, 1.2, -8.5)
+script = ExtResource("6_route_gate")
+stable_gate_id = &"root_branch_pass"
+allowed_direction = 1
+half_extents = Vector2(1.0, 1.2)
+
+[node name="AnchorSideArrival" type="Node3D" parent="RouteEvidence/Gates"]
+position = Vector3(-3, 1.2, -10.5)
+script = ExtResource("6_route_gate")
+stable_gate_id = &"anchor_side_arrival"
+allowed_direction = 1
+half_extents = Vector2(1.2, 1.2)
+
+[node name="BridgeCommit" type="Node3D" parent="RouteEvidence/Gates"]
+position = Vector3(0, 1.2, -12.5)
+script = ExtResource("6_route_gate")
+stable_gate_id = &"bridge_commit"
+allowed_direction = 1
+half_extents = Vector2(1.2, 1.2)
+
+[node name="EastExit" type="Node3D" parent="RouteEvidence/Gates"]
+position = Vector3(0, 1.2, -20)
+script = ExtResource("6_route_gate")
+stable_gate_id = &"east_exit"
+allowed_direction = 1
+half_extents = Vector2(2.8, 1.2)
 
 [node name="Presentation" type="Node3D" parent="."]

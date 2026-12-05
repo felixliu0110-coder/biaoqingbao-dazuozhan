@@ -112,3 +112,14 @@ func get_next_gate_id() -> StringName:
 
 func is_run_active() -> bool:
 	return not _run_id.is_empty()
+
+
+func get_start_gate_ids() -> Array[StringName]:
+	var result: Array[StringName] = []
+	if not _selected_route_id.is_empty():
+		return result
+	for route_id in _definitions:
+		var gates: Array = _definitions[route_id]
+		if not gates.is_empty():
+			result.append(gates[0])
+	return result
