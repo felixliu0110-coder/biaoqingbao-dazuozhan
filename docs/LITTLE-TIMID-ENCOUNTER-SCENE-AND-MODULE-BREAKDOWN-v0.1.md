@@ -466,3 +466,13 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - Motor reset 通知先于 reset snapshot；run abort/finish 时结束所有 gate run、清除路线序列与位置/grounded基线。重生前后位置不会跨 run 连接。
 - 自动化新增实际 Controller→MotorSnapshot→DirectedRouteGate→EncounterRouteSequence 路线采样测试，覆盖直接路线选择、观察入口旋转 gate、重复 tick、漏 tick、反向穿越，以及单 tick 大位移不能连跳多个 gate。
 - 重要限制：当前 MotorSnapshot 尚未携带 floor collider identity，因此 grounded + floor_normal + 稳定 tick 只能证明站立姿态，尚不能证明某个 gate 必须由特定 authored 平台承托；需下一步补足地面碰撞体身份并对观察落脚点/桥面/东岸逐一绑定。Gate 空间坐标仍为灰盒初始摆放，尚未通过玩家完整路线实走或 Android 真机验收。
+
+
+## 23. 真实 Motor 快照路线采样自动化结果（2026-12-05）
+
+- Godot 4.7.2 Stable CI Run `47469378782`：completed / success。
+- `Encounter route sampling`：14/14；`Little Timid encounter runtime`：45/45；`Player runtime`：90/90。
+- 完整回归 **1063 assertions passed，0 failed**，无 GDScript parse/runtime ERROR。
+- 新测试不是单独调用 DirectedRouteGate，而是实例化真实遭遇场景与父场景 Motor/Player 服务，通过 Motor 的 `snapshot_updated` 信号验证 Controller 采样和路线序列的实际接线。
+- 已证明：连续 tick 且稳定接地的直接入口能选中 direct route；旋转后的 observation entry gate 能选中 observation route；重复 tick、漏 tick、反向穿越不能伪造路线；单个大位移即使跨过多个 gate，也只推进当前预期 gate，不能一次跳过后续顺序。
+- 这仍不是完整路线实走：尚未验证 observation 后续每个落脚点必须由指定平台承托；MotorSnapshot 当前没有 floor collider identity；桥段通行、伙伴贡献与路线完成的联合挑战结算尚未接入经历记录；gate 坐标仍待玩家实走校准；Android 真机体验未验收。
