@@ -76,7 +76,7 @@ func _run_tests() -> void:
 	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -12.0), Vector3(0.0, 1.2, -13.0), tick + 13, bridge_floor)
 	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "bridge_commit can be retried after the same-run passage becomes stable")
 	var east_floor := _floor_id(encounter, "EastLanding")
-	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -20.5), Vector3(0.0, 1.2, -21.5), tick + 17, east_floor)
+	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -22.0), Vector3(0.0, 1.2, -23.0), tick + 17, east_floor)
 	_expect(controller.get_completed_route_id() == &"direct_bridge", "direct route completes only after EastLanding-supported exit crossing")
 	_expect(challenge_events.size() == 1, "route evidence becomes a challenge completion only while RootBridge is stable")
 	_expect(challenge_events.size() == 1 and challenge_events[0]["contributions"] == [&"little_timid_fixed_anchor"], "challenge completion records the verified companion contribution separately from route ID")
@@ -109,7 +109,7 @@ func _run_tests() -> void:
 	_expect(await _activate_companion_bridge(controller, tether, companion, observation_run, 2000), "observation route also requires the real companion behavior and live tether");
 	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -12.0), Vector3(0.0, 1.2, -13.0), observation_tick + 20, _floor_id(encounter, "BridgeDeck"))
 	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "observation route retries the shared bridge gate after stable contribution")
-	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -20.5), Vector3(0.0, 1.2, -21.5), observation_tick + 24, _floor_id(encounter, "EastLanding"))
+	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -22.0), Vector3(0.0, 1.2, -23.0), observation_tick + 24, _floor_id(encounter, "EastLanding"))
 	_expect(controller.get_completed_route_id() == &"observation_detour", "observation route completes after its ordered path and shared bridge exit")
 	_expect(challenge_events.size() == 2 and challenge_events[1]["route"] == &"observation_detour", "observation route and companion contribution are preserved as independent completion dimensions")
 	controller.abort_run(&"test_observation_route")
