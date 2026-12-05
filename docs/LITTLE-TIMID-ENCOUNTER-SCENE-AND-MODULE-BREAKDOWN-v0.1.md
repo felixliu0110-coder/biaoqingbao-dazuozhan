@@ -63,6 +63,7 @@ LittleTimidRootGorge (Node3D)                         [scene root]
 ├── Mechanisms (Node3D)
 │   ├── WindCycle (Node)                              [WindCycleController]
 │   ├── RootBridge (Node)                             [RootBridgeController]
+│   ├── TetherSession (Node)                          [future sustained-action authority]
 │   └── VineConnectionTargets (Node3D)
 │       ├── NearVineTarget (Node)                     [future interaction adapter]
 │       └── FarVineTarget (Node)                      [future interaction adapter]
@@ -170,7 +171,20 @@ LittleTimidRootGorge (Node3D)                         [scene root]
 - 固定状态失效时发出明确事实；不能只停播动画而让 BridgeController 继续认为贡献有效。
 - 小怂不能因为玩家失败而永久失去协作资格；失败后回到观察/警觉状态，等待下一次尝试。
 
-### 3.4 LittleTimidEncounterController
+### 3.4 TetherSessionController（后续能力门槛，不属于当前已实现模块）
+
+代码审查确认当前 `ExpressionSystem` 只允许装备 `laugh`：`set_equipped_expression()` 对其他 ID 返回 `unsupported_expression`，起手阶段也只接受 `laugh`。当前 `WorldInteraction` 虽然通过通用 `expression_id` 和目标接口结算，但它只能消费 `ExpressionSystem.pulse_released` 发出的单次释放脉冲。因此，当前代码**没有喜爱能力，也没有持续藤蔓连接会话**。
+
+喜爱不是把 laugh 改名为 love 就能完成。欢笑是单次 pulse；牵念连结需要持续状态和明确结束边界。未来实现前必须单独定义并验证：
+- `begin`：选择一个可连接锚点并创建唯一 `tether_session_id`；
+- `maintain/update`：根据玩家位置/方向更新连接张力和桥端受力，不写玩家速度；
+- `end/cancel`：玩家主动松开、失焦、目标失效、重生或场景卸载时结束会话；
+- 同一 session 重复 begin/end 幂等，旧 session 不能在重生后复活；
+- 目标句柄必须二次校验；连接不可拖拽有自主意志的角色，小怂不是可被牵引的 tether target。
+
+该持续动作应由独立的 `TetherSessionController` 管理；`WorldInteraction` 继续负责现有单次 pulse 结算，不把每个物理 tick 伪装成新的 pulse。RootBridgeController 只消费已确认的连接状态，不管理输入手势。具体输入采用按住维持还是点按切换，需结合触屏可用性验证后冻结，不能假设当前 ExpressionSystem 已支持。
+
+### 3.5 LittleTimidEncounterController
 
 只处理一个小怂遭遇，不做通用章节事件总线。
 
@@ -307,3 +321,20 @@ Presentation 可订阅以上事实；不能反向发出事实。
 小怂遭遇首轮只需要五个玩法权威：`WindCycleController`、`RootBridgeController`、`LittleTimidController`、`LittleTimidEncounterController`，以及现有父场景提供的 Player/CharacterMotor/WorldInteraction/LevelFlow。路线 gate 先作为数据标记，由遭遇权威统一采样；表现独立订阅事实。
 
 这是一套足以搭建和验证双路线遭遇的最小结构，不是通用框架。先验证空间与因果，再决定是否增加真实桥体运动和更复杂角色行为。
+
+
+## 10. 现有表达运行时依赖审查（2026-12-05）
+
+已读取当前分支的 `scripts/player/expression_system.gd`、`scripts/world/world_interaction.gd` 与 `scripts/world/target_resolver.gd`：
+
+- `ExpressionSystem.equipped_expression_id` 默认且当前只支持 `laugh`；`set_equipped_expression()` 对非 laugh ID 明确拒绝，`_begin_expression()` 也硬性检查 laugh。
+- `ExpressionSystem` 的成功释放产生一次 `pulse_token` 并发出 `pulse_released`；取消不会生成 token。
+- `WorldInteraction` 对每个 pulse token 做一次性解析结果结算和目标二次校验；目标接口是 `supports_expression / can_receive_expression / receive_expression`。
+- `TargetResolver` 已提供稳定目标 ID、generation handle、视线/距离/角度筛选与 token 解析缓存。
+
+因此：
+1. 现有目标解析和单次世界交互底层可作为未来能力扩展的基础，但当前仅验证了 laugh 脉冲链路。
+2. 喜爱牵念连结尚未进入运行时；藤蔓连接不能被描述为“现有功能”。
+3. 不得把持续连接实现为每帧创建新 pulse token，也不得让目标对象绕过 WorldInteraction 随意写世界状态。
+4. 在小怂遭遇进入桥体玩法实现前，必须先补齐并测试持续连接的 begin/update/end/cancel 契约；这属于独立的表达行动工作包，不能藏在 RootBridgeController 内。
+5. 本审查未修改任何运行时代码，也未证明喜爱能力可用；它只是明确了实现依赖和后续门槛。
