@@ -351,3 +351,11 @@ RootBridgeController 自己组合：
 - Godot 4.7.2 Stable CI Run `47487588249`（run #446）completed / success：TouchControls layout **169/169**；完整回归 **1306 assertions passed，0 failed**，23 suites 全部通过。
 - CI 仅模拟 safe rect 几何，不会在 Linux 上执行 Android DisplayServer 分支，也不能证明厂商系统返回的物理 safe rect 与 viewport transform 在 iQOO 13 上完全一致。仍需真机检查刘海/圆角、横屏导航手势区、旋转和恢复后输入取消。
 
+## 12.7 视口变化时活动触点的强制取消（2026-12-05）
+
+- InputAdapter 监听当前 Viewport 的 `size_changed`；当尺寸真实变化且 `cancel_on_viewport_resize=true` 时，调用全局 `cancel_all(VIEWPORT_RESIZED)`。
+- Tether runtime lab 现使用真实 TouchControls 与 InputAdapter：TETHER 活动期间改变测试 Window 尺寸，等待 Viewport resize，验证 Controller 回到 IDLE、原 pointer 收到且只收到对应 CANCEL，取消原因精确为 `VIEWPORT_RESIZED`。
+- 这避免屏幕旋转/窗口尺寸变化后继续沿用旧触点坐标与旧区域所有权。TouchControls 随 Control resize 重新布局，新的触点必须重新 BEGIN。
+- Godot 4.7.2 Stable CI Run `47487826213`（run #451）completed / success：Tether runtime lab **24/24**；TouchControls layout **169/169**；完整回归 **1320 assertions passed，0 failed**，24 个测试套件全部通过（包含 Little Timid encounter playground composition）。
+- 这是 Window/Viewport resize 自动化，不等同于 Android 实际旋转、系统手势抢占、应用暂停/恢复、DisplayServer safe area 动态变化的真机验收。
+
