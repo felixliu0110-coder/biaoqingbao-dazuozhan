@@ -1,6 +1,6 @@
 # 小怂断根风道：Godot 场景树与模块职责拆分 v0.1
 
-> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建 `scenes/encounters/little_timid_root_gorge.tscn`、基础空间方块、两枚 TetherableAnchor 和 LittleTimidEncounterController run/context 生命周期；14 项遭遇运行时集成断言通过。风周期与桥体规则控制器已实现并通过自动化；小怂行为状态机与 CharacterBody3D 作者路径碰撞移动首版已实现；DirectedRouteGate、NavMesh 寻路、真实桥体受力表现和完整玩法仍未实现。
+> 状态：设计规格 + 第一阶段运行时骨架已落地。已创建 `scenes/encounters/little_timid_root_gorge.tscn`、基础空间方块、两枚 TetherableAnchor 和 LittleTimidEncounterController run/context 生命周期；14 项遭遇运行时集成断言通过。风周期与桥体规则控制器已实现并通过自动化；小怂行为状态机与 CharacterBody3D 作者路径碰撞移动首版已实现；DirectedRouteGate 几何原语已实现并通过 22/22 自动化；遭遇路线状态机接线、NavMesh 寻路、真实桥体受力表现和完整玩法仍未实现。
 > 引擎基线：Godot 4.7.2 Stable / GDScript / Android Mobile Renderer。
 > 目标：把双路线灰盒规格映射成可维护的 Godot 场景结构，复用现有玩家/输入/交互/存档权威，不复制它们。
 > 上位规格：[双路线灰盒空间规格](LITTLE-TIMID-ROOT-GORGE-GRAYBOX-ROUTES-v0.1.md)、[经历记录与表情簿 ADR](EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)。
@@ -418,3 +418,16 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 固定事实要求 NPC 真实处于地面接触、进入有效距离，并完成 settle duration；不能只靠路径索引或动画触发。
 
 自动化：小怂遭遇运行时 37/37；小怂行为状态机 27/27；完整 Godot 4.7.2 Stable CI Run 47465091123 completed / success，**994 assertions passed，0 failed**。该结果证明当前灰盒作者路径的自动化物理移动，不证明 NavMesh、动态避障、正式动画、完整玩家路线或 Android 真机体验。
+
+
+## 19. DirectedRouteGate 几何原语（2026-12-05）
+
+新增 `DirectedRouteGate`，只负责证明单次有向有限平面穿越，不负责路线顺序或遭遇结算：
+- gate 自身局部 Z=0 定义平面，局部 X/Y 定义矩形截面；世界坐标相邻样本先转换到 gate 局部空间。
+- 支持 NEGATIVE_TO_POSITIVE 与 POSITIVE_TO_NEGATIVE 两种作者方向。
+- 通过前后点的有符号平面距离计算线段交点，验证交点落在 half_extents 内；不会用 Area overlap 替代真实穿越。
+- 必须属于已 begin_run 的非空 run_id；拒绝旧 run、结束 run 的迟到样本和重复/倒退 physics_tick。
+- 同 run 重复 begin_run 幂等，不会重开已消费 tick；新 run 才清空 gate 自身 tick ledger。
+- gate 只发出 gate_crossed(gate_id, run_id, physics_tick, world_intersection)，不直接写路线进度、经历或存档。
+
+自动化：DirectedRouteGate 22/22；完整 Godot 4.7.2 Stable CI Run 47465669813 completed / success，**1016 assertions passed，0 failed**。当前尚未把该原语放入小怂遭遇场景，也没有接入 MotorSnapshot 采样、路线候选互斥、有序 gate 序列或重生基线清除；这些仍是下一阶段工作。

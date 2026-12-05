@@ -1,6 +1,6 @@
 # 小怂与断根风道：双路线灰盒空间规格 v0.1
 
-> 状态：双路线仍处于设计/空间灰盒阶段；小怂作者路径已通过 CharacterBody3D 物理移动自动化验证。DirectedRouteGate 几何原语正在独立实现，尚未接入遭遇路线状态机；路线完成、玩家体验与 Android 真机均未验收。
+> 状态：双路线仍处于设计/空间灰盒阶段；小怂作者路径已通过 CharacterBody3D 物理移动自动化验证。DirectedRouteGate 几何原语已实现并通过 22/22 自动化，但尚未接入遭遇路线状态机；路线完成、玩家体验与 Android 真机均未验收。
 > 依据：`FOREST-LITTLE-TIMID-ENCOUNTER-v0.1.md`、`CHAPTER-01-DESIGN-AUDIT-v0.1.md`、`EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md`。
 > 本规格只收敛首轮两条路线，不扩展第三条“分段稳固”路线。
 

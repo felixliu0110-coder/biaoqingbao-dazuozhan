@@ -1,7 +1,7 @@
 # 小怂行为状态机与伙伴贡献来源审查
 
 > 日期：2026-12-05
-> 状态：小怂已升级为 CharacterBody3D 物理移动首版；Godot 4.7.2 Stable CI Run 47465091123 completed/success，完整回归 994 assertions passed，0 failed。当前是带碰撞的作者路径灰盒，不是 NavMesh 寻路或正式 NPC。
+> 状态：小怂已升级为 CharacterBody3D 物理移动首版；Godot 4.7.2 Stable CI Run 47465669813 completed/success，完整回归 1016 assertions passed，0 failed。当前是带碰撞的作者路径灰盒，不是 NavMesh 寻路或正式 NPC。
 
 ## 1. 本轮解决的问题
 
@@ -54,6 +54,6 @@
 - Workflow Run：47465091123（Godot 4.7.2 Stable，completed / success）。
 - 小怂遭遇运行时：37/37。
 - 小怂行为状态机：27/27。
-- 完整回归：994 assertions passed，0 failed。
+- 完整回归：1016 assertions passed，0 failed。
 - 无 GDScript SCRIPT ERROR / load error；唯一 warning 是仓库内嵌套 prototype/godot-gate0 工程被根工程扫描忽略。
-- 该 CI 包含 NPC 碰撞移动的自动化物理帧验证，但不包含 Android 真机 NPC 操控、动画、NavMesh 寻路或触屏体验验收。
+- 该 CI 包含 NPC 碰撞移动的自动化物理帧验证与 DirectedRouteGate 几何原语测试，但不包含 Android 真机 NPC 操控、动画、NavMesh 寻路、完整路线状态机或触屏体验验收。
