@@ -134,3 +134,11 @@ Godot 4.7.2 Stable CI Run [47487366930](https://github.com/felixliu0110-coder/bi
 
 最新代码提交：`dd0868a4d2b96803881b2ba04895ed910b56e06b`。本次只增加输入隔离断言，没有修改产品运行时行为；文档记录提交随后更新。Android 真机触摸验收仍未完成。
 
+### TouchControls Android Safe Area 适配（2026-12-05）
+
+TouchControls 现读取 Android `DisplayServer.get_display_safe_area()`，将物理屏幕安全矩形经 Viewport screen transform 与控件 canvas transform 转为本地坐标，再把 MOVE、LOOK、跳跃、能力和交互命中区域限制在安全区域内。非 Android 平台保持完整 viewport 布局。Safe area 几何测试在 8 种横屏尺寸下模拟左右 36、上下 18 logical pixels 的 cutout inset，并检查全部命中区域不越界。
+
+Godot 4.7.2 Stable CI Run [47487588249](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47487588249)（run #446）completed / success：TouchControls layout **169/169**，完整回归 **1306 assertions passed，0 failed**，23 个测试套件全部通过。
+
+**重要边界：** CI 运行于非 Android 环境，safe rect 采用确定性模拟值；Android DisplayServer 实际返回值、物理像素到逻辑 viewport 的变换、厂商导航手势区、屏幕旋转和恢复后的触点取消，仍需 iQOO 13 真机验证。详见[TETHER 运行时契约](docs/TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。
+
