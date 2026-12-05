@@ -636,3 +636,12 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 观察路线的近端→远端 TETHER 会话交接是当前灰盒的有效协作步骤：近端连接使小怂启动并完成固定，玩家随后在桥面切换到远端连接以保持跨桥/东岸距离内的有效张力。实际触屏交互呈现和提示方式尚未冻结。
 - 尚未完成：Android 真机双指 LOOK/TETHER 与移动/跳跃的并发体验；桥体长期站立/反复跨越的物理稳定性与性能采样；正式美术/动画/音效；空间尺寸和数值手感校准；经历事实的持久化记录。当前仍不扩展 ProgressSnapshot schema v1，不创建 ExperienceRecorder 或表情簿 UI。
 
+## 39. 真实触摸输入链路自动化验证（2026-12-05）
+
+- TETHER runtime lab 现在不仅验证 Controller/Resolver/Anchor API，也挂载真实 TouchControls 并从 InputAdapter 输入事件入口注入多点触摸。
+- 通过 1152×648 横屏测试视口，真实验证 MOVE + LOOK + TETHER 三指并行；额外 TETHER pointer 不能抢占原 owner；共享能力区切换时原 TETHER owner 收到 CANCEL；重新启用后真实松开发出 END。
+- 该测试走完整 `TouchControls → InputAdapter → InputRouter → PlayerInputBridge → TetherSessionController` 路径，专项 18/18。
+- Godot 4.7.2 Stable CI Run `47487072940`（run #442）completed / success，完整回归 **1184 assertions passed，0 failed**，23 suites 全通过。
+- CI headless 环境没有原生 Window size，默认 SubViewport 为 64×64；测试明确设为 1152×648 横屏尺寸，确保 LOOK 触点实际落在控件内。InputAdapter 归一化同时保留 viewport 尺寸 fallback，避免无原生窗口的环境将 LOOK delta 清零。
+- 这不是 Android 真机手指输入测试。屏幕安全区、真实触摸采样、系统边缘手势、摄像机灵敏度和三指并发体验仍需在 iQOO 13 上验证；正式能力装备/解锁 UI 驱动仍未接入。
+
