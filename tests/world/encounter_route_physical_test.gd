@@ -113,11 +113,16 @@ func _run_tests() -> void:
 				landed_on_east = true
 				break
 		_expect(landed_on_east, "player physically transfers from the moving BridgeDeck onto EastLanding")
+		motor.stop_horizontal_motion()
+		for index in range(4):
+			await physics_frame
+		_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "EastLanding contact stabilizes before the final route gate")
+		motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
 		for index in range(100):
 			await physics_frame
 			if controller.get_completed_route_id() == &"direct_bridge":
 				break
-		print("Direct completion diagnostic position=%s floor=%d east=%d bridge=%d next=%s completed=%s tether=%d bridge_state=%d companion_anchor=%s" % [player.global_position, motor.get_snapshot().floor_collider_id, east_platform.get_instance_id(), bridge_platform.get_instance_id(), controller._route_sequence.get_next_gate_id(), controller.get_completed_route_id(), tether.get_state(), (encounter.get_node("Mechanisms/RootBridge") as RootBridgeController).get_state(), companion.is_anchor_fact_active()])
+		motor.stop_horizontal_motion()
 		_expect(controller.get_completed_route_id() == &"direct_bridge", "real physical direct route completes after the EastLanding-supported exit gate")
 		_expect(completed_challenges.size() == 1 and completed_challenges[0]["route"] == &"direct_bridge" and completed_challenges[0]["contributions"].has(&"little_timid_fixed_anchor"), "physical challenge completion records the verified same-run companion contribution")
 		_expect(rejected_challenges.is_empty(), "valid moving-bridge traversal is not rejected")
