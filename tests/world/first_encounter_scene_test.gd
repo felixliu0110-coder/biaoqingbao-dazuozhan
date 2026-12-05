@@ -115,6 +115,53 @@ func _run_tests() -> void:
 			print("Initial seed resolution failure code: %s" % resolve_result.failure_code)
 		_expect(resolve_result.is_resolved(), "initial player position can see and reach the seed expression target")
 
+	# Exercise scene detach/re-entry without changing the live gameplay state.
+	var seed_registration := seed.get_node("ExpressionTargetRegistration") as ExpressionTargetRegistration
+	if is_instance_valid(seed_registration) and is_instance_valid(resolver):
+		scene.get_node("World/ResonanceSeed").remove_child(seed_registration)
+		_expect(
+			not resolver._registered.has(&"resonance_seed_01"),
+			"expression target unregisters when its registration node leaves the scene tree"
+		)
+		scene.get_node("World/ResonanceSeed").add_child(seed_registration)
+		await process_frame
+		_expect(
+			resolver._registered.has(&"resonance_seed_01"),
+			"expression target registration is restored when its registration node re-enters"
+		)
+
+	if is_instance_valid(world_interaction) and is_instance_valid(expression):
+		scene.remove_child(world_interaction)
+		_expect(
+			not expression.pulse_released.is_connected(world_interaction._on_pulse_released),
+			"WorldInteraction disconnects expression events while detached"
+		)
+		scene.add_child(world_interaction)
+		await process_frame
+		_expect(
+			expression.pulse_released.is_connected(world_interaction._on_pulse_released),
+			"WorldInteraction reconnects expression events after re-entry"
+		)
+
+	if is_instance_valid(level_flow) and is_instance_valid(seed) and is_instance_valid(motor) and is_instance_valid(completion_zone):
+		scene.remove_child(level_flow)
+		_expect(
+			not motor.out_of_bounds.is_connected(level_flow._on_player_out_of_bounds)
+			and not seed.state_changed.is_connected(level_flow._on_seed_state_changed)
+			and not seed.seed_landed_valid.is_connected(level_flow._on_seed_landed_valid)
+			and not completion_zone.player_reached_high_platform.is_connected(level_flow._on_player_reached_high_platform),
+			"LevelFlow disconnects all gameplay fact sources while detached"
+		)
+		scene.add_child(level_flow)
+		await process_frame
+		_expect(
+			motor.out_of_bounds.is_connected(level_flow._on_player_out_of_bounds)
+			and seed.state_changed.is_connected(level_flow._on_seed_state_changed)
+			and seed.seed_landed_valid.is_connected(level_flow._on_seed_landed_valid)
+			and completion_zone.player_reached_high_platform.is_connected(level_flow._on_player_reached_high_platform),
+			"LevelFlow reconnects all gameplay fact sources after re-entry"
+		)
+
 	if is_instance_valid(expression) and is_instance_valid(seed) and is_instance_valid(world_interaction) and is_instance_valid(a_xiao):
 		_world_results.clear()
 		world_interaction.interaction_result.connect(_on_world_interaction_result)
