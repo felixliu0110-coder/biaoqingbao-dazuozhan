@@ -24,6 +24,7 @@ func _initialize() -> void:
 
 
 func _run_tests() -> void:
+	_test_chapter_route_range_default()
 	_test_begin_end_lifecycle()
 	_test_non_owner_cannot_end_session()
 	_test_motor_lock_cancels_session()
@@ -32,6 +33,12 @@ func _run_tests() -> void:
 	print("")
 	print("TetherSessionController tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+func _test_chapter_route_range_default() -> void:
+	var controller := TetherSessionController.new()
+	_expect(is_equal_approx(controller.max_tether_distance, 14.0), "default tether range supports the authored direct bridge traversal")
+	controller.free()
 
 
 func _make_fixture() -> Dictionary:
