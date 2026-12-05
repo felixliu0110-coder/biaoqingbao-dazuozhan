@@ -74,6 +74,33 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(bridge) and is_instance_valid(companion), "encounter owns its bridge and companion, not player services")
 	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "chapter begins in laugh mode outside the encounter")
 	_expect(not tether.get("_context_active"), "tether context is inactive outside the encounter")
+
+	# Verify the authored approach is physically continuous, not merely geometrically adjacent.
+	var safe_ground := scene.get_node("World/Encounters/LittleTimidRootGorge/Geometry/StartSafeGround") as StaticBody3D
+	var safe_shape := (safe_ground.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	var safe_min_z := safe_ground.global_position.z - safe_shape.size.z * safe_ground.global_basis.get_scale().z * 0.5
+	var safe_max_z := safe_ground.global_position.z + safe_shape.size.z * safe_ground.global_basis.get_scale().z * 0.5
+	var direct_min_z := direct_approach.global_position.z - direct_shape.size.z * direct_approach.global_basis.get_scale().z * 0.5
+	_expect(minf(0.0, ground_min_z) < safe_max_z and maxf(0.0, ground_min_z) > safe_min_z, "chapter ground overlaps the encounter safe platform to form a continuous approach")
+	_expect(safe_min_z < direct_max_z and safe_max_z > direct_min_z, "encounter safe platform overlaps the direct approach without a floor gap")
+
+	player.velocity = Vector3.ZERO
+	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -12.5))
+	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == main_ground.get_instance_id(), "player physically walks up to the chapter ground edge before the encounter")
+	_expect(not encounter.is_run_active() and controls._ability_action == InputIntent.Action.EXPRESSION, "laugh remains available before entering the encounter boundary")
+
+	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -18.0))
+	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == safe_ground.get_instance_id(), "player physically lands on the encounter start-safe platform")
+	_expect(encounter.is_run_active() and controls._ability_action == InputIntent.Action.TETHER, "crossing into the encounter boundary starts its run and switches to tether")
+
+	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -24.0))
+	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == direct_approach.get_instance_id(), "player physically transfers from the safe platform onto the direct approach")
+	_expect(encounter.is_run_active(), "the direct approach remains inside the same encounter run")
+
+	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, 4.0))
+	await physics_frame
+	_expect(not encounter.is_run_active() and controls._ability_action == InputIntent.Action.EXPRESSION, "leaving the encounter restores the laugh ability after the physical approach test")
+
 	
 	var before := level_flow.get_progress_snapshot()
 	host._on_encounter_bounds_body_entered(player)
@@ -130,6 +157,14 @@ func _run_tests() -> void:
 	print("")
 	print("Chapter one encounter integration tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+func _settle_player_on_floor(player: CharacterBody3D, motor: CharacterMotor, position: Vector3) -> void:
+	player.velocity = Vector3.ZERO
+	player.global_position = position
+	player.force_update_transform()
+	for index in range(10):
+		await physics_frame
 
 
 func _count_named_nodes(node: Node, target_name: StringName) -> int:
