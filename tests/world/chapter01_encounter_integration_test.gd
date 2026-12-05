@@ -34,6 +34,7 @@ func _run_tests() -> void:
 	var bounds := scene.get_node("World/Encounters/LittleTimidRootGorge/RouteEvidence/EncounterBounds") as Area3D
 	var recovery_trigger := scene.get_node("World/Encounters/LittleTimidRootGorge/RouteEvidence/MossRecoveryTrigger") as Area3D
 	var host := scene.get_node("Chapter01EncounterHost") as Chapter01EncounterHost
+	var tether_presenter := scene.get_node("World/Encounters/LittleTimidRootGorge/Presentation") as TetherConnectionPresenter
 	var near_anchor := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/VineConnectionTargets/NearVineTarget") as TetherableAnchor
 	var far_anchor := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/VineConnectionTargets/FarVineTarget") as TetherableAnchor
 	var bridge := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/RootBridge") as RootBridgeController
@@ -60,6 +61,8 @@ func _run_tests() -> void:
 	_expect(_count_named_nodes(scene, &"TetherTargetResolver") == 1, "chapter composes one tether target resolver")
 	_expect(_count_named_nodes(scene, &"TetherSessionController") == 1, "chapter composes one tether session controller")
 	_expect(is_instance_valid(host) and is_instance_valid(bounds), "chapter host binds the encounter boundary")
+	_expect(is_instance_valid(tether_presenter), "encounter presentation owns one tether connection presenter")
+	_expect(tether_presenter._controller == tether, "presenter consumes the chapter shared tether controller")
 	_expect(direct_max_z < ground_min_z, "direct approach route floor does not overlap the first encounter's main ground")
 	_expect(encounter_entry_z < ground_min_z, "encounter boundary begins beyond the first encounter ground edge")
 	_expect(bounds.body_entered.is_connected(Callable(host, "_on_encounter_bounds_body_entered")), "encounter boundary signal is connected to the chapter host")
@@ -109,6 +112,7 @@ func _run_tests() -> void:
 	var first_run_id := encounter.get_run_id()
 	_expect(encounter.is_run_active() and not first_run_id.is_empty(), "entering the encounter boundary starts a unique run")
 	_expect(controls._ability_action == InputIntent.Action.TETHER, "encounter entry switches the shared ability control to tether")
+	_expect(tether_presenter._run_id == first_run_id, "encounter entry scopes tether presentation to the active run")
 	_expect(tether.get("_context_id") == first_run_id and tether.get("_context_active"), "shared tether service receives the encounter run context")
 	_expect(bridge.get_run_id() == first_run_id and companion.get_run_id() == first_run_id, "bridge and Little Timid receive the same run identity")
 	host._on_tether_session_rejected(&"no_target", 1)
@@ -122,6 +126,7 @@ func _run_tests() -> void:
 	await process_frame
 	_expect(not encounter.is_run_active(), "aborting the encounter closes its temporary run")
 	_expect(not tether.get("_context_active"), "aborting the run cancels and deactivates tether context")
+	_expect(not tether_presenter.is_connection_visible() and tether_presenter._run_id.is_empty(), "aborting the run clears tether presentation state")
 	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "aborting the run restores the laugh control")
 	var after_abort := level_flow.get_progress_snapshot()
 	_expect(after_abort.revision == before.revision, "aborted encounter does not mutate the chapter save revision")
@@ -148,6 +153,7 @@ func _run_tests() -> void:
 	_expect(host.get_completed_this_session(), "challenge completion is surfaced by the chapter host")
 	_expect(not encounter.is_run_active(), "successful challenge closes its temporary run")
 	_expect(not tether.get("_context_active"), "successful challenge ends the tether context")
+	_expect(not tether_presenter.is_connection_visible() and tether_presenter._run_id.is_empty(), "successful challenge clears tether presentation state")
 	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "successful challenge restores the laugh control")
 	_expect(instructions.text.contains("断根风道"), "successful challenge updates the shared chapter HUD")
 	var after_complete := level_flow.get_progress_snapshot()
