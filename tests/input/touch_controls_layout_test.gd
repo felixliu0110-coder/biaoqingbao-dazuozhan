@@ -51,6 +51,10 @@ func _test_landscape_touch_layout() -> void:
 		Vector2(844.0, 390.0),
 		Vector2(640.0, 360.0),
 		Vector2(1280.0, 720.0),
+		Vector2(800.0, 600.0), # 4:3 landscape
+		Vector2(1024.0, 600.0), # compact 16:9-ish tablet/window
+		Vector2(2340.0, 1080.0), # 19.5:9 phone landscape
+		Vector2(2560.0, 1080.0), # ultrawide
 	]
 
 	for viewport_size in viewport_sizes:
@@ -80,6 +84,9 @@ func _test_landscape_touch_layout() -> void:
 		_expect(_inside(jump_rect, bounds), "jump button remains inside landscape viewport %s" % viewport_size)
 		_expect(_inside(expression_rect, bounds), "expression button remains inside landscape viewport %s" % viewport_size)
 		_expect(_inside(interact_rect, bounds), "interaction button remains inside landscape viewport %s" % viewport_size)
+		_expect(minf(jump_rect.size.x, jump_rect.size.y) >= 64.0, "jump touch target remains at least 64 logical pixels at %s" % viewport_size)
+		_expect(minf(expression_rect.size.x, expression_rect.size.y) >= 64.0, "ability touch target remains at least 64 logical pixels at %s" % viewport_size)
+		_expect(minf(interact_rect.size.x, interact_rect.size.y) >= 64.0, "interaction touch target remains at least 64 logical pixels at %s" % viewport_size)
 
 		_expect(
 			move_rect.end.x <= look_rect.position.x,
