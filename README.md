@@ -118,3 +118,11 @@ Godot 4.7.2 Stable CI Run [47487072940](https://github.com/felixliu0110-coder/bi
 
 **边界：** 触屏事件由自动化测试注入，横屏测试窗口为 1152×648；这证明输入路由、并发触点所有权、模式切换取消和释放语义，不代表 Android 真机手指操作、刘海/安全区、不同屏幕比例、真实相机灵敏度与用户手感已验收。详见[TETHER持续行动运行时契约](docs/TETHER-SUSTAINED-ACTION-RUNTIME-CONTRACT-v0.1.md)。
 
+### 横屏触控布局多宽高比回归（2026-12-05）
+
+TouchControls 布局测试现覆盖 8 种横屏逻辑视口：915×412、844×390、640×360、1280×720、800×600（4:3）、1024×600、2340×1080（19.5:9）和 2560×1080（32:9）。逐尺寸验证 MOVE/LOOK 分区、摇杆可视范围、按钮不越界、动作按钮互不重叠，并要求跳跃/能力/交互触控命中边长至少 64 logical pixels。
+
+Godot 4.7.2 Stable CI Run [47487315794](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/47487315794)（run #443）completed / success：TouchControls layout **121/121**，完整回归 **1256 assertions passed，0 failed**，23 个测试套件全部通过。
+
+这不是 Android safe area 验收：刘海/圆角、系统手势区、厂商触控采样、真实旋转中输入取消和实际手感仍需 iQOO 13 实机验证。
+
