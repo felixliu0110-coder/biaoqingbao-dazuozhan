@@ -192,3 +192,47 @@
 - 不声称本规格已灰盒实现、已自动化验证或已玩家测试。
 
 **这段遭遇的空间原则：玩家可以选择不同的观察与接近方式，但真正的共同经历必须建立在同一段真实、可验证的合作跨越之上。**
+
+
+## 12. 与现有 Motor / ContactGate 的技术边界审查（只读审查，2026-12-05）
+
+已对照当前分支的 `CharacterMotor`、`ContactGate` 与 `CompletionZone` 源码。结论是：现有运动权威足以提供路线门所需的基本时序/运动事实，但现有 `ContactGate` 不能直接充当路线门。
+
+### 12.1 可直接依赖的现有事实
+
+`CharacterMotor` 当前每个物理 tick：
+- 增加单调递增的 `physics_tick`；
+- 完成移动、`move_and_slide()` 后生成快照；
+- 快照提供 grounded、vertical_phase、velocity_snapshot、floor_normal、motion_locked、physics_tick、landed_event_id；
+- `reset_motion()` 会将玩家传送到目标 Transform、清空速度/输入/冲量，并抑制伪造的落地边沿。
+
+因此路线系统可只读使用玩家根节点的 `global_position`，并用 Motor 的 `physics_tick` 对采样去重；不需要取得玩家运动写入权，也不需要向 Motor 增加路线职责。
+
+### 12.2 为什么不能复用 ContactGate
+
+当前 `ContactGate` 是一次 Area 接触生命周期 + 等待新 Motor 落地事件的接触门：
+- 通过 `body_entered/body_exited` 创建/销毁 contact token；
+- 记录进入时的 landed_event_id；
+- 依赖 BounceSurface 接受接触；
+- 重生时支持 invalidate 与 suppress-until-exit。
+
+它没有保存玩家相邻物理 tick 的位置，也不判断穿越平面方向、截面或有序路线。因此不能把它改名或直接复用成 DirectedRouteGate；两者的证据语义不同。保留 ContactGate 当前弹跳职责。
+
+### 12.3 未来 DirectedRouteGate 的最小实现约束
+
+每个 gate 只读采样玩家根节点位置，并使用门自身局部坐标定义穿越平面与矩形截面：
+
+1. 记录上一个已处理的 `physics_tick` 和玩家根节点位置。
+2. 在 Motor 完成本 tick 的 `move_and_slide()` 后采样当前位置；实现时通过明确的物理处理优先级/EncounterFlow统一采样顺序，不能依赖节点偶然的执行顺序。
+3. 将前后位置转换到 gate 局部坐标，计算有符号平面距离。只有从规定一侧跨到另一侧才成立。
+4. 计算相邻位置线段与平面的交点；检查交点是否落在 gate 的有限矩形截面内。这样单 tick 高速穿越也能识别，单纯进入 Area 或从截面外擦过则不成立。
+5. 同一 `physics_tick` 最多结算一次；gate_id + run_id + tick 形成运行时去重依据。正式经历仍由 experience_id 幂等，不复用 contact_token。
+6. 若需要有效落脚，额外检查 Motor grounded、玩家 is_on_floor、指定 floor collider 的 slide collision 以及稳定 tick；可参考 `CompletionZone` 的验证方式，但不能把它的“完成高台”语义复制到路径门。
+7. 每个 gate 需要显式重置采样基线。遭遇 run abort、重生/检查点传送、玩家引用替换、场景卸载时清空上一位置；不能把传送前后两点当作真实穿越。
+
+### 12.4 当前实现阶段的边界
+
+- 不向 `CharacterMotor` 增加路线逻辑；Motor 继续是运动唯一写入权威。
+- 不改造 `ContactGate`；它继续只负责弹跳接触。
+- 未来可以新增独立 `DirectedRouteGate` 与一个遭遇权威，但必须先通过单元/场景测试验证平面交点、方向、截面、单 tick 穿越和重生基线重置。
+- 当前没有小怂运行时脚本，也没有路线门实现；本节是代码可行性审查，不是实现声明。
