@@ -17,7 +17,6 @@ enum State {
 	&"little_timid_near_vine",
 	&"little_timid_far_vine",
 ]
-@export_range(0.0, 1.0, 0.01) var minimum_tension: float = 0.15
 @export_range(0.0, 1.0, 0.01) var safe_pressure_max: float = 0.55
 
 var _tether_controller: TetherSessionController
@@ -126,7 +125,6 @@ func consume_tether_snapshot(snapshot: TetherSnapshot) -> bool:
 		and not snapshot.session_id.is_empty()
 		and target_allowed
 		and is_finite(snapshot.normalized_tension)
-		and snapshot.normalized_tension >= minimum_tension
 	)
 	_recompute_state()
 	return true
