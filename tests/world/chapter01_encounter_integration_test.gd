@@ -45,6 +45,7 @@ func _run_tests() -> void:
 	var direct_shape := (direct_approach.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
 	var bounds_shape := (bounds.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
 	var ground_min_z := main_ground.global_position.z - ground_shape.size.z * main_ground.global_basis.get_scale().z * 0.5
+	var ground_max_z := main_ground.global_position.z + ground_shape.size.z * main_ground.global_basis.get_scale().z * 0.5
 	var direct_max_z := direct_approach.global_position.z + direct_shape.size.z * direct_approach.global_basis.get_scale().z * 0.5
 	var encounter_entry_z := bounds.global_position.z + bounds_shape.size.z * 0.5
 
@@ -81,7 +82,7 @@ func _run_tests() -> void:
 	var safe_min_z := safe_ground.global_position.z - safe_shape.size.z * safe_ground.global_basis.get_scale().z * 0.5
 	var safe_max_z := safe_ground.global_position.z + safe_shape.size.z * safe_ground.global_basis.get_scale().z * 0.5
 	var direct_min_z := direct_approach.global_position.z - direct_shape.size.z * direct_approach.global_basis.get_scale().z * 0.5
-	_expect(minf(0.0, ground_min_z) < safe_max_z and maxf(0.0, ground_min_z) > safe_min_z, "chapter ground overlaps the encounter safe platform to form a continuous approach")
+	_expect(ground_min_z < safe_max_z and ground_max_z > safe_min_z, "chapter ground overlaps the encounter safe platform to form a continuous approach")
 	_expect(safe_min_z < direct_max_z and safe_max_z > direct_min_z, "encounter safe platform overlaps the direct approach without a floor gap")
 
 	player.velocity = Vector3.ZERO
