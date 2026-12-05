@@ -653,3 +653,19 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - Godot 4.7.2 Stable CI Run `47487366930`（run #444）completed / success：**1258 assertions passed，0 failed**，23 suites 全通过。
 - 这是自动化输入事件链路和 pointer owner 生命周期验证；Android 真机触控、系统手势和手感仍未验收。
 
+## 41. 可运行的小怂遭遇宿主场景（2026-12-05）
+
+新增 `scenes/little_timid_encounter_playground.tscn` 与 `scripts/world/little_timid_encounter_playground.gd`，将此前分散在测试构造中的父级服务组合变成可直接运行的独立灰盒宿主：
+
+- 宿主拥有 Player / CharacterMotor / PlayerState / CameraController、InputAdapter / InputRouter / PlayerInputBridge、TetherTargetResolver / TetherSessionController 和 TouchControls。
+- 宿主实例化完整 `little_timid_root_gorge.tscn`，不在遭遇子场景内部复制第二套 Player、输入路由或 TETHER 服务。
+- 宿主在 _ready 中将真实服务注入 EncounterController，随后 begin_run；失败时明确报错，不静默进入半初始化状态。
+- 触摸能力区默认切到 TETHER/「牵念」，方便在 Android 设备上直接体验持续按住连接；这只是该灰盒宿主的测试入口，不是最终能力装备/解锁设计。
+- 新增 `tests/world/little_timid_encounter_playground_test.gd`：10/10 验证服务组合、run 启动、TETHER context、Near/Far anchor、RootBridge 与 LittleTimid 使用同一 run_id。
+- CI workflow 增加独立 playground composition 测试步骤。Godot 4.7.2 Stable Run `47487760928`（run #450）completed / success：**1316 assertions passed，0 failed**，24 suites 全通过。
+- 用户可在 Godot Android Editor 打开该场景并使用“运行当前场景”试跑；不修改项目 Main Scene。它是纯灰盒测试入口，尚未做 iQOO 13 真机体验验收。
+
+### 41.1 宿主场景与正式产品场景的边界
+
+该宿主的目的，是让已有 TETHER、NPC、路线、风压、桥面物理在真实父子场景组合下可运行，暴露后续手机体验问题。它不意味着第一章正式流程已经加入小怂，也不意味着能力 UI、章节切换、检查点恢复、经历记录、正式角色美术和教学引导已经完成。正式接入前仍需定义章节入口/退出、遭遇重置、失败恢复和可读的牵念交互提示。
+
