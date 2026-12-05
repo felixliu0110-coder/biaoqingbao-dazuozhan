@@ -293,6 +293,34 @@ func _run_tests() -> void:
 			a_xiao_reactions.size() == reactions_before_detach + 1,
 			"reattached A-Xiao receives one expression event exactly once"
 		)
+
+		var old_expression_system := expression
+		scene.remove_child(a_xiao)
+		scene.remove_child(old_expression_system)
+		var replacement_expression_system := ExpressionSystem.new()
+		replacement_expression_system.name = "ExpressionSystem"
+		scene.add_child(replacement_expression_system)
+		scene.add_child(a_xiao)
+		await process_frame
+		_expect(
+			a_xiao._expression_system == replacement_expression_system,
+			"A-Xiao resolves the replacement ExpressionSystem after re-entry"
+		)
+		_expect(
+			not old_expression_system.pulse_released.is_connected(a_xiao._on_player_expression)
+			and replacement_expression_system.pulse_released.is_connected(a_xiao._on_player_expression),
+			"A-Xiao disconnects the obsolete expression source and subscribes to the replacement"
+		)
+		var reactions_before_replacement_event := a_xiao_reactions.size()
+		replacement_expression_system.pulse_released.emit(
+			&"replacement_expression_service_probe",
+			&"laugh",
+			109
+		)
+		_expect(
+			a_xiao_reactions.size() == reactions_before_replacement_event + 1,
+			"A-Xiao continues reacting exactly once through the replacement expression service"
+		)
 		var has_accepted_world_settlement := false
 		for result in _world_results:
 			if result["status"] == WorldInteraction.Status.ACCEPTED:
