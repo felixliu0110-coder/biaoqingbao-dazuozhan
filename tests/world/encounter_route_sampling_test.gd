@@ -62,25 +62,21 @@ func _run_tests() -> void:
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -5.0), tick + 8, direct_floor)
 	_expect(controller.get_selected_route_id() == &"direct_bridge", "duplicate Motor physics tick cannot change route evidence")
 
-	# Commit the bridge gate with two stable samples on BridgeDeck.
+	# An unstable bridge cannot accept the commit crossing. The gate remains
+	# available to retry after the live same-run contribution becomes valid.
 	var bridge_floor := _floor_id(encounter, "BridgeDeck")
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -12.0), tick + 9, bridge_floor)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -12.0), tick + 10, bridge_floor)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -12.0), tick + 11, bridge_floor)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -13.0), tick + 12, bridge_floor)
-	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "bridge_commit advances only after BridgeDeck contact evidence")
-	_expect(controller.get_completed_route_id().is_empty(), "crossing bridge_commit alone cannot complete the route")
+	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -12.0), Vector3(0.0, 1.2, -13.0), tick + 9, bridge_floor)
+	_expect(controller._route_sequence.get_next_gate_id() == &"bridge_commit", "unstable bridge_commit remains unconsumed and retryable")
+	_expect(controller.get_completed_route_id().is_empty(), "unstable bridge crossing cannot complete the route")
 	# The companion must reach its anchor through its own physics behavior; no test-side fact injection.
 	var companion := encounter.get_node("Characters/LittleTimid") as LittleTimidCompanion
 	var wind_cycle := encounter.get_node("Mechanisms/WindCycle") as WindCycleController
 	wind_cycle.set_process(false)
 	_expect(await _activate_companion_bridge(controller, tether, companion, run_id, 1000), "real companion behavior and tether snapshots establish a stable bridge in the current run")
-	# East exit is crossed only after landing on the authored EastLanding platform.
+	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -12.0), Vector3(0.0, 1.2, -13.0), tick + 13, bridge_floor)
+	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "bridge_commit can be retried after the same-run passage becomes stable")
 	var east_floor := _floor_id(encounter, "EastLanding")
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -20.5), tick + 13, east_floor)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -20.5), tick + 14, east_floor)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -20.5), tick + 15, east_floor)
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -21.5), tick + 16, east_floor)
+	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -20.5), Vector3(0.0, 1.2, -21.5), tick + 17, east_floor)
 	_expect(controller.get_completed_route_id() == &"direct_bridge", "direct route completes only after EastLanding-supported exit crossing")
 	_expect(challenge_events.size() == 1, "route evidence becomes a challenge completion only while RootBridge is stable")
 	_expect(challenge_events.size() == 1 and challenge_events[0]["contributions"] == [&"little_timid_fixed_anchor"], "challenge completion records the verified companion contribution separately from route ID")
@@ -109,9 +105,11 @@ func _run_tests() -> void:
 	_emit_gate_crossing(motor, player, Vector3(-3.0, 1.2, -10.0), Vector3(-3.0, 1.2, -11.0), observation_tick + 12, _floor_id(encounter, "AnchorSidePlatform"))
 	_expect(controller._route_sequence.get_next_gate_id() == &"bridge_commit", "anchor side arrival requires the authored side platform")
 	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -12.0), Vector3(0.0, 1.2, -13.0), observation_tick + 16, _floor_id(encounter, "BridgeDeck"))
-	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "observation route converges onto the shared bridge gate")
+	_expect(controller._route_sequence.get_next_gate_id() == &"bridge_commit", "observation route cannot commit an unstable shared bridge")
 	_expect(await _activate_companion_bridge(controller, tether, companion, observation_run, 2000), "observation route also requires the real companion behavior and live tether");
-	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -20.5), Vector3(0.0, 1.2, -21.5), observation_tick + 20, _floor_id(encounter, "EastLanding"))
+	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -12.0), Vector3(0.0, 1.2, -13.0), observation_tick + 20, _floor_id(encounter, "BridgeDeck"))
+	_expect(controller._route_sequence.get_next_gate_id() == &"east_exit", "observation route retries the shared bridge gate after stable contribution")
+	_emit_gate_crossing(motor, player, Vector3(0.0, 1.2, -20.5), Vector3(0.0, 1.2, -21.5), observation_tick + 24, _floor_id(encounter, "EastLanding"))
 	_expect(controller.get_completed_route_id() == &"observation_detour", "observation route completes after its ordered path and shared bridge exit")
 	_expect(challenge_events.size() == 2 and challenge_events[1]["route"] == &"observation_detour", "observation route and companion contribution are preserved as independent completion dimensions")
 	controller.abort_run(&"test_observation_route")
