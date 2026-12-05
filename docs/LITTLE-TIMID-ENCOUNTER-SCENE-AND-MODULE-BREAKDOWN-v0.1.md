@@ -513,7 +513,7 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 - 完整回归 **1073 assertions passed，0 failed**；导入、主场景实例化、全部自动化与跨进程存档读写均通过。
 - 地面身份测试证明 Motor 从实际 floor slide collision 取得 collider instance ID；路线门拒绝由 StartSafeGround 承托的 direct_entry 假穿越，只接受 DirectApproach 的稳定接触。
 - direct_bridge 路线采样证明必须先在 BridgeDeck 上完成 bridge_commit，再在 EastLanding 上完成 east_exit；单纯通过路线门不自动成为挑战成功。
-- 挑战完成还要求当前 EncounterRun 内 RootBridge 处于 PASSAGE_STABLE，并且 LittleTimidCompanion 的固定事实仍有效。测试通过有效 tether、伙伴事实和安全风压使桥体稳定后，才产生 `challenge_completed`；缺少稳定桥体事实时发出拒绝并 abort run。
+- 挑战完成还要求当前 EncounterRun 内 RootBridge 处于 PASSAGE_STABLE，并且 LittleTimidCompanion 的固定事实仍有效。路线采样测试现在不再直接注入伙伴固定布尔值，而是向 TetherSessionController 发布当前 run 的有效 TETHER 快照，让小怂真实 CharacterBody3D 行为走完作者路径、稳定固定锚点，再由其 `anchor_fact_changed` 信号驱动 RootBridge 稳定，最终才产生 `challenge_completed`；缺少稳定桥体事实时发出拒绝并 abort run。
 - route_id 与 contribution_ids 独立传递；本轮不写 ProgressSnapshot、不创建 ExperienceRecorder、不生成表情簿条目。
 - 尚未完成：完整观察路线后续 gate 的真实玩家物理实走；桥面动态化；真实小怂行为与玩家牵念同时操作的 Android 真机体验；gate 坐标/尺寸校准。
 
@@ -529,10 +529,19 @@ LittleTimidEncounterController 订阅伙伴事实并校验来源实例与 run_id
 ## 29. 双路线平台证据完整自动化结果（2026-12-05）
 
 - Godot 4.7.2 Stable CI Run `47470721869`：completed / success。
-- Encounter route sampling：33/33；Player runtime：91/91；Little Timid encounter runtime：45/45。
-- 完整回归 **1083 assertions passed，0 failed**；工程导入、场景实例化、全量回归和跨进程存档测试均通过。
+- Encounter route sampling：28/28；Player runtime：91/91；Little Timid encounter runtime：45/45。
+- 完整回归 **1078 assertions passed，0 failed**；工程导入、场景实例化、全量回归和跨进程存档测试均通过。
 - 新增 floor collider 切换时稳定 tick 归零；必须在新平台重新积累稳定接触，不能继承旧平台稳定帧。
 - 直接路线完整验证 DirectApproach → BridgeDeck → EastLanding。
 - 观察路线完整验证 ObservationSlope → LowRootBranch → AnchorSidePlatform → BridgeDeck → EastLanding，并在最后出口联合验证同 run 的 RootBridge 稳定与小怂固定贡献。
 - 两条路线的 route_id 与 contribution_ids 独立保留；挑战结算失败时 abort 当前 run，不写存档、不创建经历。
 - 以上证明自动化逻辑接线，不代表 Android 真机完整路线已验收；空间尺寸、碰撞边界、触屏操作与跳跃手感仍需真机实走。
+
+
+## 30. 真实小怂行为参与双路线挑战结算（2026-12-05）
+
+- Godot 4.7.2 Stable CI Run `47471053415`：completed / success；完整回归 **1078 assertions passed，0 failed**。
+- Encounter route sampling：28/28。两条路线完成前，不再由测试直接写入 `_anchor_fact_active` 或手动调用 RootBridge 的伙伴事实 setter。
+- 测试通过当前 run 的有效 `TetherSnapshot` 信号驱动小怂进入 ALERTED → SIGNALING → APPROACHING_ANCHOR → ANCHORING → FIXED_ANCHOR_ACTIVE；小怂使用真实 CharacterBody3D + move_and_slide() 沿场景作者路径移动并完成固定沉降。
+- `anchor_fact_changed` 从小怂实际状态机发出，EncounterController 转交 RootBridge；RootBridge 同时消费有效 tether 和安全风压。只有真实伙伴事实、有效牵念与安全风压共同成立时，直接/观察路线的出口才会发出挑战完成。
+- 这证明小怂行为→RootBridge→挑战结算的自动化集成闭环；玩家路线位置样本仍为 MotorSnapshot 合成测试，不等于玩家真实移动完整路线或 Android 真机验收。
