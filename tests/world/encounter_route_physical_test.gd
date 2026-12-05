@@ -261,6 +261,8 @@ func _run_tests() -> void:
 			if controller.get_completed_route_id() == &"observation_detour":
 				break
 		motor.stop_horizontal_motion()
+		var east_exit_gate := encounter.get_node("RouteEvidence/Gates/EastExit") as DirectedRouteGate
+		print("Observation exit diagnostic position=%s local=%s floor=%d expected_floor=%d grounded=%s next=%s completed=%s tick=%d" % [player.global_position, east_exit_gate.to_local(player.global_position), motor.get_snapshot().floor_collider_id, observation_east.get_instance_id(), motor.get_snapshot().grounded, controller._route_sequence.get_next_gate_id(), controller.get_completed_route_id(), motor.get_snapshot().physics_tick])
 		_expect(controller.get_completed_route_id() == &"observation_detour", "real physical observation route completes after the EastLanding-supported exit gate")
 		_expect(completed_challenges.size() == 2 and completed_challenges[1]["route"] == &"observation_detour" and completed_challenges[1]["run"] == observation_run and completed_challenges[1]["contributions"].has(&"little_timid_fixed_anchor"), "observation completion records its own same-run companion contribution")
 		_expect(rejected_challenges.is_empty(), "valid observation bridge traversal is not rejected")
