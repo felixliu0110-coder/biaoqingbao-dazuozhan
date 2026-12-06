@@ -313,8 +313,8 @@ mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
 
 [node name="AxiaoObserver" type="Node3D" parent="."]
-position = Vector3(1.8, 0.0, 1.5)
-rotation = Vector3(0, -2.45, 0)
+position = Vector3(-0.4, 0.0, 1.5)
+rotation = Vector3(0, -0.18, 0)
 
 [node name="Body" type="MeshInstance3D" parent="AxiaoObserver"]
 position = Vector3(0, 0.55, 0)
@@ -345,6 +345,11 @@ position = Vector3(0.34, 0.82, 0)
 [node name="Mesh" type="MeshInstance3D" parent="AxiaoObserver/RightArm"]
 position = Vector3(0, -0.25, 0)
 mesh = SubResource("ResidentArm")
+material_override = SubResource("AxiaoMat")
+
+[node name="Hand" type="MeshInstance3D" parent="AxiaoObserver/RightArm"]
+position = Vector3(0, -0.62, 0)
+mesh = SubResource("AxiaoHand")
 material_override = SubResource("AxiaoMat")
 
 [node name="BellTree" type="StaticBody3D" parent="."]
