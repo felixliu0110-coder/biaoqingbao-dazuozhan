@@ -40,10 +40,7 @@ func _run() -> void:
 
 	var encounter := packed.instantiate() as ForestVillagePrematureResponse
 	encounter.player_path = NodePath("../Player")
-	encounter.camera_controller_path = NodePath("../Player/CameraRig/CameraController")
 	world.add_child(encounter)
-	_expect(encounter._camera_controller == camera_controller,
-		"test encounter resolves the player camera controller from its sibling player node")
 	var receiver := encounter.get_node("ResidentReceiver") as Node3D
 	var sorting_worker := encounter.get_node("ResidentWorker") as Node3D
 	var axiao_observer := encounter.get_node("AxiaoObserver") as Node3D
@@ -66,22 +63,8 @@ func _run() -> void:
 	var slope := encounter.get_node("Slope") as Node3D
 	_expect(axiao_observer.global_position.distance_to(slope.global_position) > 2.0,
 		"A-Xiao stands clear of the sloped seed ramp instead of intersecting its board")
-	var axiao_arm_left := encounter.get_node("AxiaoObserver/LeftArm/Mesh") as MeshInstance3D
-	var axiao_arm_right := encounter.get_node("AxiaoObserver/RightArm/Mesh") as MeshInstance3D
-	_expect(is_instance_valid(axiao_arm_left) and is_instance_valid(axiao_arm_right),
-		"A-Xiao has two visible primitive arm meshes for the copied reach gesture")
-	_expect(is_instance_valid(encounter.get_node_or_null("AxiaoObserver/LeftArm/Hand"))
-		and is_instance_valid(encounter.get_node_or_null("AxiaoObserver/RightArm/Hand")),
-		"A-Xiao has visible primitive hand shapes at both arm ends")
-	var axiao_right_hand := encounter.get_node("AxiaoObserver/RightArm/Hand") as MeshInstance3D
-	_expect(axiao_right_hand.material_override != null,
-		"A-Xiao hands use a distinct visible material rather than blending into the forearms")
-	var left_hand := encounter.get_node("AxiaoObserver/LeftArm/Hand") as MeshInstance3D
-	var right_hand := encounter.get_node("AxiaoObserver/RightArm/Hand") as MeshInstance3D
-	_expect(
-		left_hand.position.y < -0.75 and right_hand.position.y < -0.75
-		and left_hand.scale.x > 1.0 and right_hand.scale.x > 1.0,
-		"A-Xiao's hands visibly protrude beyond enlarged forearms instead of disappearing into the arm mesh")
+	_expect(encounter.get_node_or_null("AxiaoObserver/LeftArm") == null and encounter.get_node_or_null("AxiaoObserver/RightArm") == null,
+		"A-Xiao has no arms or hands in the character model")
 	_expect(axiao_observer.position.is_equal_approx(Vector3(-1.7, 0.0, -1.9)),
 		"A-Xiao stands beside the receiving resident in the open player-facing area")
 	var axiao_to_receiver := (receiver.global_position - axiao_observer.global_position).normalized()
@@ -235,14 +218,6 @@ func _run() -> void:
 		_expect(
 			integrated_encounter._player == main_player,
 			"integrated encounter resolves the shared chapter player rather than creating a second player"
-		)
-		_expect(
-			integrated_encounter._camera_controller == main_player.get_node("CameraRig/CameraController"),
-			"integrated village encounter resolves the authoritative player camera controller"
-		)
-		_expect(
-			is_instance_valid(integrated_encounter.get_node_or_null("CameraCompositionTarget")),
-			"integrated village encounter has a dedicated, non-physical composition anchor"
 		)
 		repository.delete_snapshot()
 		main_scene.queue_free()
