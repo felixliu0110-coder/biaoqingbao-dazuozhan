@@ -1,0 +1,61 @@
+extends SceneTree
+
+var _passed := 0
+var _failed := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var packed := load("res://scenes/encounters/echo_to_scare_camp_path_graybox.tscn") as PackedScene
+	_expect(is_instance_valid(packed), "echo-to-scare-camp transition route loads")
+	if not is_instance_valid(packed):
+		_finish()
+		return
+	var route := packed.instantiate() as Node3D
+	root.add_child(route)
+	await process_frame
+	_expect(route.get_child_count() == 6, "six low-profile physical stones form one continuous transition")
+	var previous_position := Vector3.ZERO
+	for index in range(6):
+		var stone := route.get_node("Stone%02d" % (index + 1)) as StaticBody3D
+		_expect(is_instance_valid(stone), "route stone %02d exists as a physical body" % (index + 1))
+		if not is_instance_valid(stone):
+			continue
+		var collision := stone.get_node("CollisionShape3D") as CollisionShape3D
+		var mesh_instance := stone.get_node("MeshInstance3D") as MeshInstance3D
+		var shape := collision.shape as BoxShape3D
+		var mesh := mesh_instance.mesh as BoxMesh
+		_expect(shape.size.y <= 0.08 and mesh.size.y <= 0.08,
+			"route stone %02d keeps matching low-profile collision and visible geometry" % (index + 1))
+		_expect(absf(stone.position.y - 0.04) < 0.001,
+			"route stone %02d sits flush with the chapter ground" % (index + 1))
+		if index > 0:
+			_expect(previous_position.distance_to(stone.position) <= 2.2,
+				"route gap before stone %02d remains comfortably traversable" % (index + 1))
+		previous_position = stone.position
+	var first := route.get_node("Stone01") as Node3D
+	var last := route.get_node("Stone06") as Node3D
+	_expect(first.global_position.distance_to(Vector3(4.0, 0.0, 12.4)) <= 1.1,
+		"the route begins beside the echo forest western edge")
+	_expect(last.global_position.distance_to(Vector3(-3.8, 0.0, 4.7)) <= 0.6,
+		"the route ends beside the existing scare-camp approach")
+	route.queue_free()
+	await process_frame
+	_finish()
+
+
+func _expect(condition: bool, description: String) -> void:
+	if condition:
+		_passed += 1
+		print("PASS: " + description)
+	else:
+		_failed += 1
+		push_error("FAIL: " + description)
+
+
+func _finish() -> void:
+	print("Echo-to-scare-camp route tests: %d passed, %d failed" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
