@@ -13,6 +13,7 @@ class_name Chapter01EncounterHost
 @export var instructions_label_path: NodePath
 @export var level_flow_path: NodePath
 @export var recovery_trigger_path: NodePath
+@export var exit_trigger_path: NodePath
 @export var root_bridge_path: NodePath
 @export var companion_path: NodePath
 @export var tether_presenter_path: NodePath
@@ -27,12 +28,22 @@ var _touch_controls: TouchControls
 var _instructions: Label
 var _level_flow: LevelFlow
 var _recovery_trigger: Area3D
+var _exit_trigger: Area3D
 var _root_bridge: RootBridgeController
 var _companion: LittleTimidCompanion
 var _tether_presenter: TetherConnectionPresenter
 var _completed_this_session: bool = false
 var _initialized: bool = false
 var _suppress_restore_reconcile_once: bool = false
+
+
+func _physics_process(_delta: float) -> void:
+	# Area3D body_entered can be missed after a teleport/reset. Poll the
+	# authoritative overlap so re-entering the gorge always restores its controls.
+	if not _initialized or _completed_this_session or _encounter.is_run_active():
+		return
+	if is_instance_valid(_bounds) and is_instance_valid(_player) and _bounds.overlaps_body(_player):
+		_start_encounter_run_if_needed()
 
 
 func _ready() -> void:
@@ -103,6 +114,10 @@ func _connect_runtime_hooks() -> void:
 		_bounds.body_exited.connect(_on_encounter_bounds_body_exited)
 	if not _recovery_trigger.body_entered.is_connected(_on_moss_recovery_trigger_body_entered):
 		_recovery_trigger.body_entered.connect(_on_moss_recovery_trigger_body_entered)
+	if not _exit_trigger.body_entered.is_connected(_on_east_exit_trigger_body_entered):
+		_exit_trigger.body_entered.connect(_on_east_exit_trigger_body_entered)
+	if not _level_flow.respawn_started.is_connected(_on_respawn_started):
+		_level_flow.respawn_started.connect(_on_respawn_started)
 	if not _encounter.challenge_completed.is_connected(_on_challenge_completed):
 		_encounter.challenge_completed.connect(_on_challenge_completed)
 	if not _encounter.run_aborted.is_connected(_on_run_aborted):
@@ -136,6 +151,7 @@ func _resolve_runtime_nodes() -> void:
 	_instructions = get_node_or_null(instructions_label_path) as Label
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_recovery_trigger = get_node_or_null(recovery_trigger_path) as Area3D
+	_exit_trigger = get_node_or_null(exit_trigger_path) as Area3D
 	_root_bridge = get_node_or_null(root_bridge_path) as RootBridgeController
 	_companion = get_node_or_null(companion_path) as LittleTimidCompanion
 	_tether_presenter = get_node_or_null(tether_presenter_path) as TetherConnectionPresenter
@@ -153,6 +169,7 @@ func _has_valid_runtime() -> bool:
 		and is_instance_valid(_instructions)
 		and is_instance_valid(_level_flow)
 		and is_instance_valid(_recovery_trigger)
+		and is_instance_valid(_exit_trigger)
 		and is_instance_valid(_root_bridge)
 		and is_instance_valid(_companion)
 		and is_instance_valid(_tether_presenter)
@@ -181,6 +198,24 @@ func _on_encounter_bounds_body_exited(body: Node3D) -> void:
 	if body != _player or not _encounter.is_run_active():
 		return
 	_encounter.abort_run(&"player_left_encounter_bounds")
+
+
+func _on_respawn_started() -> void:
+	# Out-of-bounds respawns bypass the moss trigger. Normalize both paths before
+	# LevelFlow teleports the player and emits progress_restored.
+	if _encounter.is_run_active():
+		_encounter.abort_run(&"player_out_of_bounds")
+	_tether_presenter.end_run()
+	_tether.cancel_input(InputIntent.CancelReason.INPUT_DISABLED)
+	_touch_controls.set_tether_active(false)
+	_touch_controls.set_tether_mode(false)
+	_suppress_restore_reconcile_once = true
+
+
+func _on_east_exit_trigger_body_entered(body: Node3D) -> void:
+	if body != _player or not _encounter.is_run_active():
+		return
+	_encounter.confirm_east_exit_from_zone(_encounter.get_run_id())
 
 
 func _on_moss_recovery_trigger_body_entered(body: Node3D) -> void:
