@@ -56,6 +56,7 @@
 24. [Android-first 开发路线与 ENG-00 执行计划](docs/ANDROID-FIRST-DEVELOPMENT-AND-ENG-00-PLAN-v0.1.md)
 25. [旧 Prototype 4.1-R 归档说明](docs/LEGACY-PROTOTYPE-4.1-R.md)
 26. [玩家经历记录与表情簿架构决策](docs/EXPERIENCE-RECORDING-AND-EMOTION-BOOK-ADR-2026-12-05.md)
+27. [森林村落：提前回应灰盒遭遇规格 v0.1](docs/FOREST-VILLAGE-PREMATURE-RESPONSE-GRAYBOX-SPEC-v0.1.md)
 
 ## 近期设计提案（尚未成为正史或已验证体验）
 
