@@ -621,12 +621,13 @@ func _run_tests() -> void:
 
 	# Traverse the actual village-to-echo seam with the live CharacterBody3D.
 	motor.stop_horizontal_motion()
-	player.global_position = Vector3(10.0, 0.95, 1.4)
+	player.global_position = Vector3(10.0, 0.6, 1.4)
 	player.velocity = Vector3.ZERO
 	player.force_update_transform()
 	for _index in range(3):
 		await physics_frame
-	var stayed_grounded := player.is_on_floor()
+	var started_grounded := player.is_on_floor()
+	var stayed_grounded := started_grounded
 	var first_lost_floor_position := Vector3.ZERO
 	var first_lost_floor_velocity := Vector3.ZERO
 	motor.set_move_direction(Vector3(0.0, 0.0, 1.0))
@@ -637,9 +638,11 @@ func _run_tests() -> void:
 			first_lost_floor_velocity = player.velocity
 		stayed_grounded = stayed_grounded and player.is_on_floor()
 	motor.stop_horizontal_motion()
-	if not stayed_grounded:
+	if not started_grounded:
+		print("Village-to-echo traversal did not begin grounded at %s; final position %s" % [str(player.global_position), str(player.global_position)])
+	elif not stayed_grounded:
 		print("Village-to-echo traversal lost floor at %s with velocity %s; final position %s" % [str(first_lost_floor_position), str(first_lost_floor_velocity), str(player.global_position)])
-	_expect(stayed_grounded and player.global_position.z > 4.5,
+	_expect(started_grounded and stayed_grounded and player.global_position.z > 4.5,
 		"the live player crosses from village ground onto echo forest ground without losing floor contact")
 
 	scene.queue_free()
