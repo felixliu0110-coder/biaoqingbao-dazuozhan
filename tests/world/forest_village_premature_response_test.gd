@@ -27,13 +27,19 @@ func _run() -> void:
 	var coordinator := encounter as ForestVillagePrematureResponse
 	pod.freeze = true
 	var pod_start := pod.global_transform
+	var axiao_left_arm := encounter.get_node("AxiaoObserver/LeftArm") as Node3D
 
-	await _frames(210)
+	await _frames(105)
+	_expect(axiao_left_arm.rotation.x < -0.2,
+		"A-Xiao imitates the resident reach before seeing the real outcome")
+	await _frames(105)
 
 	_expect(resident.state == PrematureResponseResident.State.OBSERVING,
 		"resident completes fixed premature reach and empty-handed inspection")
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.MISMATCH_CONFIRMED,
 		"encounter confirms mismatch from the actual pod position")
+	_expect(axiao_left_arm.rotation.x > -0.2,
+		"A-Xiao lowers the copied gesture after the mismatch is observed")
 	_expect(pod.global_transform.is_equal_approx(pod_start),
 		"resident response never moves or captures the physical seed pod")
 	_expect(worker.state != resident.state,
