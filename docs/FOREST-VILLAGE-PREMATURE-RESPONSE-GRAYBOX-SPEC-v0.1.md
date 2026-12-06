@@ -165,7 +165,7 @@
 自动化：
 - `tests/world/character_pushes_seed_pod_test.gd`：真实 CharacterBody3D 接触推拨动态刚体通过。
 - `tests/world/forest_village_premature_response_test.gd`：覆盖居民固定节拍、空手检查、错位事实、物理状态隔离、双居民节拍独立、种荚恢复，以及主场景共享 Player / 推拨组件接线。
-- Godot Runtime Validation Run `47607773334`：completed / success；新遭遇专项 15 项断言全部通过，完整既有回归通过。
-- Android Debug APK Run `47607773338`：completed / success，构建对应本轮场景与测试源码。
+- Godot Runtime Validation Run `47607983307`：completed / success；新遭遇专项 15 项断言全部通过，完整既有回归通过。
+- Android Debug APK Run `47607983219`：completed / success，构建对应本轮场景与测试源码。
 
 **验收边界：** 这些结果证明场景资源可加载、遭遇状态规则与接线符合自动化预期，不代表 Android 真机操作手感或玩家能否无文字理解错位已经通过。角色目前仍为 primitive 灰盒；居民手臂是程序化姿态，不是最终动画。下一轮重点应转向真机走动、推种荚、观察居民和自由离开，并记录玩家是否自然理解“回应先于原因”。
