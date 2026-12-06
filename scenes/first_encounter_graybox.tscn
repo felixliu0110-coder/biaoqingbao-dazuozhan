@@ -276,50 +276,50 @@ expression_system_path = NodePath("../../../ExpressionSystem")
 [node name="ScareCampApproach01" type="StaticBody3D" parent="World"]
 position = Vector3(-3.8, 0.08, 4.6)
 rotation = Vector3(0, -0.32, 0)
-scale = Vector3(0.22, 0.6, 0.45)
+scale = Vector3(0.75, 0.2, 0.6)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/ScareCampApproach01"]
-shape = SubResource("StageShape")
+shape = SubResource("BoxShape_pedestal")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/ScareCampApproach01"]
-mesh = SubResource("StageMesh")
-material_override = SubResource("StageMaterial")
+mesh = SubResource("BoxMesh_pedestal")
+material_override = SubResource("Material_pedestal")
 
 [node name="ScareCampApproach02" type="StaticBody3D" parent="World"]
 position = Vector3(-5.7, 0.08, 5.4)
 rotation = Vector3(0, -0.32, 0)
-scale = Vector3(0.22, 0.6, 0.45)
+scale = Vector3(0.75, 0.2, 0.6)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/ScareCampApproach02"]
-shape = SubResource("StageShape")
+shape = SubResource("BoxShape_pedestal")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/ScareCampApproach02"]
-mesh = SubResource("StageMesh")
-material_override = SubResource("StageMaterial")
+mesh = SubResource("BoxMesh_pedestal")
+material_override = SubResource("Material_pedestal")
 
 [node name="ScareCampApproach03" type="StaticBody3D" parent="World"]
 position = Vector3(-7.6, 0.08, 6.2)
 rotation = Vector3(0, -0.32, 0)
-scale = Vector3(0.22, 0.6, 0.45)
+scale = Vector3(0.75, 0.2, 0.6)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/ScareCampApproach03"]
-shape = SubResource("StageShape")
+shape = SubResource("BoxShape_pedestal")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/ScareCampApproach03"]
-mesh = SubResource("StageMesh")
-material_override = SubResource("StageMaterial")
+mesh = SubResource("BoxMesh_pedestal")
+material_override = SubResource("Material_pedestal")
 
 [node name="ScareCampApproach04" type="StaticBody3D" parent="World"]
 position = Vector3(-9.3, 0.08, 7.2)
 rotation = Vector3(0, -0.32, 0)
-scale = Vector3(0.22, 0.6, 0.45)
+scale = Vector3(0.75, 0.2, 0.6)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/ScareCampApproach04"]
-shape = SubResource("StageShape")
+shape = SubResource("BoxShape_pedestal")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/ScareCampApproach04"]
-mesh = SubResource("StageMesh")
-material_override = SubResource("StageMaterial")
+mesh = SubResource("BoxMesh_pedestal")
+material_override = SubResource("Material_pedestal")
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(-2, 0.95, 4)
