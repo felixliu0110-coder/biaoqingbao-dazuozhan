@@ -154,6 +154,9 @@ jobs:
       - name: Run first encounter scene smoke test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_scene_test.gd
 
+      - name: Run A-Xiao independent movement tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/characters/a_xiao_independent_movement_test.gd
+
       - name: Run Little Timid encounter playground composition test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/little_timid_encounter_playground_test.gd
 
