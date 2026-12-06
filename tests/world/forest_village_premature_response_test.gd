@@ -41,6 +41,23 @@ func _run() -> void:
 	var encounter := packed.instantiate() as ForestVillagePrematureResponse
 	var village_ground_shape := encounter.get_node("Ground/CollisionShape3D").shape as BoxShape3D
 	var village_ground_mesh := (encounter.get_node("Ground/MeshInstance3D") as MeshInstance3D).mesh as BoxMesh
+	var edge_root := encounter.get_node_or_null("VillageNaturalEdge") as Node3D
+	_expect(is_instance_valid(edge_root), "village has a distinct natural perimeter landmark group")
+	if is_instance_valid(edge_root):
+		for rock_index in range(1, 13):
+			var rock_name := "BoundaryRock%02d" % rock_index
+			var rock := edge_root.get_node_or_null(rock_name) as MeshInstance3D
+			_expect(is_instance_valid(rock) and rock.mesh != null,
+				"village natural perimeter includes visible low-poly marker " + rock_name)
+			if is_instance_valid(rock):
+				var outside_ground := abs(rock.position.x) > 9.0 or abs(rock.position.z) > 6.0
+				_expect(outside_ground, rock_name + " sits beyond the walkable ground edge")
+				_expect(rock.get_child_count() == 0,
+					rock_name + " is visual-only and adds no collision or gameplay node")
+	var exit_rock_left := edge_root.get_node_or_null("BoundaryRock11") as MeshInstance3D if is_instance_valid(edge_root) else null
+	var exit_rock_right := edge_root.get_node_or_null("BoundaryRock12") as MeshInstance3D if is_instance_valid(edge_root) else null
+	_expect(is_instance_valid(exit_rock_left) and is_instance_valid(exit_rock_right),
+		"east perimeter uses separated markers to leave the village exit corridor open")
 	_expect(is_instance_valid(village_ground_shape) and is_instance_valid(village_ground_mesh),
 		"village ground has both physical bounds and visible ground geometry")
 	if is_instance_valid(village_ground_shape) and is_instance_valid(village_ground_mesh):
