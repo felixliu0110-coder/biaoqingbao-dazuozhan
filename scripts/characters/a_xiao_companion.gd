@@ -15,6 +15,8 @@ signal reacted_to_expression(expression_id: StringName)
 @export_range(0.5, 8.0, 0.1) var interaction_range: float = 3.2
 @export_range(0.5, 5.0, 0.1) var speech_duration: float = 2.4
 @export_range(1.0, 12.0, 0.5) var reaction_range: float = 6.0
+@export_range(0.2, 2.0, 0.05) var wander_speed: float = 0.72
+@export_range(0.5, 2.0, 0.05) var wander_radius: float = 0.95
 
 var _player: Node3D
 var _interaction_system: InteractionSystem
@@ -32,6 +34,12 @@ var _laugh_reaction_count: int = 0
 var _seen_laugh_pulse_tokens: Dictionary = {}
 var _base_visual_position: Vector3
 var _initialized: bool = false
+var _wander_home_position: Vector3
+var _wander_target: Vector3
+var _wander_direction: Vector3 = Vector3.ZERO
+var _wander_index: int = 0
+var _wander_pause_left: float = 0.85
+var _wander_moving: bool = false
 
 
 func _ready() -> void:
@@ -40,6 +48,8 @@ func _ready() -> void:
 		_base_visual_position = _visual_root.position
 	if is_instance_valid(_speech_label):
 		_speech_label.visible = false
+	_wander_home_position = global_position
+	_wander_target = _wander_home_position + _wander_offset(0)
 	_initialized = true
 	_register_scene_hooks()
 
@@ -88,6 +98,7 @@ func _process(delta: float) -> void:
 	_idle_time += delta
 	_reaction_time_left = maxf(0.0, _reaction_time_left - delta)
 	_speech_time_left = maxf(0.0, _speech_time_left - delta)
+	_update_wander(delta)
 
 	if is_instance_valid(_visual_root):
 		var bob_amount := 0.075 if _reaction_time_left > 0.0 else 0.035
@@ -115,15 +126,61 @@ func _process(delta: float) -> void:
 		_right_arm.rotation.z = lerp_angle(_right_arm.rotation.z, right_target_z, arm_follow)
 		_right_arm.rotation.x = lerp_angle(_right_arm.rotation.x, target_x, arm_follow)
 
-	if is_instance_valid(_player):
-		var to_player := _player.global_position - global_position
-		to_player.y = 0.0
-		if to_player.length_squared() > 0.01:
-			var target_yaw := atan2(-to_player.x, -to_player.z)
-			global_rotation.y = lerp_angle(global_rotation.y, target_yaw, 1.0 - exp(-5.0 * delta))
+	var facing_direction := _wander_direction
+	if not _wander_moving and is_instance_valid(_player):
+		facing_direction = _player.global_position - global_position
+		facing_direction.y = 0.0
+	if facing_direction.length_squared() > 0.01:
+		var target_yaw := atan2(-facing_direction.x, -facing_direction.z)
+		global_rotation.y = lerp_angle(global_rotation.y, target_yaw, 1.0 - exp(-5.0 * delta))
 
 	if is_instance_valid(_speech_label):
 		_speech_label.visible = _speech_time_left > 0.0
+
+
+func _update_wander(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	if _wander_pause_left > 0.0:
+		_wander_pause_left = maxf(0.0, _wander_pause_left - delta)
+		if _wander_pause_left > 0.0:
+			_wander_direction = Vector3.ZERO
+			_wander_moving = false
+			return
+	if not _wander_moving:
+		_wander_target = _wander_home_position + _wander_offset(_wander_index)
+		_wander_moving = true
+	var direction := _wander_target - global_position
+	direction.y = 0.0
+	var distance := direction.length()
+	if distance <= 0.06:
+		global_position = Vector3(_wander_target.x, _wander_home_position.y, _wander_target.z)
+		_wander_direction = Vector3.ZERO
+		_wander_moving = false
+		_wander_index = (_wander_index + 1) % 4
+		_wander_pause_left = 1.15
+		return
+	_wander_direction = direction / distance
+	var step := minf(distance, wander_speed * delta)
+	global_position += _wander_direction * step
+	global_position.y = _wander_home_position.y
+
+
+func _wander_offset(index: int) -> Vector3:
+	var radius := wander_radius
+	match posmod(index, 4):
+		0:
+			return Vector3(radius, 0.0, radius * 0.35)
+		1:
+			return Vector3(-radius * 0.75, 0.0, radius)
+		2:
+			return Vector3(-radius, 0.0, -radius * 0.4)
+		_:
+			return Vector3(radius * 0.7, 0.0, -radius * 0.9)
+
+
+func get_wander_home_position() -> Vector3:
+	return _wander_home_position
 
 
 func can_interact(actor: Node3D) -> bool:
