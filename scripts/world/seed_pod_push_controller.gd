@@ -2,6 +2,8 @@ extends Node
 class_name SeedPodPushController
 ## 专用于轻量种荚的接触推拨；不改变通用 CharacterMotor 的职责。
 
+signal pod_pushed(pod: RigidBody3D, impulse: Vector3)
+
 @export var body_path: NodePath = NodePath("..")
 @export var motor_path: NodePath = NodePath("../CharacterMotor")
 @export_range(0.0, 5.0, 0.05) var minimum_push_speed: float = 0.25
@@ -44,5 +46,7 @@ func _physics_process(_delta: float) -> void:
 			continue
 		var impulse_strength := minf(maximum_impulse, speed * pod.mass * impulse_scale * alignment)
 		if impulse_strength > 0.0:
-			pod.apply_central_impulse(push_direction * impulse_strength)
+			var impulse := push_direction * impulse_strength
+			pod.apply_central_impulse(impulse)
+			pod_pushed.emit(pod, impulse)
 			return
