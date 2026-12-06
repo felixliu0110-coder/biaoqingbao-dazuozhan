@@ -29,6 +29,12 @@ func _run() -> void:
 			if is_instance_valid(segment):
 				_expect(segment.position.y < 0.02 and segment.get_child_count() == 0,
 					"trail segment %02d stays visual-only and flush with the ground" % (segment_index + 1))
+				var from_stone := route.get_node("Stone%02d" % (segment_index + 1)) as Node3D
+				var to_stone := route.get_node("Stone%02d" % (segment_index + 2)) as Node3D
+				var route_direction := (to_stone.position - from_stone.position).normalized()
+				var ribbon_direction := segment.global_basis.z.normalized()
+				_expect(absf(ribbon_direction.dot(route_direction)) > 0.9,
+					"trail segment %02d follows the actual route direction rather than crossing it" % (segment_index + 1))
 	var previous_position := Vector3.ZERO
 	for index in range(6):
 		var stone := route.get_node("Stone%02d" % (index + 1)) as StaticBody3D
