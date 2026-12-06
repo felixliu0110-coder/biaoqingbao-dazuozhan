@@ -5,12 +5,15 @@ class_name EchoForestEncounter
 
 signal real_event_triggered(pulse_token: StringName)
 signal echo_replayed(pulse_token: StringName)
+signal investigation_clue_observed(clue_id: StringName)
 
 @export var player_path: NodePath = NodePath("../../../Player")
 @export var expression_system_path: NodePath = NodePath("../../../ExpressionSystem")
 @export_range(2.0, 20.0, 0.5) var activation_radius: float = 9.0
 @export_range(0.2, 2.0, 0.05) var echo_delay: float = 0.85
 @export_range(0.2, 3.0, 0.05) var response_duration: float = 0.65
+@export_range(1.0, 4.0, 0.1) var observation_radius: float = 2.1
+@export_range(0.5, 2.0, 0.1) var observation_hold_time: float = 1.1
 
 var _player: Node3D
 var _expression_system: ExpressionSystem
@@ -19,6 +22,8 @@ var _echo_branch: Node3D
 var _false_leaf_pivot: Node3D
 var _real_leaf_pivot: Node3D
 var _echo_leaf_pivot: Node3D
+var _fixed_rhythm_viewpoint: Node3D
+var _echo_viewpoint: Node3D
 var _echo_timer: float = -1.0
 var _real_time: float = 0.0
 var _echo_time: float = 0.0
@@ -33,6 +38,9 @@ var _ambient_elapsed := 0.0
 var _real_active := false
 var _echo_active := false
 var _accepted_count := 0
+var _fixed_view_hold := 0.0
+var _fixed_rhythm_observed := false
+var _echo_observed := false
 
 
 func _ready() -> void:
@@ -43,6 +51,8 @@ func _ready() -> void:
 	_false_leaf_pivot = get_node_or_null("WindlessLeaves/FalseLeafPivot") as Node3D
 	_real_leaf_pivot = get_node_or_null("WindlessLeaves/RealLeafPivot") as Node3D
 	_echo_leaf_pivot = get_node_or_null("WindlessLeaves/EchoLeafPivot") as Node3D
+	_fixed_rhythm_viewpoint = get_node_or_null("ObservationPoints/FixedRhythmViewpoint") as Node3D
+	_echo_viewpoint = get_node_or_null("ObservationPoints/EchoViewpoint") as Node3D
 	if is_instance_valid(_real_branch):
 		_real_base = _real_branch.rotation
 	if is_instance_valid(_echo_branch):
@@ -70,6 +80,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_ambient_elapsed += delta
+	_update_observation(delta)
 	if is_instance_valid(_false_leaf_pivot):
 		_false_leaf_pivot.rotation = _false_leaf_base + Vector3(0.0, 0.0, sin(_ambient_elapsed * 2.3) * 0.18)
 	if _real_active:
@@ -124,6 +135,15 @@ func _start_echo_replay() -> void:
 	_echo_time = 0.0
 	_echo_active = true
 	_echo_branch.rotation = _echo_base
+	if (
+		_fixed_rhythm_observed
+		and is_instance_valid(_player)
+		and is_instance_valid(_echo_viewpoint)
+		and _player.global_position.distance_to(_echo_viewpoint.global_position) <= observation_radius
+		and not _echo_observed
+	):
+		_echo_observed = true
+		investigation_clue_observed.emit(&"delayed_echo")
 	if is_instance_valid(_echo_leaf_pivot):
 		_echo_leaf_pivot.rotation = _echo_leaf_base
 	echo_replayed.emit(_echo_token)
@@ -135,6 +155,31 @@ func _apply_branch_pose(branch: Node3D, base_rotation: Vector3, elapsed: float, 
 	var progress := clampf(elapsed / maxf(duration, 0.01), 0.0, 1.0)
 	var envelope := sin(progress * PI)
 	branch.rotation = base_rotation + Vector3(0.0, 0.0, -0.58 * envelope)
+
+
+func _update_observation(delta: float) -> void:
+	if _fixed_rhythm_observed or not is_instance_valid(_player) or not is_instance_valid(_fixed_rhythm_viewpoint):
+		return
+	var distance := _player.global_position.distance_to(_fixed_rhythm_viewpoint.global_position)
+	if distance <= observation_radius:
+		_fixed_view_hold += delta
+		if _fixed_view_hold >= observation_hold_time:
+			_fixed_rhythm_observed = true
+			investigation_clue_observed.emit(&"fixed_rhythm")
+	else:
+		_fixed_view_hold = 0.0
+
+
+func has_observed_fixed_rhythm() -> bool:
+	return _fixed_rhythm_observed
+
+
+func has_observed_delayed_echo() -> bool:
+	return _echo_observed
+
+
+func get_investigation_clue_count() -> int:
+	return int(_fixed_rhythm_observed) + int(_echo_observed)
 
 
 func get_accepted_event_count() -> int:
