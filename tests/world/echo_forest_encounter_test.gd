@@ -40,11 +40,17 @@ func _run() -> void:
 	var real_leaf := encounter.get_node("WindlessLeaves/RealLeafPivot") as Node3D
 	var echo_leaf := encounter.get_node("WindlessLeaves/EchoLeafPivot") as Node3D
 	var false_leaf_start := false_leaf.rotation.z
+	var fixed_viewpoint := encounter.get_node("ObservationPoints/FixedRhythmViewpoint") as Node3D
+	var echo_viewpoint := encounter.get_node("ObservationPoints/EchoViewpoint") as Node3D
 	await create_timer(0.35).timeout
 	_expect(absf(false_leaf.rotation.z - false_leaf_start) > 0.03,
 		"the abnormal leaves keep repeating a fixed rhythm even without a new event")
 	_expect(absf(real_leaf.rotation.z) < 0.02,
 		"the real leaf cluster remains still until a genuine laugh pulse")
+	player.position = fixed_viewpoint.position
+	await create_timer(1.25).timeout
+	_expect(encounter.has_observed_fixed_rhythm(),
+		"the player must move to and hold the first viewpoint to identify the leaves repeating without an event")
 	var token := StringName("laugh:1:1")
 	expression.pulse_released.emit(token, &"laugh", 1)
 	_expect(_real_events == [token], "a nearby laugh pulse triggers one immediate real event")
@@ -55,12 +61,16 @@ func _run() -> void:
 	_expect(absf(real_leaf.rotation.z) > 0.08, "the real leaf cluster responds immediately to the genuine pulse")
 	_expect(absf(echo_branch.rotation.z) < 0.02, "the echo branch remains still during the delay")
 	_expect(absf(echo_leaf.rotation.z) < 0.02, "the echo leaf cluster remains still during the delay")
-	player.position = Vector3(40, 0, 0)
+	player.position = echo_viewpoint.position
 	await create_timer(encounter.echo_delay + 0.15).timeout
 	_expect(_echo_events == [token], "the echo replays the original event token after a stable delay")
 	_expect(encounter.is_echo_active(), "the delayed branch animation is active after replay begins")
 	_expect(absf(echo_leaf.rotation.z) > 0.08,
 		"the delayed leaf echo still replays the earlier pulse after the player has moved away")
+	_expect(encounter.has_observed_delayed_echo(),
+		"the player at the second viewpoint witnesses the delayed echo after first observing the fixed rhythm")
+	_expect(encounter.get_investigation_clue_count() == 2,
+		"both spatial observations are recorded as a two-clue investigation without an answer UI")
 
 	var accepted_before := encounter.get_accepted_event_count()
 	player.position = Vector3(40, 0, 0)
