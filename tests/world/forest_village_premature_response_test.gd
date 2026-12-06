@@ -40,8 +40,10 @@ func _run() -> void:
 
 	var encounter := packed.instantiate() as ForestVillagePrematureResponse
 	encounter.player_path = NodePath("../Player")
-	encounter.camera_controller_path = NodePath("../../Player/CameraRig/CameraController")
+	encounter.camera_controller_path = NodePath("../Player/CameraRig/CameraController")
 	world.add_child(encounter)
+	_expect(encounter._camera_controller == camera_controller,
+		"test encounter resolves the player camera controller from its sibling player node")
 	_expect(
 		is_instance_valid(encounter.get_node_or_null("SeedRouteRails/LeftRail"))
 		and is_instance_valid(encounter.get_node_or_null("SeedRouteRails/RightRail")),
