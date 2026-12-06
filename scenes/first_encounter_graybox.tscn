@@ -255,22 +255,6 @@ gate_id = &"resonance_seed_top"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/BounceSurface/ContactGate"]
 shape = SubResource("BoxShape_contact_gate")
 
-[node name="Encounters" type="Node3D" parent="World"]
-
-[node name="LittleTimidRootGorge" parent="World/Encounters" instance=ExtResource("27_little_timid_gorge")]
-position = Vector3(0, 0, -17.5)
-
-[node name="ForestVillagePrematureResponse" parent="World/Encounters" instance=ExtResource("29_forest_village")]
-position = Vector3(4, 0, -3)
-
-[node name="EchoForest" parent="World/Encounters" instance=ExtResource("30_echo_forest")]
-position = Vector3(10, 0, 10)
-
-[node name="ScareCamp" parent="World/Encounters" instance=ExtResource("31_scare_camp")]
-position = Vector3(-11, 0, 6)
-player_path = NodePath("../../../Player")
-expression_system_path = NodePath("../../../ExpressionSystem")
-
 # Low-profile physical stepping stones make the route from the spawn clearing
 # to the scare troupe's entrance readable without a quest marker.
 [node name="ScareCampApproach02" type="StaticBody3D" parent="World"]
@@ -308,6 +292,23 @@ shape = SubResource("BoxShape_pedestal")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/ScareCampApproach04"]
 mesh = SubResource("BoxMesh_pedestal")
 material_override = SubResource("Material_pedestal")
+
+
+[node name="Encounters" type="Node3D" parent="World"]
+
+[node name="LittleTimidRootGorge" parent="World/Encounters" instance=ExtResource("27_little_timid_gorge")]
+position = Vector3(0, 0, -17.5)
+
+[node name="ForestVillagePrematureResponse" parent="World/Encounters" instance=ExtResource("29_forest_village")]
+position = Vector3(4, 0, -3)
+
+[node name="EchoForest" parent="World/Encounters" instance=ExtResource("30_echo_forest")]
+position = Vector3(10, 0, 10)
+
+[node name="ScareCamp" parent="World/Encounters" instance=ExtResource("31_scare_camp")]
+position = Vector3(-11, 0, 6)
+player_path = NodePath("../../../Player")
+expression_system_path = NodePath("../../../ExpressionSystem")
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(-2, 0.95, 4)
