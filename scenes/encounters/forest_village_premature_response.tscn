@@ -240,8 +240,8 @@ mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
 
 [node name="ResidentWorker" type="Node3D" parent="."]
-position = Vector3(1.2, 0.0, -2.5)
-rotation = Vector3(0, 2.938, 0)
+position = Vector3(2.0, 0.0, -3.5)
+rotation = Vector3(0, 2.796, 0)
 script = ExtResource("2_resident")
 anticipation_delay = 4.0
 
@@ -274,8 +274,8 @@ mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
 
 [node name="AxiaoObserver" type="Node3D" parent="."]
-position = Vector3(1.6, 0.0, 2.4)
-rotation = Vector3(0, 0.484, 0)
+position = Vector3(0.0, 0.0, -2.0)
+rotation = Vector3(0, 3.142, 0)
 
 [node name="Body" type="MeshInstance3D" parent="AxiaoObserver"]
 position = Vector3(0, 0.55, 0)
