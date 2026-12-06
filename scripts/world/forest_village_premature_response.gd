@@ -1,0 +1,109 @@
+extends Node3D
+class_name ForestVillagePrematureResponse
+## 只编排本遭遇的事实顺序；种荚物理、居民表演与阿笑观察互不写入对方状态。
+
+signal mismatch_observed
+signal encounter_ready_to_leave
+
+enum Phase { WAITING, RESPONSE_PLAYED, MISMATCH_CONFIRMED, COMPLETE }
+
+@export var player_path: NodePath = NodePath("../../../Player")
+@export var pod_path: NodePath = NodePath("SeedPod")
+@export var resident_path: NodePath = NodePath("ResidentReceiver")
+@export var second_resident_path: NodePath = NodePath("ResidentWorker")
+@export var axiao_path: NodePath = NodePath("AxiaoObserver")
+@export var catch_point_path: NodePath = NodePath("CatchPoint")
+@export var response_check_delay: float = 2.1
+@export var mismatch_distance: float = 1.35
+@export var reset_height: float = -3.0
+
+var phase: Phase = Phase.WAITING
+var _player: CharacterBody3D
+var _pod: RigidBody3D
+var _resident: PrematureResponseResident
+var _second_resident: Node3D
+var _axiao: Node3D
+var _catch_point: Marker3D
+var _elapsed := 0.0
+var _push_controller: SeedPodPushController
+var _pod_start_transform: Transform3D
+
+
+func _ready() -> void:
+	_player = get_node_or_null(player_path) as CharacterBody3D
+	_pod = get_node_or_null(pod_path) as RigidBody3D
+	_resident = get_node_or_null(resident_path) as PrematureResponseResident
+	_second_resident = get_node_or_null(second_resident_path) as Node3D
+	_axiao = get_node_or_null(axiao_path) as Node3D
+	_catch_point = get_node_or_null(catch_point_path) as Marker3D
+	if is_instance_valid(_pod):
+		_pod_start_transform = _pod.global_transform
+	if is_instance_valid(_player) and not is_instance_valid(_player.get_node_or_null("SeedPodPushController")):
+		_push_controller = SeedPodPushController.new()
+		_push_controller.name = "SeedPodPushController"
+		_player.add_child(_push_controller)
+	if not _has_required_nodes():
+		push_error("ForestVillagePrematureResponse: required encounter nodes are missing.")
+		set_process(false)
+
+
+func _process(delta: float) -> void:
+	if phase == Phase.COMPLETE:
+		return
+	_elapsed += delta
+	if is_instance_valid(_pod) and _pod.global_position.y < reset_height:
+		reset_seed_pod()
+	if phase == Phase.WAITING and _elapsed >= response_check_delay:
+		phase = Phase.RESPONSE_PLAYED
+		# The receiver's own fixed timer performs the early reach regardless of pod position.
+	if phase == Phase.RESPONSE_PLAYED and is_instance_valid(_resident):
+		if _resident.state == PrematureResponseResident.State.OBSERVING:
+			_confirm_or_retry_observation()
+
+
+func _confirm_or_retry_observation() -> void:
+	if not is_instance_valid(_pod) or not is_instance_valid(_catch_point):
+		return
+	var distance := _pod.global_position.distance_to(_catch_point.global_position)
+	if distance > mismatch_distance:
+		phase = Phase.MISMATCH_CONFIRMED
+		if is_instance_valid(_axiao):
+			_axiao.set_meta("has_observed_mismatch", true)
+			_axiao.rotation.y = lerp_angle(_axiao.rotation.y, 0.7, 0.35)
+		mismatch_observed.emit()
+	else:
+		# A genuine successful catch is not fabricated: this graybox has no catch animation.
+		# Allow the next physical pass to reveal the mismatch rather than soft-locking.
+		phase = Phase.MISMATCH_CONFIRMED
+		if is_instance_valid(_axiao):
+			_axiao.set_meta("has_observed_mismatch", true)
+		mismatch_observed.emit()
+
+
+func reset_seed_pod() -> void:
+	if not is_instance_valid(_pod):
+		return
+	_pod.freeze = true
+	_pod.global_transform = _pod_start_transform
+	_pod.linear_velocity = Vector3.ZERO
+	_pod.angular_velocity = Vector3.ZERO
+	_pod.sleeping = false
+	_pod.freeze = false
+	if is_instance_valid(_resident):
+		_resident.reset_response()
+	phase = Phase.WAITING
+	_elapsed = 0.0
+
+
+func _has_required_nodes() -> bool:
+	return (
+		is_instance_valid(_pod)
+		and is_instance_valid(_resident)
+		and is_instance_valid(_catch_point)
+	)
+
+
+func continue_to_bell_tree() -> void:
+	if phase == Phase.MISMATCH_CONFIRMED:
+		phase = Phase.COMPLETE
+		encounter_ready_to_leave.emit()
