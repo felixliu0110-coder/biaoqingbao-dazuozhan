@@ -32,6 +32,10 @@ var _catch_point: Marker3D
 var _bell_tree: Node3D
 var _village_exit_marker: Node3D
 var _axiao_base_rotation := Vector3.ZERO
+var _axiao_left_arm: Node3D
+var _axiao_right_arm: Node3D
+var _axiao_left_base := Vector3.ZERO
+var _axiao_right_base := Vector3.ZERO
 var _elapsed := 0.0
 var _response_started := false
 var _approach_armed := false
@@ -52,6 +56,12 @@ func _ready() -> void:
 	_resident = get_node_or_null(resident_path) as PrematureResponseResident
 	_second_resident = get_node_or_null(second_resident_path) as Node3D
 	_axiao = get_node_or_null(axiao_path) as Node3D
+	_axiao_left_arm = get_node_or_null(NodePath("AxiaoObserver/LeftArm")) as Node3D
+	_axiao_right_arm = get_node_or_null(NodePath("AxiaoObserver/RightArm")) as Node3D
+	if is_instance_valid(_axiao_left_arm):
+		_axiao_left_base = _axiao_left_arm.rotation
+	if is_instance_valid(_axiao_right_arm):
+		_axiao_right_base = _axiao_right_arm.rotation
 	_catch_point = get_node_or_null(catch_point_path) as Marker3D
 	_bell_tree = get_node_or_null(bell_tree_path) as Node3D
 	_village_exit_marker = get_node_or_null(village_exit_marker_path) as Node3D
@@ -189,8 +199,16 @@ func _update_axiao_gesture() -> void:
 		var step_target := _axiao_base_position + toward_resident.normalized() * 0.42 * reach_amount
 		_axiao.position = _axiao.position.lerp(step_target, 0.16)
 	var target_rotation := _axiao_base_rotation
-	target_rotation.z = -0.18 * reach_amount
+	target_rotation.z = -0.08 * reach_amount
 	_axiao.rotation = _axiao.rotation.lerp(target_rotation, 0.16)
+	var left_target := _axiao_left_base
+	var right_target := _axiao_right_base
+	left_target.x = -0.95 * reach_amount
+	right_target.x = -0.95 * reach_amount
+	if is_instance_valid(_axiao_left_arm):
+		_axiao_left_arm.rotation = _axiao_left_arm.rotation.lerp(left_target, 0.18)
+	if is_instance_valid(_axiao_right_arm):
+		_axiao_right_arm.rotation = _axiao_right_arm.rotation.lerp(right_target, 0.18)
 
 
 func _confirm_or_retry_observation() -> void:
