@@ -122,3 +122,26 @@ CI 使用 `scripts/ci/run-godot-checked.sh`，除了检查进程退出码，还�
 - 正式美术、音效、动画，以及阿笑更多表达类型的误解/反转与更复杂共同经历记忆。
 
 在这些项目完成前，只能称为“首关核心路线已通过自动化物理模拟”，不能称为“首关已通过真机可玩验收”。
+
+
+## 9. 第一章遭遇之间的实体路线（2026-12-06）
+
+在既有遭遇位置保持不变的前提下，新增村落出口至回声树林南侧入口的灰盒踏石路线：
+
+```text
+ForestVillagePrematureResponse / VillageExit.Marker
+  -> VillageToEchoPath / Stone01
+  -> Stone02
+  -> Stone03
+  -> Stone04
+  -> Stone05
+  -> Stone06
+  -> EchoForest 南侧观察路线
+```
+
+- 新场景：`scenes/encounters/village_to_echo_path_graybox.tscn`。
+- 路线实例：`World/VillageToEchoPath`，不创建第二个玩家、相机或输入系统。
+- 六块踏石均有独立 StaticBody3D、CollisionShape3D 和 MeshInstance3D；不是只有视觉装饰。
+- 起点贴近村落现有出口 Marker，终点贴近回声树林既有南侧观察路线；没有移动村落、回声树林或玩家出生点。
+- 专项测试：`tests/world/village_to_echo_path_test.gd`，验证场景集成、六块踏石的碰撞与可见几何、间距连续性、村落出口起点和回声树林终点。
+- 这条路线目前属于平地灰盒连接，不代表最终地形、美术、关卡节奏或真机可玩性已验收。
