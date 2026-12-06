@@ -38,11 +38,23 @@ var _suppress_restore_reconcile_once: bool = false
 
 
 func _physics_process(_delta: float) -> void:
+	if not _initialized or not is_instance_valid(_player):
+		return
+	if _encounter.is_run_active():
+		# The player may enter the exit volume while still airborne. Keep checking
+		# until the motor confirms stable contact with EastLanding.
+		var run_id := _encounter.get_run_id()
+		if (
+			_encounter.is_stable_passage_exit_pending(run_id)
+			and is_instance_valid(_exit_trigger)
+			and _exit_trigger.overlaps_body(_player)
+			and _motor.get_snapshot().grounded
+		):
+			_encounter.confirm_east_exit_from_zone(run_id)
+		return
 	# Area3D body_entered can be missed after a teleport/reset. Poll the
 	# authoritative overlap so re-entering the gorge always restores its controls.
-	if not _initialized or _completed_this_session or _encounter.is_run_active():
-		return
-	if is_instance_valid(_bounds) and is_instance_valid(_player) and _bounds.overlaps_body(_player):
+	if not _completed_this_session and is_instance_valid(_bounds) and _bounds.overlaps_body(_player):
 		_start_encounter_run_if_needed()
 
 
