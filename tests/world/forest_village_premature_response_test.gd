@@ -34,6 +34,22 @@ func _run() -> void:
 	var encounter := packed.instantiate() as ForestVillagePrematureResponse
 	encounter.player_path = NodePath("../Player")
 	world.add_child(encounter)
+	_expect(
+		is_instance_valid(encounter.get_node_or_null("SeedRouteRails/LeftRail"))
+		and is_instance_valid(encounter.get_node_or_null("SeedRouteRails/RightRail")),
+		"seed path has paired low-profile visual rails that make its physical route legible"
+	)
+	_expect(
+		is_instance_valid(encounter.get_node_or_null("CatchPointVisual"))
+		and is_instance_valid(encounter.get_node_or_null("SortingTable/WovenTop")),
+		"sorting table and catch location have a distinct visual focal point"
+	)
+	_expect(
+		is_instance_valid(encounter.get_node_or_null("VillagePathStone01"))
+		and is_instance_valid(encounter.get_node_or_null("VillagePathStone02"))
+		and is_instance_valid(encounter.get_node_or_null("VillagePathStone03")),
+		"natural stepping stones lead the eye from the sorting table toward the bell tree"
+	)
 	await _frames(5)
 
 	var pod := encounter.get_node("SeedPod") as RigidBody3D
