@@ -60,14 +60,19 @@ func _run() -> void:
 
 	_expect(resident.state == PrematureResponseResident.State.OBSERVING,
 		"resident completes fixed premature reach and empty-handed inspection")
-	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.MISMATCH_CONFIRMED,
-		"encounter confirms mismatch from the actual pod position")
+	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.RESPONSE_PLAYED,
+		"an empty-handed response alone does not claim the player changed the real event")
 	_expect(axiao_left_arm.rotation.x < 0.2,
-		"A-Xiao lowers the copied gesture after the mismatch is observed")
+		"A-Xiao lowers the copied gesture after the resident's empty-handed inspection")
 	_expect(pod.global_transform.is_equal_approx(pod_start),
 		"resident response never moves or captures the physical seed pod")
 	_expect(worker.state != resident.state,
 		"second resident keeps an independent response beat")
+
+	coordinator._push_controller.pod_pushed.emit(pod, Vector3.RIGHT)
+	await _frames(2)
+	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.MISMATCH_CONFIRMED,
+		"mismatch is confirmed only after player-caused pod movement leaves the catch area")
 
 	coordinator.reset_seed_pod()
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.WAITING,
