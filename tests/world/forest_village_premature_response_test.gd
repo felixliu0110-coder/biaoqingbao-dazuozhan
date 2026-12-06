@@ -145,6 +145,20 @@ func _run() -> void:
 		await _frames(3)
 		var main_player := main_scene.get_node("Player") as CharacterBody3D
 		var integrated_encounter := main_scene.get_node("World/Encounters/ForestVillagePrematureResponse") as ForestVillagePrematureResponse
+		var main_camera := main_player.get_node("CameraRig/CameraController") as CameraController
+		var village_entry := integrated_encounter.to_global(Vector3(-6.0, 0.0, 5.0))
+		var approach_direction := village_entry - main_player.global_position
+		approach_direction.y = 0.0
+		_expect(
+			main_camera.get_flat_forward().dot(approach_direction.normalized()) > 0.9,
+			"village entrance is aligned with the player's default forward camera direction"
+		)
+		var pod_direction := (integrated_encounter.get_node("SeedPod") as Node3D).global_position - main_player.global_position
+		pod_direction.y = 0.0
+		_expect(
+			main_camera.get_flat_forward().dot(pod_direction.normalized()) > 0.7,
+			"the seed-pod slope begins inside the forward-facing approach sector"
+		)
 		_expect(is_instance_valid(integrated_encounter), "chapter world contains the forest village encounter")
 		_expect(
 			is_instance_valid(main_player.get_node_or_null("SeedPodPushController")),
