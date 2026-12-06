@@ -1,0 +1,62 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_base"]
+top_radius = 0.62
+bottom_radius = 0.78
+height = 0.18
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_spine"]
+top_radius = 0.11
+bottom_radius = 0.19
+height = 4.2
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_branch"]
+top_radius = 0.075
+bottom_radius = 0.13
+height = 2.45
+radial_segments = 7
+
+[sub_resource type="StandardMaterial3D" id="Material_marker_wood"]
+albedo_color = Color(0.31, 0.25, 0.18, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Material_marker_cloth"]
+albedo_color = Color(0.72, 0.57, 0.32, 1)
+roughness = 0.82
+
+[node name="Chapter01WayfindingMarker" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.09, 0)
+mesh = SubResource("CylinderMesh_base")
+material_override = SubResource("Material_marker_wood")
+
+[node name="CentralSpine" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.19, 0)
+mesh = SubResource("CylinderMesh_spine")
+material_override = SubResource("Material_marker_wood")
+
+[node name="WestSpine" type="MeshInstance3D" parent="."]
+position = Vector3(-0.72, 2.55, 0.08)
+rotation = Vector3(0, 0, 0.34)
+mesh = SubResource("CylinderMesh_branch")
+material_override = SubResource("Material_marker_wood")
+
+[node name="EastSpine" type="MeshInstance3D" parent="."]
+position = Vector3(0.72, 2.85, -0.08)
+rotation = Vector3(0, 0, -0.42)
+mesh = SubResource("CylinderMesh_branch")
+material_override = SubResource("Material_marker_wood")
+
+[node name="DirectionCrossbar" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.38, 0)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_branch")
+material_override = SubResource("Material_marker_cloth")
+
+[node name="TopMarker" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.34, 0)
+mesh = SubResource("CylinderMesh_base")
+material_override = SubResource("Material_marker_cloth")
