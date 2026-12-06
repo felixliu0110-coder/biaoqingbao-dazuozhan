@@ -32,6 +32,7 @@ var _companion: LittleTimidCompanion
 var _tether_presenter: TetherConnectionPresenter
 var _completed_this_session: bool = false
 var _initialized: bool = false
+var _suppress_restore_reconcile_once: bool = false
 
 
 func _ready() -> void:
@@ -194,10 +195,12 @@ func _on_moss_recovery_trigger_body_entered(body: Node3D) -> void:
 	_tether.cancel_input(InputIntent.CancelReason.INPUT_DISABLED)
 	_touch_controls.set_tether_active(false)
 	_touch_controls.set_tether_mode(false)
+	# This restore has a known destination: the chapter checkpoint, which is
+	# outside EncounterBounds. Do not run the generic overlap reconciliation
+	# against a potentially stale physics overlap cache immediately after teleport.
+	_suppress_restore_reconcile_once = true
 	_level_flow.respawn()
 	_set_instruction("你落在柔软的苔垫上，已安全返回起点。")
-	# Reconcile after the checkpoint transform and physics overlap state settle.
-	call_deferred("_reconcile_encounter_after_restore")
 
 
 func _on_challenge_completed(
@@ -219,6 +222,9 @@ func _on_challenge_completed(
 
 
 func _on_progress_restored(_snapshot: ProgressSnapshot) -> void:
+	if _suppress_restore_reconcile_once:
+		_suppress_restore_reconcile_once = false
+		return
 	call_deferred("_reconcile_encounter_after_restore")
 
 
