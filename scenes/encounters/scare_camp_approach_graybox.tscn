@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [sub_resource type="BoxShape3D" id="ApproachStoneShape"]
-size = Vector3(1.35, 0.16, 1.08)
+size = Vector3(1.35, 0.08, 1.08)
 
 [sub_resource type="BoxMesh" id="ApproachStoneMesh"]
 size = Vector3(1.35, 0.16, 1.08)
@@ -13,7 +13,7 @@ roughness = 0.92
 [node name="ScareCampApproach" type="Node3D"]
 
 [node name="Stone01" type="StaticBody3D" parent="."]
-position = Vector3(-3.8, 0.08, 4.7)
+position = Vector3(-3.8, 0.04, 4.7)
 rotation = Vector3(0, -0.32, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone01"]
@@ -24,7 +24,7 @@ mesh = SubResource("ApproachStoneMesh")
 material_override = SubResource("ApproachStoneMaterial")
 
 [node name="Stone02" type="StaticBody3D" parent="."]
-position = Vector3(-5.7, 0.08, 5.4)
+position = Vector3(-5.7, 0.04, 5.4)
 rotation = Vector3(0, -0.32, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone02"]
@@ -35,7 +35,7 @@ mesh = SubResource("ApproachStoneMesh")
 material_override = SubResource("ApproachStoneMaterial")
 
 [node name="Stone03" type="StaticBody3D" parent="."]
-position = Vector3(-7.6, 0.08, 6.2)
+position = Vector3(-7.6, 0.04, 6.2)
 rotation = Vector3(0, -0.32, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone03"]
@@ -46,7 +46,7 @@ mesh = SubResource("ApproachStoneMesh")
 material_override = SubResource("ApproachStoneMaterial")
 
 [node name="Stone04" type="StaticBody3D" parent="."]
-position = Vector3(-9.3, 0.08, 7.2)
+position = Vector3(-9.3, 0.04, 7.2)
 rotation = Vector3(0, -0.32, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone04"]
