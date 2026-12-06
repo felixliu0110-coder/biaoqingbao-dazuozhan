@@ -153,6 +153,21 @@ func _run_tests() -> void:
 	if is_instance_valid(a_xiao_right_hand):
 		right_hand_mesh = a_xiao_right_hand.mesh as SphereMesh
 	_expect(is_instance_valid(left_hand_mesh) and is_instance_valid(right_hand_mesh) and left_hand_mesh.radius >= 0.23 and right_hand_mesh.radius >= 0.23, "A-Xiao palms have enough visual mass to read clearly at third-person distance")
+	var a_xiao_finger_count := 0
+	for hand_path in [
+		NodePath("VisualRoot/LeftArm/Hand"),
+		NodePath("VisualRoot/RightArm/Hand")
+	]:
+		var hand_root := a_xiao.get_node_or_null(hand_path)
+		if is_instance_valid(hand_root):
+			for finger_name in [&"Finger01", &"Finger02", &"Finger03", &"Finger04", &"Thumb"]:
+				var finger := hand_root.get_node_or_null(NodePath(String(finger_name))) as MeshInstance3D
+				if is_instance_valid(finger) and finger.mesh is CapsuleMesh:
+					a_xiao_finger_count += 1
+	_expect(
+		a_xiao_finger_count == 10,
+		"A-Xiao has four distinct fingers and an opposing thumb on each palm, not just round hand blobs"
+	)
 	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand) and a_xiao_left_hand.position.y <= -0.58 and a_xiao_right_hand.position.y <= -0.58, "A-Xiao palms sit below the arm ends instead of being swallowed by the forearms")
 	_expect(is_instance_valid(a_xiao) and a_xiao in interaction_system._registered.values().map(func(entry): return entry.get("target")), "A-Xiao registers as a normal interaction target")
 	# Let the physics-driven interaction focus refresh after the checkpoint teleports.
