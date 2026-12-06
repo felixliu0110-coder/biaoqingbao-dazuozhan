@@ -393,6 +393,25 @@ func _has_valid_challenge_completion_facts(run_id: StringName) -> bool:
 	return true
 
 
+func confirm_east_exit_from_zone(run_id: StringName) -> bool:
+	if not is_stable_passage_exit_pending(run_id) or not is_instance_valid(_motor):
+		return false
+	var snapshot := _motor.get_snapshot()
+	var expected_floor_id: int = _route_floor_collider_ids.get(&"east_exit", 0)
+	if (
+		not snapshot.grounded
+		or snapshot.motion_locked
+		or snapshot.floor_collider_id <= 0
+		or snapshot.floor_collider_id != expected_floor_id
+		or snapshot.floor_normal.y < cos(deg_to_rad(50.0))
+	):
+		return false
+	# The exit trigger is an authored, physical region on the landing platform.
+	# It supplements the directed plane so reaching the far end cannot leave the
+	# player stuck on an invisible crossing condition.
+	return _route_sequence.consume_gate(&"east_exit", run_id)
+
+
 func is_stable_passage_exit_pending(run_id: StringName) -> bool:
 	return (
 		_run_active
