@@ -4,7 +4,7 @@
 size = Vector3(1.5, 0.08, 1.25)
 
 [sub_resource type="BoxMesh" id="PathStoneMesh"]
-size = Vector3(1.5, 0.18, 1.25)
+size = Vector3(1.5, 0.08, 1.25)
 
 [sub_resource type="StandardMaterial3D" id="PathStoneMaterial"]
 albedo_color = Color(0.43, 0.39, 0.3, 1)
