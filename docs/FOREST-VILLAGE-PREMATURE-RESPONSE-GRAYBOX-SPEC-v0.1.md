@@ -159,13 +159,13 @@
 - 场景：`scenes/encounters/forest_village_premature_response.tscn`，已挂入 `scenes/first_encounter_graybox.tscn` 的 `World/Encounters`，位于首关主活动区东南侧的独立整理场。
 - 物理：种荚使用真实 `RigidBody3D`；玩家共享现有 `CharacterMotor`，由 `SeedPodPushController` 在真实 slide collision 上施加有上限的冲量，不另建玩家或运动器。
 - 居民：`PrematureResponseResident` 使用本遭遇专用有限状态节拍，接取动作不读取、不写入种荚物理；两名居民的节拍独立。
-- 协调：`ForestVillagePrematureResponse` 只读取种荚与接取点的真实距离，只有实际错位才确认 mismatch；玩家可以直接前往风铃树台离开，不要求完成第二次试验。
+- 协调：`ForestVillagePrematureResponse` 只读取种荚与接取点的真实距离，只有实际错位才确认 mismatch；玩家可以直接前往风铃树台离开，不要求完成第二次试验，也不会因种荚恰好停在接取点附近而被软锁。
 - 恢复：种荚越过安全高度会重置变换与速度，居民状态回到 WORKING；不新增存档 schema。
 
 自动化：
 - `tests/world/character_pushes_seed_pod_test.gd`：真实 CharacterBody3D 接触推拨动态刚体通过。
 - `tests/world/forest_village_premature_response_test.gd`：覆盖居民固定节拍、空手检查、错位事实、物理状态隔离、双居民节拍独立、种荚恢复，以及主场景共享 Player / 推拨组件接线。
-- Godot Runtime Validation Run `47607331977`：completed / success；新遭遇专项 8 项断言全部通过，完整既有回归通过。
-- Android Debug APK Run `47607345496`：completed / success，构建对应本轮场景与测试源码。
+- Godot Runtime Validation Run `47607548360`：completed / success；新遭遇专项 9 项断言全部通过，完整既有回归通过。
+- Android Debug APK Run `47607548319`：completed / success，构建对应本轮场景与测试源码。
 
 **验收边界：** 这些结果证明场景资源可加载、遭遇状态规则与接线符合自动化预期，不代表 Android 真机操作手感或玩家能否无文字理解错位已经通过。角色目前仍为 primitive 灰盒；居民手臂是程序化姿态，不是最终动画。下一轮重点应转向真机走动、推种荚、观察居民和自由离开，并记录玩家是否自然理解“回应先于原因”。
