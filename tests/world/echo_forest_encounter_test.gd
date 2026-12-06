@@ -48,6 +48,20 @@ func _run() -> void:
 	var echo_viewpoint := encounter.get_node("ObservationPoints/EchoViewpoint") as Node3D
 	var false_leaf_target := encounter.get_node("WindlessLeaves/FalseLeafPivot") as Node3D
 	var echo_leaf_target := encounter.get_node("WindlessLeaves/EchoLeafPivot") as Node3D
+	var observation_path := encounter.get_node("ObservationPath") as Node3D
+	var route_stones := observation_path.get_children()
+	_expect(route_stones.size() == 4,
+		"four graybox stepping stones connect the two observation positions as a readable walkable route")
+	var first_pad := fixed_viewpoint.get_node("Pad") as MeshInstance3D
+	var second_pad := echo_viewpoint.get_node("Pad") as MeshInstance3D
+	_expect(first_pad.global_position.distance_to((route_stones[0] as Node3D).global_position) < 2.0,
+		"the stepping route begins beside the fixed-rhythm observation pad")
+	_expect(second_pad.global_position.distance_to((route_stones[3] as Node3D).global_position) < 1.5,
+		"the stepping route ends beside the delayed-echo observation pad")
+	var ground_marker := encounter.get_node("GroundMarker") as MeshInstance3D
+	var ground_size := (ground_marker.mesh as BoxMesh).size
+	_expect(ground_size.x >= 11.0 and ground_size.z >= 10.0,
+		"the encounter's graybox ground marker contains both observation pads and the connecting route")
 	await create_timer(0.35).timeout
 	_expect(absf(false_leaf.rotation.z - false_leaf_start) > 0.03,
 		"the abnormal leaves keep repeating a fixed rhythm even without a new event")
