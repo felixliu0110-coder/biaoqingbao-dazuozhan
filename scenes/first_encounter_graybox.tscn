@@ -394,7 +394,7 @@ mesh = SubResource("SphereMesh_a_xiao_head")
 material_override = SubResource("Material_a_xiao_head")
 
 [node name="LeftArm" type="Node3D" parent="AXiao/VisualRoot"]
-position = Vector3(-0.39, 0.91, -0.025)
+position = Vector3(-0.39, 0.91, -0.30)
 
 [node name="Mesh" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm"]
 position = Vector3(0, -0.22, 0)
@@ -402,12 +402,12 @@ mesh = SubResource("CapsuleMesh_a_xiao_arm")
 material_override = SubResource("Material_a_xiao_body")
 
 [node name="Hand" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm"]
-position = Vector3(-0.015, -0.52, -0.055)
+position = Vector3(-0.015, -0.52, -0.24)
 mesh = SubResource("SphereMesh_a_xiao_hand")
 material_override = SubResource("Material_a_xiao_hand")
 
 [node name="RightArm" type="Node3D" parent="AXiao/VisualRoot"]
-position = Vector3(0.39, 0.91, -0.025)
+position = Vector3(0.39, 0.91, -0.30)
 
 [node name="Mesh" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm"]
 position = Vector3(0, -0.22, 0)
@@ -415,7 +415,7 @@ mesh = SubResource("CapsuleMesh_a_xiao_arm")
 material_override = SubResource("Material_a_xiao_body")
 
 [node name="Hand" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm"]
-position = Vector3(0.015, -0.52, -0.055)
+position = Vector3(0.015, -0.52, -0.24)
 mesh = SubResource("SphereMesh_a_xiao_hand")
 material_override = SubResource("Material_a_xiao_hand")
 
