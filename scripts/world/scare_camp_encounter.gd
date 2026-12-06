@@ -21,6 +21,7 @@ var _left_arms: Array[Node3D] = []
 var _right_arms: Array[Node3D] = []
 var _curtain_pivot: Node3D
 var _curtain_collision: CollisionShape3D
+var _curtain_closed_position := Vector3.ZERO
 var _laugh_count := 0
 var _bows_started := 0
 var _bow_queue := 0
@@ -36,6 +37,8 @@ func _ready() -> void:
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_curtain_pivot = get_node_or_null("ExitCurtain/CurtainPivot") as Node3D
 	_curtain_collision = get_node_or_null("ExitCurtain/CurtainPivot/GateBody/CollisionShape3D") as CollisionShape3D
+	if is_instance_valid(_curtain_pivot):
+		_curtain_closed_position = _curtain_pivot.position
 	for performer_name in [&"ScareLeader", &"MimicOne", &"MimicTwo"]:
 		var performer := get_node_or_null(NodePath("Performers/%s" % performer_name)) as Node3D
 		if not is_instance_valid(performer):
@@ -82,7 +85,9 @@ func _process(delta: float) -> void:
 		var progress := clampf(_curtain_elapsed / maxf(curtain_duration, 0.01), 0.0, 1.0)
 		var eased := 0.5 - 0.5 * cos(progress * PI)
 		if is_instance_valid(_curtain_pivot):
-			_curtain_pivot.rotation.x = lerpf(0.0, -PI * 0.5, eased)
+			# The curtain is a vertical panel: lift its top-hinged pivot upward
+			# instead of swinging it sideways around the X axis.
+			_curtain_pivot.position = _curtain_closed_position + Vector3.UP * 2.6 * eased
 		if progress >= 0.82 and is_instance_valid(_curtain_collision):
 			_curtain_collision.set_deferred("disabled", true)
 		if progress >= 1.0:
