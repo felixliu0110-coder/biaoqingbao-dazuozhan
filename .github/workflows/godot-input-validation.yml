@@ -75,6 +75,9 @@ jobs:
       - name: Run player runtime physics tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/player_runtime_test.gd
 
+      - name: Run concurrent movement and camera look tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/concurrent_move_camera_look_test.gd
+
       - name: Run pulse idempotency lifetime tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/pulse_idempotency_lifetime_test.gd
 
