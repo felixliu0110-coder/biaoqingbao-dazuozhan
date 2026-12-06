@@ -50,7 +50,7 @@ func _run() -> void:
 			_expect(is_instance_valid(rock) and rock.mesh != null,
 				"village natural perimeter includes visible low-poly marker " + rock_name)
 			if is_instance_valid(rock):
-				var outside_ground := abs(rock.position.x) > 9.0 or abs(rock.position.z) > 6.0
+				var outside_ground: bool = absf(rock.position.x) > 9.0 or absf(rock.position.z) > 6.0
 				_expect(outside_ground, rock_name + " sits beyond the walkable ground edge")
 				_expect(rock.get_child_count() == 0,
 					rock_name + " is visual-only and adds no collision or gameplay node")
