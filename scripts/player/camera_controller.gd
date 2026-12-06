@@ -49,7 +49,7 @@ func _process(delta: float) -> void:
 			var horizontal_distance := Vector2(to_composition.x, to_composition.z).length()
 			var target_yaw := atan2(-to_composition.x, -to_composition.z)
 			var target_pitch := atan2(to_composition.y, maxf(horizontal_distance, 0.01))
-			var turn_weight := 1.0 - exp(-_composition_turn_speed * delta * _composition_weight)
+			var turn_weight := 1.0 - exp(-_composition_turn_speed * delta * maxf(_composition_weight, 0.75))
 			_yaw = lerp_angle(_yaw, target_yaw, turn_weight)
 			_pitch = lerp_angle(_pitch, target_pitch, turn_weight)
 			_pitch = clampf(_pitch, -deg_to_rad(pitch_up_limit_degrees), deg_to_rad(pitch_down_limit_degrees))
