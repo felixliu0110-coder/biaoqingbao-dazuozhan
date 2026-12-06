@@ -137,7 +137,6 @@ func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 	var margin := 28.0 * _ui_scale
 	var button_side := 112.0 * _ui_scale
 	var button_gap := 18.0 * _ui_scale
-	var button_lift := 0.0 * _ui_scale
 	_move_radius = 76.0 * _ui_scale
 	var safe_origin := layout_rect.position
 	var safe_size := layout_rect.size
