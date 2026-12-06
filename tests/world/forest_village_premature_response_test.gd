@@ -48,7 +48,9 @@ func _run() -> void:
 	var sorting_worker := encounter.get_node("ResidentWorker") as Node3D
 	var axiao_observer := encounter.get_node("AxiaoObserver") as Node3D
 	var catch_point := encounter.get_node("CatchPoint") as Node3D
-	var receiver_to_catch := (catch_point.global_position - receiver.global_position).normalized()
+	var receiver_to_catch: Vector3 = catch_point.global_position - receiver.global_position
+	receiver_to_catch.y = 0.0
+	receiver_to_catch = receiver_to_catch.normalized()
 	var receiver_forward := -receiver.global_basis.z.normalized()
 	_expect(
 		receiver_forward.dot(receiver_to_catch) > 0.9,
