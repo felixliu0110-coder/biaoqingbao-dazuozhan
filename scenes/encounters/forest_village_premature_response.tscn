@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/forest_village_premature_response.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/premature_response_resident.gd" id="2_resident"]
