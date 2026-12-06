@@ -16,6 +16,10 @@ enum Phase { WAITING, RESPONSE_PLAYED, MISMATCH_CONFIRMED, COMPLETE }
 @export var bell_tree_path: NodePath = NodePath("BellTree")
 @export var axiao_left_arm_path: NodePath = NodePath("AxiaoObserver/LeftArm")
 @export var axiao_right_arm_path: NodePath = NodePath("AxiaoObserver/RightArm")
+@export var camera_controller_path: NodePath = NodePath("../../../Player/CameraRig/CameraController")
+@export var camera_composition_target_path: NodePath = NodePath("CameraCompositionTarget")
+@export_range(4.0, 14.0, 0.5) var camera_assist_radius: float = 8.0
+@export_range(0.05, 0.35, 0.01) var camera_composition_weight: float = 0.22
 @export_range(1.0, 8.0, 0.1) var bell_tree_exit_radius: float = 2.6
 @export_range(2.0, 12.0, 0.1) var approach_radius: float = 7.0
 @export var response_check_delay: float = 2.1
@@ -32,6 +36,8 @@ var _catch_point: Marker3D
 var _bell_tree: Node3D
 var _axiao_left_arm: Node3D
 var _axiao_right_arm: Node3D
+var _camera_controller: CameraController
+var _camera_composition_target: Node3D
 var _axiao_left_base := Vector3.ZERO
 var _axiao_right_base := Vector3.ZERO
 var _elapsed := 0.0
@@ -51,6 +57,8 @@ func _ready() -> void:
 	_bell_tree = get_node_or_null(bell_tree_path) as Node3D
 	_axiao_left_arm = get_node_or_null(axiao_left_arm_path) as Node3D
 	_axiao_right_arm = get_node_or_null(axiao_right_arm_path) as Node3D
+	_camera_controller = get_node_or_null(camera_controller_path) as CameraController
+	_camera_composition_target = get_node_or_null(camera_composition_target_path) as Node3D
 	if is_instance_valid(_axiao_left_arm):
 		_axiao_left_base = _axiao_left_arm.rotation
 	if is_instance_valid(_axiao_right_arm):
@@ -72,11 +80,13 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if phase == Phase.COMPLETE:
+		_clear_camera_composition()
 		return
 	if is_instance_valid(_player) and is_instance_valid(_bell_tree):
 		if _player.global_position.distance_to(_bell_tree.global_position) <= bell_tree_exit_radius:
 			continue_to_bell_tree()
 			return
+	_update_camera_composition()
 	if not _response_started:
 		if (
 			is_instance_valid(_player)
@@ -95,6 +105,28 @@ func _process(delta: float) -> void:
 		if _resident.state == PrematureResponseResident.State.OBSERVING:
 			_confirm_or_retry_observation()
 	_update_axiao_gesture()
+
+
+func _update_camera_composition() -> void:
+	if not is_instance_valid(_camera_controller):
+		return
+	if (
+		is_instance_valid(_player)
+		and is_instance_valid(_camera_composition_target)
+		and _player.global_position.distance_to(_camera_composition_target.global_position)
+		<= camera_assist_radius
+	):
+		_camera_controller.set_composition_target(
+			_camera_composition_target,
+			camera_composition_weight
+		)
+	else:
+		_clear_camera_composition()
+
+
+func _clear_camera_composition() -> void:
+	if is_instance_valid(_camera_controller):
+		_camera_controller.clear_composition_target(_camera_composition_target)
 
 
 func _begin_responses() -> void:
@@ -182,4 +214,5 @@ func continue_to_bell_tree() -> void:
 	if phase == Phase.COMPLETE:
 		return
 	phase = Phase.COMPLETE
+	_clear_camera_composition()
 	encounter_ready_to_leave.emit()
