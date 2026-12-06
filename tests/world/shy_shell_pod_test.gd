@@ -80,6 +80,22 @@ func _run() -> void:
 				integrated.global_position.distance_to((main.get_node("Player") as Node3D).global_position) < 6.0,
 				"the optional feedback is discoverable from the spawn area without blocking the main route"
 			)
+			var main_expression := main.get_node("ExpressionSystem") as ExpressionSystem
+			var main_player := main.get_node("Player") as Node3D
+			var integrated_a_xiao := main.get_node("AXiao") as AXiaoCompanion
+			var a_xiao_bubble := integrated_a_xiao.get_node("SpeechBubble") as Label3D
+			main_expression.pulse_released.emit(&"spawn_laugh_shell_01", &"laugh", 901)
+			await create_timer(0.45).timeout
+			_expect(
+				integrated.is_open() and a_xiao_bubble.visible,
+				"one nearby laugh makes the shell open while A-Xiao independently notices the same expression"
+			)
+			main_player.global_position = integrated.global_position + Vector3(0.0, 0.0, 0.8)
+			await create_timer(0.2).timeout
+			_expect(
+				integrated.was_startled_this_cycle() and not integrated.is_open(),
+				"the shell's shy response remains independent from A-Xiao's companion reaction"
+			)
 		main.queue_free()
 		await process_frame
 	_finish()
