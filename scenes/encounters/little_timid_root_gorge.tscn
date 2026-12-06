@@ -18,6 +18,9 @@ size = Vector3(14, 14, 26)
 [sub_resource type="BoxShape3D" id="BoxShape_moss_recovery_trigger"]
 size = Vector3(8, 1.5, 10)
 
+[sub_resource type="BoxShape3D" id="BoxShape_east_exit_trigger"]
+size = Vector3(5.6, 2.4, 1.2)
+
 [sub_resource type="BoxMesh" id="BoxMesh_blockout"]
 size = Vector3(1, 1, 1)
 
@@ -255,6 +258,14 @@ script = ExtResource("6_route_gate")
 stable_gate_id = &"east_exit"
 allowed_direction = 1
 half_extents = Vector2(2.8, 1.2)
+
+[node name="EastExitTrigger" type="Area3D" parent="RouteEvidence"]
+position = Vector3(0, 1.0, -23.8)
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RouteEvidence/EastExitTrigger"]
+shape = SubResource("BoxShape_east_exit_trigger")
 
 [node name="Presentation" type="Node3D" parent="."]
 script = ExtResource("8_tether_presenter")
