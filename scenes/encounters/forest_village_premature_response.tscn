@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/world/premature_response_resident.gd" id="2_resident"]
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
-size = Vector3(12, 0.5, 10)
+size = Vector3(18, 0.5, 12)
 
 [sub_resource type="BoxMesh" id="GroundMesh"]
 size = Vector3(12, 0.5, 10)
@@ -93,8 +93,8 @@ albedo_color = Color(0.91, 0.72, 0.35, 1)
 roughness = 0.75
 
 [sub_resource type="CylinderMesh" id="PathStoneMesh"]
-top_radius = 0.28
-bottom_radius = 0.31
+top_radius = 0.32
+bottom_radius = 0.35
 height = 0.07
 radial_segments = 12
 
@@ -174,7 +174,12 @@ mesh = SubResource("PathStoneMesh")
 material_override = SubResource("GroundMat")
 
 [node name="VillagePathStone03" type="MeshInstance3D" parent="."]
-position = Vector3(3.25, 0.04, 0.4)
+position = Vector3(3.8, 0.04, 0.4)
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("GroundMat")
+
+[node name="VillagePathStone04" type="MeshInstance3D" parent="."]
+position = Vector3(4.9, 0.04, 0.4)
 mesh = SubResource("PathStoneMesh")
 material_override = SubResource("GroundMat")
 
@@ -269,8 +274,8 @@ mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
 
 [node name="AxiaoObserver" type="Node3D" parent="."]
-position = Vector3(-2.0, 0.0, 0.0)
-rotation = Vector3(0, -1.257, 0)
+position = Vector3(1.6, 0.0, 2.4)
+rotation = Vector3(0, 0.484, 0)
 
 [node name="Body" type="MeshInstance3D" parent="AxiaoObserver"]
 position = Vector3(0, 0.55, 0)
@@ -299,7 +304,7 @@ mesh = SubResource("ResidentArm")
 material_override = SubResource("AxiaoMat")
 
 [node name="BellTree" type="StaticBody3D" parent="."]
-position = Vector3(4.0, 1.0, 0.3)
+position = Vector3(6.0, 1.0, 0.3)
 
 [node name="Trunk" type="MeshInstance3D" parent="BellTree"]
 mesh = SubResource("BellTreeTrunk")
