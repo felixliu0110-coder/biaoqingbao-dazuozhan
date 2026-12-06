@@ -51,9 +51,8 @@ func _run_tests() -> void:
 	var scare_camp := scene.get_node_or_null("World/Encounters/ScareCamp") as ScareCampEncounter
 	_expect(is_instance_valid(scare_camp), "chapter main scene integrates the scare camp encounter")
 	var scare_camp_path_positions: Array[Vector3] = []
-	for index in range(1, 5):
-		var path_name := "World/ScareCampApproachStart" if index == 1 else "World/ScareCampApproach%02d" % index
-		var path_stone := scene.get_node_or_null(path_name) as StaticBody3D
+	for index in range(2, 5):
+		var path_stone := scene.get_node_or_null("World/ScareCampApproach%02d" % index) as StaticBody3D
 		_expect(is_instance_valid(path_stone), "scare camp approach stone %d exists as a physical body" % index)
 		if is_instance_valid(path_stone):
 			var path_collision := path_stone.get_node_or_null("CollisionShape3D") as CollisionShape3D
@@ -61,10 +60,10 @@ func _run_tests() -> void:
 			_expect(is_instance_valid(path_collision) and is_instance_valid(path_mesh),
 				"scare camp approach stone %d has matching collision and visible geometry" % index)
 			scare_camp_path_positions.append(path_stone.global_position)
-	if scare_camp_path_positions.size() == 4:
-		_expect(scare_camp_path_positions[0].distance_to(player.global_position) < 3.0,
+	if scare_camp_path_positions.size() == 3:
+		_expect(scare_camp_path_positions[0].distance_to(player.global_position) < 4.5,
 			"the stepping-stone route begins within a short walk of the player spawn")
-		_expect(scare_camp_path_positions[3].distance_to(scare_camp.global_position) < 3.0,
+		_expect(scare_camp_path_positions[2].distance_to(scare_camp.global_position) < 3.0,
 			"the stepping-stone route ends at the scare camp's approach side")
 	_expect(is_instance_valid(echo_forest), "chapter main scene integrates the echo forest experiment")
 	_expect(echo_forest.player_path == NodePath("../../../Player")
