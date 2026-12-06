@@ -170,13 +170,13 @@ func _wander_offset(index: int) -> Vector3:
 	var radius := wander_radius
 	match posmod(index, 4):
 		0:
-			return Vector3(radius, 0.0, radius * 0.35)
+			return Vector3(radius * 0.85, 0.0, radius * 0.3)
 		1:
-			return Vector3(-radius * 0.75, 0.0, radius)
+			return Vector3(-radius * 0.65, 0.0, radius * 0.75)
 		2:
-			return Vector3(-radius, 0.0, -radius * 0.4)
+			return Vector3(-radius * 0.85, 0.0, -radius * 0.3)
 		_:
-			return Vector3(radius * 0.7, 0.0, -radius * 0.9)
+			return Vector3(radius * 0.65, 0.0, -radius * 0.75)
 
 
 func get_wander_home_position() -> Vector3:
