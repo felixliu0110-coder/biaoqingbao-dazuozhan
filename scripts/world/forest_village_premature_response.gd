@@ -20,7 +20,7 @@ enum Phase { WAITING, RESPONSE_PLAYED, MISMATCH_CONFIRMED, COMPLETE }
 @export var camera_composition_target_path: NodePath = NodePath("CameraCompositionTarget")
 @export_range(4.0, 14.0, 0.5) var camera_assist_radius: float = 8.0
 @export_range(0.05, 0.35, 0.01) var camera_composition_weight: float = 0.22
-@export_range(1.0, 8.0, 0.1) var bell_tree_exit_radius: float = 2.6
+@export_range(1.0, 8.0, 0.1) var bell_tree_exit_radius: float = 1.55
 @export_range(2.0, 12.0, 0.1) var approach_radius: float = 7.0
 @export var response_check_delay: float = 2.1
 @export var mismatch_distance: float = 1.35
