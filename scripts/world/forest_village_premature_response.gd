@@ -255,8 +255,8 @@ func _update_axiao_gesture() -> void:
 	var toward_resident := _resident.position - _axiao_base_position
 	toward_resident.y = 0.0
 	if toward_resident.length_squared() > 0.01:
-		var step_target := _axiao_base_position + toward_resident.normalized() * 0.32 * reach_amount
-		_axiao.position = _axiao.position.lerp(step_target, 0.12)
+		var step_target := _axiao_base_position + toward_resident.normalized() * 0.85 * reach_amount
+		_axiao.position = _axiao.position.lerp(step_target, 0.22)
 	var left_target := _axiao_left_base
 	var right_target := _axiao_right_base
 	if reach_amount > 0.0:
