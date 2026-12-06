@@ -154,7 +154,7 @@ func _run() -> void:
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
 	coordinator._last_player_position = player.global_position
 	var camera_forward_before := camera_controller.get_flat_forward()
-	var composition_direction := encounter.get_node("CameraCompositionTarget").global_position - camera_controller.global_position
+	var composition_direction: Vector3 = encounter.get_node("CameraCompositionTarget").global_position - camera_controller.global_position
 	composition_direction.y = 0.0
 	composition_direction = composition_direction.normalized()
 	await _frames(105)
