@@ -91,4 +91,7 @@ func reset_response() -> void:
 	_started = false
 	state = State.WORKING
 	_elapsed = 0.0
-	_update_pose()
+	if is_instance_valid(_left_arm):
+		_left_arm.rotation = _base_left_rotation
+	if is_instance_valid(_right_arm):
+		_right_arm.rotation = _base_right_rotation
