@@ -154,9 +154,6 @@ func _run() -> void:
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
 	coordinator._last_player_position = player.global_position
 	var camera_forward_before := camera_controller.get_flat_forward()
-	var composition_direction: Vector3 = encounter.get_node("CameraCompositionTarget").global_position - camera_controller.global_position
-	composition_direction.y = 0.0
-	composition_direction = composition_direction.normalized()
 	await _frames(105)
 	_expect(
 		camera_controller.get_composition_target() == encounter.get_node("CameraCompositionTarget"),
@@ -166,10 +163,17 @@ func _run() -> void:
 		is_equal_approx(camera_controller.get_composition_weight(), 0.32),
 		"village framing uses a restrained positional bias rather than a hard camera lock"
 	)
+	var composition_direction_after: Vector3 = (
+		encounter.get_node("CameraCompositionTarget").global_position
+		- camera_controller.global_position
+	)
+	composition_direction_after.y = 0.0
+	composition_direction_after = composition_direction_after.normalized()
+	var alignment_before := camera_forward_before.dot(composition_direction_after)
+	var alignment_after := camera_controller.get_flat_forward().dot(composition_direction_after)
 	_expect(
-		camera_controller.get_flat_forward().dot(composition_direction)
-		> camera_forward_before.dot(composition_direction) + 0.08,
-		"camera assist actively turns toward the village composition instead of only shifting position"
+		alignment_after > alignment_before + 0.08,
+		"camera assist actively turns toward the village composition instead of only shifting position (before=%.3f after=%.3f)" % [alignment_before, alignment_after]
 	)
 	_expect(axiao_left_arm.rotation.x > 0.2,
 		"A-Xiao reaches toward the resident while imitating the premature gesture")
