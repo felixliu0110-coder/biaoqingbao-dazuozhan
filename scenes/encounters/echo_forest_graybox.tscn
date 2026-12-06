@@ -181,7 +181,9 @@ position = Vector3(0, 0, -7.6)
 
 [node name="GatePivot" type="Node3D" parent="RootGate"]
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="RootGate/GatePivot"]
+[node name="GateBody" type="StaticBody3D" parent="RootGate/GatePivot"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RootGate/GatePivot/GateBody"]
 position = Vector3(0, 1.1, 0)
 shape = SubResource("BoxShape_root_gate")
 
