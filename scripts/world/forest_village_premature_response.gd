@@ -20,7 +20,7 @@ enum Phase { WAITING, RESPONSE_PLAYED, MISMATCH_CONFIRMED, COMPLETE }
 @export var camera_controller_path: NodePath = NodePath("../../../Player/CameraRig/CameraController")
 @export var camera_composition_target_path: NodePath = NodePath("CameraCompositionTarget")
 @export_range(4.0, 14.0, 0.5) var camera_assist_radius: float = 8.0
-@export_range(0.05, 0.35, 0.01) var camera_composition_weight: float = 0.22
+@export_range(0.05, 0.35, 0.01) var camera_composition_weight: float = 0.32
 @export_range(1.0, 8.0, 0.1) var bell_tree_exit_radius: float = 1.55
 @export_range(2.0, 12.0, 0.1) var approach_radius: float = 7.0
 @export var response_check_delay: float = 2.1
@@ -73,6 +73,7 @@ func _ready() -> void:
 		_axiao_left_base = _axiao_left_arm.rotation
 	if is_instance_valid(_axiao_right_arm):
 		_axiao_right_base = _axiao_right_arm.rotation
+	_configure_axiao_presentation()
 	if is_instance_valid(_pod):
 		_pod_start_transform = _pod.global_transform
 	if is_instance_valid(_player) and is_instance_valid(_resident):
@@ -158,6 +159,36 @@ func _recover_after_player_respawn() -> void:
 		_has_last_player_position = true
 
 
+func _configure_axiao_presentation() -> void:
+	if not is_instance_valid(_axiao) or not is_instance_valid(_resident):
+		return
+	# Put A-Xiao beside the receiving resident, inside the player's natural
+	# approach composition, rather than behind the table or outside the view.
+	_axiao.position = Vector3(-1.7, 0.0, -1.9)
+	var to_resident := _resident.position - _axiao.position
+	to_resident.y = 0.0
+	if to_resident.length_squared() > 0.01:
+		_axiao.rotation.y = atan2(-to_resident.x, -to_resident.z)
+	# The hands must visibly extend beyond the forearms. Previously their
+	# centers sat exactly at the capsule ends, making them read as no hands.
+	for side in [&"LeftArm", &"RightArm"]:
+		var arm := _axiao.get_node_or_null(NodePath(String(side))) as Node3D
+		if not is_instance_valid(arm):
+			continue
+		var arm_mesh := arm.get_node_or_null("Mesh") as MeshInstance3D
+		if is_instance_valid(arm_mesh):
+			arm_mesh.scale = Vector3(1.25, 1.0, 1.25)
+		var hand := arm.get_node_or_null("Hand") as MeshInstance3D
+		if is_instance_valid(hand):
+			hand.position = Vector3(0.0, -0.82, 0.0)
+			hand.scale = Vector3(1.35, 1.15, 1.35)
+	if is_instance_valid(_camera_composition_target):
+		_camera_composition_target.position = (
+			(_axiao.position + _resident.position) * 0.5
+			+ Vector3(0.0, 1.45, 0.0)
+		)
+
+
 func _update_camera_composition() -> void:
 	if not is_instance_valid(_camera_controller):
 		return
@@ -200,18 +231,26 @@ func _on_seed_pod_pushed(pod: RigidBody3D, _impulse: Vector3) -> void:
 func _update_axiao_gesture() -> void:
 	if not is_instance_valid(_resident):
 		return
-	var is_copying_reach := (
+	var can_copy := (
 		phase != Phase.MISMATCH_CONFIRMED
 		and phase != Phase.COMPLETE
+	)
+	var is_anticipating := (
+		can_copy
+		and _resident.state == PrematureResponseResident.State.ANTICIPATING
+	)
+	var is_reaching := (
+		can_copy
 		and _resident.state == PrematureResponseResident.State.REACHING
 	)
 	var left_target := _axiao_left_base
 	var right_target := _axiao_right_base
-	if is_copying_reach:
-		left_target.x = 1.0
-		left_target.z = -0.48
-		right_target.x = 1.0
-		right_target.z = 0.48
+	if is_anticipating or is_reaching:
+		var reach_amount := 0.42 if is_anticipating else 1.0
+		left_target.x = reach_amount
+		left_target.z = -0.48 * reach_amount
+		right_target.x = reach_amount
+		right_target.z = 0.48 * reach_amount
 	if is_instance_valid(_axiao_left_arm):
 		_axiao_left_arm.rotation = _axiao_left_arm.rotation.lerp(left_target, 0.16)
 	if is_instance_valid(_axiao_right_arm):
