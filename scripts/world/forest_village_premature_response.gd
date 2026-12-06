@@ -26,7 +26,7 @@ var phase: Phase = Phase.WAITING
 var _player: CharacterBody3D
 var _pod: RigidBody3D
 var _resident: PrematureResponseResident
-var _second_resident: PrematureResponseResident
+var _second_resident: Node3D
 var _axiao: Node3D
 var _catch_point: Marker3D
 var _bell_tree: Node3D
@@ -36,6 +36,7 @@ var _axiao_left_base := Vector3.ZERO
 var _axiao_right_base := Vector3.ZERO
 var _elapsed := 0.0
 var _response_started := false
+var _player_changed_pod_route := false
 var _push_controller: SeedPodPushController
 var _pod_start_transform: Transform3D
 
@@ -56,10 +57,14 @@ func _ready() -> void:
 		_axiao_right_base = _axiao_right_arm.rotation
 	if is_instance_valid(_pod):
 		_pod_start_transform = _pod.global_transform
-	if is_instance_valid(_player) and not is_instance_valid(_player.get_node_or_null("SeedPodPushController")):
-		_push_controller = SeedPodPushController.new()
-		_push_controller.name = "SeedPodPushController"
-		_player.add_child(_push_controller)
+	if is_instance_valid(_player):
+		_push_controller = _player.get_node_or_null("SeedPodPushController") as SeedPodPushController
+		if not is_instance_valid(_push_controller):
+			_push_controller = SeedPodPushController.new()
+			_push_controller.name = "SeedPodPushController"
+			_player.add_child(_push_controller)
+		if not _push_controller.pod_pushed.is_connected(_on_seed_pod_pushed):
+			_push_controller.pod_pushed.connect(_on_seed_pod_pushed)
 	if not _has_required_nodes():
 		push_error("ForestVillagePrematureResponse: required encounter nodes are missing.")
 		set_process(false)
@@ -86,7 +91,6 @@ func _process(delta: float) -> void:
 		reset_seed_pod()
 	if phase == Phase.WAITING and _elapsed >= response_check_delay:
 		phase = Phase.RESPONSE_PLAYED
-		# Resident timing starts only after the player reaches the encounter.
 	if phase == Phase.RESPONSE_PLAYED and is_instance_valid(_resident):
 		if _resident.state == PrematureResponseResident.State.OBSERVING:
 			_confirm_or_retry_observation()
@@ -97,11 +101,17 @@ func _begin_responses() -> void:
 	if _response_started:
 		return
 	_response_started = true
+	_player_changed_pod_route = false
 	_elapsed = 0.0
 	phase = Phase.WAITING
 	_resident.begin_response()
 	if is_instance_valid(_second_resident):
 		_second_resident.begin_response()
+
+
+func _on_seed_pod_pushed(pod: RigidBody3D, _impulse: Vector3) -> void:
+	if pod == _pod and phase != Phase.COMPLETE:
+		_player_changed_pod_route = true
 
 
 func _update_axiao_gesture() -> void:
@@ -126,12 +136,12 @@ func _update_axiao_gesture() -> void:
 
 
 func _confirm_or_retry_observation() -> void:
+	if not _player_changed_pod_route:
+		return
 	if not is_instance_valid(_pod) or not is_instance_valid(_catch_point):
 		return
 	var distance := _pod.global_position.distance_to(_catch_point.global_position)
 	if distance <= mismatch_distance:
-		# The pod is genuinely near the authored catch point. Do not claim a mismatch;
-		# keep observing until the player changes its physical route or leaves freely.
 		return
 	phase = Phase.MISMATCH_CONFIRMED
 	if is_instance_valid(_axiao):
@@ -154,6 +164,7 @@ func reset_seed_pod() -> void:
 	if is_instance_valid(_second_resident):
 		_second_resident.reset_response()
 	_response_started = false
+	_player_changed_pod_route = false
 	phase = Phase.WAITING
 	_elapsed = 0.0
 
@@ -170,6 +181,5 @@ func _has_required_nodes() -> bool:
 func continue_to_bell_tree() -> void:
 	if phase == Phase.COMPLETE:
 		return
-	# Leaving is always allowed; the player never has to prove the mismatch twice.
 	phase = Phase.COMPLETE
 	encounter_ready_to_leave.emit()
