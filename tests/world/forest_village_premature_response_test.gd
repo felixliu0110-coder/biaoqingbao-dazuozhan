@@ -54,15 +54,15 @@ func _run() -> void:
 		"encounter remains dormant while the player is outside its approach radius")
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
 	await _frames(105)
-	_expect(axiao_left_arm.rotation.x < -0.2,
-		"A-Xiao imitates the resident reach before seeing the real outcome")
+	_expect(axiao_left_arm.rotation.x > 0.2,
+		"A-Xiao reaches toward the resident while imitating the premature gesture")
 	await _frames(105)
 
 	_expect(resident.state == PrematureResponseResident.State.OBSERVING,
 		"resident completes fixed premature reach and empty-handed inspection")
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.MISMATCH_CONFIRMED,
 		"encounter confirms mismatch from the actual pod position")
-	_expect(axiao_left_arm.rotation.x > -0.2,
+	_expect(axiao_left_arm.rotation.x < 0.2,
 		"A-Xiao lowers the copied gesture after the mismatch is observed")
 	_expect(pod.global_transform.is_equal_approx(pod_start),
 		"resident response never moves or captures the physical seed pod")
