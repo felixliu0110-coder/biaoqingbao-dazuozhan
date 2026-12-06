@@ -56,7 +56,6 @@ func _run() -> void:
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.COMPLETE,
 		"player can leave the encounter without completing a second observation")
 
-	print("Forest village premature response tests: %d passed, %d failed" % [_passed, _failed])
 	encounter.queue_free()
 	world.queue_free()
 	await process_frame
@@ -85,6 +84,7 @@ func _run() -> void:
 		main_scene.queue_free()
 		await process_frame
 
+	print("Forest village premature response tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
 
