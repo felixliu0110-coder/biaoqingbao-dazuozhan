@@ -28,7 +28,7 @@ func _run() -> void:
 		for part_name in expected_parts:
 			_expect(marker.get_node_or_null(NodePath(String(part_name))) is MeshInstance3D,
 				"wayfinding landmark includes %s graybox geometry" % String(part_name))
-		_expect(marker.get_node("CentralSpine").position.y >= 2.0,
+		_expect((marker.get_node("CentralSpine") as Node3D).position.y >= 2.0,
 			"the central spine creates a tall silhouette visible above nearby encounter props")
 		_expect(marker.get_child_count() == expected_parts.size(),
 			"the landmark stays a small authored visual assembly")
