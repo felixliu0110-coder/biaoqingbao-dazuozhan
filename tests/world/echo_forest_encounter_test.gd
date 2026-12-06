@@ -103,22 +103,41 @@ func _run() -> void:
 	_expect(encounter.has_wrong_hollow_memory(),
 		"the wrong hollow remembers the direction of the first real event")
 	var first_remembered_yaw := encounter.get_remembered_hollow_yaw()
-	player.position = Vector3(0, 0, -8)
-	var second_source_direction: Vector3 = player.global_position - (encounter.get_node("WrongHollow/HollowPivot") as Node3D).global_position
+	var hollow_viewpoint := encounter.get_node("ObservationPoints/HollowViewpoint") as Node3D
+	var hollow_pivot := encounter.get_node("WrongHollow/HollowPivot") as Node3D
+	var root_gate_pivot := encounter.get_node("RootGate/GatePivot") as Node3D
+	var root_gate_collision := encounter.get_node("RootGate/GatePivot/CollisionShape3D") as CollisionShape3D
+	player.position = hollow_viewpoint.position
+	var second_source_direction: Vector3 = player.global_position - hollow_pivot.global_position
 	second_source_direction.y = 0.0
 	var second_source_yaw := atan2(second_source_direction.x, second_source_direction.z)
+	camera.global_position = player.global_position + Vector3(0, 1.4, 0)
+	camera.look_at(Vector3(40, 1.4, 0), Vector3.UP)
 	expression.pulse_released.emit(&"laugh:2:2", &"laugh", 2)
 	await create_timer(encounter.echo_delay + encounter.response_duration + 0.15).timeout
 	_expect(absf(wrapf(encounter.get_wrong_hollow_yaw() - first_remembered_yaw, -PI, PI)) < 0.08,
 		"after a laugh from the opposite side, the hollow still repeats its first remembered direction")
 	_expect(absf(wrapf(encounter.get_wrong_hollow_yaw() - second_source_yaw, -PI, PI)) > 1.0,
 		"the hollow response visibly disagrees with the player's new event position")
+	_expect(not encounter.has_exposed_wrong_hollow() and not encounter.is_root_gate_open(),
+		"the stale response does not open the route when the player refuses to observe it")
+	camera.look_at(hollow_pivot.global_position, Vector3.UP)
+	expression.pulse_released.emit(&"laugh:3:3", &"laugh", 3)
+	await create_timer(encounter.echo_delay + encounter.hollow_observation_hold_time + encounter.gate_open_duration + 0.2).timeout
+	_expect(encounter.has_exposed_wrong_hollow(),
+		"the player exposes the hollow only by watching its stale response from the marked opposite-side viewpoint")
+	_expect(encounter.is_root_gate_open(),
+		"the root gate opens after the player observes the hollow repeating the old direction")
+	_expect(root_gate_collision.disabled,
+		"opening the route disables the physical gate collision so the passage is genuinely traversable")
+	_expect(absf(root_gate_pivot.rotation.y) > 1.4,
+		"the root gate visibly swings aside instead of merely changing an invisible flag")
 	var accepted_before := encounter.get_accepted_event_count()
 	player.position = Vector3(40, 0, 0)
-	expression.pulse_released.emit(&"laugh:3:3", &"laugh", 3)
+	expression.pulse_released.emit(&"laugh:4:4", &"laugh", 4)
 	_expect(encounter.get_accepted_event_count() == accepted_before,
 		"laugh pulses outside the local experiment radius do not trigger the encounter")
-	expression.pulse_released.emit(&"skeptic:4:4", &"skeptic", 4)
+	expression.pulse_released.emit(&"skeptic:5:5", &"skeptic", 5)
 	_expect(encounter.get_accepted_event_count() == accepted_before,
 		"unsupported expressions do not trigger a laugh echo")
 	world.queue_free()
