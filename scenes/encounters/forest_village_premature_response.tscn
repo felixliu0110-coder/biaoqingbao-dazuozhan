@@ -245,8 +245,8 @@ material_override = SubResource("PodMat")
 position = Vector3(0.7, 0.55, 0.4)
 
 [node name="ResidentReceiver" type="Node3D" parent="."]
-position = Vector3(0.0, 0.0, -0.65)
-rotation = Vector3(0, -2.554, 0)
+position = Vector3(-0.8, 0.0, -0.65)
+rotation = Vector3(0, -2.18, 0)
 script = ExtResource("2_resident")
 anticipation_delay = 1.2
 
@@ -279,8 +279,8 @@ mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
 
 [node name="ResidentWorker" type="Node3D" parent="."]
-position = Vector3(2.0, 0.0, -3.5)
-rotation = Vector3(0, 2.796, 0)
+position = Vector3(1.2, 0.0, -3.5)
+rotation = Vector3(0, 2.989, 0)
 script = ExtResource("2_resident")
 anticipation_delay = 4.0
 
