@@ -14,7 +14,7 @@ on:
       - ".github/workflows/android-debug-build.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android-debug:
@@ -91,3 +91,17 @@ jobs:
           path: build/android/biaoqingbao-debug.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-debug-latest
+          target_commitish: reconstructed/prototype-4.1-r-phase7-k
+          name: Android Debug APK (Latest)
+          body: |
+            Automatically published Android debug build from the development branch.
+            Download biaoqingbao-debug.apk below.
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: build/android/biaoqingbao-debug.apk
