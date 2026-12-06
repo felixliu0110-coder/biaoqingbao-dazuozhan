@@ -45,6 +45,8 @@ func _run() -> void:
 			),
 			"each performer has visible hand geometry attached to both arms"
 		)
+	var curtain_pivot := camp.get_node("ExitCurtain/CurtainPivot") as Node3D
+	var curtain_closed_y := curtain_pivot.position.y
 	var curtain_collision := camp.get_node("ExitCurtain/CurtainPivot/GateBody/CollisionShape3D") as CollisionShape3D
 	var leader_body := camp.get_node("Performers/ScareLeader/BodyPivot") as Node3D
 	var follower_one_body := camp.get_node("Performers/MimicOne/BodyPivot") as Node3D
@@ -69,6 +71,8 @@ func _run() -> void:
 	_expect(camp.is_curtain_fully_open() and _curtain_open_events == 1,
 		"the curtain lifts only after all three performers have bowed")
 	_expect(curtain_collision.disabled, "the opened curtain no longer blocks the exit")
+	_expect(curtain_pivot.position.y >= curtain_closed_y + 2.5,
+		"the exit curtain physically rises above the passage instead of swinging sideways")
 	_expect(camp.get_applause_count() == 3, "the applause gag is bounded and does not count extra pulses forever")
 	player.position = Vector3(30, 0, 0)
 	expression.pulse_released.emit(&"laugh:4:5", &"laugh", 5)
