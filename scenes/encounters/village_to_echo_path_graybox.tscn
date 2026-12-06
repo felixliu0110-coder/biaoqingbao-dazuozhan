@@ -1,10 +1,10 @@
 [gd_scene load_steps=7 format=3]
 
 [sub_resource type="BoxShape3D" id="PathStoneShape"]
-size = Vector3(1.5, 0.18, 1.25)
+size = Vector3(1.5, 0.08, 1.25)
 
 [sub_resource type="BoxMesh" id="PathStoneMesh"]
-size = Vector3(1.5, 0.18, 1.25)
+size = Vector3(1.5, 0.08, 1.25)
 
 [sub_resource type="StandardMaterial3D" id="PathStoneMaterial"]
 albedo_color = Color(0.43, 0.39, 0.3, 1)
@@ -72,7 +72,7 @@ material_override = SubResource("TrailRibbonMaterial")
 
 
 [node name="Stone01" type="StaticBody3D" parent="."]
-position = Vector3(10.9, 0.09, -0.2)
+position = Vector3(10.9, 0.04, -0.2)
 rotation_degrees = Vector3(0, 4, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone01"]
@@ -83,7 +83,7 @@ mesh = SubResource("PathStoneMesh")
 material_override = SubResource("PathStoneMaterial")
 
 [node name="Stone02" type="StaticBody3D" parent="."]
-position = Vector3(10.7, 0.09, 2.6)
+position = Vector3(10.7, 0.04, 2.6)
 rotation_degrees = Vector3(0, -5, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone02"]
@@ -94,7 +94,7 @@ mesh = SubResource("PathStoneMesh")
 material_override = SubResource("PathStoneMaterial")
 
 [node name="Stone03" type="StaticBody3D" parent="."]
-position = Vector3(10.4, 0.09, 5.4)
+position = Vector3(10.4, 0.04, 5.4)
 rotation_degrees = Vector3(0, 3, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone03"]
@@ -105,7 +105,7 @@ mesh = SubResource("PathStoneMesh")
 material_override = SubResource("PathStoneMaterial")
 
 [node name="Stone04" type="StaticBody3D" parent="."]
-position = Vector3(10.7, 0.09, 8.2)
+position = Vector3(10.7, 0.04, 8.2)
 rotation_degrees = Vector3(0, -4, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone04"]
@@ -116,7 +116,7 @@ mesh = SubResource("PathStoneMesh")
 material_override = SubResource("PathStoneMaterial")
 
 [node name="Stone05" type="StaticBody3D" parent="."]
-position = Vector3(11.1, 0.09, 11.0)
+position = Vector3(11.1, 0.04, 11.0)
 rotation_degrees = Vector3(0, 6, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone05"]
@@ -127,7 +127,7 @@ mesh = SubResource("PathStoneMesh")
 material_override = SubResource("PathStoneMaterial")
 
 [node name="Stone06" type="StaticBody3D" parent="."]
-position = Vector3(11.4, 0.09, 13.7)
+position = Vector3(11.4, 0.04, 13.7)
 rotation_degrees = Vector3(0, -3, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone06"]
