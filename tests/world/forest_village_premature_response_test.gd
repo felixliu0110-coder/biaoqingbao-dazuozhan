@@ -70,6 +70,9 @@ func _run() -> void:
 	var axiao_arm_right := encounter.get_node("AxiaoObserver/RightArm/Mesh") as MeshInstance3D
 	_expect(is_instance_valid(axiao_arm_left) and is_instance_valid(axiao_arm_right),
 		"A-Xiao has two visible primitive arm meshes for the copied reach gesture")
+	_expect(is_instance_valid(encounter.get_node_or_null("AxiaoObserver/LeftArm/Hand"))
+		and is_instance_valid(encounter.get_node_or_null("AxiaoObserver/RightArm/Hand")),
+		"A-Xiao has visible primitive hand shapes at both arm ends")
 	_expect(axiao_observer.position.x > 1.2 and axiao_observer.position.z > 0.5,
 		"A-Xiao stands on the open near side of the sorting area instead of hidden behind the table")
 	var axiao_to_receiver := (receiver.global_position - axiao_observer.global_position).normalized()
