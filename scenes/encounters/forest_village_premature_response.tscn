@@ -58,6 +58,16 @@ albedo_color = Color(0.65, 0.48, 0.36, 1)
 [sub_resource type="StandardMaterial3D" id="AxiaoMat"]
 albedo_color = Color(0.91, 0.58, 0.25, 1)
 
+[sub_resource type="CylinderMesh" id="BellTreeTrunk"]
+top_radius = 0.18
+bottom_radius = 0.28
+height = 2.0
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="BellTreeCrown"]
+radius = 1.15
+height = 1.6
+
 [node name="ForestVillagePrematureResponse" type="Node3D"]
 script = ExtResource("1_encounter")
 player_path = NodePath("../../../Player")
@@ -201,4 +211,9 @@ material_override = SubResource("AxiaoMat")
 position = Vector3(5.0, 1.0, 0.3)
 
 [node name="Trunk" type="MeshInstance3D" parent="BellTree"]
-mesh = CylinderMesh.new()
+mesh = SubResource("BellTreeTrunk")
+
+[node name="Crown" type="MeshInstance3D" parent="BellTree"]
+position = Vector3(0, 1.45, 0)
+mesh = SubResource("BellTreeCrown")
+material_override = SubResource("GroundMat")
