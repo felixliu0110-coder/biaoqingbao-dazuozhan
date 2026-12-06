@@ -152,9 +152,7 @@ func _recover_after_player_respawn() -> void:
 func _configure_axiao_presentation() -> void:
 	if not is_instance_valid(_axiao) or not is_instance_valid(_resident):
 		return
-	# A-Xiao is intentionally a handless, compact primitive companion.
-	# His imitation is expressed through a small body lean and a half-step,
-	# never through humanoid arm/hand animation.
+	# Keep A-Xiao facing the receiver; visible arms and hands are separate scene meshes.
 	_axiao.position = Vector3(-1.7, 0.0, -1.9)
 	_axiao_base_position = _axiao.position
 	var to_resident := _resident.position - _axiao.position
