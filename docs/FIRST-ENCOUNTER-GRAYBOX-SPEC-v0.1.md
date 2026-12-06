@@ -205,3 +205,15 @@ Player spawn
 - 新增 `tests/player/concurrent_move_camera_look_test.gd`，从完整首关场景接入 InputRouter、PlayerInputBridge、CharacterMotor 与 CameraController。
 - 测试在持续移动输入期间并行提交独立 LOOK 输入，分别确认相机 yaw 确实变化、玩家水平移动仍持续、MOVE 向量未被 LOOK 清空或覆盖。
 - 该测试加入 Runtime Validation workflow。它验证输入链路与运行时逻辑，不替代 Android 多指触控真机验收。
+
+
+## 17. 村落至回声树林的连续地表引导（2026-12-06）
+
+在已有六块路线踏石之间增加连续的低矮灰盒地表带：
+
+- 由七段贴地 BoxMesh 组成，沿村落出口至回声树林南侧入口连续延伸。
+- 深土色与踏石区分，但保持低对比，不使用发光线、箭头或任务 UI。
+- 仅为视觉 Mesh，不增加碰撞体，不改变玩家物理、路线选择或遭遇触发范围。
+- 踏石仍保留作为节奏和落脚参照；连续地表带负责表达“这是同一条自然通路”，减少六块孤立踏石看起来像断开的跳跃平台的误读。
+
+专项测试检查七段地表带均存在且使用灰盒 Mesh。自动化验证不等于 Android 真机上的材质对比、远距离可见性和遮挡验收。
