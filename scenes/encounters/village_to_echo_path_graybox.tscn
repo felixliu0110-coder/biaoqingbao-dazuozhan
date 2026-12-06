@@ -31,7 +31,7 @@ material_override = SubResource("TrailRibbonMaterial")
 [node name="Segment02" type="MeshInstance3D" parent="TrailRibbon"]
 position = Vector3(10.8, 0.025, 1.2)
 rotation = Vector3(0, -0.074, 0)
-scale = Vector3(1, 1, 0.83)
+scale = Vector3(1, 1, 0.97)
 mesh = SubResource("TrailRibbonMesh")
 material_override = SubResource("TrailRibbonMaterial")
 
