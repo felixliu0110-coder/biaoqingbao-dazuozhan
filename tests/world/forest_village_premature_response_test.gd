@@ -256,6 +256,7 @@ func _run() -> void:
 			var horizontal_angle := rad_to_deg(acos(clampf(
 				main_camera.get_flat_forward().dot(to_point.normalized()), -1.0, 1.0
 			)))
+			print("VILLAGE_FRAME: %s angle=%.2f pos=%s" % [framing_point.name, horizontal_angle, framing_point.global_position])
 			_expect(
 				horizontal_angle <= 35.0,
 				"seed and three characters stay within a compact default-view framing sector"
