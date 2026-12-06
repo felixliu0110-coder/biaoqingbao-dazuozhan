@@ -34,6 +34,14 @@ func _run() -> void:
 			_expect(previous.distance_to(stone.global_position) <= 3.0,
 				"spawn-to-gorge stone %02d continues the route" % index)
 			previous = stone.global_position
+	for index in range(1, 9):
+			var stone := path.get_node("Stone%02d" % index) as StaticBody3D
+			var shape := stone.get_node("CollisionShape3D") as CollisionShape3D
+			var box := shape.shape as BoxShape3D
+			var mesh_instance := stone.get_node("MeshInstance3D") as MeshInstance3D
+			var mesh := mesh_instance.mesh as BoxMesh
+			_expect(box.size.y <= 0.08 and mesh.size.y <= 0.08 and absf(stone.position.y - 0.04) < 0.001,
+				"spawn-to-gorge stone %02d stays a low-profile guide rather than a raised obstacle" % index)
 	var gorge := scene.get_node("World/Encounters/LittleTimidRootGorge") as Node3D
 	var safe_ground := gorge.get_node("Geometry/StartSafeGround") as StaticBody3D
 	_expect(previous.distance_to(safe_ground.global_position) <= 3.2,
