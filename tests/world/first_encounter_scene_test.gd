@@ -665,8 +665,8 @@ func _ground_surfaces_overlap(first: StaticBody3D, second: StaticBody3D) -> bool
 		return false
 	var first_box := first_collision.shape as BoxShape3D
 	var second_box := second_collision.shape as BoxShape3D
-	var first_half := first_box.size * first_collision.global_basis.get_scale() * 0.5
-	var second_half := second_box.size * second_collision.global_basis.get_scale() * 0.5
+	var first_half := first_box.size * first_collision.global_transform.basis.get_scale() * 0.5
+	var second_half := second_box.size * second_collision.global_transform.basis.get_scale() * 0.5
 	var first_center := first_collision.global_position
 	var second_center := second_collision.global_position
 	var first_rect := Rect2(
