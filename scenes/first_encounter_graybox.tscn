@@ -273,15 +273,15 @@ expression_system_path = NodePath("../../../ExpressionSystem")
 
 # Low-profile physical stepping stones make the route from the spawn clearing
 # to the scare troupe's entrance readable without a quest marker.
-[node name="ScareCampApproach01" type="StaticBody3D" parent="World"]
+[node name="ScareCampApproachStart" type="StaticBody3D" parent="World"]
 position = Vector3(-3.8, 0.08, 4.6)
 rotation = Vector3(0, -0.32, 0)
 scale = Vector3(0.75, 0.2, 0.6)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/ScareCampApproach01"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/ScareCampApproachStart"]
 shape = SubResource("BoxShape_pedestal")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/ScareCampApproach01"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/ScareCampApproachStart"]
 mesh = SubResource("BoxMesh_pedestal")
 material_override = SubResource("Material_pedestal")
 
