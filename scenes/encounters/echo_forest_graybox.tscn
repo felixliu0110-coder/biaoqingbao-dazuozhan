@@ -1,0 +1,84 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/echo_forest_encounter.gd" id="1_echo"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_plinth"]
+size = Vector3(10, 0.22, 7)
+
+[sub_resource type="StandardMaterial3D" id="Material_plinth"]
+albedo_color = Color(0.27, 0.34, 0.27, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
+top_radius = 0.22
+bottom_radius = 0.34
+height = 2.1
+
+[sub_resource type="StandardMaterial3D" id="Material_trunk"]
+albedo_color = Color(0.35, 0.25, 0.17, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_branch"]
+radius = 0.12
+height = 1.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaf"]
+radius = 0.42
+height = 0.84
+
+[sub_resource type="StandardMaterial3D" id="Material_leaf"]
+albedo_color = Color(0.48, 0.62, 0.36, 1)
+
+[node name="EchoForestEncounter" type="Node3D"]
+script = ExtResource("1_echo")
+player_path = NodePath("../../../Player")
+expression_system_path = NodePath("../../../ExpressionSystem")
+activation_radius = 9.0
+echo_delay = 0.85
+
+[node name="GroundMarker" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.12, 0)
+mesh = SubResource("BoxMesh_plinth")
+material_override = SubResource("Material_plinth")
+
+[node name="RealEvent" type="Node3D" parent="."]
+position = Vector3(-2.5, 0.2, 0)
+
+[node name="Trunk" type="MeshInstance3D" parent="RealEvent"]
+position = Vector3(0, 1.05, 0)
+mesh = SubResource("CylinderMesh_trunk")
+material_override = SubResource("Material_trunk")
+
+[node name="BranchPivot" type="Node3D" parent="RealEvent"]
+position = Vector3(0, 1.75, 0)
+
+[node name="Branch" type="MeshInstance3D" parent="RealEvent/BranchPivot"]
+position = Vector3(0.48, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CapsuleMesh_branch")
+material_override = SubResource("Material_trunk")
+
+[node name="Leaf" type="MeshInstance3D" parent="RealEvent/BranchPivot"]
+position = Vector3(0.92, 0.18, 0)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_leaf")
+
+[node name="EchoEvent" type="Node3D" parent="."]
+position = Vector3(2.5, 0.2, -1.2)
+
+[node name="Trunk" type="MeshInstance3D" parent="EchoEvent"]
+position = Vector3(0, 1.05, 0)
+mesh = SubResource("CylinderMesh_trunk")
+material_override = SubResource("Material_trunk")
+
+[node name="BranchPivot" type="Node3D" parent="EchoEvent"]
+position = Vector3(0, 1.75, 0)
+
+[node name="Branch" type="MeshInstance3D" parent="EchoEvent/BranchPivot"]
+position = Vector3(0.48, 0, 0)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("CapsuleMesh_branch")
+material_override = SubResource("Material_trunk")
+
+[node name="Leaf" type="MeshInstance3D" parent="EchoEvent/BranchPivot"]
+position = Vector3(0.92, 0.18, 0)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_leaf")
