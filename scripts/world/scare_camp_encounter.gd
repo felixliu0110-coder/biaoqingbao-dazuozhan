@@ -1,0 +1,137 @@
+extends Node3D
+class_name ScareCampEncounter
+## The scare troupe mistakes the player's laughter for applause.
+## Each accepted laugh makes the next performer bow; three bows lift the curtain.
+
+signal applause_misread(laugh_count: int)
+signal performer_bowed(performer_index: int)
+signal curtain_opened
+
+@export var player_path: NodePath = NodePath("../../../Player")
+@export var expression_system_path: NodePath = NodePath("../../../ExpressionSystem")
+@export_range(2.0, 20.0, 0.5) var activation_radius: float = 8.0
+@export_range(0.2, 1.5, 0.05) var bow_duration: float = 0.65
+@export_range(0.5, 2.0, 0.1) var curtain_duration: float = 1.0
+
+var _player: Node3D
+var _expression_system: ExpressionSystem
+var _performers: Array[Node3D] = []
+var _body_pivots: Array[Node3D] = []
+var _left_arms: Array[Node3D] = []
+var _right_arms: Array[Node3D] = []
+var _curtain_pivot: Node3D
+var _curtain_collision: CollisionShape3D
+var _laugh_count := 0
+var _bows_started := 0
+var _bow_queue := 0
+var _active_performer := -1
+var _bow_elapsed := 0.0
+var _curtain_elapsed := 0.0
+var _curtain_opening := false
+var _curtain_is_open := false
+
+
+func _ready() -> void:
+	_player = get_node_or_null(player_path) as Node3D
+	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
+	_curtain_pivot = get_node_or_null("ExitCurtain/CurtainPivot") as Node3D
+	_curtain_collision = get_node_or_null("ExitCurtain/CurtainPivot/GateBody/CollisionShape3D") as CollisionShape3D
+	for performer_name in [&"ScareLeader", &"MimicOne", &"MimicTwo"]:
+		var performer := get_node_or_null(NodePath("Performers/%s" % performer_name)) as Node3D
+		if not is_instance_valid(performer):
+			push_warning("ScareCampEncounter: missing performer %s." % performer_name)
+			continue
+		_performers.append(performer)
+		_body_pivots.append(performer.get_node("BodyPivot") as Node3D)
+		_left_arms.append(performer.get_node("BodyPivot/LeftArm") as Node3D)
+		_right_arms.append(performer.get_node("BodyPivot/RightArm") as Node3D)
+	if is_instance_valid(_expression_system):
+		if not _expression_system.pulse_released.is_connected(_on_pulse_released):
+			_expression_system.pulse_released.connect(_on_pulse_released)
+	else:
+		push_warning("ScareCampEncounter: ExpressionSystem is not bound.")
+
+
+func _exit_tree() -> void:
+	if (
+		is_instance_valid(_expression_system)
+		and _expression_system.pulse_released.is_connected(_on_pulse_released)
+	):
+		_expression_system.pulse_released.disconnect(_on_pulse_released)
+
+
+func _process(delta: float) -> void:
+	if _active_performer >= 0:
+		_bow_elapsed += delta
+		var progress := clampf(_bow_elapsed / maxf(bow_duration, 0.01), 0.0, 1.0)
+		var eased := progress * progress * (3.0 - 2.0 * progress)
+		var body := _body_pivots[_active_performer]
+		var left_arm := _left_arms[_active_performer]
+		var right_arm := _right_arms[_active_performer]
+		body.rotation.x = lerpf(-0.12, 0.62, eased)
+		left_arm.rotation.z = lerpf(-0.92, -0.18, eased)
+		right_arm.rotation.z = lerpf(0.92, 0.18, eased)
+		if progress >= 1.0:
+			performer_bowed.emit(_active_performer)
+			_active_performer = -1
+			_start_next_bow()
+	if _curtain_opening:
+		_curtain_elapsed += delta
+		var progress := clampf(_curtain_elapsed / maxf(curtain_duration, 0.01), 0.0, 1.0)
+		var eased := 0.5 - 0.5 * cos(progress * PI)
+		if is_instance_valid(_curtain_pivot):
+			_curtain_pivot.rotation.x = lerpf(0.0, -PI * 0.5, eased)
+		if progress >= 0.82 and is_instance_valid(_curtain_collision):
+			_curtain_collision.set_deferred("disabled", true)
+		if progress >= 1.0:
+			_curtain_opening = false
+			_curtain_is_open = true
+			curtain_opened.emit()
+
+
+func _on_pulse_released(
+	pulse_token: StringName,
+	expression_id: StringName,
+	_input_sequence: int
+) -> void:
+	if expression_id != &"laugh" or pulse_token.is_empty():
+		return
+	if not is_instance_valid(_player):
+		return
+	if global_position.distance_to(_player.global_position) > activation_radius:
+		return
+	if _laugh_count >= _performers.size():
+		return
+	_laugh_count += 1
+	_bow_queue += 1
+	applause_misread.emit(_laugh_count)
+	_start_next_bow()
+
+
+func _start_next_bow() -> void:
+	if _active_performer >= 0 or _bow_queue <= 0 or _bows_started >= _performers.size():
+		return
+	_bow_queue -= 1
+	_active_performer = _bows_started
+	_bows_started += 1
+	_bow_elapsed = 0.0
+
+
+func has_misread_laughter() -> bool:
+	return _laugh_count > 0
+
+
+func get_applause_count() -> int:
+	return _laugh_count
+
+
+func get_bowed_performer_count() -> int:
+	return _bows_started - _bow_queue - int(_active_performer >= 0)
+
+
+func is_curtain_open() -> bool:
+	return _curtain_is_open or _curtain_opening
+
+
+func is_curtain_fully_open() -> bool:
+	return _curtain_is_open
