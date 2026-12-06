@@ -47,7 +47,7 @@ var _response_started := false
 var _approach_armed := false
 var _last_player_position := Vector3.ZERO
 var _has_last_player_position := false
-@export_range(3.0, 12.0, 0.5) var respawn_teleport_threshold: float = 4.5
+@export_range(5.0, 20.0, 0.5) var respawn_teleport_threshold: float = 8.0
 var _player_changed_pod_route := false
 var _push_controller: SeedPodPushController
 var _pod_start_transform: Transform3D
