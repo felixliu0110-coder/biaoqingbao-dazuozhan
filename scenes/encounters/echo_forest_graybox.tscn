@@ -61,6 +61,51 @@ position = Vector3(0.92, 0.18, 0)
 mesh = SubResource("SphereMesh_leaf")
 material_override = SubResource("Material_leaf")
 
+
+[node name="WindlessLeaves" type="Node3D" parent="."]
+
+[node name="FalseLeafPivot" type="Node3D" parent="WindlessLeaves"]
+position = Vector3(-3.7, 0.38, 2.1)
+
+[node name="FalseLeafLeft" type="MeshInstance3D" parent="WindlessLeaves/FalseLeafPivot"]
+position = Vector3(-0.35, 0.0, 0.0)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_leaf")
+
+[node name="FalseLeafRight" type="MeshInstance3D" parent="WindlessLeaves/FalseLeafPivot"]
+position = Vector3(0.35, 0.18, 0.0)
+scale = Vector3(0.78, 0.78, 0.78)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_leaf")
+
+[node name="RealLeafPivot" type="Node3D" parent="WindlessLeaves"]
+position = Vector3(3.7, 0.38, 2.1)
+
+[node name="RealLeafLeft" type="MeshInstance3D" parent="WindlessLeaves/RealLeafPivot"]
+position = Vector3(-0.35, 0.0, 0.0)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_leaf")
+
+[node name="RealLeafRight" type="MeshInstance3D" parent="WindlessLeaves/RealLeafPivot"]
+position = Vector3(0.35, 0.18, 0.0)
+scale = Vector3(0.78, 0.78, 0.78)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_leaf")
+
+[node name="EchoLeafPivot" type="Node3D" parent="WindlessLeaves"]
+position = Vector3(0.0, 0.38, 2.7)
+
+[node name="EchoLeafLeft" type="MeshInstance3D" parent="WindlessLeaves/EchoLeafPivot"]
+position = Vector3(-0.35, 0.0, 0.0)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_leaf")
+
+[node name="EchoLeafRight" type="MeshInstance3D" parent="WindlessLeaves/EchoLeafPivot"]
+position = Vector3(0.35, 0.18, 0.0)
+scale = Vector3(0.78, 0.78, 0.78)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_leaf")
+
 [node name="EchoEvent" type="Node3D" parent="."]
 position = Vector3(2.5, 0.2, -1.2)
 
