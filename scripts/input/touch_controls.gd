@@ -153,9 +153,9 @@ func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 	_look_zone.size = Vector2(safe_size.x * 0.58, safe_size.y)
 	_jump_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side, safe_size.y - margin - button_side - button_lift)
 	_jump_zone.size = Vector2(button_side, button_side)
-	_expression_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side * 2.0 - button_gap, safe_size.y - margin - button_side)
+	_expression_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side * 2.0 - button_gap, safe_size.y - margin - button_side - button_lift)
 	_expression_zone.size = Vector2(button_side, button_side)
-	_interact_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side, safe_size.y - margin - button_side * 2.0 - button_gap - button_lift)
+	_interact_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side, safe_size.y - margin - button_side * 2.0 - button_gap - button_lift - 18.0 * _ui_scale)
 	_interact_zone.size = Vector2(button_side, button_side)
 
 	if is_instance_valid(_adapter):
