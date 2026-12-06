@@ -33,11 +33,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if is_instance_valid(_follow_target):
 		var target_position := _follow_target.global_position + follow_offset
-		if is_instance_valid(_composition_target) and _composition_weight > 0.0:
-			target_position = target_position.lerp(
-				_composition_target.global_position,
-				_composition_weight
-			)
 		var weight := 1.0 - exp(-follow_sharpness * delta)
 		global_position = global_position.lerp(target_position, weight)
 
