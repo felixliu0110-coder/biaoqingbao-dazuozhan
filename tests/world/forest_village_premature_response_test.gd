@@ -39,6 +39,15 @@ func _run() -> void:
 	world.add_child(player)
 
 	var encounter := packed.instantiate() as ForestVillagePrematureResponse
+	var village_ground_shape := encounter.get_node("Ground/CollisionShape3D").shape as BoxShape3D
+	var village_ground_mesh := (encounter.get_node("Ground/MeshInstance3D") as MeshInstance3D).mesh as BoxMesh
+	_expect(is_instance_valid(village_ground_shape) and is_instance_valid(village_ground_mesh),
+		"village ground has both physical bounds and visible ground geometry")
+	if is_instance_valid(village_ground_shape) and is_instance_valid(village_ground_mesh):
+		_expect(village_ground_mesh.size.is_equal_approx(village_ground_shape.size),
+			"village visual ground exactly matches its walkable collision footprint")
+		_expect(village_ground_mesh.size.is_equal_approx(Vector3(18.0, 0.5, 12.0)),
+			"village floor visibly spans the full authored 18 by 12 meter settlement area")
 	encounter.player_path = NodePath("../Player")
 	world.add_child(encounter)
 	var receiver := encounter.get_node("ResidentReceiver") as Node3D
