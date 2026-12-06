@@ -35,10 +35,14 @@ var _tether_presenter: TetherConnectionPresenter
 var _completed_this_session: bool = false
 var _initialized: bool = false
 var _suppress_restore_reconcile_once: bool = false
+var _entry_poll_suspended_frames: int = 0
 
 
 func _physics_process(_delta: float) -> void:
 	if not _initialized or not is_instance_valid(_player):
+		return
+	if _entry_poll_suspended_frames > 0:
+		_entry_poll_suspended_frames -= 1
 		return
 	if _encounter.is_run_active():
 		# The player may enter the exit volume while still airborne. Keep checking
@@ -269,6 +273,9 @@ func _on_challenge_completed(
 
 
 func _on_progress_restored(_snapshot: ProgressSnapshot) -> void:
+	# PhysicsServer overlap lists can still describe the pre-teleport position
+	# during the first ticks after reset. Let them settle before polling entry.
+	_entry_poll_suspended_frames = 2
 	if _suppress_restore_reconcile_once:
 		_suppress_restore_reconcile_once = false
 		return
