@@ -63,6 +63,9 @@ func _run() -> void:
 		sorting_worker_forward.dot(sorting_worker_to_table) > 0.9,
 		"the second resident faces the shared sorting work area"
 	)
+	var slope := encounter.get_node("Slope") as Node3D
+	_expect(axiao_observer.global_position.distance_to(slope.global_position) > 2.0,
+		"A-Xiao stands clear of the sloped seed ramp instead of intersecting its board")
 	var axiao_to_receiver := (receiver.global_position - axiao_observer.global_position).normalized()
 	var axiao_forward := -axiao_observer.global_basis.z.normalized()
 	_expect(
@@ -82,8 +85,9 @@ func _run() -> void:
 	_expect(
 		is_instance_valid(encounter.get_node_or_null("VillagePathStone01"))
 		and is_instance_valid(encounter.get_node_or_null("VillagePathStone02"))
-		and is_instance_valid(encounter.get_node_or_null("VillagePathStone03")),
-		"natural stepping stones lead the eye from the sorting table toward the bell tree"
+		and is_instance_valid(encounter.get_node_or_null("VillagePathStone03"))
+		and is_instance_valid(encounter.get_node_or_null("VillagePathStone04")),
+		"four spaced stepping stones lead the eye from the sorting table toward the bell tree"
 	)
 	await _frames(5)
 
