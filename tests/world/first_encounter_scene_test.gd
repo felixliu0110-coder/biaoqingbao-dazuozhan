@@ -117,6 +117,13 @@ func _run_tests() -> void:
 		"modified transforms cannot override the registered checkpoint even when the ID matches"
 	)
 	_expect(is_instance_valid(a_xiao), "first encounter contains the A-Xiao companion")
+	var a_xiao_left_arm := a_xiao.get_node_or_null("VisualRoot/LeftArm") as Node3D
+	var a_xiao_right_arm := a_xiao.get_node_or_null("VisualRoot/RightArm") as Node3D
+	var a_xiao_left_hand := a_xiao.get_node_or_null("VisualRoot/LeftArm/Hand") as MeshInstance3D
+	var a_xiao_right_hand := a_xiao.get_node_or_null("VisualRoot/RightArm/Hand") as MeshInstance3D
+	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand), "A-Xiao has two rendered hand meshes")
+	_expect(is_instance_valid(a_xiao_left_arm) and is_instance_valid(a_xiao_right_arm) and a_xiao_left_arm.position.z <= -0.2 and a_xiao_right_arm.position.z <= -0.2, "A-Xiao arms are positioned in front of the torso silhouette")
+	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand) and a_xiao_left_hand.position.z <= -0.2 and a_xiao_right_hand.position.z <= -0.2, "A-Xiao hands extend beyond the torso front plane instead of hiding behind the body")
 	_expect(is_instance_valid(a_xiao) and a_xiao in interaction_system._registered.values().map(func(entry): return entry.get("target")), "A-Xiao registers as a normal interaction target")
 	# Let the physics-driven interaction focus refresh after the checkpoint teleports.
 	for _index in range(3):
