@@ -45,6 +45,9 @@ var _axiao_right_base := Vector3.ZERO
 var _elapsed := 0.0
 var _response_started := false
 var _approach_armed := false
+var _last_player_position := Vector3.ZERO
+var _has_last_player_position := false
+@export_range(3.0, 12.0, 0.5) var respawn_teleport_threshold: float = 4.5
 var _player_changed_pod_route := false
 var _push_controller: SeedPodPushController
 var _pod_start_transform: Transform3D
@@ -52,6 +55,9 @@ var _pod_start_transform: Transform3D
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as CharacterBody3D
+	if is_instance_valid(_player):
+		_last_player_position = _player.global_position
+		_has_last_player_position = true
 	_pod = get_node_or_null(pod_path) as RigidBody3D
 	_resident = get_node_or_null(resident_path) as PrematureResponseResident
 	_second_resident = get_node_or_null(second_resident_path) as Node3D
@@ -94,6 +100,7 @@ func _process(delta: float) -> void:
 	if phase == Phase.COMPLETE:
 		_clear_camera_composition()
 		return
+	_detect_player_respawn()
 	var exit_target := _village_exit_marker if is_instance_valid(_village_exit_marker) else _bell_tree
 	if is_instance_valid(_player) and is_instance_valid(exit_target):
 		if _player.global_position.distance_to(exit_target.global_position) <= bell_tree_exit_radius:
@@ -119,6 +126,36 @@ func _process(delta: float) -> void:
 		if _resident.state == PrematureResponseResident.State.OBSERVING:
 			_confirm_or_retry_observation()
 	_update_axiao_gesture()
+
+
+
+func _detect_player_respawn() -> void:
+	if not is_instance_valid(_player):
+		return
+	var current_position := _player.global_position
+	if not _has_last_player_position:
+		_last_player_position = current_position
+		_has_last_player_position = true
+		return
+	var displacement := current_position.distance_to(_last_player_position)
+	_last_player_position = current_position
+	# A checkpoint respawn is a discontinuous position change, not a normal
+	# approach-distance transition. Restore the encounter before the player
+	# walks back into the village.
+	if displacement >= respawn_teleport_threshold:
+		_recover_after_player_respawn()
+
+
+func _recover_after_player_respawn() -> void:
+	if phase == Phase.COMPLETE:
+		return
+	reset_seed_pod()
+	# Respawn is an explicit new attempt. Do not require an extra walk-out /
+	# walk-in cycle if the checkpoint happens to be inside the approach radius.
+	_approach_armed = true
+	if is_instance_valid(_player):
+		_last_player_position = _player.global_position
+		_has_last_player_position = true
 
 
 func _update_camera_composition() -> void:
