@@ -61,6 +61,27 @@ func _run() -> void:
 
 	world.queue_free()
 	await process_frame
+
+	var main_scene := load("res://scenes/first_encounter_graybox.tscn") as PackedScene
+	_expect(is_instance_valid(main_scene), "first encounter scene with the optional pod loads")
+	if is_instance_valid(main_scene):
+		var main := main_scene.instantiate() as Node3D
+		root.add_child(main)
+		await process_frame
+		var integrated := main.get_node_or_null("World/ShyShellPod") as ShyShellPod
+		_expect(is_instance_valid(integrated), "the optional shell is integrated into the first encounter")
+		if is_instance_valid(integrated):
+			_expect(
+				integrated.get_node_or_null(integrated.player_path) == main.get_node("Player")
+				and integrated.get_node_or_null(integrated.expression_system_path) == main.get_node("ExpressionSystem"),
+				"the integrated shell binds to the shared player and expression system"
+			)
+			_expect(
+				integrated.global_position.distance_to((main.get_node("Player") as Node3D).global_position) < 6.0,
+				"the optional feedback is discoverable from the spawn area without blocking the main route"
+			)
+		main.queue_free()
+		await process_frame
 	_finish()
 
 
