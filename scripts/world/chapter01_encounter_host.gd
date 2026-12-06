@@ -185,12 +185,16 @@ func _on_encounter_bounds_body_exited(body: Node3D) -> void:
 func _on_moss_recovery_trigger_body_entered(body: Node3D) -> void:
 	if body != _player:
 		return
-	# The moss shelf is a safe failure surface, not a second route. Return to the
-	# one authored chapter checkpoint; LevelFlow's motion_reset aborts the run and
-	# closes any held tether session before the player becomes controllable again.
-	_level_flow.respawn()
+	# The moss shelf is a safe failure surface, not a second route. Close the
+	# encounter explicitly before asking LevelFlow to move the player: respawn is
+	# not itself a reliable encounter-lifecycle event in every recovery path.
+	if _encounter.is_run_active():
+		_encounter.abort_run(&"player_motion_reset")
+	_tether_presenter.end_run()
+	_tether.cancel_all(&"player_motion_reset")
 	_touch_controls.set_tether_active(false)
 	_touch_controls.set_tether_mode(false)
+	_level_flow.respawn()
 	_set_instruction("你落在柔软的苔垫上，已安全返回起点。")
 	# Reconcile after the checkpoint transform and physics overlap state settle.
 	call_deferred("_reconcile_encounter_after_restore")
