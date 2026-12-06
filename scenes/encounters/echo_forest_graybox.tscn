@@ -185,7 +185,7 @@ material_override = SubResource("Material_hollow_dark")
 
 
 [node name="RootGate" type="Node3D" parent="."]
-position = Vector3(0, 0, -7.6)
+position = Vector3(0, 0, 7.6)
 
 [node name="GatePivot" type="Node3D" parent="RootGate"]
 
