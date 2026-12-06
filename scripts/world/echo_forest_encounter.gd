@@ -9,14 +9,17 @@ signal investigation_clue_observed(clue_id: StringName)
 
 @export var player_path: NodePath = NodePath("../../../Player")
 @export var expression_system_path: NodePath = NodePath("../../../ExpressionSystem")
+@export var camera_controller_path: NodePath = NodePath("../../../Player/CameraRig/CameraController")
 @export_range(2.0, 20.0, 0.5) var activation_radius: float = 9.0
 @export_range(0.2, 2.0, 0.05) var echo_delay: float = 0.85
 @export_range(0.2, 3.0, 0.05) var response_duration: float = 0.65
 @export_range(1.0, 4.0, 0.1) var observation_radius: float = 2.1
 @export_range(0.5, 2.0, 0.1) var observation_hold_time: float = 1.1
+@export_range(0.2, 0.9, 0.05) var observation_view_dot_threshold: float = 0.45
 
 var _player: Node3D
 var _expression_system: ExpressionSystem
+var _camera_controller: CameraController
 var _real_branch: Node3D
 var _echo_branch: Node3D
 var _false_leaf_pivot: Node3D
@@ -46,6 +49,7 @@ var _echo_observed := false
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as Node3D
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
+	_camera_controller = get_node_or_null(camera_controller_path) as CameraController
 	_real_branch = get_node_or_null("RealEvent/BranchPivot") as Node3D
 	_echo_branch = get_node_or_null("EchoEvent/BranchPivot") as Node3D
 	_false_leaf_pivot = get_node_or_null("WindlessLeaves/FalseLeafPivot") as Node3D
@@ -140,6 +144,7 @@ func _start_echo_replay() -> void:
 		and is_instance_valid(_player)
 		and is_instance_valid(_echo_viewpoint)
 		and _player.global_position.distance_to(_echo_viewpoint.global_position) <= observation_radius
+		and _is_viewing(_echo_leaf_pivot)
 		and not _echo_observed
 	):
 		_echo_observed = true
@@ -161,13 +166,20 @@ func _update_observation(delta: float) -> void:
 	if _fixed_rhythm_observed or not is_instance_valid(_player) or not is_instance_valid(_fixed_rhythm_viewpoint):
 		return
 	var distance := _player.global_position.distance_to(_fixed_rhythm_viewpoint.global_position)
-	if distance <= observation_radius:
+	if distance <= observation_radius and _is_viewing(_false_leaf_pivot):
 		_fixed_view_hold += delta
 		if _fixed_view_hold >= observation_hold_time:
 			_fixed_rhythm_observed = true
 			investigation_clue_observed.emit(&"fixed_rhythm")
 	else:
 		_fixed_view_hold = 0.0
+
+
+func _is_viewing(target: Node3D) -> bool:
+	if not is_instance_valid(target) or not is_instance_valid(_camera_controller):
+		return false
+	var to_target := (target.global_position - _camera_controller.global_position).normalized()
+	return _camera_controller.get_aim_forward().dot(to_target) >= observation_view_dot_threshold
 
 
 func has_observed_fixed_rhythm() -> bool:
