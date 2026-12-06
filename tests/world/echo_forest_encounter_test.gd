@@ -55,7 +55,7 @@ func _run() -> void:
 		"the real leaf cluster remains still until a genuine laugh pulse")
 	player.position = fixed_viewpoint.position
 	camera.global_position = player.global_position + Vector3(0, 1.4, 0)
-	camera.look_at(Vector3(40, 1.4, 0), Vector3.UP)
+	camera.look_at(Vector3(-40, 1.4, 0), Vector3.UP)
 	await create_timer(1.25).timeout
 	_expect(not encounter.has_observed_fixed_rhythm(),
 		"standing at the first viewpoint without looking at the abnormal leaves does not count as observation")
