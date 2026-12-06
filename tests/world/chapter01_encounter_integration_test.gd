@@ -125,6 +125,19 @@ func _run_tests() -> void:
 	host._on_bridge_state_changed(RootBridgeController.State.RECOVERING, first_run_id)
 	_expect(instructions.text.contains("风势太强"), "HUD explains that strong wind is preventing a stable crossing")
 
+	# Once bridge_commit is proven, later live tether/companion/bridge updates
+	# must not regress the player-facing route phase back to the connection prompt.
+	_expect(encounter._route_sequence.consume_gate(&"direct_entry", first_run_id), "direct route entry evidence selects the direct bridge route")
+	encounter._stable_passage_proven_run_id = first_run_id
+	_expect(encounter._route_sequence.consume_gate(&"bridge_commit", first_run_id), "stable bridge commitment advances the route to its east exit")
+	host._on_stable_passage_committed(first_run_id)
+	_expect(instructions.text.contains("东侧出口"), "bridge commitment immediately advances the HUD to the east exit")
+	host._on_bridge_state_changed(RootBridgeController.State.RECOVERING, first_run_id)
+	_expect(instructions.text.contains("东侧出口"), "later bridge state changes cannot regress the exit-phase HUD")
+	host._on_companion_state_changed(LittleTimidCompanion.State.RECOVERING, first_run_id)
+	_expect(instructions.text.contains("东侧出口"), "later companion recovery cannot regress the exit-phase HUD")
+	_expect(encounter.is_stable_passage_exit_pending(first_run_id), "encounter authority exposes the latched exit phase for the same run")
+
 	encounter.abort_run(&"integration_test_abort")
 	await process_frame
 	_expect(not encounter.is_run_active(), "aborting the encounter closes its temporary run")
@@ -157,11 +170,19 @@ func _run_tests() -> void:
 	player.global_position = recovery_trigger.global_position + Vector3.UP * 0.5
 	host._on_moss_recovery_trigger_body_entered(player)
 	await process_frame
+	await physics_frame
 	var checkpoint := scene.get_node("Checkpoint") as Checkpoint
 	_expect(not recovery_run_id.is_empty() and not encounter.is_run_active(), "moss recovery resets the player and aborts the active encounter run")
 	_expect(player.global_position.is_equal_approx(checkpoint.global_position), "moss recovery returns the player to the one authored chapter checkpoint")
 	_expect(not tether.get("_context_active"), "checkpoint recovery closes the active tether context")
 	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "checkpoint recovery restores the laugh control")
+	_expect(not controls._tether_active, "checkpoint recovery clears stale tether-active presentation")
+	# Repeated reset cycles must leave the shared ability control in a known state.
+	for recovery_index in range(5):
+		host._on_moss_recovery_trigger_body_entered(player)
+		await process_frame
+		await physics_frame
+		_expect(controls._ability_action == InputIntent.Action.EXPRESSION and not controls._tether_active, "recovery cycle %d leaves the shared ability control reset" % (recovery_index + 1))
 	var after_recovery := level_flow.get_progress_snapshot()
 	_expect(after_recovery.revision == before.revision, "failed encounter recovery does not create or overwrite chapter progress")
 
