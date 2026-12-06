@@ -27,9 +27,16 @@ var _real_leaf_pivot: Node3D
 var _echo_leaf_pivot: Node3D
 var _fixed_rhythm_viewpoint: Node3D
 var _echo_viewpoint: Node3D
+var _wrong_hollow_pivot: Node3D
 var _echo_timer: float = -1.0
 var _real_time: float = 0.0
 var _echo_time: float = 0.0
+var _hollow_timer: float = -1.0
+var _hollow_time: float = 0.0
+var _hollow_base_yaw: float = 0.0
+var _remembered_hollow_yaw: float = 0.0
+var _has_remembered_hollow_direction := false
+var _hollow_response_active := false
 var _last_token: StringName = &""
 var _echo_token: StringName = &""
 var _real_base := Vector3.ZERO
@@ -57,6 +64,7 @@ func _ready() -> void:
 	_echo_leaf_pivot = get_node_or_null("WindlessLeaves/EchoLeafPivot") as Node3D
 	_fixed_rhythm_viewpoint = get_node_or_null("ObservationPoints/FixedRhythmViewpoint") as Node3D
 	_echo_viewpoint = get_node_or_null("ObservationPoints/EchoViewpoint") as Node3D
+	_wrong_hollow_pivot = get_node_or_null("WrongHollow/HollowPivot") as Node3D
 	if is_instance_valid(_real_branch):
 		_real_base = _real_branch.rotation
 	if is_instance_valid(_echo_branch):
@@ -67,6 +75,8 @@ func _ready() -> void:
 		_real_leaf_base = _real_leaf_pivot.rotation
 	if is_instance_valid(_echo_leaf_pivot):
 		_echo_leaf_base = _echo_leaf_pivot.rotation
+	if is_instance_valid(_wrong_hollow_pivot):
+		_hollow_base_yaw = _wrong_hollow_pivot.rotation.y
 	if is_instance_valid(_expression_system):
 		if not _expression_system.pulse_released.is_connected(_on_pulse_released):
 			_expression_system.pulse_released.connect(_on_pulse_released)
@@ -96,6 +106,17 @@ func _process(delta: float) -> void:
 			_real_branch.rotation = _real_base
 			if is_instance_valid(_real_leaf_pivot):
 				_real_leaf_pivot.rotation = _real_leaf_base
+	if _hollow_timer >= 0.0:
+		_hollow_timer -= delta
+		if _hollow_timer <= 0.0:
+			_start_wrong_hollow_response()
+	if _hollow_response_active:
+		_hollow_time += delta
+		var progress := clampf(_hollow_time / maxf(response_duration, 0.01), 0.0, 1.0)
+		var eased := 0.5 - 0.5 * cos(progress * PI)
+		_wrong_hollow_pivot.rotation.y = lerp_angle(_hollow_base_yaw, _remembered_hollow_yaw, eased)
+		if progress >= 1.0:
+			_hollow_response_active = false
 	if _echo_timer >= 0.0:
 		_echo_timer -= delta
 		if _echo_timer <= 0.0:
@@ -124,6 +145,16 @@ func _on_pulse_released(
 	# A new pulse replaces a still-pending echo rather than stacking effects.
 	_last_token = pulse_token
 	_accepted_count += 1
+	if is_instance_valid(_wrong_hollow_pivot):
+		if not _has_remembered_hollow_direction:
+			var source_direction := _player.global_position - _wrong_hollow_pivot.global_position
+			source_direction.y = 0.0
+			if source_direction.length_squared() > 0.001:
+				_remembered_hollow_yaw = atan2(source_direction.x, source_direction.z)
+				_has_remembered_hollow_direction = true
+			_wrong_hollow_pivot.rotation.y = _hollow_base_yaw
+			_hollow_timer = echo_delay
+			_hollow_response_active = false
 	_real_time = 0.0
 	_real_active = true
 	_real_branch.rotation = _real_base
@@ -192,6 +223,28 @@ func has_observed_delayed_echo() -> bool:
 
 func get_investigation_clue_count() -> int:
 	return int(_fixed_rhythm_observed) + int(_echo_observed)
+
+
+func _start_wrong_hollow_response() -> void:
+	_hollow_timer = -1.0
+	if not is_instance_valid(_wrong_hollow_pivot) or not _has_remembered_hollow_direction:
+		return
+	_hollow_time = 0.0
+	_hollow_response_active = true
+
+
+func has_wrong_hollow_memory() -> bool:
+	return _has_remembered_hollow_direction
+
+
+func get_wrong_hollow_yaw() -> float:
+	if not is_instance_valid(_wrong_hollow_pivot):
+		return 0.0
+	return _wrong_hollow_pivot.rotation.y
+
+
+func get_remembered_hollow_yaw() -> float:
+	return _remembered_hollow_yaw
 
 
 func get_accepted_event_count() -> int:
