@@ -7,6 +7,7 @@ signal level_completed(snapshot: ProgressSnapshot)
 signal level_completion_saved(snapshot: ProgressSnapshot)
 signal progress_save_failed(reason: StringName)
 signal progress_restored(snapshot: ProgressSnapshot)
+signal respawn_started
 
 const MILESTONE_MET_A_XIAO: StringName = &"met_a_xiao"
 const MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME: StringName = &"a_xiao_learned_not_to_assume"
@@ -250,6 +251,7 @@ func _on_player_reached_high_platform(_player: CharacterBody3D) -> void:
 
 
 func _on_player_out_of_bounds(_snapshot: MotorSnapshot) -> void:
+	respawn_started.emit()
 	respawn()
 
 
