@@ -27,8 +27,8 @@ func _run() -> void:
 	expression.name = "ExpressionSystem"
 	world.add_child(expression)
 	var encounter := packed.instantiate() as EchoForestEncounter
-	encounter.player_path = NodePath("../../Player")
-	encounter.expression_system_path = NodePath("../../ExpressionSystem")
+	encounter.player_path = NodePath("../Player")
+	encounter.expression_system_path = NodePath("../ExpressionSystem")
 	world.add_child(encounter)
 	encounter.real_event_triggered.connect(func(token: StringName): _real_events.append(token))
 	encounter.echo_replayed.connect(func(token: StringName): _echo_events.append(token))
