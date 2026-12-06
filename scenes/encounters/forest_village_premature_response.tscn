@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/forest_village_premature_response.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/premature_response_resident.gd" id="2_resident"]
@@ -98,6 +98,16 @@ bottom_radius = 0.35
 height = 0.07
 radial_segments = 12
 
+[sub_resource type="BoxMesh" id="VillageExitPostMesh"]
+size = Vector3(0.18, 1.8, 0.18)
+
+[sub_resource type="BoxMesh" id="VillageExitBeamMesh"]
+size = Vector3(1.55, 0.18, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="VillageExitFrameMat"]
+albedo_color = Color(0.34, 0.25, 0.16, 1)
+roughness = 0.95
+
 [node name="ForestVillagePrematureResponse" type="Node3D"]
 script = ExtResource("1_encounter")
 player_path = NodePath("../../../Player")
@@ -182,6 +192,27 @@ material_override = SubResource("GroundMat")
 position = Vector3(4.9, 0.04, 0.4)
 mesh = SubResource("PathStoneMesh")
 material_override = SubResource("GroundMat")
+
+[node name="VillageExit" type="Node3D" parent="."]
+position = Vector3(7.2, 0.0, 0.4)
+
+[node name="LeftPost" type="MeshInstance3D" parent="VillageExit"]
+position = Vector3(-0.68, 0.9, 0)
+mesh = SubResource("VillageExitPostMesh")
+material_override = SubResource("VillageExitFrameMat")
+
+[node name="RightPost" type="MeshInstance3D" parent="VillageExit"]
+position = Vector3(0.68, 0.9, 0)
+mesh = SubResource("VillageExitPostMesh")
+material_override = SubResource("VillageExitFrameMat")
+
+[node name="TopBeam" type="MeshInstance3D" parent="VillageExit"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("VillageExitBeamMesh")
+material_override = SubResource("VillageExitFrameMat")
+
+[node name="Marker" type="Marker3D" parent="VillageExit"]
+position = Vector3(0, 0, 0)
 
 [node name="CameraCompositionTarget" type="Marker3D" parent="."]
 position = Vector3(1.8, 1.4, 0.4)
