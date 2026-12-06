@@ -32,6 +32,7 @@ func _run() -> void:
 	world.add_child(player)
 
 	var motor := CharacterMotor.new()
+	motor.name = "CharacterMotor"
 	player.add_child(motor)
 	var push_controller := SeedPodPushController.new()
 	player.add_child(push_controller)
