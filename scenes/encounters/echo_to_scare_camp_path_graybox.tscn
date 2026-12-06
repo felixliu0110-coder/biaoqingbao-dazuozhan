@@ -15,6 +15,38 @@ size = Vector3(1.0, 0.025, 2.1)
 
 [node name="EchoToScareCampPath" type="Node3D"]
 
+[node name="TrailRibbon" type="Node3D" parent="."]
+
+[node name="Segment01" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(2.25, 0.013, 11.7)
+rotation.y = 0.82
+mesh = SubResource("TrailMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Segment02" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(0.75, 0.013, 10.3)
+rotation.y = 0.82
+mesh = SubResource("TrailMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Segment03" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(-0.75, 0.013, 8.85)
+rotation.y = 0.8
+mesh = SubResource("TrailMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Segment04" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(-2.15, 0.013, 7.35)
+rotation.y = 0.75
+mesh = SubResource("TrailMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Segment05" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(-3.25, 0.013, 5.85)
+rotation.y = 0.55
+mesh = SubResource("TrailMesh")
+material_override = SubResource("RouteStoneMaterial")
+
 [node name="Stone01" type="StaticBody3D" parent="."]
 position = Vector3(3.0, 0.04, 12.4)
 rotation.y = 0.22
