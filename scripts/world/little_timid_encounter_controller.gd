@@ -7,6 +7,7 @@ signal run_started(run_id: StringName)
 signal run_aborted(run_id: StringName, reason: StringName)
 signal run_finished(run_id: StringName)
 signal route_evidence_completed(route_id: StringName, run_id: StringName)
+signal stable_passage_committed(run_id: StringName)
 signal challenge_completed(route_id: StringName, run_id: StringName, contribution_ids: Array[StringName])
 signal challenge_completion_rejected(route_id: StringName, run_id: StringName, reason: StringName)
 
@@ -299,6 +300,7 @@ func _sample_expected_route_gate(previous_position: Vector3, current_position: V
 	if crossed.size() == 1:
 		if crossed[0] == &"bridge_commit":
 			_stable_passage_proven_run_id = _run_id
+			stable_passage_committed.emit(_run_id)
 		_route_sequence.consume_gate(crossed[0], _run_id)
 
 
@@ -389,6 +391,16 @@ func _has_valid_challenge_completion_facts(run_id: StringName) -> bool:
 	if _companion.get_run_id() != run_id or not _companion.is_anchor_fact_active():
 		return false
 	return true
+
+
+func is_stable_passage_exit_pending(run_id: StringName) -> bool:
+	return (
+		_run_active
+		and not run_id.is_empty()
+		and run_id == _run_id
+		and _stable_passage_proven_run_id == run_id
+		and _route_sequence.get_next_gate_id() == &"east_exit"
+	)
 
 
 func get_selected_route_id() -> StringName:
