@@ -50,6 +50,32 @@ func _run() -> void:
 	print("Forest village premature response tests: %d passed, %d failed" % [_passed, _failed])
 	encounter.queue_free()
 	world.queue_free()
+	await process_frame
+
+	var main_packed := load("res://scenes/first_encounter_graybox.tscn") as PackedScene
+	_expect(is_instance_valid(main_packed), "chapter main scene loads with the village encounter integrated")
+	if is_instance_valid(main_packed):
+		var main_scene := main_packed.instantiate() as Node3D
+		var repository := main_scene.get_node("SaveRepository") as SaveRepository
+		repository.save_file_path = "user://forest_village_integration_validation.json"
+		repository.delete_snapshot()
+		root.add_child(main_scene)
+		await _frames(3)
+		var main_player := main_scene.get_node("Player") as CharacterBody3D
+		var integrated_encounter := main_scene.get_node("World/Encounters/ForestVillagePrematureResponse") as ForestVillagePrematureResponse
+		_expect(is_instance_valid(integrated_encounter), "chapter world contains the forest village encounter")
+		_expect(
+			is_instance_valid(main_player.get_node_or_null("SeedPodPushController")),
+			"integrated encounter attaches the bounded seed-pod push controller to the authoritative player"
+		)
+		_expect(
+			integrated_encounter._player == main_player,
+			"integrated encounter resolves the shared chapter player rather than creating a second player"
+		)
+		repository.delete_snapshot()
+		main_scene.queue_free()
+		await process_frame
+
 	quit(0 if _failed == 0 else 1)
 
 
