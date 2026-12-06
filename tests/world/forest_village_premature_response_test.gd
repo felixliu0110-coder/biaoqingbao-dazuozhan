@@ -73,7 +73,7 @@ func _run() -> void:
 	_expect(is_instance_valid(encounter.get_node_or_null("AxiaoObserver/LeftArm/Hand"))
 		and is_instance_valid(encounter.get_node_or_null("AxiaoObserver/RightArm/Hand")),
 		"A-Xiao has visible primitive hand shapes at both arm ends")
-	_expect(axiao_observer.position.x > -0.5 and axiao_observer.position.z > 1.0,
+	_expect(axiao_observer.position.x < -2.0 and axiao_observer.position.z < -1.5,
 		"A-Xiao stands on the open near side of the sorting area instead of hidden behind the table")
 	var axiao_to_receiver := (receiver.global_position - axiao_observer.global_position).normalized()
 	var axiao_forward := -axiao_observer.global_basis.z.normalized()
