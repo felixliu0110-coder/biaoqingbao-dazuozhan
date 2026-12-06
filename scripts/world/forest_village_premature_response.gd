@@ -108,6 +108,8 @@ func _has_required_nodes() -> bool:
 
 
 func continue_to_bell_tree() -> void:
-	if phase == Phase.MISMATCH_CONFIRMED:
-		phase = Phase.COMPLETE
-		encounter_ready_to_leave.emit()
+	if phase == Phase.COMPLETE:
+		return
+	# Leaving is always allowed; the player never has to prove the mismatch twice.
+	phase = Phase.COMPLETE
+	encounter_ready_to_leave.emit()
