@@ -10,6 +10,8 @@ class_name CameraController
 @export_range(0.0, 30.0, 0.5) var follow_sharpness: float = 18.0
 
 var _follow_target: Node3D
+var _composition_target: Node3D
+var _composition_weight: float = 0.0
 var _yaw: float = 0.0
 var _pitch: float = deg_to_rad(-10.0)
 var _pending_look_delta: Vector2 = Vector2.ZERO
@@ -30,6 +32,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if is_instance_valid(_follow_target):
 		var target_position := _follow_target.global_position + follow_offset
+		if is_instance_valid(_composition_target) and _composition_weight > 0.0:
+			target_position = target_position.lerp(
+				_composition_target.global_position,
+				_composition_weight
+			)
 		var weight := 1.0 - exp(-follow_sharpness * delta)
 		global_position = global_position.lerp(target_position, weight)
 
@@ -78,6 +85,27 @@ func get_aim_forward() -> Vector3:
 
 func set_follow_target(target: Node3D) -> void:
 	_follow_target = target
+
+
+## Adds a small positional framing bias without changing player-controlled yaw or pitch.
+func set_composition_target(target: Node3D, weight: float = 0.22) -> void:
+	_composition_target = target
+	_composition_weight = clampf(weight, 0.0, 0.35)
+
+
+func clear_composition_target(target: Node3D = null) -> void:
+	if target != null and is_instance_valid(_composition_target) and _composition_target != target:
+		return
+	_composition_target = null
+	_composition_weight = 0.0
+
+
+func get_composition_target() -> Node3D:
+	return _composition_target
+
+
+func get_composition_weight() -> float:
+	return _composition_weight
 
 
 func cancel_input(_reason: int = InputIntent.CancelReason.INPUT_DISABLED) -> void:
