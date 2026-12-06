@@ -22,6 +22,7 @@ func _run() -> void:
 	var home := companion.get_wander_home_position()
 	var player_start := player.global_position
 	companion.set_process(false)
+	player.global_position = home + Vector3(20.0, 0.0, 20.0)
 	companion._update_wander(0.9)
 	for _index in range(24):
 		companion._update_wander(0.25)
@@ -34,6 +35,20 @@ func _run() -> void:
 	_expect(is_equal_approx(companion.global_position.y, home.y), "A-Xiao wandering does not drift vertically off the ground plane")
 	_expect(player.global_position.is_equal_approx(player_start), "A-Xiao movement does not move or steer the player")
 	_expect(companion.get_node("VisualRoot") is Node3D, "A-Xiao keeps the existing body, arms and hands under its moving companion root")
+	player.global_position = companion.global_position + Vector3(0.0, 0.0, 1.0)
+	var social_pause_position := companion.global_position
+	companion._update_wander(0.5)
+	_expect(
+		companion.global_position.is_equal_approx(social_pause_position),
+		"A-Xiao stops wandering and attends to the player when they approach"
+	)
+	player.global_position = social_pause_position + Vector3(20.0, 0.0, 20.0)
+	companion._update_wander(0.8)
+	_expect(
+		companion.global_position.distance_to(social_pause_position) > 0.1,
+		"A-Xiao resumes his own short patrol after the player leaves"
+	)
+	player.global_position = companion.global_position + Vector3(0.0, 0.0, 1.0)
 	_expect(companion.can_interact(player), "A-Xiao remains within normal contextual interaction range around the spawn")
 	scene.queue_free()
 	await process_frame
