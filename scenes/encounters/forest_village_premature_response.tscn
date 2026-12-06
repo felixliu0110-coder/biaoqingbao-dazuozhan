@@ -313,8 +313,8 @@ mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
 
 [node name="AxiaoObserver" type="Node3D" parent="."]
-position = Vector3(-0.4, 0.0, 1.5)
-rotation = Vector3(0, -0.18, 0)
+position = Vector3(-2.5, 0.0, -2.2)
+rotation = Vector3(0, -2.13, 0)
 
 [node name="Body" type="MeshInstance3D" parent="AxiaoObserver"]
 position = Vector3(0, 0.55, 0)
