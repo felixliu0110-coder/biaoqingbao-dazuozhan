@@ -179,7 +179,7 @@ mesh = SubResource("PathStoneMesh")
 material_override = SubResource("GroundMat")
 
 [node name="CameraCompositionTarget" type="Marker3D" parent="."]
-position = Vector3(-1.8, 1.4, 0.4)
+position = Vector3(1.8, 1.4, 0.4)
 
 [node name="SeedPod" type="RigidBody3D" parent="."]
 position = Vector3(-4.6, 0.75, 0.4)
