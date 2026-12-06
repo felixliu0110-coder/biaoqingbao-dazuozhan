@@ -106,7 +106,7 @@ func _run() -> void:
 	var hollow_viewpoint := encounter.get_node("ObservationPoints/HollowViewpoint") as Node3D
 	var hollow_pivot := encounter.get_node("WrongHollow/HollowPivot") as Node3D
 	var root_gate_pivot := encounter.get_node("RootGate/GatePivot") as Node3D
-	var root_gate_collision := encounter.get_node("RootGate/GatePivot/CollisionShape3D") as CollisionShape3D
+	var root_gate_collision := encounter.get_node("RootGate/GatePivot/GateBody/CollisionShape3D") as CollisionShape3D
 	player.position = hollow_viewpoint.position
 	var second_source_direction: Vector3 = player.global_position - hollow_pivot.global_position
 	second_source_direction.y = 0.0
