@@ -287,7 +287,7 @@ expression_system_path = NodePath("../../../ExpressionSystem")
 [node name="WayfindingMarker" parent="World" instance=ExtResource("36_wayfinding_marker")]
 
 [node name="ShyShellPod" parent="World" instance=ExtResource("37_shy_shell_pod")]
-position = Vector3(7.5, 0, 4.5)
+position = Vector3(-6, 0, 4.5)
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(-2, 0.95, 4)
