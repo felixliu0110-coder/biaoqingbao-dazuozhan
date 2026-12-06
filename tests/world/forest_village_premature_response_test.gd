@@ -73,6 +73,9 @@ func _run() -> void:
 	_expect(is_instance_valid(encounter.get_node_or_null("AxiaoObserver/LeftArm/Hand"))
 		and is_instance_valid(encounter.get_node_or_null("AxiaoObserver/RightArm/Hand")),
 		"A-Xiao has visible primitive hand shapes at both arm ends")
+	var axiao_right_hand := encounter.get_node("AxiaoObserver/RightArm/Hand") as MeshInstance3D
+	_expect(axiao_right_hand.material_override != null,
+		"A-Xiao hands use a distinct visible material rather than blending into the forearms")
 	var left_hand := encounter.get_node("AxiaoObserver/LeftArm/Hand") as MeshInstance3D
 	var right_hand := encounter.get_node("AxiaoObserver/RightArm/Hand") as MeshInstance3D
 	_expect(
@@ -150,7 +153,10 @@ func _run() -> void:
 		"walking outside the approach radius arms the village response")
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
 	coordinator._last_player_position = player.global_position
-	var camera_rotation_before := camera_controller.global_rotation
+	var camera_forward_before := camera_controller.get_flat_forward()
+	var composition_direction := encounter.get_node("CameraCompositionTarget").global_position - camera_controller.global_position
+	composition_direction.y = 0.0
+	composition_direction = composition_direction.normalized()
 	await _frames(105)
 	_expect(
 		camera_controller.get_composition_target() == encounter.get_node("CameraCompositionTarget"),
@@ -161,12 +167,13 @@ func _run() -> void:
 		"village framing uses a restrained positional bias rather than a hard camera lock"
 	)
 	_expect(
-		camera_controller.global_rotation.is_equal_approx(camera_rotation_before),
-		"camera assist never overrides player-controlled camera rotation"
+		camera_controller.get_flat_forward().dot(composition_direction)
+		> camera_forward_before.dot(composition_direction) + 0.08,
+		"camera assist actively turns toward the village composition instead of only shifting position"
 	)
 	_expect(axiao_left_arm.rotation.x > 0.2,
 		"A-Xiao reaches toward the resident while imitating the premature gesture")
-	_expect(axiao_observer.position.distance_to(axiao_start_position) > 0.05,
+	_expect(axiao_observer.position.distance_to(axiao_start_position) > 0.35,
 		"A-Xiao visibly steps toward the resident instead of only rotating detached arms")
 	await _frames(105)
 
