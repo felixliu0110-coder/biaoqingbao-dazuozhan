@@ -52,23 +52,11 @@ height = 0.58
 radius = 0.09
 height = 0.58
 
-[sub_resource type="CapsuleMesh" id="AxiaoArm"]
-radius = 0.14
-height = 0.78
-
-[sub_resource type="SphereMesh" id="AxiaoHand"]
-radius = 0.14
-height = 0.28
-
 [sub_resource type="StandardMaterial3D" id="ResidentMat"]
 albedo_color = Color(0.65, 0.48, 0.36, 1)
 
 [sub_resource type="StandardMaterial3D" id="AxiaoMat"]
 albedo_color = Color(0.91, 0.58, 0.25, 1)
-
-[sub_resource type="StandardMaterial3D" id="AxiaoHandMat"]
-albedo_color = Color(1.0, 0.82, 0.38, 1)
-roughness = 0.8
 
 [sub_resource type="CylinderMesh" id="BellTreeTrunk"]
 top_radius = 0.18
@@ -226,9 +214,6 @@ material_override = SubResource("VillageExitFrameMat")
 [node name="Marker" type="Marker3D" parent="VillageExit"]
 position = Vector3(0, 0, 0)
 
-[node name="CameraCompositionTarget" type="Marker3D" parent="."]
-position = Vector3(1.8, 1.4, 0.4)
-
 [node name="SeedPod" type="RigidBody3D" parent="."]
 position = Vector3(-4.6, 0.75, 0.4)
 mass = 0.8
@@ -328,32 +313,6 @@ material_override = SubResource("AxiaoMat")
 [node name="Head" type="MeshInstance3D" parent="AxiaoObserver"]
 position = Vector3(0, 1.18, 0)
 mesh = SubResource("ResidentHead")
-material_override = SubResource("AxiaoMat")
-
-[node name="LeftArm" type="Node3D" parent="AxiaoObserver"]
-position = Vector3(-0.34, 0.82, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="AxiaoObserver/LeftArm"]
-position = Vector3(0, -0.25, 0)
-mesh = SubResource("AxiaoArm")
-material_override = SubResource("AxiaoMat")
-
-[node name="Hand" type="MeshInstance3D" parent="AxiaoObserver/LeftArm"]
-position = Vector3(0, -0.62, 0)
-mesh = SubResource("AxiaoHand")
-material_override = SubResource("AxiaoHandMat")
-
-[node name="RightArm" type="Node3D" parent="AxiaoObserver"]
-position = Vector3(0.34, 0.82, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="AxiaoObserver/RightArm"]
-position = Vector3(0, -0.25, 0)
-mesh = SubResource("AxiaoArm")
-material_override = SubResource("AxiaoMat")
-
-[node name="Hand" type="MeshInstance3D" parent="AxiaoObserver/RightArm"]
-position = Vector3(0, -0.62, 0)
-mesh = SubResource("AxiaoHand")
 material_override = SubResource("AxiaoMat")
 
 [node name="BellTree" type="StaticBody3D" parent="."]
