@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://scenes/encounters/spawn_to_gorge_path_graybox.tscn" id="35_spawn_gorge_path"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/chapter01_wayfinding_marker_graybox.tscn" id="36_wayfinding_marker"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/shy_shell_pod_graybox.tscn" id="37_shy_shell_pod"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/echo_to_scare_camp_path_graybox.tscn" id="38_echo_scare_path"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -282,6 +283,8 @@ player_path = NodePath("../../../Player")
 expression_system_path = NodePath("../../../ExpressionSystem")
 
 [node name="ScareCampApproach" parent="World" instance=ExtResource("32_scare_camp_approach")]
+
+[node name="EchoToScareCampPath" parent="World" instance=ExtResource("38_echo_scare_path")]
 
 [node name="VillageToEchoPath" parent="World" instance=ExtResource("33_village_echo_path")]
 
