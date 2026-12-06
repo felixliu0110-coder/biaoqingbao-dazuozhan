@@ -125,6 +125,8 @@ func _run() -> void:
 	coordinator.continue_to_bell_tree()
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.COMPLETE,
 		"player can leave the encounter without completing a second observation")
+	_expect(camera_controller.get_composition_target() == null,
+		"leaving the village clears the temporary camera composition target")
 
 	encounter.queue_free()
 	world.queue_free()
