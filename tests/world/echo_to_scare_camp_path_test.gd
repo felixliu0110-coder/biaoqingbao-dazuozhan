@@ -55,6 +55,20 @@ func _run() -> void:
 		"the route ends beside the existing scare-camp approach")
 	route.queue_free()
 	await process_frame
+
+	var main_scene := load("res://scenes/first_encounter_graybox.tscn") as PackedScene
+	_expect(is_instance_valid(main_scene), "first chapter main scene loads with the new route dependency")
+	if is_instance_valid(main_scene):
+		var chapter := main_scene.instantiate() as Node3D
+		root.add_child(chapter)
+		await process_frame
+		var integrated_route := chapter.get_node_or_null("World/EchoToScareCampPath") as Node3D
+		_expect(is_instance_valid(integrated_route), "echo-to-scare-camp route is integrated into the playable chapter")
+		if is_instance_valid(integrated_route):
+			_expect(integrated_route.global_position.distance_to(Vector3.ZERO) < 0.01,
+				"transition route coordinates align with the shared chapter ground")
+		chapter.queue_free()
+		await process_frame
 	_finish()
 
 
