@@ -12,6 +12,17 @@ roughness = 0.92
 
 [node name="ScareCampApproach" type="Node3D"]
 
+[node name="Stone01" type="StaticBody3D" parent="."]
+position = Vector3(-3.8, 0.08, 4.7)
+rotation = Vector3(0, -0.32, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone01"]
+shape = SubResource("ApproachStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone01"]
+mesh = SubResource("ApproachStoneMesh")
+material_override = SubResource("ApproachStoneMaterial")
+
 [node name="Stone02" type="StaticBody3D" parent="."]
 position = Vector3(-5.7, 0.08, 5.4)
 rotation = Vector3(0, -0.32, 0)
