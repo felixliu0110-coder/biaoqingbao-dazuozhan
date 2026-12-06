@@ -52,7 +52,8 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(scare_camp), "chapter main scene integrates the scare camp encounter")
 	var scare_camp_path_positions: Array[Vector3] = []
 	for index in range(1, 5):
-		var path_stone := scene.get_node_or_null("World/ScareCampApproach%02d" % index) as StaticBody3D
+		var path_name := "World/ScareCampApproachStart" if index == 1 else "World/ScareCampApproach%02d" % index
+		var path_stone := scene.get_node_or_null(path_name) as StaticBody3D
 		_expect(is_instance_valid(path_stone), "scare camp approach stone %d exists as a physical body" % index)
 		if is_instance_valid(path_stone):
 			var path_collision := path_stone.get_node_or_null("CollisionShape3D") as CollisionShape3D
