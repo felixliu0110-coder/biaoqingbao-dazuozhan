@@ -27,6 +27,14 @@ func _run() -> void:
 			"%s has physical collision" % stone_name)
 		_expect(stone.get_node_or_null("MeshInstance3D") is MeshInstance3D,
 			"%s has visible graybox geometry" % stone_name)
+		var collision := stone.get_node("CollisionShape3D") as CollisionShape3D
+		var mesh_instance := stone.get_node("MeshInstance3D") as MeshInstance3D
+		var shape := collision.shape as BoxShape3D
+		var mesh := mesh_instance.mesh as BoxMesh
+		_expect(is_instance_valid(shape) and shape.size.y <= 0.08,
+			"%s collision remains a low-profile ground marker" % stone_name)
+		_expect(is_instance_valid(mesh) and mesh.size.y <= 0.08 and is_equal_approx(stone.position.y, 0.04),
+			"%s visible geometry matches the flattened collision height" % stone_name)
 		_expect(previous_position.distance_to(stone.position) <= 2.6,
 			"%s continues the route without a large gap" % stone_name)
 		previous_position = stone.position
