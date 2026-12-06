@@ -63,8 +63,9 @@ func _run() -> void:
 	var slope := encounter.get_node("Slope") as Node3D
 	_expect(axiao_observer.global_position.distance_to(slope.global_position) > 2.0,
 		"A-Xiao stands clear of the sloped seed ramp instead of intersecting its board")
-	_expect(encounter.get_node_or_null("AxiaoObserver/LeftArm") == null and encounter.get_node_or_null("AxiaoObserver/RightArm") == null,
-		"A-Xiao has no arms or hands in the character model")
+	_expect(is_instance_valid(encounter.get_node_or_null("AxiaoObserver/LeftArm/Hand"))
+		and is_instance_valid(encounter.get_node_or_null("AxiaoObserver/RightArm/Hand")),
+		"A-Xiao has two visible hand meshes in the graybox model")
 	_expect(axiao_observer.position.is_equal_approx(Vector3(-1.7, 0.0, -1.9)),
 		"A-Xiao stands beside the receiving resident in the open player-facing area")
 	var axiao_to_receiver := (receiver.global_position - axiao_observer.global_position).normalized()
@@ -133,6 +134,7 @@ func _run() -> void:
 		"walking outside the approach radius arms the village response")
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
 	coordinator._last_player_position = player.global_position
+	await _frames(2)
 	_expect(axiao_observer.position.distance_to(axiao_start_position) > 0.2,
 		"A-Xiao visibly takes a short whole-body step while imitating")
 	await _frames(105)
@@ -143,7 +145,9 @@ func _run() -> void:
 		"an empty-handed response alone does not claim the player changed the real event")
 	_expect(abs(axiao_observer.rotation.z) < 0.05,
 		"A-Xiao returns upright after the resident empty-handed inspection")
-		"A-Xiao lowers the copied gesture after the resident's empty-handed inspection")
+	_expect(abs((encounter.get_node("AxiaoObserver/LeftArm") as Node3D).rotation.x) < 0.1
+		and abs((encounter.get_node("AxiaoObserver/RightArm") as Node3D).rotation.x) < 0.1,
+		"A-Xiao lowers both visible arms after the resident empty-handed inspection")
 	_expect(pod.global_transform.is_equal_approx(pod_start),
 		"resident response never moves or captures the physical seed pod")
 	_expect(worker.state != resident.state,
