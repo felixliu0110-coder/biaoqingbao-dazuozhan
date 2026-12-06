@@ -35,12 +35,14 @@ func _run() -> void:
 	_expect(is_equal_approx(companion.global_position.y, home.y), "A-Xiao wandering does not drift vertically off the ground plane")
 	_expect(player.global_position.is_equal_approx(player_start), "A-Xiao movement does not move or steer the player")
 	_expect(companion.get_node("VisualRoot") is Node3D, "A-Xiao keeps the existing body, arms and hands under its moving companion root")
-	player.global_position = companion.global_position + Vector3(0.0, 0.0, 1.0)
+	# The player capsule origin sits above the floor-level companion root.
+	# Social attention must use horizontal distance, not full 3D distance.
+	player.global_position = companion.global_position + Vector3(0.0, 0.95, 2.9)
 	var social_pause_position := companion.global_position
 	companion._update_wander(0.5)
 	_expect(
 		companion.global_position.is_equal_approx(social_pause_position),
-		"A-Xiao stops wandering and attends to the player when they approach"
+		"A-Xiao stops within the intended horizontal social radius despite player root height"
 	)
 	player.global_position = social_pause_position + Vector3(20.0, 0.0, 20.0)
 	companion._update_wander(0.8)
