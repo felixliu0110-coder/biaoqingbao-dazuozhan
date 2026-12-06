@@ -71,9 +71,22 @@ func _process(delta: float) -> void:
 		var body := _body_pivots[_active_performer]
 		var left_arm := _left_arms[_active_performer]
 		var right_arm := _right_arms[_active_performer]
-		body.rotation.x = lerpf(-0.12, 0.62, eased)
-		left_arm.rotation.z = lerpf(-0.92, -0.18, eased)
-		right_arm.rotation.z = lerpf(0.92, 0.18, eased)
+		# Three deliberately different stage styles: polished, hesitant, exaggerated.
+		var body_target := 0.62
+		var left_arm_target := -0.18
+		var right_arm_target := 0.18
+		match _active_performer:
+			1:
+				body_target = 0.38
+				left_arm_target = -0.52
+				right_arm_target = 0.34
+			2:
+				body_target = 0.78
+				left_arm_target = -1.18
+				right_arm_target = 1.18
+		body.rotation.x = lerpf(-0.12, body_target, eased)
+		left_arm.rotation.z = lerpf(-0.92, left_arm_target, eased)
+		right_arm.rotation.z = lerpf(0.92, right_arm_target, eased)
 		if progress >= 1.0:
 			performer_bowed.emit(_active_performer)
 			_active_performer = -1
