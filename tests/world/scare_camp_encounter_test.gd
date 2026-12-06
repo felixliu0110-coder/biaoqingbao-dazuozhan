@@ -39,8 +39,10 @@ func _run() -> void:
 	_expect(performers.get_child_count() == 3, "the troupe contains one leader and two followers")
 	for performer in performers.get_children():
 		_expect(
-			performer.get_node_or_null("BodyPivot/LeftArm/Hand") is MeshInstance3D
-			and performer.get_node_or_null("BodyPivot/RightArm/Hand") is MeshInstance3D,
+			(
+				performer.get_node_or_null("BodyPivot/LeftArm/Hand") is MeshInstance3D
+				and performer.get_node_or_null("BodyPivot/RightArm/Hand") is MeshInstance3D
+			),
 			"each performer has visible hand geometry attached to both arms"
 		)
 	var curtain_collision := camp.get_node("ExitCurtain/CurtainPivot/GateBody/CollisionShape3D") as CollisionShape3D
