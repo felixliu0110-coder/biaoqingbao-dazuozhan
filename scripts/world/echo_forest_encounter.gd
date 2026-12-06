@@ -80,7 +80,7 @@ func _ready() -> void:
 	_wrong_hollow_pivot = get_node_or_null("WrongHollow/HollowPivot") as Node3D
 	_hollow_viewpoint = get_node_or_null("ObservationPoints/HollowViewpoint") as Node3D
 	_root_gate_pivot = get_node_or_null("RootGate/GatePivot") as Node3D
-	_root_gate_collision = get_node_or_null("RootGate/GatePivot/CollisionShape3D") as CollisionShape3D
+	_root_gate_collision = get_node_or_null("RootGate/GatePivot/GateBody/CollisionShape3D") as CollisionShape3D
 	if is_instance_valid(_real_branch):
 		_real_base = _real_branch.rotation
 	if is_instance_valid(_echo_branch):
