@@ -8,6 +8,9 @@ on:
     paths:
       - "export_presets.cfg"
       - "project.godot"
+      - "scripts/**"
+      - "scenes/**"
+      - "tests/**"
       - ".github/workflows/android-debug-build.yml"
 
 permissions:
