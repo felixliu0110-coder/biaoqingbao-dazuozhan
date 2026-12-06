@@ -86,12 +86,25 @@ func _run() -> void:
 	_expect(encounter.get_investigation_clue_count() == 2,
 		"both spatial observations are recorded as a two-clue investigation without an answer UI")
 
+	_expect(encounter.has_wrong_hollow_memory(),
+		"the wrong hollow remembers the direction of the first real event")
+	var first_remembered_yaw := encounter.get_remembered_hollow_yaw()
+	player.position = Vector3(0, 0, -8)
+	var second_source_direction := player.global_position - encounter.get_node("WrongHollow/HollowPivot").global_position
+	second_source_direction.y = 0.0
+	var second_source_yaw := atan2(second_source_direction.x, second_source_direction.z)
+	expression.pulse_released.emit(&"laugh:2:2", &"laugh", 2)
+	await create_timer(encounter.echo_delay + encounter.response_duration + 0.15).timeout
+	_expect(absf(wrapf(encounter.get_wrong_hollow_yaw() - first_remembered_yaw, -PI, PI)) < 0.08,
+		"after a laugh from the opposite side, the hollow still repeats its first remembered direction")
+	_expect(absf(wrapf(encounter.get_wrong_hollow_yaw() - second_source_yaw, -PI, PI)) > 1.0,
+		"the hollow response visibly disagrees with the player's new event position")
 	var accepted_before := encounter.get_accepted_event_count()
 	player.position = Vector3(40, 0, 0)
-	expression.pulse_released.emit(&"laugh:2:2", &"laugh", 2)
+	expression.pulse_released.emit(&"laugh:3:3", &"laugh", 3)
 	_expect(encounter.get_accepted_event_count() == accepted_before,
 		"laugh pulses outside the local experiment radius do not trigger the encounter")
-	expression.pulse_released.emit(&"skeptic:3:3", &"skeptic", 3)
+	expression.pulse_released.emit(&"skeptic:4:4", &"skeptic", 4)
 	_expect(encounter.get_accepted_event_count() == accepted_before,
 		"unsupported expressions do not trigger a laugh echo")
 	world.queue_free()
