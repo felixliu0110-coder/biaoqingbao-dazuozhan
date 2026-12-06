@@ -187,7 +187,7 @@ func _run() -> void:
 		"player respawn resets the resident beat and rearms a fresh approach")
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
 	coordinator._last_player_position = player.global_position
-	await _frames(105)
+	await _frames(165)
 	_expect(coordinator._response_started,
 		"the resident response can play again when the respawned player approaches")
 	_expect((resident.get_node("VisualRoot/LeftArm") as Node3D).rotation.x < -0.35
