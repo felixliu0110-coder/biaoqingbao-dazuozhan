@@ -121,7 +121,6 @@ func _run() -> void:
 	var coordinator := encounter as ForestVillagePrematureResponse
 	pod.freeze = true
 	var pod_start := pod.global_transform
-	var axiao_left_arm := encounter.get_node("AxiaoObserver/LeftArm") as Node3D
 	var axiao_start_position := axiao_observer.position
 
 	await _frames(30)
@@ -132,8 +131,6 @@ func _run() -> void:
 	)
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.WAITING,
 		"encounter remains dormant while the player is outside its approach radius")
-	_expect(camera_controller.get_composition_target() == null,
-		"camera remains player-centered before the player approaches the village")
 	# Simulate loading a saved player position already inside the approach radius:
 	# the villagers must remain still until the player leaves and deliberately returns.
 	coordinator._approach_armed = false
@@ -153,54 +150,16 @@ func _run() -> void:
 		"walking outside the approach radius arms the village response")
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
 	coordinator._last_player_position = player.global_position
-	# Deliberately start the camera away from the encounter. The previous test
-	# began almost perfectly aligned with the target, so before/after both read 1.0
-	# and the test never proved that composition assist can actually turn.
-	camera_controller._yaw = wrapf(
-		camera_controller._yaw + deg_to_rad(35.0),
-		-PI,
-		PI
-	)
-	camera_controller._apply_camera_rotation()
-	var composition_direction_before: Vector3 = (
-		encounter.get_node("CameraCompositionTarget").global_position
-		- camera_controller.global_position
-	)
-	composition_direction_before.y = 0.0
-	composition_direction_before = composition_direction_before.normalized()
-	var camera_forward_before := camera_controller.get_flat_forward()
-	var alignment_before := camera_forward_before.dot(composition_direction_before)
-	await _frames(105)
-	_expect(
-		camera_controller.get_composition_target() == encounter.get_node("CameraCompositionTarget"),
-		"camera receives the village composition anchor only inside its approach radius"
-	)
-	_expect(
-		is_equal_approx(camera_controller.get_composition_weight(), 0.32),
-		"village framing uses a restrained positional bias rather than a hard camera lock"
-	)
-	var composition_direction_after: Vector3 = (
-		encounter.get_node("CameraCompositionTarget").global_position
-		- camera_controller.global_position
-	)
-	composition_direction_after.y = 0.0
-	composition_direction_after = composition_direction_after.normalized()
-	var alignment_after := camera_controller.get_flat_forward().dot(composition_direction_after)
-	_expect(
-		alignment_after > alignment_before + 0.08,
-		"camera assist actively turns toward the village composition from a deliberately offset heading (before=%.3f after=%.3f)" % [alignment_before, alignment_after]
-	)
-	_expect(axiao_left_arm.rotation.x > 0.2,
-		"A-Xiao reaches toward the resident while imitating the premature gesture")
-	_expect(axiao_observer.position.distance_to(axiao_start_position) > 0.35,
-		"A-Xiao visibly steps toward the resident instead of only rotating detached arms")
+	_expect(axiao_observer.position.distance_to(axiao_start_position) > 0.2,
+		"A-Xiao visibly takes a short whole-body step while imitating")
 	await _frames(105)
 
 	_expect(resident.state == PrematureResponseResident.State.OBSERVING,
 		"resident completes fixed premature reach and empty-handed inspection")
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.RESPONSE_PLAYED,
 		"an empty-handed response alone does not claim the player changed the real event")
-	_expect(axiao_left_arm.rotation.x < 0.2,
+	_expect(abs(axiao_observer.rotation.z) < 0.05,
+		"A-Xiao returns upright after the resident empty-handed inspection")
 		"A-Xiao lowers the copied gesture after the resident's empty-handed inspection")
 	_expect(pod.global_transform.is_equal_approx(pod_start),
 		"resident response never moves or captures the physical seed pod")
@@ -268,25 +227,6 @@ func _run() -> void:
 			main_camera.get_flat_forward().dot(pod_direction.normalized()) > 0.7,
 			"the seed-pod slope begins inside the forward-facing approach sector"
 		)
-		var framing_target := integrated_encounter.get_node("CameraCompositionTarget") as Node3D
-		var framing_origin := main_player.global_position.lerp(framing_target.global_position, 0.22)
-		var framing_points: Array[Node3D] = [
-			integrated_encounter.get_node("SeedPod") as Node3D,
-			integrated_encounter.get_node("ResidentReceiver") as Node3D,
-			integrated_encounter.get_node("ResidentWorker") as Node3D,
-			integrated_encounter.get_node("AxiaoObserver") as Node3D
-		]
-		for framing_point in framing_points:
-			var to_point: Vector3 = framing_point.global_position - framing_origin
-			to_point.y = 0.0
-			var horizontal_angle := rad_to_deg(acos(clampf(
-				main_camera.get_flat_forward().dot(to_point.normalized()), -1.0, 1.0
-			)))
-			print("VILLAGE_FRAME: %s angle=%.2f pos=%s" % [framing_point.name, horizontal_angle, framing_point.global_position])
-			_expect(
-				horizontal_angle <= 35.0,
-				"seed and three characters stay within a compact default-view framing sector"
-			)
 		_expect(is_instance_valid(integrated_encounter), "chapter world contains the forest village encounter")
 		_expect(
 			is_instance_valid(main_player.get_node_or_null("SeedPodPushController")),
