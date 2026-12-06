@@ -84,6 +84,16 @@ func _test_landscape_touch_layout() -> void:
 		_expect(_inside(jump_rect, bounds), "jump button remains inside landscape viewport %s" % viewport_size)
 		_expect(_inside(expression_rect, bounds), "expression button remains inside landscape viewport %s" % viewport_size)
 		_expect(_inside(interact_rect, bounds), "interaction button remains inside landscape viewport %s" % viewport_size)
+		_expect(
+			jump_rect.get_center().x <= viewport_size.x * 0.84
+			and jump_rect.get_center().y <= viewport_size.y * 0.80
+			and jump_rect.end.y <= viewport_size.y * 0.88,
+			"jump button sits inward and above the bottom-right edge at %s" % viewport_size
+		)
+		_expect(
+			expression_rect.get_center().x < jump_rect.get_center().x,
+			"ability button is grouped inward from the jump button for right-thumb reach at %s" % viewport_size
+		)
 		_expect(minf(jump_rect.size.x, jump_rect.size.y) >= 64.0, "jump touch target remains at least 64 logical pixels at %s" % viewport_size)
 		_expect(minf(expression_rect.size.x, expression_rect.size.y) >= 64.0, "ability touch target remains at least 64 logical pixels at %s" % viewport_size)
 		_expect(minf(interact_rect.size.x, interact_rect.size.y) >= 64.0, "interaction touch target remains at least 64 logical pixels at %s" % viewport_size)
