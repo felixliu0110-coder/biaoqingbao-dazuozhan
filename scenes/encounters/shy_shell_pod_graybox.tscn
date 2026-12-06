@@ -4,7 +4,7 @@
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_shell"]
 radius = 0.18
-height = 0.82
+height = 0.68
 radial_segments = 8
 rings = 4
 
