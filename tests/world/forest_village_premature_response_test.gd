@@ -119,6 +119,7 @@ func _run() -> void:
 	pod.freeze = true
 	var pod_start := pod.global_transform
 	var axiao_left_arm := encounter.get_node("AxiaoObserver/LeftArm") as Node3D
+	var axiao_start_position := axiao_observer.position
 
 	await _frames(30)
 	_expect(
@@ -165,6 +166,8 @@ func _run() -> void:
 	)
 	_expect(axiao_left_arm.rotation.x > 0.2,
 		"A-Xiao reaches toward the resident while imitating the premature gesture")
+	_expect(axiao_observer.position.distance_to(axiao_start_position) > 0.05,
+		"A-Xiao visibly steps toward the resident instead of only rotating detached arms")
 	await _frames(105)
 
 	_expect(resident.state == PrematureResponseResident.State.OBSERVING,
