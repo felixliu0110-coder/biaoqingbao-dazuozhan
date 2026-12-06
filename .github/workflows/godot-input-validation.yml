@@ -123,6 +123,9 @@ jobs:
       - name: Run forest village premature response encounter tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/forest_village_premature_response_test.gd
 
+      - name: Run echo forest real-event and delayed-replay tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/echo_forest_encounter_test.gd
+
       - name: Run first encounter scene smoke test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_scene_test.gd
 
