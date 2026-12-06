@@ -75,6 +75,8 @@ func _process(delta: float) -> void:
 			performer_bowed.emit(_active_performer)
 			_active_performer = -1
 			_start_next_bow()
+			if _bows_started >= _performers.size() and _bow_queue <= 0:
+				_begin_curtain_opening()
 	if _curtain_opening:
 		_curtain_elapsed += delta
 		var progress := clampf(_curtain_elapsed / maxf(curtain_duration, 0.01), 0.0, 1.0)
@@ -115,6 +117,13 @@ func _start_next_bow() -> void:
 	_active_performer = _bows_started
 	_bows_started += 1
 	_bow_elapsed = 0.0
+
+
+func _begin_curtain_opening() -> void:
+	if _curtain_opening or _curtain_is_open:
+		return
+	_curtain_opening = true
+	_curtain_elapsed = 0.0
 
 
 func has_misread_laughter() -> bool:
