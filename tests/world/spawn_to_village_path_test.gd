@@ -34,6 +34,12 @@ func _run() -> void:
 			_expect(previous.distance_to(stone.global_position) <= 2.0,
 				"spawn-to-village stone %02d is reachable from the previous route point" % index)
 			previous = stone.global_position
+	for index in range(1, 5):
+			var stone := path.get_node("Stone%02d" % index) as StaticBody3D
+			var shape := stone.get_node("CollisionShape3D") as CollisionShape3D
+			var box := shape.shape as BoxShape3D
+			_expect(box.size.y <= 0.08 and absf(stone.position.y - 0.04) < 0.001,
+				"spawn-to-village stone %02d stays flush with the ground rather than becoming a raised obstacle" % index)
 	var village := scene.get_node("World/Encounters/ForestVillagePrematureResponse") as Node3D
 	var village_ground := village.get_node("Ground") as StaticBody3D
 	_expect(previous.x >= village_ground.global_position.x - 9.0 - 0.9,
