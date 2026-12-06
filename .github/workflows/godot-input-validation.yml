@@ -81,7 +81,7 @@ jobs:
       - name: Run seed and bounce integration tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/seed_bounce_integration_test.gd
 
-      - name: Verify CharacterMotor can push a physical seed pod
+      - name: Verify bounded contact impulses can push a physical seed pod
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/character_pushes_seed_pod_test.gd
 
       - name: Run tether target resolver tests
