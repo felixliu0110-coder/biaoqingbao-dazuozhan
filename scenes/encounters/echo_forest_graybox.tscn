@@ -1,9 +1,12 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/echo_forest_encounter.gd" id="1_echo"]
 
+[sub_resource type="BoxShape3D" id="BoxShape_plinth"]
+size = Vector3(12, 0.08, 16)
+
 [sub_resource type="BoxMesh" id="BoxMesh_plinth"]
-size = Vector3(12, 0.22, 16)
+size = Vector3(12, 0.08, 16)
 
 [sub_resource type="StandardMaterial3D" id="Material_plinth"]
 albedo_color = Color(0.27, 0.34, 0.27, 1)
@@ -58,8 +61,13 @@ expression_system_path = NodePath("../../../ExpressionSystem")
 activation_radius = 9.0
 echo_delay = 0.85
 
-[node name="GroundMarker" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.12, 0)
+[node name="GroundMarker" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.04, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundMarker"]
+shape = SubResource("BoxShape_plinth")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="GroundMarker"]
 mesh = SubResource("BoxMesh_plinth")
 material_override = SubResource("Material_plinth")
 
