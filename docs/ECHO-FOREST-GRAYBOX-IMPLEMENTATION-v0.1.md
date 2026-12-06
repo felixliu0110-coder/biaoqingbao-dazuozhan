@@ -16,7 +16,7 @@
 - 场景：`scenes/encounters/echo_forest_graybox.tscn`
 - 控制器：`scripts/world/echo_forest_encounter.gd`
 - 测试：`tests/world/echo_forest_encounter_test.gd`
-- 已集成到：`scenes/first_encounter_graybox.tscn`
+- 已集成到：`scenes/first_encounter_graybox.tscn`，位于起始区域东南侧的独立地面范围内；不扩大原有主地面或改变小怂遭遇边界
 - 触发条件：玩家位于遭遇 9 米范围内，释放已装备的欢笑脉冲。
 - 真实反馈：近处枝条立即摆动。
 - 回声反馈：延迟 0.85 秒后，远处枝条重复相同摆动。
