@@ -36,6 +36,15 @@ func _run() -> void:
 
 	var real_branch := encounter.get_node("RealEvent/BranchPivot") as Node3D
 	var echo_branch := encounter.get_node("EchoEvent/BranchPivot") as Node3D
+	var false_leaf := encounter.get_node("WindlessLeaves/FalseLeafPivot") as Node3D
+	var real_leaf := encounter.get_node("WindlessLeaves/RealLeafPivot") as Node3D
+	var echo_leaf := encounter.get_node("WindlessLeaves/EchoLeafPivot") as Node3D
+	var false_leaf_start := false_leaf.rotation.z
+	await create_timer(0.35).timeout
+	_expect(absf(false_leaf.rotation.z - false_leaf_start) > 0.03,
+		"the abnormal leaves keep repeating a fixed rhythm even without a new event")
+	_expect(absf(real_leaf.rotation.z) < 0.02,
+		"the real leaf cluster remains still until a genuine laugh pulse")
 	var token := StringName("laugh:1:1")
 	expression.pulse_released.emit(token, &"laugh", 1)
 	_expect(_real_events == [token], "a nearby laugh pulse triggers one immediate real event")
@@ -43,10 +52,15 @@ func _run() -> void:
 	_expect(not encounter.is_echo_active(), "the echo does not move at the same time as the real event")
 	await create_timer(0.25).timeout
 	_expect(absf(real_branch.rotation.z) > 0.08, "the real branch visibly responds before the echo")
+	_expect(absf(real_leaf.rotation.z) > 0.08, "the real leaf cluster responds immediately to the genuine pulse")
 	_expect(absf(echo_branch.rotation.z) < 0.02, "the echo branch remains still during the delay")
+	_expect(absf(echo_leaf.rotation.z) < 0.02, "the echo leaf cluster remains still during the delay")
+	player.position = Vector3(40, 0, 0)
 	await create_timer(encounter.echo_delay + 0.15).timeout
 	_expect(_echo_events == [token], "the echo replays the original event token after a stable delay")
 	_expect(encounter.is_echo_active(), "the delayed branch animation is active after replay begins")
+	_expect(absf(echo_leaf.rotation.z) > 0.08,
+		"the delayed leaf echo still replays the earlier pulse after the player has moved away")
 
 	var accepted_before := encounter.get_accepted_event_count()
 	player.position = Vector3(40, 0, 0)
