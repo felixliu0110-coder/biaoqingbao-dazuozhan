@@ -184,6 +184,24 @@ func _run() -> void:
 			main_camera.get_flat_forward().dot(pod_direction.normalized()) > 0.7,
 			"the seed-pod slope begins inside the forward-facing approach sector"
 		)
+		var framing_target := integrated_encounter.get_node("CameraCompositionTarget") as Node3D
+		var framing_origin := main_player.global_position.lerp(framing_target.global_position, 0.22)
+		var framing_points := [
+			integrated_encounter.get_node("SeedPod") as Node3D,
+			integrated_encounter.get_node("ResidentReceiver") as Node3D,
+			integrated_encounter.get_node("ResidentWorker") as Node3D,
+			integrated_encounter.get_node("AxiaoObserver") as Node3D
+		]
+		for framing_point in framing_points:
+			var to_point := framing_point.global_position - framing_origin
+			to_point.y = 0.0
+			var horizontal_angle := rad_to_deg(acos(clampf(
+				main_camera.get_flat_forward().dot(to_point.normalized()), -1.0, 1.0
+			)))
+			_expect(
+				horizontal_angle <= 35.0,
+				"seed and three characters stay within a compact default-view framing sector"
+			)
 		_expect(is_instance_valid(integrated_encounter), "chapter world contains the forest village encounter")
 		_expect(
 			is_instance_valid(main_player.get_node_or_null("SeedPodPushController")),
