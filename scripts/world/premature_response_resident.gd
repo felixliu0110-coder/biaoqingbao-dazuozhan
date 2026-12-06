@@ -12,6 +12,7 @@ enum State { WORKING, ANTICIPATING, REACHING, EMPTY_HANDED, OBSERVING }
 @export var right_arm_path: NodePath = NodePath("VisualRoot/RightArm")
 
 var state: State = State.WORKING
+var _started := false
 var _elapsed := 0.0
 var _visual_root: Node3D
 var _left_arm: Node3D
@@ -31,6 +32,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not _started:
+		return
 	_elapsed += delta
 	match state:
 		State.WORKING:
@@ -48,6 +51,13 @@ func _process(delta: float) -> void:
 		State.OBSERVING:
 			pass
 	_update_pose()
+
+
+func begin_response() -> void:
+	if _started:
+		return
+	_started = true
+	_elapsed = 0.0
 
 
 func _set_state(next_state: State) -> void:
@@ -77,5 +87,7 @@ func _update_pose() -> void:
 
 
 func reset_response() -> void:
+	_started = false
 	state = State.WORKING
 	_elapsed = 0.0
+	_update_pose()
