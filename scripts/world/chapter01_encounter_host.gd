@@ -50,6 +50,52 @@ func _ready() -> void:
 		push_error("Chapter01EncounterHost: encounter rejected shared runtime binding.")
 		return
 
+	_connect_runtime_hooks()
+
+	_initialized = true
+
+
+func _enter_tree() -> void:
+	# _ready() is not called again when this host/scene is detached and re-added.
+	# Rebind services and restore encounter presentation on every re-entry.
+	if _initialized:
+		call_deferred("_rebind_after_enter_tree")
+
+
+func _rebind_after_enter_tree() -> void:
+	if not is_inside_tree():
+		return
+	_resolve_runtime_nodes()
+	if not _has_valid_runtime():
+		push_error("Chapter01EncounterHost: runtime unavailable after scene re-entry.")
+		return
+	_tether.set_context(&"", false)
+	_touch_controls.set_tether_mode(false)
+	_touch_controls.set_tether_active(false)
+	_tether_presenter.bind_controller(_tether)
+	if not _encounter.bind_runtime(_tether, _resolver, _player, _motor):
+		push_error("Chapter01EncounterHost: encounter runtime rebind failed.")
+		return
+	_connect_runtime_hooks()
+	_set_instruction("阿笑正在看着你，种子似乎也在听。")
+	# Area body_entered is not guaranteed to fire when an already-overlapping
+	# player returns with a detached scene. Reconcile the overlap after physics.
+	await get_tree().physics_frame
+	if is_inside_tree() and is_instance_valid(_bounds) and _bounds.overlaps_body(_player):
+		_on_encounter_bounds_body_entered(_player)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_tether_presenter):
+		_tether_presenter.end_run()
+	if is_instance_valid(_touch_controls):
+		_touch_controls.set_tether_mode(false)
+		_touch_controls.set_tether_active(false)
+	if _initialized and is_instance_valid(_encounter) and _encounter.is_run_active():
+		_encounter.abort_run(&"chapter_scene_unloaded")
+
+
+func _connect_runtime_hooks() -> void:
 	if not _bounds.body_entered.is_connected(_on_encounter_bounds_body_entered):
 		_bounds.body_entered.connect(_on_encounter_bounds_body_entered)
 	if not _bounds.body_exited.is_connected(_on_encounter_bounds_body_exited):
@@ -68,15 +114,6 @@ func _ready() -> void:
 		_companion.state_changed.connect(_on_companion_state_changed)
 	if not _root_bridge.bridge_state_changed.is_connected(_on_bridge_state_changed):
 		_root_bridge.bridge_state_changed.connect(_on_bridge_state_changed)
-
-	_initialized = true
-
-
-func _exit_tree() -> void:
-	if is_instance_valid(_tether_presenter):
-		_tether_presenter.end_run()
-	if _initialized and is_instance_valid(_encounter) and _encounter.is_run_active():
-		_encounter.abort_run(&"chapter_scene_unloaded")
 
 
 func get_completed_this_session() -> bool:
