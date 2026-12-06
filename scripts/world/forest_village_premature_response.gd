@@ -44,6 +44,7 @@ var _axiao_left_base := Vector3.ZERO
 var _axiao_right_base := Vector3.ZERO
 var _elapsed := 0.0
 var _response_started := false
+var _approach_armed := false
 var _player_changed_pod_route := false
 var _push_controller: SeedPodPushController
 var _pod_start_transform: Transform3D
@@ -68,6 +69,14 @@ func _ready() -> void:
 		_axiao_right_base = _axiao_right_arm.rotation
 	if is_instance_valid(_pod):
 		_pod_start_transform = _pod.global_transform
+	if is_instance_valid(_player) and is_instance_valid(_resident):
+		# A scene that loads with the player already inside the trigger radius
+		# must not play the whole gesture on the loading frame. Arm only after
+		# the player has been outside, then let a real approach start the beat.
+		_approach_armed = (
+			_player.global_position.distance_to(_resident.global_position)
+			> approach_radius
+		)
 	if is_instance_valid(_player):
 		_push_controller = _player.get_node_or_null("SeedPodPushController") as SeedPodPushController
 		if not is_instance_valid(_push_controller):
@@ -92,14 +101,15 @@ func _process(delta: float) -> void:
 			return
 	_update_camera_composition()
 	if not _response_started:
-		if (
-			is_instance_valid(_player)
-			and is_instance_valid(_resident)
-			and _player.global_position.distance_to(_resident.global_position) <= approach_radius
-		):
-			_begin_responses()
-		else:
+		if not is_instance_valid(_player) or not is_instance_valid(_resident):
 			return
+		var player_distance := _player.global_position.distance_to(_resident.global_position)
+		if player_distance > approach_radius:
+			_approach_armed = true
+			return
+		if not _approach_armed:
+			return
+		_begin_responses()
 	_elapsed += delta
 	if is_instance_valid(_pod) and _pod.global_position.y < reset_height:
 		reset_seed_pod()
@@ -200,6 +210,7 @@ func reset_seed_pod() -> void:
 	if is_instance_valid(_second_resident):
 		_second_resident.reset_response()
 	_response_started = false
+	_approach_armed = true
 	_player_changed_pod_route = false
 	phase = Phase.WAITING
 	_elapsed = 0.0
