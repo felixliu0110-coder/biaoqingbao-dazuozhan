@@ -83,6 +83,12 @@ func _run() -> void:
 		"sorting table and catch location have a distinct visual focal point"
 	)
 	_expect(
+		is_instance_valid(encounter.get_node_or_null("VillageExit/LeftPost"))
+		and is_instance_valid(encounter.get_node_or_null("VillageExit/RightPost"))
+		and is_instance_valid(encounter.get_node_or_null("VillageExit/TopBeam"))
+		and is_instance_valid(encounter.get_node_or_null("VillageExit/Marker")),
+		"the stepping-stone route ends at a clear primitive exit arch")
+	_expect(
 		is_instance_valid(encounter.get_node_or_null("VillagePathStone01"))
 		and is_instance_valid(encounter.get_node_or_null("VillagePathStone02"))
 		and is_instance_valid(encounter.get_node_or_null("VillagePathStone03"))
