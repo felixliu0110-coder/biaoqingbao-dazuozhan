@@ -53,3 +53,7 @@
 ## 验收边界
 
 自动化测试证明事件连接、触发范围、延迟、观察点停留、镜头朝向检查、线索顺序、观察路线几何、树洞旧方向复述、未观察时门不打开，以及观察成功后实体门碰撞关闭并旋转让路。它不能证明玩家在手机屏幕上能轻易看懂差异。可读性仍需通过真机观察和玩家行为测试。
+
+## Southern entrance and far-side exit gate
+
+The root gate is positioned on the northern/far side of the echo forest (`z = 7.6`) rather than across the southern entrance. This preserves the intended traversal order: enter from the village-side southern approach, investigate the real event and delayed replay, observe the hollow repeating its stale direction, then pass through the opened far-side gate. The gate remains a physical barrier until the observation condition is satisfied.
