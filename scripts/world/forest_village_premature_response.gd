@@ -14,6 +14,8 @@ enum Phase { WAITING, RESPONSE_PLAYED, MISMATCH_CONFIRMED, COMPLETE }
 @export var axiao_path: NodePath = NodePath("AxiaoObserver")
 @export var catch_point_path: NodePath = NodePath("CatchPoint")
 @export var bell_tree_path: NodePath = NodePath("BellTree")
+@export var axiao_left_arm_path: NodePath = NodePath("AxiaoObserver/LeftArm")
+@export var axiao_right_arm_path: NodePath = NodePath("AxiaoObserver/RightArm")
 @export_range(1.0, 8.0, 0.1) var bell_tree_exit_radius: float = 2.6
 @export var response_check_delay: float = 2.1
 @export var mismatch_distance: float = 1.35
@@ -27,6 +29,10 @@ var _second_resident: Node3D
 var _axiao: Node3D
 var _catch_point: Marker3D
 var _bell_tree: Node3D
+var _axiao_left_arm: Node3D
+var _axiao_right_arm: Node3D
+var _axiao_left_base := Vector3.ZERO
+var _axiao_right_base := Vector3.ZERO
 var _elapsed := 0.0
 var _push_controller: SeedPodPushController
 var _pod_start_transform: Transform3D
@@ -40,6 +46,12 @@ func _ready() -> void:
 	_axiao = get_node_or_null(axiao_path) as Node3D
 	_catch_point = get_node_or_null(catch_point_path) as Marker3D
 	_bell_tree = get_node_or_null(bell_tree_path) as Node3D
+	_axiao_left_arm = get_node_or_null(axiao_left_arm_path) as Node3D
+	_axiao_right_arm = get_node_or_null(axiao_right_arm_path) as Node3D
+	if is_instance_valid(_axiao_left_arm):
+		_axiao_left_base = _axiao_left_arm.rotation
+	if is_instance_valid(_axiao_right_arm):
+		_axiao_right_base = _axiao_right_arm.rotation
 	if is_instance_valid(_pod):
 		_pod_start_transform = _pod.global_transform
 	if is_instance_valid(_player) and not is_instance_valid(_player.get_node_or_null("SeedPodPushController")):
@@ -67,6 +79,28 @@ func _process(delta: float) -> void:
 	if phase == Phase.RESPONSE_PLAYED and is_instance_valid(_resident):
 		if _resident.state == PrematureResponseResident.State.OBSERVING:
 			_confirm_or_retry_observation()
+	_update_axiao_gesture()
+
+
+func _update_axiao_gesture() -> void:
+	if not is_instance_valid(_resident):
+		return
+	var is_copying_reach := (
+		phase != Phase.MISMATCH_CONFIRMED
+		and phase != Phase.COMPLETE
+		and _resident.state == PrematureResponseResident.State.REACHING
+	)
+	var left_target := _axiao_left_base
+	var right_target := _axiao_right_base
+	if is_copying_reach:
+		left_target.x = -1.0
+		left_target.z = -0.48
+		right_target.x = -1.0
+		right_target.z = 0.48
+	if is_instance_valid(_axiao_left_arm):
+		_axiao_left_arm.rotation = _axiao_left_arm.rotation.lerp(left_target, 0.16)
+	if is_instance_valid(_axiao_right_arm):
+		_axiao_right_arm.rotation = _axiao_right_arm.rotation.lerp(right_target, 0.16)
 
 
 func _confirm_or_retry_observation() -> void:
