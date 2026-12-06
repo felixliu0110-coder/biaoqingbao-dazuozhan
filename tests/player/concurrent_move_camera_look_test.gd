@@ -44,18 +44,21 @@ func _run() -> void:
 		Time.get_ticks_usec()
 	)
 	router._on_intent_emitted(move)
+	_expect(router._latest_move.is_equal_approx(Vector2(0.0, -1.0)), "MOVE intent is retained before LOOK begins")
 	router._on_intent_emitted(look)
 	for index in range(10):
 		await process_frame
 		await physics_frame
 	var yaw_after := camera.global_rotation.y
+	var requested_velocity := motor.get_requested_horizontal_velocity()
+	print("DEBUG concurrent input: move=%s requested=%s snapshot=%s locked=%s position=%s" % [router._latest_move, requested_velocity, motor.get_snapshot().velocity_snapshot, motor.get_snapshot().motion_locked, player.global_position])
 	var horizontal_speed := Vector2(
 		motor.get_snapshot().velocity_snapshot.x,
 		motor.get_snapshot().velocity_snapshot.z
 	).length()
 	_expect(absf(wrapf(yaw_after - yaw_before, -PI, PI)) > deg_to_rad(2.0),
 		"right-side LOOK rotates the free camera while MOVE is held")
-	_expect(horizontal_speed > 0.1,
+	_expect(requested_velocity.length() > 0.1 and horizontal_speed > 0.1,
 		"left-side MOVE continues driving the player during camera rotation")
 	_expect(router._latest_move.is_equal_approx(Vector2(0.0, -1.0)),
 		"camera look updates do not clear or replace the active movement vector")
