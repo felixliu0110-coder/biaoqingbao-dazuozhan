@@ -114,6 +114,10 @@ func _connect_runtime_hooks() -> void:
 		_companion.state_changed.connect(_on_companion_state_changed)
 	if not _root_bridge.bridge_state_changed.is_connected(_on_bridge_state_changed):
 		_root_bridge.bridge_state_changed.connect(_on_bridge_state_changed)
+	if not _encounter.stable_passage_committed.is_connected(_on_stable_passage_committed):
+		_encounter.stable_passage_committed.connect(_on_stable_passage_committed)
+	if not _level_flow.progress_restored.is_connected(_on_progress_restored):
+		_level_flow.progress_restored.connect(_on_progress_restored)
 
 
 func get_completed_this_session() -> bool:
@@ -155,7 +159,13 @@ func _has_valid_runtime() -> bool:
 
 
 func _on_encounter_bounds_body_entered(body: Node3D) -> void:
-	if body != _player or _completed_this_session or _encounter.is_run_active():
+	if body != _player:
+		return
+	_start_encounter_run_if_needed()
+
+
+func _start_encounter_run_if_needed() -> void:
+	if _completed_this_session or _encounter.is_run_active():
 		return
 	var run_id := _encounter.begin_run()
 	if run_id.is_empty():
@@ -179,7 +189,11 @@ func _on_moss_recovery_trigger_body_entered(body: Node3D) -> void:
 	# one authored chapter checkpoint; LevelFlow's motion_reset aborts the run and
 	# closes any held tether session before the player becomes controllable again.
 	_level_flow.respawn()
+	_touch_controls.set_tether_active(false)
+	_touch_controls.set_tether_mode(false)
 	_set_instruction("你落在柔软的苔垫上，已安全返回起点。")
+	# Reconcile after the checkpoint transform and physics overlap state settle.
+	call_deferred("_reconcile_encounter_after_restore")
 
 
 func _on_challenge_completed(
@@ -198,6 +212,28 @@ func _on_challenge_completed(
 	_encounter.finish_run()
 	_touch_controls.set_tether_mode(false)
 
+
+
+func _on_progress_restored(_snapshot: ProgressSnapshot) -> void:
+	call_deferred("_reconcile_encounter_after_restore")
+
+
+func _reconcile_encounter_after_restore() -> void:
+	if not is_inside_tree() or not is_instance_valid(_bounds) or not is_instance_valid(_player):
+		return
+	await get_tree().physics_frame
+	if not is_inside_tree() or not is_instance_valid(_bounds) or not is_instance_valid(_player):
+		return
+	if _bounds.overlaps_body(_player):
+		_start_encounter_run_if_needed()
+	else:
+		_touch_controls.set_tether_active(false)
+		_touch_controls.set_tether_mode(false)
+
+
+func _on_stable_passage_committed(run_id: StringName) -> void:
+	if _is_current_run(run_id):
+		_set_instruction("你已经安全通过藤桥！继续前往东侧出口，完成这段路程。")
 
 
 func _on_tether_session_rejected(reason: StringName, _input_sequence: int) -> void:
@@ -226,6 +262,9 @@ func _on_tether_session_state_changed(state: int, _session_id: StringName) -> vo
 func _on_companion_state_changed(state: int, run_id: StringName) -> void:
 	if not _is_current_run(run_id):
 		return
+	if _encounter.is_stable_passage_exit_pending(run_id):
+		_set_instruction("你已经安全通过藤桥！继续前往东侧出口，完成这段路程。")
+		return
 	match state:
 		LittleTimidCompanion.State.ALERTED:
 			_set_instruction("小怂注意到了你的牵念。")
@@ -243,6 +282,9 @@ func _on_companion_state_changed(state: int, run_id: StringName) -> void:
 
 func _on_bridge_state_changed(state: int, run_id: StringName) -> void:
 	if not _is_current_run(run_id):
+		return
+	if _encounter.is_stable_passage_exit_pending(run_id):
+		_set_instruction("你已经安全通过藤桥！继续前往东侧出口，完成这段路程。")
 		return
 	match state:
 		RootBridgeController.State.UNSTABLE:
@@ -270,6 +312,7 @@ func _on_run_aborted(run_id: StringName, reason: StringName) -> void:
 	if is_instance_valid(_tether_presenter):
 		_tether_presenter.end_run(run_id)
 	if is_instance_valid(_touch_controls):
+		_touch_controls.set_tether_active(false)
 		_touch_controls.set_tether_mode(false)
 	if reason == &"player_left_encounter_bounds":
 		_set_instruction("你离开了断根风道。准备好后，可以重新走近尝试。")
