@@ -65,9 +65,17 @@ func _run() -> void:
 	expression.pulse_released.emit(&"laugh:2:3", &"laugh", 3)
 	await create_timer(camp.bow_duration + 0.12).timeout
 	_expect(_bowed_events == [0, 1], "the second laugh makes the first follower join the bow")
+	_expect(follower_one_body.rotation.x > 0.3 and follower_one_body.rotation.x < 0.5,
+		"the first follower performs a cautious half-bow rather than copying the leader")
 	expression.pulse_released.emit(&"laugh:3:4", &"laugh", 4)
 	await create_timer(camp.bow_duration + camp.curtain_duration + 0.25).timeout
 	_expect(_bowed_events == [0, 1, 2], "the third laugh completes the troupe's three-person bow")
+	_expect(follower_two_body.rotation.x > leader_body.rotation.x,
+		"the last follower overdoes the bow with a deeper forward lean")
+	var leader_left := (camp.get_node("Performers/ScareLeader/BodyPivot/LeftArm") as Node3D).rotation.z
+	var second_left := (camp.get_node("Performers/MimicTwo/BodyPivot/LeftArm") as Node3D).rotation.z
+	_expect(absf(leader_left - second_left) > 0.5,
+		"the final performer has a different arm flourish from the leader")
 	_expect(camp.is_curtain_fully_open() and _curtain_open_events == 1,
 		"the curtain lifts only after all three performers have bowed")
 	_expect(curtain_collision.disabled, "the opened curtain no longer blocks the exit")
