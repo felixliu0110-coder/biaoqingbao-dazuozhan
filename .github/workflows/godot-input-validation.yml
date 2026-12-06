@@ -137,6 +137,9 @@ jobs:
       - name: Run optional shy shell feedback tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/shy_shell_pod_test.gd
 
+      - name: Run echo forest to scare camp transition route tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/echo_to_scare_camp_path_test.gd
+
       - name: Run scare camp approach route tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/scare_camp_approach_test.gd
 
