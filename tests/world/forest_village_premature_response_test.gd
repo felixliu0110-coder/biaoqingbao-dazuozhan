@@ -28,11 +28,19 @@ func _run() -> void:
 	var player_motor := CharacterMotor.new()
 	player_motor.name = "CharacterMotor"
 	player.add_child(player_motor)
-	player.position = Vector3(-5.5, 0.6, 4.5)
+	var camera_rig := Node3D.new()
+	camera_rig.name = "CameraRig"
+	var camera_controller := CameraController.new()
+	camera_controller.name = "CameraController"
+	camera_controller.follow_target_path = NodePath("../..")
+	camera_rig.add_child(camera_controller)
+	player.add_child(camera_rig)
+	player.position = Vector3(-10.5, 0.6, 4.5)
 	world.add_child(player)
 
 	var encounter := packed.instantiate() as ForestVillagePrematureResponse
 	encounter.player_path = NodePath("../Player")
+	encounter.camera_controller_path = NodePath("../../Player/CameraRig/CameraController")
 	world.add_child(encounter)
 	_expect(
 		is_instance_valid(encounter.get_node_or_null("SeedRouteRails/LeftRail"))
@@ -68,8 +76,23 @@ func _run() -> void:
 	)
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.WAITING,
 		"encounter remains dormant while the player is outside its approach radius")
+	_expect(camera_controller.get_composition_target() == null,
+		"camera remains player-centered before the player approaches the village")
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
+	var camera_rotation_before := camera_controller.global_rotation
 	await _frames(105)
+	_expect(
+		camera_controller.get_composition_target() == encounter.get_node("CameraCompositionTarget"),
+		"camera receives the village composition anchor only inside its approach radius"
+	)
+	_expect(
+		is_equal_approx(camera_controller.get_composition_weight(), 0.22),
+		"village framing uses a restrained positional bias rather than a hard camera lock"
+	)
+	_expect(
+		camera_controller.global_rotation.is_equal_approx(camera_rotation_before),
+		"camera assist never overrides player-controlled camera rotation"
+	)
 	_expect(axiao_left_arm.rotation.x > 0.2,
 		"A-Xiao reaches toward the resident while imitating the premature gesture")
 	await _frames(105)
@@ -126,6 +149,14 @@ func _run() -> void:
 		_expect(
 			integrated_encounter._player == main_player,
 			"integrated encounter resolves the shared chapter player rather than creating a second player"
+		)
+		_expect(
+			integrated_encounter._camera_controller == main_player.get_node("CameraRig/CameraController"),
+			"integrated village encounter resolves the authoritative player camera controller"
+		)
+		_expect(
+			is_instance_valid(integrated_encounter.get_node_or_null("CameraCompositionTarget")),
+			"integrated village encounter has a dedicated, non-physical composition anchor"
 		)
 		repository.delete_snapshot()
 		main_scene.queue_free()
