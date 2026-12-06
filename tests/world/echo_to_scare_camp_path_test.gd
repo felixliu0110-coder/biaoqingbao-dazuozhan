@@ -17,7 +17,18 @@ func _run() -> void:
 	var route := packed.instantiate() as Node3D
 	root.add_child(route)
 	await process_frame
-	_expect(route.get_child_count() == 6, "six low-profile physical stones form one continuous transition")
+	_expect(route.get_child_count() == 7, "six physical stones and one visual trail form a readable transition")
+	var ribbon := route.get_node_or_null("TrailRibbon") as Node3D
+	_expect(is_instance_valid(ribbon), "continuous visual trail is present between the stones")
+	if is_instance_valid(ribbon):
+		_expect(ribbon.get_child_count() == 5, "five ground-level ribbon segments bridge all six stones")
+		for segment_index in range(5):
+			var segment := ribbon.get_node("Segment%02d" % (segment_index + 1)) as MeshInstance3D
+			_expect(is_instance_valid(segment) and segment.mesh is BoxMesh,
+				"trail segment %02d uses simple graybox geometry" % (segment_index + 1))
+			if is_instance_valid(segment):
+				_expect(segment.position.y < 0.02 and segment.get_child_count() == 0,
+					"trail segment %02d stays visual-only and flush with the ground" % (segment_index + 1))
 	var previous_position := Vector3.ZERO
 	for index in range(6):
 		var stone := route.get_node("Stone%02d" % (index + 1)) as StaticBody3D
