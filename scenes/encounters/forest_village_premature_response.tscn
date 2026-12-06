@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/forest_village_premature_response.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/premature_response_resident.gd" id="2_resident"]
@@ -127,6 +127,16 @@ size = Vector3(1.55, 0.18, 0.2)
 [sub_resource type="StandardMaterial3D" id="VillageExitFrameMat"]
 albedo_color = Color(0.34, 0.25, 0.16, 1)
 roughness = 0.95
+
+[sub_resource type="SphereMesh" id="BoundaryRockMesh"]
+radius = 0.62
+height = 0.82
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="BoundaryRockMat"]
+albedo_color = Color(0.36, 0.32, 0.25, 1)
+roughness = 1.0
 
 [node name="ForestVillagePrematureResponse" type="Node3D"]
 script = ExtResource("1_encounter")
@@ -391,3 +401,78 @@ mesh = SubResource("BellTreeTrunk")
 position = Vector3(0, 1.45, 0)
 mesh = SubResource("BellTreeCrown")
 material_override = SubResource("GroundMat")
+
+
+[node name="VillageNaturalEdge" type="Node3D" parent="."]
+
+[node name="BoundaryRock01" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-9.45, 0.32, -4.7)
+scale = Vector3(1.15, 0.72, 0.92)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock02" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-9.55, 0.28, -1.5)
+scale = Vector3(0.82, 0.65, 1.08)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock03" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-9.42, 0.34, 2.2)
+scale = Vector3(1.28, 0.78, 0.9)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock04" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-6.3, 0.3, -6.45)
+scale = Vector3(0.92, 0.68, 1.12)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock05" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-2.8, 0.34, -6.55)
+scale = Vector3(1.22, 0.76, 0.88)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock06" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(1.0, 0.29, -6.48)
+scale = Vector3(0.86, 0.62, 1.14)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock07" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(5.3, 0.32, -6.5)
+scale = Vector3(1.1, 0.72, 0.95)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock08" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-6.0, 0.31, 6.45)
+scale = Vector3(1.18, 0.72, 0.92)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock09" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-1.8, 0.28, 6.52)
+scale = Vector3(0.9, 0.64, 1.12)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock10" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(3.1, 0.33, 6.48)
+scale = Vector3(1.24, 0.76, 0.9)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock11" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(9.55, 0.3, -4.55)
+scale = Vector3(1.08, 0.7, 0.92)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock12" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(9.6, 0.32, 4.65)
+scale = Vector3(1.2, 0.74, 0.9)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
