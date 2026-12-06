@@ -136,6 +136,10 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand), "A-Xiao has two rendered hand meshes")
 	_expect(is_instance_valid(a_xiao_left_arm) and is_instance_valid(a_xiao_right_arm) and a_xiao_left_arm.position.z <= -0.2 and a_xiao_right_arm.position.z <= -0.2, "A-Xiao arms are positioned in front of the torso silhouette")
 	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand) and a_xiao_left_hand.position.z <= -0.2 and a_xiao_right_hand.position.z <= -0.2, "A-Xiao hands extend beyond the torso front plane instead of hiding behind the body")
+	var left_hand_mesh := a_xiao_left_hand.mesh as SphereMesh if is_instance_valid(a_xiao_left_hand) else null
+	var right_hand_mesh := a_xiao_right_hand.mesh as SphereMesh if is_instance_valid(a_xiao_right_hand) else null
+	_expect(is_instance_valid(left_hand_mesh) and is_instance_valid(right_hand_mesh) and left_hand_mesh.radius >= 0.23 and right_hand_mesh.radius >= 0.23, "A-Xiao palms have enough visual mass to read clearly at third-person distance")
+	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand) and a_xiao_left_hand.position.y <= -0.58 and a_xiao_right_hand.position.y <= -0.58, "A-Xiao palms sit below the arm ends instead of being swallowed by the forearms")
 	_expect(is_instance_valid(a_xiao) and a_xiao in interaction_system._registered.values().map(func(entry): return entry.get("target")), "A-Xiao registers as a normal interaction target")
 	# Let the physics-driven interaction focus refresh after the checkpoint teleports.
 	for _index in range(3):
