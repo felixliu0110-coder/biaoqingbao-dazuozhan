@@ -15,11 +15,26 @@ func _run() -> void:
 		_finish()
 		return
 
-	var encounter := packed.instantiate() as Node3D
 	var world := Node3D.new()
 	root.add_child(world)
+	var player := CharacterBody3D.new()
+	player.name = "Player"
+	var player_shape := CollisionShape3D.new()
+	var player_capsule := CapsuleShape3D.new()
+	player_capsule.radius = 0.35
+	player_capsule.height = 1.2
+	player_shape.shape = player_capsule
+	player.add_child(player_shape)
+	var player_motor := CharacterMotor.new()
+	player_motor.name = "CharacterMotor"
+	player.add_child(player_motor)
+	player.position = Vector3(-5.5, 0.6, 4.5)
+	world.add_child(player)
+
+	var encounter := packed.instantiate() as ForestVillagePrematureResponse
+	encounter.player_path = NodePath("../Player")
 	world.add_child(encounter)
-	await _frames(2)
+	await _frames(5)
 
 	var pod := encounter.get_node("SeedPod") as RigidBody3D
 	var resident := encounter.get_node("ResidentReceiver") as PrematureResponseResident
@@ -29,6 +44,15 @@ func _run() -> void:
 	var pod_start := pod.global_transform
 	var axiao_left_arm := encounter.get_node("AxiaoObserver/LeftArm") as Node3D
 
+	await _frames(30)
+	_expect(
+		resident.state == PrematureResponseResident.State.WORKING
+		and worker.state == PrematureResponseResident.State.WORKING,
+		"residents do not spend their premature response before the player approaches"
+	)
+	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.WAITING,
+		"encounter remains dormant while the player is outside its approach radius")
+	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
 	await _frames(105)
 	_expect(axiao_left_arm.rotation.x < -0.2,
 		"A-Xiao imitates the resident reach before seeing the real outcome")
@@ -52,6 +76,8 @@ func _run() -> void:
 		"seed recovery clears stale linear and angular velocity")
 	_expect(resident.state == PrematureResponseResident.State.WORKING,
 		"resident response resets without stacking animation state")
+	_expect(worker.state == PrematureResponseResident.State.WORKING,
+		"second resident also resets its independent response clock")
 	coordinator.continue_to_bell_tree()
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.COMPLETE,
 		"player can leave the encounter without completing a second observation")
