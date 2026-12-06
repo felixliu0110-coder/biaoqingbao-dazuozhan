@@ -1,4 +1,4 @@
-[gd_scene load_steps=59 format=3]
+[gd_scene load_steps=62 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -99,6 +99,18 @@ roughness = 0.8
 [sub_resource type="SphereMesh" id="SphereMesh_a_xiao_head"]
 radius = 0.42
 height = 0.84
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_a_xiao_arm"]
+radius = 0.13
+height = 0.66
+
+[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_hand"]
+radius = 0.18
+height = 0.34
+
+[sub_resource type="StandardMaterial3D" id="Material_a_xiao_hand"]
+albedo_color = Color(1.0, 0.84, 0.52, 1)
+roughness = 0.78
 
 [sub_resource type="StandardMaterial3D" id="Material_a_xiao_head"]
 albedo_color = Color(0.98, 0.76, 0.48, 1)
@@ -358,6 +370,32 @@ material_override = SubResource("Material_a_xiao_body")
 position = Vector3(0, 1.45, 0)
 mesh = SubResource("SphereMesh_a_xiao_head")
 material_override = SubResource("Material_a_xiao_head")
+
+[node name="LeftArm" type="Node3D" parent="AXiao/VisualRoot"]
+position = Vector3(-0.39, 0.91, -0.025)
+
+[node name="Mesh" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm"]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("CapsuleMesh_a_xiao_arm")
+material_override = SubResource("Material_a_xiao_body")
+
+[node name="Hand" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm"]
+position = Vector3(-0.015, -0.52, -0.055)
+mesh = SubResource("SphereMesh_a_xiao_hand")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="RightArm" type="Node3D" parent="AXiao/VisualRoot"]
+position = Vector3(0.39, 0.91, -0.025)
+
+[node name="Mesh" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm"]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("CapsuleMesh_a_xiao_arm")
+material_override = SubResource("Material_a_xiao_body")
+
+[node name="Hand" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm"]
+position = Vector3(0.015, -0.52, -0.055)
+mesh = SubResource("SphereMesh_a_xiao_hand")
+material_override = SubResource("Material_a_xiao_hand")
 
 [node name="EyeLeft" type="MeshInstance3D" parent="AXiao/VisualRoot"]
 position = Vector3(-0.14, 1.52, -0.36)
