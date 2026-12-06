@@ -28,7 +28,7 @@ func _physics_process(_delta: float) -> void:
 	for index in range(_body.get_slide_collision_count()):
 		var collision := _body.get_slide_collision(index)
 		var pod := collision.get_collider() as RigidBody3D
-		if not is_instance_valid(pod) or pod.freeze or pod.sleeping:
+		if not is_instance_valid(pod) or pod.freeze:
 			continue
 		var push_direction := Vector3(-collision.get_normal().x, 0.0, -collision.get_normal().z)
 		if push_direction.length_squared() < 0.0001:
