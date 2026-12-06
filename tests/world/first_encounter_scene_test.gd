@@ -47,6 +47,11 @@ func _run_tests() -> void:
 	var completion_label := scene.get_node("HUD/Instructions") as Label
 	var a_xiao := scene.get_node("AXiao") as AXiaoCompanion
 	var interaction_system := scene.get_node("InteractionSystem") as InteractionSystem
+	var echo_forest := scene.get_node_or_null("World/Encounters/EchoForest") as EchoForestEncounter
+	_expect(is_instance_valid(echo_forest), "chapter main scene integrates the echo forest experiment")
+	_expect(echo_forest.player_path == NodePath("../../../Player")
+		and echo_forest.expression_system_path == NodePath("../../../ExpressionSystem"),
+		"echo forest binds to the shared chapter player and expression runtime")
 
 	_expect(is_instance_valid(player) and is_instance_valid(motor), "graybox contains the authoritative player motor")
 	_expect(is_instance_valid(camera), "graybox contains the independent third-person camera")
