@@ -627,11 +627,18 @@ func _run_tests() -> void:
 	for _index in range(3):
 		await physics_frame
 	var stayed_grounded := player.is_on_floor()
+	var first_lost_floor_position := Vector3.ZERO
+	var first_lost_floor_velocity := Vector3.ZERO
 	motor.set_move_direction(Vector3(0.0, 0.0, 1.0))
 	for _index in range(60):
 		await physics_frame
+		if stayed_grounded and not player.is_on_floor():
+			first_lost_floor_position = player.global_position
+			first_lost_floor_velocity = player.velocity
 		stayed_grounded = stayed_grounded and player.is_on_floor()
 	motor.stop_horizontal_motion()
+	if not stayed_grounded:
+		print("Village-to-echo traversal lost floor at %s with velocity %s; final position %s" % [str(first_lost_floor_position), str(first_lost_floor_velocity), str(player.global_position)])
 	_expect(stayed_grounded and player.global_position.z > 4.5,
 		"the live player crosses from village ground onto echo forest ground without losing floor contact")
 
