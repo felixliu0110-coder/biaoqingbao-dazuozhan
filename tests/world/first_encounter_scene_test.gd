@@ -50,15 +50,17 @@ func _run_tests() -> void:
 	var echo_forest := scene.get_node_or_null("World/Encounters/EchoForest") as EchoForestEncounter
 	var scare_camp := scene.get_node_or_null("World/Encounters/ScareCamp") as ScareCampEncounter
 	_expect(is_instance_valid(scare_camp), "chapter main scene integrates the scare camp encounter")
+	var scare_camp_approach := scene.get_node_or_null("World/ScareCampApproach") as Node3D
+	_expect(is_instance_valid(scare_camp_approach), "chapter main scene integrates a separate scare camp approach route")
 	var scare_camp_path_positions: Array[Vector3] = []
-	for index in range(2, 5):
-		var path_stone := scene.get_node_or_null("World/ScareCampApproach%02d" % index) as StaticBody3D
-		_expect(is_instance_valid(path_stone), "scare camp approach stone %d exists as a physical body" % index)
+	for stone_name in [&"Stone02", &"Stone03", &"Stone04"]:
+		var path_stone := scare_camp_approach.get_node_or_null(NodePath(String(stone_name))) as StaticBody3D
+		_expect(is_instance_valid(path_stone), "scare camp approach %s exists as a physical body" % String(stone_name))
 		if is_instance_valid(path_stone):
 			var path_collision := path_stone.get_node_or_null("CollisionShape3D") as CollisionShape3D
 			var path_mesh := path_stone.get_node_or_null("MeshInstance3D") as MeshInstance3D
 			_expect(is_instance_valid(path_collision) and is_instance_valid(path_mesh),
-				"scare camp approach stone %d has matching collision and visible geometry" % index)
+				"scare camp approach %s has matching collision and visible geometry" % String(stone_name))
 			scare_camp_path_positions.append(path_stone.global_position)
 	if scare_camp_path_positions.size() == 3:
 		_expect(scare_camp_path_positions[0].distance_to(player.global_position) < 4.5,
