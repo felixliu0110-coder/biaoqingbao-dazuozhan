@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/forest_village_premature_response.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/premature_response_resident.gd" id="2_resident"]
@@ -65,6 +65,10 @@ albedo_color = Color(0.65, 0.48, 0.36, 1)
 
 [sub_resource type="StandardMaterial3D" id="AxiaoMat"]
 albedo_color = Color(0.91, 0.58, 0.25, 1)
+
+[sub_resource type="StandardMaterial3D" id="AxiaoHandMat"]
+albedo_color = Color(1.0, 0.82, 0.38, 1)
+roughness = 0.8
 
 [sub_resource type="CylinderMesh" id="BellTreeTrunk"]
 top_radius = 0.18
@@ -337,14 +341,14 @@ material_override = SubResource("AxiaoMat")
 [node name="Hand" type="MeshInstance3D" parent="AxiaoObserver/LeftArm"]
 position = Vector3(0, -0.62, 0)
 mesh = SubResource("AxiaoHand")
-material_override = SubResource("AxiaoMat")
+material_override = SubResource("AxiaoHandMat")
 
 [node name="RightArm" type="Node3D" parent="AxiaoObserver"]
 position = Vector3(0.34, 0.82, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="AxiaoObserver/RightArm"]
 position = Vector3(0, -0.25, 0)
-mesh = SubResource("ResidentArm")
+mesh = SubResource("AxiaoArm")
 material_override = SubResource("AxiaoMat")
 
 [node name="Hand" type="MeshInstance3D" parent="AxiaoObserver/RightArm"]
