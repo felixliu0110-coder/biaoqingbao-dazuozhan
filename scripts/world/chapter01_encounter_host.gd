@@ -191,7 +191,7 @@ func _on_moss_recovery_trigger_body_entered(body: Node3D) -> void:
 	if _encounter.is_run_active():
 		_encounter.abort_run(&"player_motion_reset")
 	_tether_presenter.end_run()
-	_tether.cancel_all(&"player_motion_reset")
+	_tether.cancel_input(InputIntent.CancelReason.INPUT_DISABLED)
 	_touch_controls.set_tether_active(false)
 	_touch_controls.set_tether_mode(false)
 	_level_flow.respawn()
