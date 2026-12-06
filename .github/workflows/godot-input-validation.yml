@@ -132,6 +132,9 @@ jobs:
       - name: Run scare camp approach route tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/scare_camp_approach_test.gd
 
+      - name: Run village to echo forest physical route tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/village_to_echo_path_test.gd
+
 
       - name: Run first encounter scene smoke test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_scene_test.gd
