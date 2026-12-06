@@ -19,7 +19,7 @@
 - 主场景：`scenes/first_encounter_graybox.tscn`
 - 集成节点：`World/Encounters/ScareCamp`
 - 位置：主场景左侧独立营地灰盒区域，不改动已有森林村落、回声树林和小怂峡谷实例位置。
-- 主场景新增 `World/ScareCampApproach01..04` 四块低矮实体踏石，从出生点附近弧形引向营地入口；每块都有匹配的 Mesh 与 CollisionShape，不依赖任务箭头。
+- 主场景新增 `World/ScareCampApproachStart` 与 `World/ScareCampApproach02..04` 四块低矮实体踏石，从出生点附近弧形引向营地入口；每块都有匹配的 Mesh 与 CollisionShape，不依赖任务箭头。
 
 ## 当前玩法
 
