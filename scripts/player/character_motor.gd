@@ -113,6 +113,11 @@ func stop_horizontal_motion() -> void:
 	_move_direction = Vector3.ZERO
 
 
+## 给接触型世界物体读取玩家当前的水平移动意图；不暴露内部可写状态。
+func get_requested_horizontal_velocity() -> Vector3:
+	return _move_direction * move_speed
+
+
 ## 接收玩家应朝向的世界空间方向；实际旋转仍由 Motor 在物理 tick 写入。
 func set_facing_direction(direction: Vector3) -> void:
 	if not _is_finite_vector(direction):
