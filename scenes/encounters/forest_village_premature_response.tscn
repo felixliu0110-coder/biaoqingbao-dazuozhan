@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/forest_village_premature_response.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/premature_response_resident.gd" id="2_resident"]
@@ -49,11 +49,19 @@ radius = 0.29
 height = 0.58
 
 [sub_resource type="CapsuleMesh" id="ResidentArm"]
-radius = 0.09
-height = 0.58
+radius = 0.10
+height = 0.64
+
+[sub_resource type="SphereMesh" id="ResidentHand"]
+radius = 0.15
+height = 0.26
 
 [sub_resource type="StandardMaterial3D" id="ResidentMat"]
 albedo_color = Color(0.65, 0.48, 0.36, 1)
+
+[sub_resource type="StandardMaterial3D" id="ResidentHandMat"]
+albedo_color = Color(0.82, 0.66, 0.49, 1)
+roughness = 0.85
 
 [sub_resource type="StandardMaterial3D" id="AxiaoMat"]
 albedo_color = Color(0.91, 0.58, 0.25, 1)
@@ -63,8 +71,8 @@ radius = 0.12
 height = 0.62
 
 [sub_resource type="SphereMesh" id="AxiaoHand"]
-radius = 0.16
-height = 0.28
+radius = 0.19
+height = 0.32
 
 [sub_resource type="StandardMaterial3D" id="AxiaoHandMat"]
 albedo_color = Color(1.0, 0.82, 0.38, 1)
@@ -264,26 +272,36 @@ mesh = SubResource("ResidentHead")
 material_override = SubResource("ResidentMat")
 
 [node name="LeftArm" type="Node3D" parent="ResidentReceiver/VisualRoot"]
-position = Vector3(-0.34, 0.82, 0)
+position = Vector3(-0.43, 0.82, -0.06)
 
 [node name="Mesh" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/LeftArm"]
 position = Vector3(0, -0.25, 0)
 mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
 
+[node name="Hand" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/LeftArm"]
+position = Vector3(0, -0.58, -0.08)
+mesh = SubResource("ResidentHand")
+material_override = SubResource("ResidentHandMat")
+
 [node name="RightArm" type="Node3D" parent="ResidentReceiver/VisualRoot"]
-position = Vector3(0.34, 0.82, 0)
+position = Vector3(0.43, 0.82, -0.06)
 
 [node name="Mesh" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/RightArm"]
 position = Vector3(0, -0.25, 0)
 mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
 
+[node name="Hand" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/RightArm"]
+position = Vector3(0, -0.58, -0.08)
+mesh = SubResource("ResidentHand")
+material_override = SubResource("ResidentHandMat")
+
 [node name="ResidentWorker" type="Node3D" parent="."]
 position = Vector3(0.8, 0.0, -3.5)
 rotation = Vector3(0, 3.09, 0)
 script = ExtResource("2_resident")
-anticipation_delay = 4.0
+anticipation_delay = 1.65
 
 [node name="VisualRoot" type="Node3D" parent="ResidentWorker"]
 
@@ -298,20 +316,30 @@ mesh = SubResource("ResidentHead")
 material_override = SubResource("ResidentMat")
 
 [node name="LeftArm" type="Node3D" parent="ResidentWorker/VisualRoot"]
-position = Vector3(-0.34, 0.82, 0)
+position = Vector3(-0.43, 0.82, -0.06)
 
 [node name="Mesh" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/LeftArm"]
 position = Vector3(0, -0.25, 0)
 mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
 
+[node name="Hand" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/LeftArm"]
+position = Vector3(0, -0.58, -0.08)
+mesh = SubResource("ResidentHand")
+material_override = SubResource("ResidentHandMat")
+
 [node name="RightArm" type="Node3D" parent="ResidentWorker/VisualRoot"]
-position = Vector3(0.34, 0.82, 0)
+position = Vector3(0.43, 0.82, -0.06)
 
 [node name="Mesh" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/RightArm"]
 position = Vector3(0, -0.25, 0)
 mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
+
+[node name="Hand" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/RightArm"]
+position = Vector3(0, -0.58, -0.08)
+mesh = SubResource("ResidentHand")
+material_override = SubResource("ResidentHandMat")
 
 [node name="AxiaoObserver" type="Node3D" parent="."]
 position = Vector3(-2.5, 0.0, -2.2)
@@ -328,7 +356,7 @@ mesh = SubResource("ResidentHead")
 material_override = SubResource("AxiaoMat")
 
 [node name="LeftArm" type="Node3D" parent="AxiaoObserver"]
-position = Vector3(-0.34, 0.82, 0)
+position = Vector3(-0.43, 0.82, -0.06)
 
 [node name="Mesh" type="MeshInstance3D" parent="AxiaoObserver/LeftArm"]
 position = Vector3(0, -0.25, 0)
@@ -336,12 +364,12 @@ mesh = SubResource("AxiaoArm")
 material_override = SubResource("AxiaoMat")
 
 [node name="Hand" type="MeshInstance3D" parent="AxiaoObserver/LeftArm"]
-position = Vector3(0, -0.62, 0)
+position = Vector3(0, -0.62, -0.10)
 mesh = SubResource("AxiaoHand")
 material_override = SubResource("AxiaoHandMat")
 
 [node name="RightArm" type="Node3D" parent="AxiaoObserver"]
-position = Vector3(0.34, 0.82, 0)
+position = Vector3(0.43, 0.82, -0.06)
 
 [node name="Mesh" type="MeshInstance3D" parent="AxiaoObserver/RightArm"]
 position = Vector3(0, -0.25, 0)
@@ -349,7 +377,7 @@ mesh = SubResource("AxiaoArm")
 material_override = SubResource("AxiaoMat")
 
 [node name="Hand" type="MeshInstance3D" parent="AxiaoObserver/RightArm"]
-position = Vector3(0, -0.62, 0)
+position = Vector3(0, -0.62, -0.10)
 mesh = SubResource("AxiaoHand")
 material_override = SubResource("AxiaoHandMat")
 
