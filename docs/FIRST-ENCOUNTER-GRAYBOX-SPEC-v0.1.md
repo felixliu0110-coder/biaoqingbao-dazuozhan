@@ -163,3 +163,22 @@ Player spawn (-2, 0.95, 4)
 - 未改变出生点、村落地形、营地入口或中央弹跳教学区。
 - 专项测试：`tests/world/spawn_to_village_path_test.gd`，验证路线集成、碰撞、视觉几何、连续间距及村落地面衔接。
 - 目前第一章已经有出生点至村落、村落至回声树林、出生点附近至吓人团营地的灰盒方向线索；尚未形成完整的最终关卡地形与全部支线闭环。
+
+
+### 出生点至小怂峡谷入口
+
+新增另一条从出生区域绕开中央高台东侧、接入小怂峡谷起始安全地面的灰盒路线：
+
+```text
+Player spawn
+  -> SpawnToGorgePath / Stone01..Stone08
+  -> LittleTimidRootGorge / Geometry / StartSafeGround
+  -> DirectApproach
+```
+
+- 新场景：`scenes/encounters/spawn_to_gorge_path_graybox.tscn`。
+- 路线实例：`World/SpawnToGorgePath`。
+- 八块踏石都有独立碰撞与可见灰盒几何，路线绕开中央高台，不修改小怂峡谷内部桥梁、藤蔓锚点、伙伴行为或恢复机制。
+- 主地面与峡谷起始安全地面在边界处有重叠，避免路线末端落入无地面缝隙。
+- 专项测试：`tests/world/spawn_to_gorge_path_test.gd`，验证路线节点、碰撞、视觉、间距、峡谷入口地面衔接及中央高台避让。
+- 这仍是探索方向的灰盒连接，不代表最终地形或移动手感已人工验收。
