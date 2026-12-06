@@ -66,6 +66,11 @@ func _run() -> void:
 	_expect(is_instance_valid(encounter.get_node_or_null("AxiaoObserver/LeftArm/Hand"))
 		and is_instance_valid(encounter.get_node_or_null("AxiaoObserver/RightArm/Hand")),
 		"A-Xiao has two visible hand meshes in the graybox model")
+	_expect(is_instance_valid(encounter.get_node_or_null("ResidentReceiver/VisualRoot/LeftArm/Hand"))
+		and is_instance_valid(encounter.get_node_or_null("ResidentReceiver/VisualRoot/RightArm/Hand"))
+		and is_instance_valid(encounter.get_node_or_null("ResidentWorker/VisualRoot/LeftArm/Hand"))
+		and is_instance_valid(encounter.get_node_or_null("ResidentWorker/VisualRoot/RightArm/Hand")),
+		"both residents have separate visible hand meshes, not just arm capsules")
 	_expect(axiao_observer.position.is_equal_approx(Vector3(-1.7, 0.0, -1.9)),
 		"A-Xiao stands beside the receiving resident in the open player-facing area")
 	var axiao_to_receiver := (receiver.global_position - axiao_observer.global_position).normalized()
@@ -170,6 +175,9 @@ func _run() -> void:
 		"resident response resets without stacking animation state")
 	_expect(worker.state == PrematureResponseResident.State.WORKING,
 		"second resident also resets its independent response clock")
+	_expect(abs((worker.get_node("VisualRoot/LeftArm") as Node3D).rotation.x) < 0.1
+		and abs((worker.get_node("VisualRoot/RightArm") as Node3D).rotation.x) < 0.1,
+		"second resident's hands return to neutral after reset")
 	# A player checkpoint respawn must reset the encounter independently of seed-pod recovery.
 	coordinator._response_started = true
 	coordinator.phase = ForestVillagePrematureResponse.Phase.RESPONSE_PLAYED
@@ -179,9 +187,12 @@ func _run() -> void:
 		"player respawn resets the resident beat and rearms a fresh approach")
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
 	coordinator._last_player_position = player.global_position
-	await _frames(3)
+	await _frames(105)
 	_expect(coordinator._response_started,
 		"the resident response can play again when the respawned player approaches")
+	_expect((resident.get_node("VisualRoot/LeftArm") as Node3D).rotation.x < -0.35
+		and (worker.get_node("VisualRoot/LeftArm") as Node3D).rotation.x < -0.35,
+		"both residents visibly raise their hands again after player respawn")
 	coordinator.continue_to_bell_tree()
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.COMPLETE,
 		"player can leave the encounter without completing a second observation")
