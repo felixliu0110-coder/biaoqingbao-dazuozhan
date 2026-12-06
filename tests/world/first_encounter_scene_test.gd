@@ -619,6 +619,22 @@ func _run_tests() -> void:
 			print("Observed save failures: %s" % str(_save_failures))
 		print("Observed save success revisions: %s" % str(_save_success_revisions))
 
+	# Traverse the actual village-to-echo seam with the live CharacterBody3D.
+	motor.stop_horizontal_motion()
+	player.global_position = Vector3(10.0, 0.95, 1.4)
+	player.velocity = Vector3.ZERO
+	player.force_update_transform()
+	for _index in range(3):
+		await physics_frame
+	var stayed_grounded := player.is_on_floor()
+	motor.set_move_direction(Vector3(0.0, 0.0, 1.0))
+	for _index in range(60):
+		await physics_frame
+		stayed_grounded = stayed_grounded and player.is_on_floor()
+	motor.stop_horizontal_motion()
+	_expect(stayed_grounded and player.global_position.z > 4.5,
+		"the live player crosses from village ground onto echo forest ground without losing floor contact")
+
 	scene.queue_free()
 	await process_frame
 
