@@ -33,6 +33,7 @@ var _pod: RigidBody3D
 var _resident: PrematureResponseResident
 var _second_resident: Node3D
 var _axiao: Node3D
+var _axiao_base_position := Vector3.ZERO
 var _catch_point: Marker3D
 var _bell_tree: Node3D
 var _village_exit_marker: Node3D
@@ -165,6 +166,7 @@ func _configure_axiao_presentation() -> void:
 	# Put A-Xiao beside the receiving resident, inside the player's natural
 	# approach composition, rather than behind the table or outside the view.
 	_axiao.position = Vector3(-1.7, 0.0, -1.9)
+	_axiao_base_position = _axiao.position
 	var to_resident := _resident.position - _axiao.position
 	to_resident.y = 0.0
 	if to_resident.length_squared() > 0.01:
@@ -229,7 +231,7 @@ func _on_seed_pod_pushed(pod: RigidBody3D, _impulse: Vector3) -> void:
 
 
 func _update_axiao_gesture() -> void:
-	if not is_instance_valid(_resident):
+	if not is_instance_valid(_resident) or not is_instance_valid(_axiao):
 		return
 	var can_copy := (
 		phase != Phase.MISMATCH_CONFIRMED
@@ -243,10 +245,21 @@ func _update_axiao_gesture() -> void:
 		can_copy
 		and _resident.state == PrematureResponseResident.State.REACHING
 	)
+	var reach_amount := 0.0
+	if is_anticipating:
+		reach_amount = 0.42
+	elif is_reaching:
+		reach_amount = 1.0
+	# A-Xiao does not merely rotate detached arms: he takes a small visible
+	# half-step toward the resident, then settles back after the copied reach.
+	var toward_resident := _resident.position - _axiao_base_position
+	toward_resident.y = 0.0
+	if toward_resident.length_squared() > 0.01:
+		var step_target := _axiao_base_position + toward_resident.normalized() * 0.32 * reach_amount
+		_axiao.position = _axiao.position.lerp(step_target, 0.12)
 	var left_target := _axiao_left_base
 	var right_target := _axiao_right_base
-	if is_anticipating or is_reaching:
-		var reach_amount := 0.42 if is_anticipating else 1.0
+	if reach_amount > 0.0:
 		left_target.x = reach_amount
 		left_target.z = -0.48 * reach_amount
 		right_target.x = reach_amount
@@ -255,6 +268,11 @@ func _update_axiao_gesture() -> void:
 		_axiao_left_arm.rotation = _axiao_left_arm.rotation.lerp(left_target, 0.16)
 	if is_instance_valid(_axiao_right_arm):
 		_axiao_right_arm.rotation = _axiao_right_arm.rotation.lerp(right_target, 0.16)
+	if is_instance_valid(_camera_composition_target):
+		_camera_composition_target.position = (
+			(_axiao.position + _resident.position) * 0.5
+			+ Vector3(0.0, 1.45, 0.0)
+		)
 
 
 func _confirm_or_retry_observation() -> void:
