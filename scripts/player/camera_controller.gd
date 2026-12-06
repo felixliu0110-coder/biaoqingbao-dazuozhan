@@ -41,20 +41,8 @@ func _process(delta: float) -> void:
 		var weight := 1.0 - exp(-follow_sharpness * delta)
 		global_position = global_position.lerp(target_position, weight)
 
-	# During a scripted encounter, gently turn the camera toward the composition
-	# target. A positional bias alone cannot make off-center actors visible.
-	if is_instance_valid(_composition_target) and _composition_weight > 0.0:
-		var to_composition := _composition_target.global_position - global_position
-		if to_composition.length_squared() > 0.01:
-			var horizontal_distance := Vector2(to_composition.x, to_composition.z).length()
-			var target_yaw := atan2(-to_composition.x, -to_composition.z)
-			var target_pitch := atan2(to_composition.y, maxf(horizontal_distance, 0.01))
-			var turn_weight := 1.0 - exp(-_composition_turn_speed * delta * maxf(_composition_weight, 0.75))
-			_yaw = lerp_angle(_yaw, target_yaw, turn_weight)
-			_pitch = lerp_angle(_pitch, target_pitch, turn_weight)
-			_pitch = clampf(_pitch, -deg_to_rad(pitch_up_limit_degrees), deg_to_rad(pitch_down_limit_degrees))
-			_apply_camera_rotation()
-
+	# Player look input is authoritative. Encounter composition may never rotate
+	# the camera behind the player's finger.
 	if not _look_enabled or _pending_look_delta.is_zero_approx():
 		return
 
