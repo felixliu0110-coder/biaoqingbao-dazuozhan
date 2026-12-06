@@ -1,7 +1,7 @@
 # 森林村落：提前回应灰盒遭遇规格 v0.1
 
 > 日期：2026-12-06  
-> 状态：**下一阶段玩法规格 / 待场景实现与首次玩家观察**  
+> 状态：**灰盒场景已实现 / 自动化验证通过 / 待 Android 真机与玩家理解度验收**  
 > 上位依据：[核心玩法方向与交互总纲 v1.0](GAMEPLAY-DIRECTION-AND-CORE-LOOP-v1.0.md)、[现有玩法资产审查与第一章整合决策 v0.1](EXISTING-GAMEPLAY-ASSET-AUDIT-AND-CHAPTER-INTEGRATION-v0.1.md)、[第一章首段玩家体验节拍表 v0.1](CHAPTER-01-OPENING-PLAYER-EXPERIENCE-BEATMAP-v0.1.md)。  
 > 实施边界：本规格不代表场景、居民行为或遭遇已实现；不修改 ProgressSnapshot schema v1，不提前实现怀疑/坚定。
 
@@ -150,3 +150,22 @@
 6. 自动化回归通过后，和小怂风道的未验问题合并到下一轮 Android 验收。
 
 **完成标准：玩家不需要文字解释，就能通过一次主动改变条件的实验，看出居民的动作和真实事件已经脱节。**
+
+
+## 9. 灰盒实现与自动化状态（2026-12-06）
+
+本规格的第一轮可玩灰盒已进入第一章主场景，当前实现边界如下：
+
+- 场景：`scenes/encounters/forest_village_premature_response.tscn`，已挂入 `scenes/first_encounter_graybox.tscn` 的 `World/Encounters`，位于首关主活动区东南侧的独立整理场。
+- 物理：种荚使用真实 `RigidBody3D`；玩家共享现有 `CharacterMotor`，由 `SeedPodPushController` 在真实 slide collision 上施加有上限的冲量，不另建玩家或运动器。
+- 居民：`PrematureResponseResident` 使用本遭遇专用有限状态节拍，接取动作不读取、不写入种荚物理；两名居民的节拍独立。
+- 协调：`ForestVillagePrematureResponse` 只读取种荚与接取点的真实距离，只有实际错位才确认 mismatch；玩家可以直接前往风铃树台离开，不要求完成第二次试验。
+- 恢复：种荚越过安全高度会重置变换与速度，居民状态回到 WORKING；不新增存档 schema。
+
+自动化：
+- `tests/world/character_pushes_seed_pod_test.gd`：真实 CharacterBody3D 接触推拨动态刚体通过。
+- `tests/world/forest_village_premature_response_test.gd`：覆盖居民固定节拍、空手检查、错位事实、物理状态隔离、双居民节拍独立、种荚恢复，以及主场景共享 Player / 推拨组件接线。
+- Godot Runtime Validation Run `47607331977`：completed / success；新遭遇专项 8 项断言全部通过，完整既有回归通过。
+- Android Debug APK Run `47607345496`：completed / success，构建对应本轮场景与测试源码。
+
+**验收边界：** 这些结果证明场景资源可加载、遭遇状态规则与接线符合自动化预期，不代表 Android 真机操作手感或玩家能否无文字理解错位已经通过。角色目前仍为 primitive 灰盒；居民手臂是程序化姿态，不是最终动画。下一轮重点应转向真机走动、推种荚、观察居民和自由离开，并记录玩家是否自然理解“回应先于原因”。
