@@ -1,0 +1,88 @@
+extends SceneTree
+
+var _passed := 0
+var _failed := 0
+var _applause_events: Array[int] = []
+var _bowed_events: Array[int] = []
+var _curtain_open_events := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var packed := load("res://scenes/encounters/scare_camp_graybox.tscn") as PackedScene
+	_expect(is_instance_valid(packed), "scare camp graybox scene loads")
+	if not is_instance_valid(packed):
+		_finish()
+		return
+	var world := Node3D.new()
+	root.add_child(world)
+	var player := Node3D.new()
+	player.name = "Player"
+	player.position = Vector3(0, 0, 0)
+	world.add_child(player)
+	var expression := ExpressionSystem.new()
+	expression.name = "ExpressionSystem"
+	world.add_child(expression)
+	var camp := packed.instantiate() as ScareCampEncounter
+	camp.player_path = NodePath("../Player")
+	camp.expression_system_path = NodePath("../ExpressionSystem")
+	world.add_child(camp)
+	camp.applause_misread.connect(func(count: int): _applause_events.append(count))
+	camp.performer_bowed.connect(func(index: int): _bowed_events.append(index))
+	camp.curtain_opened.connect(func(): _curtain_open_events += 1)
+	await process_frame
+
+	var performers := camp.get_node("Performers")
+	_expect(performers.get_child_count() == 3, "the troupe contains one leader and two followers")
+	for performer in performers.get_children():
+		_expect(
+			performer.get_node_or_null("BodyPivot/LeftArm/Hand") is MeshInstance3D
+			and performer.get_node_or_null("BodyPivot/RightArm/Hand") is MeshInstance3D,
+			"each performer has visible hand geometry attached to both arms"
+		)
+	var curtain_collision := camp.get_node("ExitCurtain/CurtainPivot/GateBody/CollisionShape3D") as CollisionShape3D
+	var leader_body := camp.get_node("Performers/ScareLeader/BodyPivot") as Node3D
+	var follower_one_body := camp.get_node("Performers/MimicOne/BodyPivot") as Node3D
+	var follower_two_body := camp.get_node("Performers/MimicTwo/BodyPivot") as Node3D
+
+	expression.pulse_released.emit(&"skeptic:1:1", &"skeptic", 1)
+	_expect(camp.get_applause_count() == 0, "non-laugh expressions do not count as applause")
+	expression.pulse_released.emit(&"laugh:1:2", &"laugh", 2)
+	_expect(camp.get_applause_count() == 1 and camp.has_misread_laughter(),
+		"the troupe mistakes the first laugh pulse for applause")
+	await create_timer(camp.bow_duration + 0.12).timeout
+	_expect(_bowed_events == [0], "the leader bows first in response to the supposed applause")
+	_expect(leader_body.rotation.x > 0.5, "the leader visibly performs a forward bow")
+	_expect(absf(follower_one_body.rotation.x) < 0.05 and absf(follower_two_body.rotation.x) < 0.05,
+		"the followers do not all move at once; the reaction is staged one performer at a time")
+	expression.pulse_released.emit(&"laugh:2:3", &"laugh", 3)
+	await create_timer(camp.bow_duration + 0.12).timeout
+	_expect(_bowed_events == [0, 1], "the second laugh makes the first follower join the bow")
+	expression.pulse_released.emit(&"laugh:3:4", &"laugh", 4)
+	await create_timer(camp.bow_duration + camp.curtain_duration + 0.25).timeout
+	_expect(_bowed_events == [0, 1, 2], "the third laugh completes the troupe's three-person bow")
+	_expect(camp.is_curtain_fully_open() and _curtain_open_events == 1,
+		"the curtain lifts only after all three performers have bowed")
+	_expect(curtain_collision.disabled, "the opened curtain no longer blocks the exit")
+	_expect(camp.get_applause_count() == 3, "the applause gag is bounded and does not count extra pulses forever")
+	player.position = Vector3(30, 0, 0)
+	expression.pulse_released.emit(&"laugh:4:5", &"laugh", 5)
+	_expect(camp.get_applause_count() == 3, "laughs outside the camp do not trigger the troupe")
+	_finish()
+
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		print("PASS: ", message)
+	else:
+		_failed += 1
+		push_error("FAIL: " + message)
+
+
+func _finish() -> void:
+	print("Scare camp encounter tests: %d passed, %d failed" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
