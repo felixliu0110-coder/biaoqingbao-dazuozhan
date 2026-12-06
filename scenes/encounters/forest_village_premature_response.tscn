@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/forest_village_premature_response.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/premature_response_resident.gd" id="2_resident"]
@@ -68,6 +68,36 @@ radial_segments = 10
 radius = 1.15
 height = 1.6
 
+[sub_resource type="BoxMesh" id="RouteRailMesh"]
+size = Vector3(5.2, 0.045, 0.065)
+
+[sub_resource type="StandardMaterial3D" id="RouteRailMat"]
+albedo_color = Color(0.28, 0.22, 0.14, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="TableTopMesh"]
+size = Vector3(1.82, 0.045, 1.82)
+
+[sub_resource type="StandardMaterial3D" id="TableTopMat"]
+albedo_color = Color(0.72, 0.59, 0.39, 1)
+roughness = 0.9
+
+[sub_resource type="TorusMesh" id="CatchRingMesh"]
+inner_radius = 0.31
+outer_radius = 0.39
+rings = 24
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="CatchRingMat"]
+albedo_color = Color(0.91, 0.72, 0.35, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="PathStoneMesh"]
+top_radius = 0.28
+bottom_radius = 0.31
+height = 0.07
+radial_segments = 12
+
 [node name="ForestVillagePrematureResponse" type="Node3D"]
 script = ExtResource("1_encounter")
 player_path = NodePath("../../../Player")
@@ -99,6 +129,20 @@ shape = SubResource("RampShape")
 mesh = SubResource("RampMesh")
 material_override = SubResource("RampMat")
 
+[node name="SeedRouteRails" type="Node3D" parent="."]
+position = Vector3(-2.6, 0.62, 0.4)
+rotation = Vector3(0, 0, -0.12)
+
+[node name="LeftRail" type="MeshInstance3D" parent="SeedRouteRails"]
+position = Vector3(0, 0, -0.52)
+mesh = SubResource("RouteRailMesh")
+material_override = SubResource("RouteRailMat")
+
+[node name="RightRail" type="MeshInstance3D" parent="SeedRouteRails"]
+position = Vector3(0, 0, 0.52)
+mesh = SubResource("RouteRailMesh")
+material_override = SubResource("RouteRailMat")
+
 [node name="SortingTable" type="StaticBody3D" parent="."]
 position = Vector3(1.6, 0.28, 0.4)
 
@@ -108,6 +152,31 @@ shape = SubResource("TableShape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="SortingTable"]
 mesh = SubResource("TableMesh")
 material_override = SubResource("TableMat")
+
+[node name="WovenTop" type="MeshInstance3D" parent="SortingTable"]
+position = Vector3(0, 0.3, 0)
+mesh = SubResource("TableTopMesh")
+material_override = SubResource("TableTopMat")
+
+[node name="CatchPointVisual" type="MeshInstance3D" parent="."]
+position = Vector3(0.7, 0.59, 0.4)
+mesh = SubResource("CatchRingMesh")
+material_override = SubResource("CatchRingMat")
+
+[node name="VillagePathStone01" type="MeshInstance3D" parent="."]
+position = Vector3(2.45, 0.04, 0.4)
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("GroundMat")
+
+[node name="VillagePathStone02" type="MeshInstance3D" parent="."]
+position = Vector3(3.35, 0.04, 0.4)
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("GroundMat")
+
+[node name="VillagePathStone03" type="MeshInstance3D" parent="."]
+position = Vector3(4.25, 0.04, 0.4)
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("GroundMat")
 
 [node name="SeedPod" type="RigidBody3D" parent="."]
 position = Vector3(-4.6, 0.75, 0.4)
