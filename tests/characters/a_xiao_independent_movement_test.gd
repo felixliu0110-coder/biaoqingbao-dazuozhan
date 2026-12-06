@@ -20,9 +20,9 @@ func _run() -> void:
 	var companion := scene.get_node("AXiao") as AXiaoCompanion
 	var player := scene.get_node("Player") as Node3D
 	var home := companion.get_wander_home_position()
-	var player_start := player.global_position
 	companion.set_process(false)
 	player.global_position = home + Vector3(20.0, 0.0, 20.0)
+	var player_start := player.global_position
 	companion._update_wander(0.9)
 	for _index in range(24):
 		companion._update_wander(0.25)
