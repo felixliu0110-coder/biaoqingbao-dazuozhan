@@ -210,7 +210,7 @@ func reset_seed_pod() -> void:
 	if is_instance_valid(_second_resident):
 		_second_resident.reset_response()
 	_response_started = false
-	_approach_armed = true
+	_approach_armed = false
 	_player_changed_pod_route = false
 	phase = Phase.WAITING
 	_elapsed = 0.0
