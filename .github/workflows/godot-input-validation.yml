@@ -120,6 +120,9 @@ jobs:
       - name: Run encounter route sequence tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/encounter_route_sequence_test.gd
 
+      - name: Run forest village premature response encounter tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/forest_village_premature_response_test.gd
+
       - name: Run first encounter scene smoke test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_scene_test.gd
 
