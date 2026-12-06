@@ -1,4 +1,4 @@
-[gd_scene load_steps=64 format=3]
+[gd_scene load_steps=65 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -31,6 +31,7 @@
 [ext_resource type="PackedScene" path="res://scenes/encounters/forest_village_premature_response.tscn" id="29_forest_village"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/echo_forest_graybox.tscn" id="30_echo_forest"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/scare_camp_graybox.tscn" id="31_scare_camp"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/scare_camp_approach_graybox.tscn" id="32_scare_camp_approach"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -255,45 +256,6 @@ gate_id = &"resonance_seed_top"
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/BounceSurface/ContactGate"]
 shape = SubResource("BoxShape_contact_gate")
 
-# Low-profile physical stepping stones make the route from the spawn clearing
-# to the scare troupe's entrance readable without a quest marker.
-[node name="ScareCampApproach02" type="StaticBody3D" parent="World"]
-position = Vector3(-5.7, 0.08, 5.4)
-rotation = Vector3(0, -0.32, 0)
-scale = Vector3(0.75, 0.2, 0.6)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/ScareCampApproach02"]
-shape = SubResource("BoxShape_pedestal")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/ScareCampApproach02"]
-mesh = SubResource("BoxMesh_pedestal")
-material_override = SubResource("Material_pedestal")
-
-[node name="ScareCampApproach03" type="StaticBody3D" parent="World"]
-position = Vector3(-7.6, 0.08, 6.2)
-rotation = Vector3(0, -0.32, 0)
-scale = Vector3(0.75, 0.2, 0.6)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/ScareCampApproach03"]
-shape = SubResource("BoxShape_pedestal")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/ScareCampApproach03"]
-mesh = SubResource("BoxMesh_pedestal")
-material_override = SubResource("Material_pedestal")
-
-[node name="ScareCampApproach04" type="StaticBody3D" parent="World"]
-position = Vector3(-9.3, 0.08, 7.2)
-rotation = Vector3(0, -0.32, 0)
-scale = Vector3(0.75, 0.2, 0.6)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/ScareCampApproach04"]
-shape = SubResource("BoxShape_pedestal")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="World/ScareCampApproach04"]
-mesh = SubResource("BoxMesh_pedestal")
-material_override = SubResource("Material_pedestal")
-
-
 [node name="Encounters" type="Node3D" parent="World"]
 
 [node name="LittleTimidRootGorge" parent="World/Encounters" instance=ExtResource("27_little_timid_gorge")]
@@ -309,6 +271,8 @@ position = Vector3(10, 0, 10)
 position = Vector3(-11, 0, 6)
 player_path = NodePath("../../../Player")
 expression_system_path = NodePath("../../../ExpressionSystem")
+
+[node name="ScareCampApproach" parent="World" instance=ExtResource("32_scare_camp_approach")]
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(-2, 0.95, 4)
