@@ -199,3 +199,9 @@ Player spawn
 - 主地面与峡谷起始安全地面在边界处有重叠，避免路线末端落入无地面缝隙。
 - 专项测试：`tests/world/spawn_to_gorge_path_test.gd`，验证路线节点、碰撞、视觉、间距、峡谷入口地面衔接及中央高台避让。
 - 这仍是探索方向的灰盒连接，不代表最终地形或移动手感已人工验收。
+
+## 11. 同时移动与自由视角回归保护（2026-12-06）
+
+- 新增 `tests/player/concurrent_move_camera_look_test.gd`，从完整首关场景接入 InputRouter、PlayerInputBridge、CharacterMotor 与 CameraController。
+- 测试在持续移动输入期间并行提交独立 LOOK 输入，分别确认相机 yaw 确实变化、玩家水平移动仍持续、MOVE 向量未被 LOOK 清空或覆盖。
+- 该测试加入 Runtime Validation workflow。它验证输入链路与运行时逻辑，不替代 Android 多指触控真机验收。
