@@ -33,6 +33,15 @@ func _run() -> void:
 			_expect(previous.distance_to(stone.global_position) <= 3.0,
 				"transition stone %02d continues the walking route" % index)
 			previous = stone.global_position
+		var ribbon := path.get_node_or_null("TrailRibbon") as Node3D
+		_expect(is_instance_valid(ribbon), "village-to-echo route has a continuous ground-level trail ribbon")
+		if is_instance_valid(ribbon):
+			for index in range(1, 8):
+				var segment := ribbon.get_node_or_null("Segment%02d" % index) as MeshInstance3D
+				_expect(is_instance_valid(segment), "trail ribbon segment %02d exists" % index)
+				if is_instance_valid(segment):
+					_expect(segment.mesh is BoxMesh, "trail ribbon segment %02d uses graybox mesh geometry" % index)
+					_expect(segment.get_child_count() == 0, "trail ribbon segment %02d is visual-only and adds no collision" % index)
 		var echo_entry := Vector3(11.5, 0.0, 14.2)
 		_expect(previous.distance_to(echo_entry) <= 1.0,
 			"the final stone reaches the south entrance area of the echo forest")
