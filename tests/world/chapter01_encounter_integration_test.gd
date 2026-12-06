@@ -135,6 +135,23 @@ func _run_tests() -> void:
 	_expect(after_abort.revision == before.revision, "aborted encounter does not mutate the chapter save revision")
 	_expect(after_abort.confirmed_milestones == before.confirmed_milestones, "aborted encounter does not write encounter facts into schema v1")
 
+	# Detach and re-add only the host while the player remains inside the encounter.
+	# _ready() must not be relied on for a second lifecycle; _enter_tree() must rebind.
+	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -18.0))
+	_expect(encounter.is_run_active(), "player enters the encounter before host lifecycle re-entry")
+	scene.remove_child(host)
+	await process_frame
+	_expect(not encounter.is_run_active(), "detaching the chapter host aborts the old temporary run")
+	scene.add_child(host)
+	await process_frame
+	await physics_frame
+	await physics_frame
+	_expect(encounter.is_run_active(), "re-entering the chapter host detects an already-overlapping player and starts a fresh run")
+	_expect(controls._ability_action == InputIntent.Action.TETHER, "host re-entry restores the tether ability instead of leaving the laugh button")
+	_expect(instructions.text.contains("前方的根桥断开了"), "host re-entry replaces stale A-Xiao instructions with the encounter prompt")
+	encounter.abort_run(&"lifecycle_test_cleanup")
+	await process_frame
+
 	host._on_encounter_bounds_body_entered(player)
 	var recovery_run_id := encounter.get_run_id()
 	player.global_position = recovery_trigger.global_position + Vector3.UP * 0.5
