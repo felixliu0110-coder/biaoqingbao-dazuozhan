@@ -38,7 +38,7 @@ func _run() -> void:
 	var safe_ground := gorge.get_node("Geometry/StartSafeGround") as StaticBody3D
 	_expect(previous.distance_to(safe_ground.global_position) <= 3.2,
 		"the final route stone reaches the gorge's start safe ground")
-	_expect(safe_ground.global_position.z - 4.0 <= -15.0,
+	_expect(safe_ground.global_position.z + 4.0 >= -15.0,
 		"the gorge safe ground overlaps the edge of the main chapter ground")
 	var high_platform := scene.get_node("World/HighPlatform") as StaticBody3D
 	_expect(path.get_node("Stone04").global_position.x > high_platform.global_position.x + 1.4,
