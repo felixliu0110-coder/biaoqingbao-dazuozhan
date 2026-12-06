@@ -73,8 +73,14 @@ func _run() -> void:
 	_expect(is_instance_valid(encounter.get_node_or_null("AxiaoObserver/LeftArm/Hand"))
 		and is_instance_valid(encounter.get_node_or_null("AxiaoObserver/RightArm/Hand")),
 		"A-Xiao has visible primitive hand shapes at both arm ends")
-	_expect(axiao_observer.position.x < -2.0 and axiao_observer.position.z < -1.5,
-		"A-Xiao stands on the open near side of the sorting area instead of hidden behind the table")
+	var left_hand := encounter.get_node("AxiaoObserver/LeftArm/Hand") as MeshInstance3D
+	var right_hand := encounter.get_node("AxiaoObserver/RightArm/Hand") as MeshInstance3D
+	_expect(
+		left_hand.position.y < -0.75 and right_hand.position.y < -0.75
+		and left_hand.scale.x > 1.0 and right_hand.scale.x > 1.0,
+		"A-Xiao's hands visibly protrude beyond enlarged forearms instead of disappearing into the arm mesh")
+	_expect(axiao_observer.position.is_equal_approx(Vector3(-1.7, 0.0, -1.9)),
+		"A-Xiao stands beside the receiving resident in the open player-facing area")
 	var axiao_to_receiver := (receiver.global_position - axiao_observer.global_position).normalized()
 	var axiao_forward := -axiao_observer.global_basis.z.normalized()
 	_expect(
@@ -150,7 +156,7 @@ func _run() -> void:
 		"camera receives the village composition anchor only inside its approach radius"
 	)
 	_expect(
-		is_equal_approx(camera_controller.get_composition_weight(), 0.22),
+		is_equal_approx(camera_controller.get_composition_weight(), 0.32),
 		"village framing uses a restrained positional bias rather than a hard camera lock"
 	)
 	_expect(
