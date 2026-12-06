@@ -33,6 +33,14 @@ func _run() -> void:
 			_expect(previous.distance_to(stone.global_position) <= 3.0,
 				"transition stone %02d continues the walking route" % index)
 			previous = stone.global_position
+		for index in range(1, 7):
+			var stone := path.get_node("Stone%02d" % index) as StaticBody3D
+			var shape := stone.get_node("CollisionShape3D") as CollisionShape3D
+			var box := shape.shape as BoxShape3D
+			var mesh_instance := stone.get_node("MeshInstance3D") as MeshInstance3D
+			var mesh := mesh_instance.mesh as BoxMesh
+			_expect(box.size.y <= 0.08 and mesh.size.y <= 0.08 and absf(stone.position.y - 0.04) < 0.001,
+				"transition stone %02d stays low-profile and does not create a raised step" % index)
 		var ribbon := path.get_node_or_null("TrailRibbon") as Node3D
 		_expect(is_instance_valid(ribbon), "village-to-echo route has a continuous ground-level trail ribbon")
 		if is_instance_valid(ribbon):
