@@ -144,7 +144,7 @@ mesh = SubResource("RouteRailMesh")
 material_override = SubResource("RouteRailMat")
 
 [node name="SortingTable" type="StaticBody3D" parent="."]
-position = Vector3(1.6, 0.28, 0.4)
+position = Vector3(0.6, 0.28, 0.4)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SortingTable"]
 shape = SubResource("TableShape")
@@ -164,17 +164,17 @@ mesh = SubResource("CatchRingMesh")
 material_override = SubResource("CatchRingMat")
 
 [node name="VillagePathStone01" type="MeshInstance3D" parent="."]
-position = Vector3(2.45, 0.04, 0.4)
+position = Vector3(1.45, 0.04, 0.4)
 mesh = SubResource("PathStoneMesh")
 material_override = SubResource("GroundMat")
 
 [node name="VillagePathStone02" type="MeshInstance3D" parent="."]
-position = Vector3(3.35, 0.04, 0.4)
+position = Vector3(2.35, 0.04, 0.4)
 mesh = SubResource("PathStoneMesh")
 material_override = SubResource("GroundMat")
 
 [node name="VillagePathStone03" type="MeshInstance3D" parent="."]
-position = Vector3(4.25, 0.04, 0.4)
+position = Vector3(3.25, 0.04, 0.4)
 mesh = SubResource("PathStoneMesh")
 material_override = SubResource("GroundMat")
 
@@ -201,8 +201,8 @@ material_override = SubResource("PodMat")
 position = Vector3(0.7, 0.55, 0.4)
 
 [node name="ResidentReceiver" type="Node3D" parent="."]
-position = Vector3(0.9, 0.0, -0.65)
-rotation = Vector3(0, 2.953, 0)
+position = Vector3(0.0, 0.0, -0.65)
+rotation = Vector3(0, -2.554, 0)
 script = ExtResource("2_resident")
 anticipation_delay = 1.2
 
@@ -235,8 +235,8 @@ mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
 
 [node name="ResidentWorker" type="Node3D" parent="."]
-position = Vector3(3.1, 0.0, -1.6)
-rotation = Vector3(0, 2.498092, 0)
+position = Vector3(1.2, 0.0, -2.5)
+rotation = Vector3(0, 2.938, 0)
 script = ExtResource("2_resident")
 anticipation_delay = 4.0
 
@@ -269,8 +269,8 @@ mesh = SubResource("ResidentArm")
 material_override = SubResource("ResidentMat")
 
 [node name="AxiaoObserver" type="Node3D" parent="."]
-position = Vector3(-0.4, 0.0, 2.0)
-rotation = Vector3(0, -0.456, 0)
+position = Vector3(-2.0, 0.0, 0.0)
+rotation = Vector3(0, -1.257, 0)
 
 [node name="Body" type="MeshInstance3D" parent="AxiaoObserver"]
 position = Vector3(0, 0.55, 0)
@@ -299,7 +299,7 @@ mesh = SubResource("ResidentArm")
 material_override = SubResource("AxiaoMat")
 
 [node name="BellTree" type="StaticBody3D" parent="."]
-position = Vector3(5.0, 1.0, 0.3)
+position = Vector3(4.0, 1.0, 0.3)
 
 [node name="Trunk" type="MeshInstance3D" parent="BellTree"]
 mesh = SubResource("BellTreeTrunk")
