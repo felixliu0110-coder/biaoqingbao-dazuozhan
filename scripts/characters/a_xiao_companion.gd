@@ -22,6 +22,8 @@ var _expression_system: ExpressionSystem
 var _level_flow: LevelFlow
 var _visual_root: Node3D
 var _speech_label: Label3D
+var _left_arm: Node3D
+var _right_arm: Node3D
 var _idle_time: float = 0.0
 var _speech_time_left: float = 0.0
 var _reaction_time_left: float = 0.0
@@ -57,6 +59,8 @@ func _resolve_scene_references() -> void:
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_visual_root = get_node_or_null(visual_root_path) as Node3D
 	_speech_label = get_node_or_null(speech_label_path) as Label3D
+	_left_arm = get_node_or_null(NodePath("VisualRoot/LeftArm")) as Node3D
+	_right_arm = get_node_or_null(NodePath("VisualRoot/RightArm")) as Node3D
 	if is_instance_valid(_visual_root):
 		_base_visual_position = _visual_root.position
 
@@ -95,6 +99,21 @@ func _process(delta: float) -> void:
 			_visual_root.rotation.x = sin(_idle_time * 13.0) * 0.08
 		else:
 			_visual_root.rotation.x = move_toward(_visual_root.rotation.x, 0.0, delta * 2.0)
+
+	# The companion's hands are part of the primary player-facing model, not
+	# only the separate village-observer graybox. Keep a readable idle sway and
+	# give the laugh reaction a clear two-arm gesture.
+	var reaction_blend := 1.0 if _reaction_time_left > 0.0 else 0.0
+	var left_target_z := lerpf(-0.07, -0.62, reaction_blend)
+	var right_target_z := lerpf(0.07, 0.62, reaction_blend)
+	var target_x := 0.32 * reaction_blend
+	var arm_follow := 1.0 - exp(-delta * (13.0 if reaction_blend > 0.0 else 5.0))
+	if is_instance_valid(_left_arm):
+		_left_arm.rotation.z = lerp_angle(_left_arm.rotation.z, left_target_z, arm_follow)
+		_left_arm.rotation.x = lerp_angle(_left_arm.rotation.x, target_x, arm_follow)
+	if is_instance_valid(_right_arm):
+		_right_arm.rotation.z = lerp_angle(_right_arm.rotation.z, right_target_z, arm_follow)
+		_right_arm.rotation.x = lerp_angle(_right_arm.rotation.x, target_x, arm_follow)
 
 	if is_instance_valid(_player):
 		var to_player := _player.global_position - global_position
