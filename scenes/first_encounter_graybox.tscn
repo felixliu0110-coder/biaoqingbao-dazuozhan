@@ -1,4 +1,4 @@
-[gd_scene load_steps=71 format=3]
+[gd_scene load_steps=72 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -115,6 +115,10 @@ height = 0.66
 [sub_resource type="SphereMesh" id="SphereMesh_a_xiao_hand"]
 radius = 0.24
 height = 0.46
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_a_xiao_finger"]
+radius = 0.045
+height = 0.24
 
 [sub_resource type="StandardMaterial3D" id="Material_a_xiao_hand"]
 albedo_color = Color(1.0, 0.84, 0.52, 1)
@@ -413,6 +417,32 @@ position = Vector3(-0.015, -0.62, -0.38)
 mesh = SubResource("SphereMesh_a_xiao_hand")
 material_override = SubResource("Material_a_xiao_hand")
 
+[node name="Finger01" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.105, -0.18, -0.035)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger02" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.035, -0.18, -0.035)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger03" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.035, -0.18, -0.035)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger04" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.105, -0.18, -0.035)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Thumb" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.170, -0.075, -0.025)
+rotation = Vector3(0, 0, -0.720)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
 [node name="RightArm" type="Node3D" parent="AXiao/VisualRoot"]
 position = Vector3(0.39, 0.91, -0.30)
 
@@ -424,6 +454,32 @@ material_override = SubResource("Material_a_xiao_body")
 [node name="Hand" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm"]
 position = Vector3(0.015, -0.62, -0.38)
 mesh = SubResource("SphereMesh_a_xiao_hand")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger01" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.105, -0.18, -0.035)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger02" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.035, -0.18, -0.035)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger03" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm/Hand"]
+position = Vector3(0.035, -0.18, -0.035)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger04" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm/Hand"]
+position = Vector3(0.105, -0.18, -0.035)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Thumb" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm/Hand"]
+position = Vector3(0.170, -0.075, -0.025)
+rotation = Vector3(0, 0, 0.720)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
 material_override = SubResource("Material_a_xiao_hand")
 
 [node name="EyeLeft" type="MeshInstance3D" parent="AXiao/VisualRoot"]
