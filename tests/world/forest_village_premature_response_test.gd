@@ -54,8 +54,9 @@ func _run() -> void:
 		receiver_forward.dot(receiver_to_catch) > 0.9,
 		"the receiving resident visibly faces the real seed catch point"
 	)
-	var sorting_worker_to_table := (encounter.get_node("SortingTable").global_position - sorting_worker.global_position).normalized()
-	var sorting_worker_forward := -sorting_worker.global_basis.z.normalized()
+	var sorting_table := encounter.get_node("SortingTable") as Node3D
+	var sorting_worker_to_table: Vector3 = (sorting_table.global_position - sorting_worker.global_position).normalized()
+	var sorting_worker_forward: Vector3 = -sorting_worker.global_basis.z.normalized()
 	_expect(
 		sorting_worker_forward.dot(sorting_worker_to_table) > 0.9,
 		"the second resident faces the shared sorting work area"
