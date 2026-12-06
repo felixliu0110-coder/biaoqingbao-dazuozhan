@@ -17,6 +17,7 @@ signal reacted_to_expression(expression_id: StringName)
 @export_range(1.0, 12.0, 0.5) var reaction_range: float = 6.0
 @export_range(0.2, 2.0, 0.05) var wander_speed: float = 0.72
 @export_range(0.5, 2.0, 0.05) var wander_radius: float = 0.95
+@export_range(1.0, 4.0, 0.1) var social_pause_range: float = 3.0
 
 var _player: Node3D
 var _interaction_system: InteractionSystem
@@ -141,6 +142,13 @@ func _process(delta: float) -> void:
 func _update_wander(delta: float) -> void:
 	if delta <= 0.0:
 		return
+	if is_instance_valid(_player):
+		var player_distance := global_position.distance_to(_player.global_position)
+		if player_distance <= social_pause_range:
+			_wander_direction = Vector3.ZERO
+			_wander_moving = false
+			_wander_pause_left = maxf(_wander_pause_left, 0.25)
+			return
 	if _wander_pause_left > 0.0:
 		_wander_pause_left = maxf(0.0, _wander_pause_left - delta)
 		if _wander_pause_left > 0.0:
