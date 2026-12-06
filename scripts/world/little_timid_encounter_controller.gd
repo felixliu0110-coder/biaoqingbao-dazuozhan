@@ -40,6 +40,9 @@ var _previous_grounded: bool = false
 var _previous_floor_normal: Vector3 = Vector3.UP
 var _previous_floor_collider_id: int = 0
 var _grounded_stable_ticks: int = 0
+# A valid stable passage is proven at bridge_commit and remains valid through east_exit.
+# The live tether may naturally end after the player has safely crossed the bridge.
+var _stable_passage_proven_run_id: StringName = &""
 
 
 func _ready() -> void:
@@ -95,6 +98,7 @@ func begin_run() -> StringName:
 	_run_sequence += 1
 	_run_id = StringName("little_timid_root_gorge:%d:%d" % [Time.get_ticks_usec(), _run_sequence])
 	_run_active = true
+	_stable_passage_proven_run_id = &""
 	_reset_route_sampling()
 	_route_sequence.begin_run(_run_id)
 	for gate in _route_gates.values():
@@ -124,6 +128,7 @@ func finish_run() -> void:
 		_companion.end_run(finished_id)
 	_end_route_evidence(finished_id)
 	_run_active = false
+	_stable_passage_proven_run_id = &""
 	_run_id = &""
 	if is_instance_valid(_tether_controller):
 		_tether_controller.set_context(&"", false)
@@ -279,10 +284,12 @@ func _sample_expected_route_gate(previous_position: Vector3, current_position: V
 			candidates.append(next_gate)
 	var crossed: Array[StringName] = []
 	for gate_id in candidates:
-		# Bridge gates are evidence of a valid crossing, not just geometry. Keep
-		# them unconsumed until this run has live tension, a real companion anchor,
-		# and safe wind so the player can retry after stabilizing the passage.
-		if gate_id in [&"bridge_commit", &"east_exit"] and not _has_valid_challenge_completion_facts(_run_id):
+		# bridge_commit requires live same-run contributions and safe wind.
+		# Once physically crossed, that proof is latched for this run: the tether
+		# can legitimately end after the bridge without invalidating the exit gate.
+		if gate_id == &"bridge_commit" and not _has_valid_challenge_completion_facts(_run_id):
+			continue
+		if gate_id == &"east_exit" and _stable_passage_proven_run_id != _run_id:
 			continue
 		var gate: DirectedRouteGate = _route_gates.get(gate_id)
 		var expected_floor_id: int = _route_floor_collider_ids.get(gate_id, 0)
@@ -290,6 +297,8 @@ func _sample_expected_route_gate(previous_position: Vector3, current_position: V
 			crossed.append(gate_id)
 	# A single physics tick may prove at most one gate; large jumps cannot chain a route.
 	if crossed.size() == 1:
+		if crossed[0] == &"bridge_commit":
+			_stable_passage_proven_run_id = _run_id
 		_route_sequence.consume_gate(crossed[0], _run_id)
 
 
@@ -311,6 +320,8 @@ func _reset_route_sampling() -> void:
 
 
 func _end_route_evidence(run_id: StringName) -> void:
+	if _stable_passage_proven_run_id == run_id:
+		_stable_passage_proven_run_id = &""
 	_route_sequence.end_run(run_id)
 	for gate in _route_gates.values():
 		(gate as DirectedRouteGate).end_run(run_id)
@@ -361,7 +372,7 @@ func _resolve_route_gates() -> void:
 func _on_route_sequence_completed(route_id: StringName, run_id: StringName) -> void:
 	if not _run_active or run_id != _run_id:
 		return
-	if not _has_valid_challenge_completion_facts(run_id):
+	if _stable_passage_proven_run_id != run_id:
 		challenge_completion_rejected.emit(route_id, run_id, &"bridge_passage_not_stable")
 		_abort_active_run(&"route_completed_without_stable_passage")
 		return
