@@ -157,7 +157,7 @@ func _run() -> void:
 	# began almost perfectly aligned with the target, so before/after both read 1.0
 	# and the test never proved that composition assist can actually turn.
 	camera_controller._yaw = wrapf(
-		camera_controller._yaw + deg_to_rad(25.0),
+		camera_controller._yaw + deg_to_rad(35.0),
 		-PI,
 		PI
 	)
