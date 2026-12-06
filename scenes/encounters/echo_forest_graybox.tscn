@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/echo_forest_encounter.gd" id="1_echo"]
 
@@ -26,6 +26,13 @@ height = 0.84
 
 [sub_resource type="StandardMaterial3D" id="Material_leaf"]
 albedo_color = Color(0.48, 0.62, 0.36, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_observation_pad"]
+size = Vector3(1.25, 0.16, 1.25)
+
+[sub_resource type="StandardMaterial3D" id="Material_observation_pad"]
+albedo_color = Color(0.43, 0.39, 0.3, 1)
+roughness = 0.95
 
 [node name="EchoForestEncounter" type="Node3D"]
 script = ExtResource("1_echo")
@@ -105,6 +112,25 @@ position = Vector3(0.35, 0.18, 0.0)
 scale = Vector3(0.78, 0.78, 0.78)
 mesh = SubResource("SphereMesh_leaf")
 material_override = SubResource("Material_leaf")
+
+
+[node name="ObservationPoints" type="Node3D" parent="."]
+
+[node name="FixedRhythmViewpoint" type="Node3D" parent="ObservationPoints"]
+position = Vector3(-4.5, 0, 3.4)
+
+[node name="Pad" type="MeshInstance3D" parent="ObservationPoints/FixedRhythmViewpoint"]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("BoxMesh_observation_pad")
+material_override = SubResource("Material_observation_pad")
+
+[node name="EchoViewpoint" type="Node3D" parent="ObservationPoints"]
+position = Vector3(1.5, 0, 4.2)
+
+[node name="Pad" type="MeshInstance3D" parent="ObservationPoints/EchoViewpoint"]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("BoxMesh_observation_pad")
+material_override = SubResource("Material_observation_pad")
 
 [node name="EchoEvent" type="Node3D" parent="."]
 position = Vector3(2.5, 0.2, -1.2)
