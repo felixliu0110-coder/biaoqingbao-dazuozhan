@@ -115,6 +115,21 @@ func _run() -> void:
 		"encounter remains dormant while the player is outside its approach radius")
 	_expect(camera_controller.get_composition_target() == null,
 		"camera remains player-centered before the player approaches the village")
+	# Simulate loading a saved player position already inside the approach radius:
+	# the villagers must remain still until the player leaves and deliberately returns.
+	coordinator._approach_armed = false
+	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
+	await _frames(8)
+	_expect(
+		not coordinator._response_started
+		and resident.state == PrematureResponseResident.State.WORKING
+		and worker.state == PrematureResponseResident.State.WORKING,
+		"loading inside the village radius does not autoplay the three-character reach gesture"
+	)
+	player.global_position = resident.global_position + Vector3(0, 0, 9.0)
+	await _frames(3)
+	_expect(coordinator._approach_armed,
+		"walking outside the approach radius arms the village response")
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
 	var camera_rotation_before := camera_controller.global_rotation
 	await _frames(105)
