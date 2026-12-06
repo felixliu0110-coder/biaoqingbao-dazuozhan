@@ -191,8 +191,7 @@ func _update_axiao_gesture() -> void:
 			reach_amount = 0.42
 		elif _resident.state == PrematureResponseResident.State.REACHING:
 			reach_amount = 1.0
-	# A-Xiao has no arms or hands. He imitates by leaning his whole body
-	# toward the resident, taking one short step, then returning upright.
+	# A-Xiao mirrors the resident with a short body lean and visible two-arm reach.
 	var toward_resident := _resident.position - _axiao_base_position
 	toward_resident.y = 0.0
 	if toward_resident.length_squared() > 0.01:
