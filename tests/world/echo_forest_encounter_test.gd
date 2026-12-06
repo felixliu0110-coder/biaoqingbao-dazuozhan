@@ -90,7 +90,7 @@ func _run() -> void:
 		"the wrong hollow remembers the direction of the first real event")
 	var first_remembered_yaw := encounter.get_remembered_hollow_yaw()
 	player.position = Vector3(0, 0, -8)
-	var second_source_direction := player.global_position - encounter.get_node("WrongHollow/HollowPivot").global_position
+	var second_source_direction: Vector3 = player.global_position - (encounter.get_node("WrongHollow/HollowPivot") as Node3D).global_position
 	second_source_direction.y = 0.0
 	var second_source_yaw := atan2(second_source_direction.x, second_source_direction.z)
 	expression.pulse_released.emit(&"laugh:2:2", &"laugh", 2)
