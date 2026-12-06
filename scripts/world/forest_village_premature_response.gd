@@ -13,6 +13,8 @@ enum Phase { WAITING, RESPONSE_PLAYED, MISMATCH_CONFIRMED, COMPLETE }
 @export var second_resident_path: NodePath = NodePath("ResidentWorker")
 @export var axiao_path: NodePath = NodePath("AxiaoObserver")
 @export var catch_point_path: NodePath = NodePath("CatchPoint")
+@export var bell_tree_path: NodePath = NodePath("BellTree")
+@export_range(1.0, 8.0, 0.1) var bell_tree_exit_radius: float = 2.6
 @export var response_check_delay: float = 2.1
 @export var mismatch_distance: float = 1.35
 @export var reset_height: float = -3.0
@@ -24,6 +26,7 @@ var _resident: PrematureResponseResident
 var _second_resident: Node3D
 var _axiao: Node3D
 var _catch_point: Marker3D
+var _bell_tree: Node3D
 var _elapsed := 0.0
 var _push_controller: SeedPodPushController
 var _pod_start_transform: Transform3D
@@ -36,6 +39,7 @@ func _ready() -> void:
 	_second_resident = get_node_or_null(second_resident_path) as Node3D
 	_axiao = get_node_or_null(axiao_path) as Node3D
 	_catch_point = get_node_or_null(catch_point_path) as Marker3D
+	_bell_tree = get_node_or_null(bell_tree_path) as Node3D
 	if is_instance_valid(_pod):
 		_pod_start_transform = _pod.global_transform
 	if is_instance_valid(_player) and not is_instance_valid(_player.get_node_or_null("SeedPodPushController")):
@@ -51,6 +55,10 @@ func _process(delta: float) -> void:
 	if phase == Phase.COMPLETE:
 		return
 	_elapsed += delta
+	if is_instance_valid(_player) and is_instance_valid(_bell_tree):
+		if _player.global_position.distance_to(_bell_tree.global_position) <= bell_tree_exit_radius:
+			continue_to_bell_tree()
+			return
 	if is_instance_valid(_pod) and _pod.global_position.y < reset_height:
 		reset_seed_pod()
 	if phase == Phase.WAITING and _elapsed >= response_check_delay:
@@ -65,19 +73,15 @@ func _confirm_or_retry_observation() -> void:
 	if not is_instance_valid(_pod) or not is_instance_valid(_catch_point):
 		return
 	var distance := _pod.global_position.distance_to(_catch_point.global_position)
-	if distance > mismatch_distance:
-		phase = Phase.MISMATCH_CONFIRMED
-		if is_instance_valid(_axiao):
-			_axiao.set_meta("has_observed_mismatch", true)
-			_axiao.rotation.y = lerp_angle(_axiao.rotation.y, 0.7, 0.35)
-		mismatch_observed.emit()
-	else:
-		# A genuine successful catch is not fabricated: this graybox has no catch animation.
-		# Allow the next physical pass to reveal the mismatch rather than soft-locking.
-		phase = Phase.MISMATCH_CONFIRMED
-		if is_instance_valid(_axiao):
-			_axiao.set_meta("has_observed_mismatch", true)
-		mismatch_observed.emit()
+	if distance <= mismatch_distance:
+		# The pod is genuinely near the authored catch point. Do not claim a mismatch;
+		# keep observing until the player changes its physical route or leaves freely.
+		return
+	phase = Phase.MISMATCH_CONFIRMED
+	if is_instance_valid(_axiao):
+		_axiao.set_meta("has_observed_mismatch", true)
+		_axiao.rotation.y = lerp_angle(_axiao.rotation.y, 0.7, 0.35)
+	mismatch_observed.emit()
 
 
 func reset_seed_pod() -> void:
