@@ -33,6 +33,8 @@ func _run() -> void:
 
 	var motor := CharacterMotor.new()
 	player.add_child(motor)
+	var push_controller := SeedPodPushController.new()
+	player.add_child(push_controller)
 
 	var pod := RigidBody3D.new()
 	pod.name = "SeedPod"
@@ -55,9 +57,9 @@ func _run() -> void:
 	await _frames(20)
 
 	_expect(pod.global_position.x > start.x + 0.25,
-		"CharacterMotor.move_and_slide physically displaces a RigidBody3D seed pod")
+		"contact push controller physically displaces a RigidBody3D seed pod")
 	_expect(pod.linear_velocity.length() < 3.0,
-		"seed pod remains within a controllable velocity range after a player push")
+		"seed pod remains within a controllable velocity range after contact impulses")
 	_expect(is_finite(pod.global_position.x) and is_finite(pod.linear_velocity.x),
 		"seed pod transform and velocity remain finite")
 
