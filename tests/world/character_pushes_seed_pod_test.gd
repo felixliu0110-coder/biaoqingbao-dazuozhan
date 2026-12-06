@@ -36,6 +36,11 @@ func _run() -> void:
 	player.add_child(motor)
 	var push_controller := SeedPodPushController.new()
 	player.add_child(push_controller)
+	var push_events: Array[Dictionary] = []
+	push_controller.pod_pushed.connect(
+		func(pushed_pod: RigidBody3D, impulse: Vector3) -> void:
+			push_events.append({"pod": pushed_pod, "impulse": impulse})
+	)
 
 	var pod := RigidBody3D.new()
 	pod.name = "SeedPod"
@@ -59,6 +64,13 @@ func _run() -> void:
 
 	_expect(pod.global_position.x > start.x + 0.25,
 		"contact push controller physically displaces a RigidBody3D seed pod")
+	_expect(push_events.size() > 0,
+		"actual CharacterBody3D contact emits authoritative pod-pushed evidence")
+	if push_events.size() > 0:
+		_expect(push_events[0]["pod"] == pod,
+			"push evidence identifies the exact contacted seed pod")
+		_expect((push_events[0]["impulse"] as Vector3).length() > 0.0,
+			"push evidence carries the applied non-zero impulse")
 	_expect(pod.linear_velocity.length() < 3.0,
 		"seed pod remains within a controllable velocity range after contact impulses")
 	_expect(is_finite(pod.global_position.x) and is_finite(pod.linear_velocity.x),
