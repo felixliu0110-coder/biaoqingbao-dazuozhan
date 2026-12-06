@@ -14,6 +14,7 @@ enum Phase { WAITING, RESPONSE_PLAYED, MISMATCH_CONFIRMED, COMPLETE }
 @export var axiao_path: NodePath = NodePath("AxiaoObserver")
 @export var catch_point_path: NodePath = NodePath("CatchPoint")
 @export var bell_tree_path: NodePath = NodePath("BellTree")
+@export var village_exit_marker_path: NodePath = NodePath("VillageExit/Marker")
 @export var axiao_left_arm_path: NodePath = NodePath("AxiaoObserver/LeftArm")
 @export var axiao_right_arm_path: NodePath = NodePath("AxiaoObserver/RightArm")
 @export var camera_controller_path: NodePath = NodePath("../../../Player/CameraRig/CameraController")
@@ -34,6 +35,7 @@ var _second_resident: Node3D
 var _axiao: Node3D
 var _catch_point: Marker3D
 var _bell_tree: Node3D
+var _village_exit_marker: Node3D
 var _axiao_left_arm: Node3D
 var _axiao_right_arm: Node3D
 var _camera_controller: CameraController
@@ -55,6 +57,7 @@ func _ready() -> void:
 	_axiao = get_node_or_null(axiao_path) as Node3D
 	_catch_point = get_node_or_null(catch_point_path) as Marker3D
 	_bell_tree = get_node_or_null(bell_tree_path) as Node3D
+	_village_exit_marker = get_node_or_null(village_exit_marker_path) as Node3D
 	_axiao_left_arm = get_node_or_null(axiao_left_arm_path) as Node3D
 	_axiao_right_arm = get_node_or_null(axiao_right_arm_path) as Node3D
 	_camera_controller = get_node_or_null(camera_controller_path) as CameraController
@@ -82,8 +85,9 @@ func _process(delta: float) -> void:
 	if phase == Phase.COMPLETE:
 		_clear_camera_composition()
 		return
-	if is_instance_valid(_player) and is_instance_valid(_bell_tree):
-		if _player.global_position.distance_to(_bell_tree.global_position) <= bell_tree_exit_radius:
+	var exit_target := _village_exit_marker if is_instance_valid(_village_exit_marker) else _bell_tree
+	if is_instance_valid(_player) and is_instance_valid(exit_target):
+		if _player.global_position.distance_to(exit_target.global_position) <= bell_tree_exit_radius:
 			continue_to_bell_tree()
 			return
 	_update_camera_composition()
