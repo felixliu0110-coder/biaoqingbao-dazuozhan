@@ -139,6 +139,14 @@ func _run() -> void:
 	var axiao_start_position := axiao_observer.position
 
 	await _frames(30)
+	var receiver_left_hand := resident.get_node("VisualRoot/LeftArm/Hand") as MeshInstance3D
+	var receiver_right_hand := resident.get_node("VisualRoot/RightArm/Hand") as MeshInstance3D
+	var worker_left_hand := worker.get_node("VisualRoot/LeftArm/Hand") as MeshInstance3D
+	var worker_right_hand := worker.get_node("VisualRoot/RightArm/Hand") as MeshInstance3D
+	var receiver_left_hand_start := receiver_left_hand.global_position
+	var receiver_right_hand_start := receiver_right_hand.global_position
+	var worker_left_hand_start := worker_left_hand.global_position
+	var worker_right_hand_start := worker_right_hand.global_position
 	_expect(
 		resident.state == PrematureResponseResident.State.WORKING
 		and worker.state == PrematureResponseResident.State.WORKING,
@@ -171,6 +179,11 @@ func _run() -> void:
 	_expect((encounter.get_node("AxiaoObserver/LeftArm") as Node3D).rotation.x < -0.35
 		and (encounter.get_node("AxiaoObserver/RightArm") as Node3D).rotation.x < -0.35,
 		"A-Xiao visibly raises both arms during the resident reach")
+	_expect(
+		receiver_left_hand.global_position.distance_to(receiver_left_hand_start) > 0.15
+		and receiver_right_hand.global_position.distance_to(receiver_right_hand_start) > 0.15,
+		"the receiving resident's actual hand meshes travel forward with the reaching arm pose"
+	)
 	await _frames(105)
 
 	_expect(resident.state == PrematureResponseResident.State.OBSERVING,
@@ -186,6 +199,11 @@ func _run() -> void:
 		"resident response never moves or captures the physical seed pod")
 	_expect(worker.state != resident.state,
 		"second resident keeps an independent response beat")
+	_expect(
+		worker_left_hand.global_position.distance_to(worker_left_hand_start) > 0.15
+		and worker_right_hand.global_position.distance_to(worker_right_hand_start) > 0.15,
+		"the second resident's actual hand meshes also move through its delayed response"
+	)
 
 	coordinator._push_controller.pod_pushed.emit(pod, Vector3.RIGHT)
 	await _frames(2)
