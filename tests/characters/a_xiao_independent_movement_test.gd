@@ -52,6 +52,19 @@ func _run() -> void:
 	)
 	player.global_position = companion.global_position + Vector3(0.0, 0.0, 1.0)
 	_expect(companion.can_interact(player), "A-Xiao remains within normal contextual interaction range around the spawn")
+
+	var left_hand := companion.get_node("VisualRoot/LeftArm/Hand") as Node3D
+	var right_hand := companion.get_node("VisualRoot/RightArm/Hand") as Node3D
+	_expect(is_instance_valid(left_hand) and is_instance_valid(right_hand), "A-Xiao exposes two independently mounted hand meshes")
+	var left_fingers := left_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
+	var right_fingers := right_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
+	_expect(left_fingers.size() == 5 and right_fingers.size() == 5, "Both hands retain four fingers and an opposing thumb")
+	var left_hand_before := left_hand.global_position
+	var right_hand_before := right_hand.global_position
+	companion._on_player_expression(&"test_laugh_hand_motion", &"laugh", 1)
+	companion._process(0.12)
+	_expect(left_hand.global_position.distance_to(left_hand_before) > 0.04, "A-Xiao's left hand visibly follows the laugh gesture in world space")
+	_expect(right_hand.global_position.distance_to(right_hand_before) > 0.04, "A-Xiao's right hand visibly follows the laugh gesture in world space")
 	scene.queue_free()
 	await process_frame
 	_finish()
