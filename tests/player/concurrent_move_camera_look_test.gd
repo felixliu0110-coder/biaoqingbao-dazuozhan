@@ -23,11 +23,12 @@ func _run() -> void:
 	var motor := player.get_node("CharacterMotor") as CharacterMotor
 	var camera := player.get_node("CameraRig/CameraController") as CameraController
 	var yaw_before := camera.global_rotation.y
+	var first_sequence := router._last_received_sequence + 1
 	var move := InputIntent.new(
 		InputIntent.Action.MOVE,
 		InputIntent.Phase.UPDATE,
 		Vector2(0.0, -1.0),
-		1,
+		first_sequence,
 		InputIntent.Source.TOUCH,
 		0,
 		101,
@@ -37,7 +38,7 @@ func _run() -> void:
 		InputIntent.Action.LOOK,
 		InputIntent.Phase.UPDATE,
 		Vector2(0.22, 0.0),
-		2,
+		first_sequence + 1,
 		InputIntent.Source.TOUCH,
 		0,
 		102,
@@ -51,7 +52,6 @@ func _run() -> void:
 		await physics_frame
 	var yaw_after := camera.global_rotation.y
 	var requested_velocity := motor.get_requested_horizontal_velocity()
-	print("DEBUG concurrent input: move=%s requested=%s snapshot=%s locked=%s position=%s" % [router._latest_move, requested_velocity, motor.get_snapshot().velocity_snapshot, motor.get_snapshot().motion_locked, player.global_position])
 	var horizontal_speed := Vector2(
 		motor.get_snapshot().velocity_snapshot.x,
 		motor.get_snapshot().velocity_snapshot.z
