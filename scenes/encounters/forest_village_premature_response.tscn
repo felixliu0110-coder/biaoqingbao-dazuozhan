@@ -1,0 +1,204 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/forest_village_premature_response.gd" id="1_encounter"]
+[ext_resource type="Script" path="res://scripts/world/premature_response_resident.gd" id="2_resident"]
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(12, 0.5, 10)
+
+[sub_resource type="BoxMesh" id="GroundMesh"]
+size = Vector3(12, 0.5, 10)
+
+[sub_resource type="StandardMaterial3D" id="GroundMat"]
+albedo_color = Color(0.32, 0.39, 0.29, 1)
+
+[sub_resource type="BoxShape3D" id="RampShape"]
+size = Vector3(5.2, 0.35, 2.4)
+
+[sub_resource type="BoxMesh" id="RampMesh"]
+size = Vector3(5.2, 0.35, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="RampMat"]
+albedo_color = Color(0.48, 0.39, 0.27, 1)
+
+[sub_resource type="BoxShape3D" id="TableShape"]
+size = Vector3(2.0, 0.55, 2.0)
+
+[sub_resource type="BoxMesh" id="TableMesh"]
+size = Vector3(2.0, 0.55, 2.0)
+
+[sub_resource type="StandardMaterial3D" id="TableMat"]
+albedo_color = Color(0.56, 0.43, 0.28, 1)
+
+[sub_resource type="SphereShape3D" id="PodShape"]
+radius = 0.26
+
+[sub_resource type="SphereMesh" id="PodMesh"]
+radius = 0.26
+height = 0.52
+
+[sub_resource type="StandardMaterial3D" id="PodMat"]
+albedo_color = Color(0.92, 0.68, 0.23, 1)
+
+[sub_resource type="CapsuleMesh" id="ResidentBody"]
+radius = 0.34
+height = 1.05
+
+[sub_resource type="SphereMesh" id="ResidentHead"]
+radius = 0.29
+height = 0.58
+
+[sub_resource type="CapsuleMesh" id="ResidentArm"]
+radius = 0.09
+height = 0.58
+
+[sub_resource type="StandardMaterial3D" id="ResidentMat"]
+albedo_color = Color(0.65, 0.48, 0.36, 1)
+
+[sub_resource type="StandardMaterial3D" id="AxiaoMat"]
+albedo_color = Color(0.91, 0.58, 0.25, 1)
+
+[node name="ForestVillagePrematureResponse" type="Node3D"]
+script = ExtResource("1_encounter")
+player_path = NodePath("../../../Player")
+pod_path = NodePath("SeedPod")
+resident_path = NodePath("ResidentReceiver")
+second_resident_path = NodePath("ResidentWorker")
+axiao_path = NodePath("AxiaoObserver")
+catch_point_path = NodePath("CatchPoint")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.25, 0)
+collision_layer = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("GroundMesh")
+material_override = SubResource("GroundMat")
+
+[node name="Slope" type="StaticBody3D" parent="."]
+position = Vector3(-2.6, 0.42, 0.4)
+rotation = Vector3(0, 0, -0.12)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Slope"]
+shape = SubResource("RampShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Slope"]
+mesh = SubResource("RampMesh")
+material_override = SubResource("RampMat")
+
+[node name="SortingTable" type="StaticBody3D" parent="."]
+position = Vector3(1.6, 0.28, 0.4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SortingTable"]
+shape = SubResource("TableShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SortingTable"]
+mesh = SubResource("TableMesh")
+material_override = SubResource("TableMat")
+
+[node name="SeedPod" type="RigidBody3D" parent="."]
+position = Vector3(-4.6, 0.75, 0.4)
+mass = 0.8
+linear_damp = 1.5
+angular_damp = 2.0
+continuous_cd = true
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SeedPod"]
+shape = SubResource("PodShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SeedPod"]
+mesh = SubResource("PodMesh")
+material_override = SubResource("PodMat")
+
+[node name="CatchPoint" type="Marker3D" parent="."]
+position = Vector3(0.7, 0.55, 0.4)
+
+[node name="ResidentReceiver" type="Node3D" parent="."]
+position = Vector3(0.9, 0.0, -0.65)
+script = ExtResource("2_resident")
+anticipation_delay = 1.2
+
+[node name="VisualRoot" type="Node3D" parent="ResidentReceiver"]
+
+[node name="Body" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("ResidentBody")
+material_override = SubResource("ResidentMat")
+
+[node name="Head" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot"]
+position = Vector3(0, 1.18, 0)
+mesh = SubResource("ResidentHead")
+material_override = SubResource("ResidentMat")
+
+[node name="LeftArm" type="Node3D" parent="ResidentReceiver/VisualRoot"]
+position = Vector3(-0.34, 0.82, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/LeftArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("ResidentArm")
+material_override = SubResource("ResidentMat")
+
+[node name="RightArm" type="Node3D" parent="ResidentReceiver/VisualRoot"]
+position = Vector3(0.34, 0.82, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/RightArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("ResidentArm")
+material_override = SubResource("ResidentMat")
+
+[node name="ResidentWorker" type="Node3D" parent="."]
+position = Vector3(3.1, 0.0, -1.6)
+script = ExtResource("2_resident")
+anticipation_delay = 4.0
+
+[node name="VisualRoot" type="Node3D" parent="ResidentWorker"]
+
+[node name="Body" type="MeshInstance3D" parent="ResidentWorker/VisualRoot"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("ResidentBody")
+material_override = SubResource("ResidentMat")
+
+[node name="Head" type="MeshInstance3D" parent="ResidentWorker/VisualRoot"]
+position = Vector3(0, 1.18, 0)
+mesh = SubResource("ResidentHead")
+material_override = SubResource("ResidentMat")
+
+[node name="LeftArm" type="Node3D" parent="ResidentWorker/VisualRoot"]
+position = Vector3(-0.34, 0.82, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/LeftArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("ResidentArm")
+material_override = SubResource("ResidentMat")
+
+[node name="RightArm" type="Node3D" parent="ResidentWorker/VisualRoot"]
+position = Vector3(0.34, 0.82, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/RightArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("ResidentArm")
+material_override = SubResource("ResidentMat")
+
+[node name="AxiaoObserver" type="Node3D" parent="."]
+position = Vector3(-0.4, 0.0, 2.0)
+
+[node name="Body" type="MeshInstance3D" parent="AxiaoObserver"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("ResidentBody")
+material_override = SubResource("AxiaoMat")
+
+[node name="Head" type="MeshInstance3D" parent="AxiaoObserver"]
+position = Vector3(0, 1.18, 0)
+mesh = SubResource("ResidentHead")
+material_override = SubResource("AxiaoMat")
+
+[node name="BellTree" type="StaticBody3D" parent="."]
+position = Vector3(5.0, 1.0, 0.3)
+
+[node name="Trunk" type="MeshInstance3D" parent="BellTree"]
+mesh = CylinderMesh.new()
