@@ -112,6 +112,9 @@ func _run() -> void:
 	var hollow_pivot := encounter.get_node("WrongHollow/HollowPivot") as Node3D
 	var root_gate_pivot := encounter.get_node("RootGate/GatePivot") as Node3D
 	var root_gate_collision := encounter.get_node("RootGate/GatePivot/GateBody/CollisionShape3D") as CollisionShape3D
+	var root_gate := encounter.get_node("RootGate") as Node3D
+	_expect(root_gate.position.z > 6.0,
+		"the root gate guards the far-side exit while leaving the southern forest entrance open")
 	player.position = hollow_viewpoint.position
 	var second_source_direction: Vector3 = player.global_position - hollow_pivot.global_position
 	second_source_direction.y = 0.0
