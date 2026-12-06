@@ -145,3 +145,21 @@ ForestVillagePrematureResponse / VillageExit.Marker
 - 起点贴近村落现有出口 Marker，终点贴近回声树林既有南侧观察路线；没有移动村落、回声树林或玩家出生点。
 - 专项测试：`tests/world/village_to_echo_path_test.gd`，验证场景集成、六块踏石的碰撞与可见几何、间距连续性、村落出口起点和回声树林终点。
 - 这条路线目前属于平地灰盒连接，不代表最终地形、美术、关卡节奏或真机可玩性已验收。
+
+
+### 出生点至森林村落入口
+
+继续补齐出生点与第一处大型遭遇之间的连接：
+
+```text
+Player spawn (-2, 0.95, 4)
+  -> SpawnToVillagePath / Stone01..Stone04
+  -> ForestVillagePrematureResponse 西侧地面入口
+```
+
+- 新场景：`scenes/encounters/spawn_to_village_path_graybox.tscn`。
+- 路线实例：`World/SpawnToVillagePath`。
+- 四块踏石均有独立碰撞与灰盒可视几何；首块靠近出生点，末块与村落地面西侧边缘衔接。
+- 未改变出生点、村落地形、营地入口或中央弹跳教学区。
+- 专项测试：`tests/world/spawn_to_village_path_test.gd`，验证路线集成、碰撞、视觉几何、连续间距及村落地面衔接。
+- 目前第一章已经有出生点至村落、村落至回声树林、出生点附近至吓人团营地的灰盒方向线索；尚未形成完整的最终关卡地形与全部支线闭环。
