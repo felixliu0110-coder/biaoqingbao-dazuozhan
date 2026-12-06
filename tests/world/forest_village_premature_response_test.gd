@@ -128,6 +128,7 @@ func _run() -> void:
 	# the villagers must remain still until the player leaves and deliberately returns.
 	coordinator._approach_armed = false
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
+	coordinator._last_player_position = player.global_position
 	await _frames(8)
 	_expect(
 		not coordinator._response_started
@@ -136,10 +137,12 @@ func _run() -> void:
 		"loading inside the village radius does not autoplay the three-character reach gesture"
 	)
 	player.global_position = resident.global_position + Vector3(0, 0, 9.0)
+	coordinator._last_player_position = player.global_position
 	await _frames(3)
 	_expect(coordinator._approach_armed,
 		"walking outside the approach radius arms the village response")
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
+	coordinator._last_player_position = player.global_position
 	var camera_rotation_before := camera_controller.global_rotation
 	await _frames(105)
 	_expect(
@@ -191,6 +194,7 @@ func _run() -> void:
 	_expect(not coordinator._response_started and coordinator._approach_armed,
 		"player respawn resets the resident beat and rearms a fresh approach")
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
+	coordinator._last_player_position = player.global_position
 	await _frames(3)
 	_expect(coordinator._response_started,
 		"the resident response can play again when the respawned player approaches")
