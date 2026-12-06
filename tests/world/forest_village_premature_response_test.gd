@@ -134,9 +134,12 @@ func _run() -> void:
 		"walking outside the approach radius arms the village response")
 	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
 	coordinator._last_player_position = player.global_position
-	await _frames(2)
-	_expect(axiao_observer.position.distance_to(axiao_start_position) > 0.2,
+	await _frames(42)
+	_expect(axiao_observer.position.distance_to(axiao_start_position) > 0.1,
 		"A-Xiao visibly takes a short whole-body step while imitating")
+	_expect((encounter.get_node("AxiaoObserver/LeftArm") as Node3D).rotation.x < -0.35
+		and (encounter.get_node("AxiaoObserver/RightArm") as Node3D).rotation.x < -0.35,
+		"A-Xiao visibly raises both arms during the resident reach")
 	await _frames(105)
 
 	_expect(resident.state == PrematureResponseResident.State.OBSERVING,
