@@ -17,6 +17,7 @@ enum Phase { WAITING, RESPONSE_PLAYED, MISMATCH_CONFIRMED, COMPLETE }
 @export var axiao_left_arm_path: NodePath = NodePath("AxiaoObserver/LeftArm")
 @export var axiao_right_arm_path: NodePath = NodePath("AxiaoObserver/RightArm")
 @export_range(1.0, 8.0, 0.1) var bell_tree_exit_radius: float = 2.6
+@export_range(2.0, 12.0, 0.1) var approach_radius: float = 7.0
 @export var response_check_delay: float = 2.1
 @export var mismatch_distance: float = 1.35
 @export var reset_height: float = -3.0
@@ -25,7 +26,7 @@ var phase: Phase = Phase.WAITING
 var _player: CharacterBody3D
 var _pod: RigidBody3D
 var _resident: PrematureResponseResident
-var _second_resident: Node3D
+var _second_resident: PrematureResponseResident
 var _axiao: Node3D
 var _catch_point: Marker3D
 var _bell_tree: Node3D
@@ -34,6 +35,7 @@ var _axiao_right_arm: Node3D
 var _axiao_left_base := Vector3.ZERO
 var _axiao_right_base := Vector3.ZERO
 var _elapsed := 0.0
+var _response_started := false
 var _push_controller: SeedPodPushController
 var _pod_start_transform: Transform3D
 
@@ -66,20 +68,40 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if phase == Phase.COMPLETE:
 		return
-	_elapsed += delta
 	if is_instance_valid(_player) and is_instance_valid(_bell_tree):
 		if _player.global_position.distance_to(_bell_tree.global_position) <= bell_tree_exit_radius:
 			continue_to_bell_tree()
 			return
+	if not _response_started:
+		if (
+			is_instance_valid(_player)
+			and is_instance_valid(_resident)
+			and _player.global_position.distance_to(_resident.global_position) <= approach_radius
+		):
+			_begin_responses()
+		else:
+			return
+	_elapsed += delta
 	if is_instance_valid(_pod) and _pod.global_position.y < reset_height:
 		reset_seed_pod()
 	if phase == Phase.WAITING and _elapsed >= response_check_delay:
 		phase = Phase.RESPONSE_PLAYED
-		# The receiver's own fixed timer performs the early reach regardless of pod position.
+		# Resident timing starts only after the player reaches the encounter.
 	if phase == Phase.RESPONSE_PLAYED and is_instance_valid(_resident):
 		if _resident.state == PrematureResponseResident.State.OBSERVING:
 			_confirm_or_retry_observation()
 	_update_axiao_gesture()
+
+
+func _begin_responses() -> void:
+	if _response_started:
+		return
+	_response_started = true
+	_elapsed = 0.0
+	phase = Phase.WAITING
+	_resident.begin_response()
+	if is_instance_valid(_second_resident):
+		_second_resident.begin_response()
 
 
 func _update_axiao_gesture() -> void:
@@ -129,6 +151,9 @@ func reset_seed_pod() -> void:
 	_pod.freeze = false
 	if is_instance_valid(_resident):
 		_resident.reset_response()
+	if is_instance_valid(_second_resident):
+		_second_resident.reset_response()
+	_response_started = false
 	phase = Phase.WAITING
 	_elapsed = 0.0
 
@@ -137,6 +162,7 @@ func _has_required_nodes() -> bool:
 	return (
 		is_instance_valid(_pod)
 		and is_instance_valid(_resident)
+		and is_instance_valid(_second_resident)
 		and is_instance_valid(_catch_point)
 	)
 
