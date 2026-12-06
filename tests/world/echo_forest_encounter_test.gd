@@ -58,10 +58,15 @@ func _run() -> void:
 		"the stepping route begins beside the fixed-rhythm observation pad")
 	_expect(second_pad.global_position.distance_to((route_stones[3] as Node3D).global_position) < 1.5,
 		"the stepping route ends beside the delayed-echo observation pad")
-	var ground_marker := encounter.get_node("GroundMarker") as MeshInstance3D
-	var ground_size := (ground_marker.mesh as BoxMesh).size
+	var ground_marker := encounter.get_node("GroundMarker") as StaticBody3D
+	var ground_collision := ground_marker.get_node("CollisionShape3D") as CollisionShape3D
+	var ground_shape := ground_collision.shape as BoxShape3D
+	var ground_mesh := ground_marker.get_node("MeshInstance3D") as MeshInstance3D
+	var ground_size := (ground_mesh.mesh as BoxMesh).size
 	_expect(ground_size.x >= 11.0 and ground_size.z >= 10.0,
 		"the encounter's graybox ground marker contains both observation pads and the connecting route")
+	_expect(ground_shape.size == ground_size and absf(ground_marker.position.y + ground_shape.size.y * 0.5) < 0.001,
+		"the echo forest has matching visible and physical ground, flush with the chapter ground plane")
 	await create_timer(0.35).timeout
 	_expect(absf(false_leaf.rotation.z - false_leaf_start) > 0.03,
 		"the abnormal leaves keep repeating a fixed rhythm even without a new event")
