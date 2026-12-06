@@ -46,6 +46,9 @@ func _run() -> void:
 		"seed recovery clears stale linear and angular velocity")
 	_expect(resident.state == PrematureResponseResident.State.WORKING,
 		"resident response resets without stacking animation state")
+	coordinator.continue_to_bell_tree()
+	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.COMPLETE,
+		"player can leave the encounter without completing a second observation")
 
 	print("Forest village premature response tests: %d passed, %d failed" % [_passed, _failed])
 	encounter.queue_free()
