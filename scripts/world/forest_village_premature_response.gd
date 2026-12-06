@@ -115,9 +115,9 @@ func _update_axiao_gesture() -> void:
 	var left_target := _axiao_left_base
 	var right_target := _axiao_right_base
 	if is_copying_reach:
-		left_target.x = -1.0
+		left_target.x = 1.0
 		left_target.z = -0.48
-		right_target.x = -1.0
+		right_target.x = 1.0
 		right_target.z = 0.48
 	if is_instance_valid(_axiao_left_arm):
 		_axiao_left_arm.rotation = _axiao_left_arm.rotation.lerp(left_target, 0.16)
