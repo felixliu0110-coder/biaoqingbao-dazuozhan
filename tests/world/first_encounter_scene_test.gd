@@ -48,6 +48,18 @@ func _run_tests() -> void:
 	var a_xiao := scene.get_node("AXiao") as AXiaoCompanion
 	var interaction_system := scene.get_node("InteractionSystem") as InteractionSystem
 	var echo_forest := scene.get_node_or_null("World/Encounters/EchoForest") as EchoForestEncounter
+	var main_ground := scene.get_node("World/Ground") as StaticBody3D
+	var village_ground := scene.get_node("World/Encounters/ForestVillagePrematureResponse/Ground") as StaticBody3D
+	var echo_ground := scene.get_node("World/Encounters/EchoForest/GroundMarker") as StaticBody3D
+	var camp_ground := scene.get_node("World/Encounters/ScareCamp/Ground") as StaticBody3D
+	_expect(_ground_surfaces_overlap(main_ground, village_ground),
+		"the spawn field and village have overlapping coplanar physical ground")
+	_expect(_ground_surfaces_overlap(main_ground, echo_ground),
+		"the spawn field and echo forest have overlapping coplanar physical ground")
+	_expect(_ground_surfaces_overlap(village_ground, echo_ground),
+		"the village exit and echo forest entrance overlap with no walkable floor gap")
+	_expect(_ground_surfaces_overlap(main_ground, camp_ground),
+		"the scare camp ground remains physically connected to the main field")
 	var scare_camp := scene.get_node_or_null("World/Encounters/ScareCamp") as ScareCampEncounter
 	_expect(is_instance_valid(scare_camp), "chapter main scene integrates the scare camp encounter")
 	var scare_camp_approach := scene.get_node_or_null("World/ScareCampApproach") as Node3D
@@ -640,6 +652,35 @@ func _run_tests() -> void:
 	print("")
 	print("First encounter scene tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+func _ground_surfaces_overlap(first: StaticBody3D, second: StaticBody3D) -> bool:
+	if not is_instance_valid(first) or not is_instance_valid(second):
+		return false
+	var first_collision := first.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	var second_collision := second.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if not is_instance_valid(first_collision) or not is_instance_valid(second_collision):
+		return false
+	if not first_collision.shape is BoxShape3D or not second_collision.shape is BoxShape3D:
+		return false
+	var first_box := first_collision.shape as BoxShape3D
+	var second_box := second_collision.shape as BoxShape3D
+	var first_half := first_box.size * first_collision.global_basis.get_scale() * 0.5
+	var second_half := second_box.size * second_collision.global_basis.get_scale() * 0.5
+	var first_center := first_collision.global_position
+	var second_center := second_collision.global_position
+	var first_rect := Rect2(
+		Vector2(first_center.x - first_half.x, first_center.z - first_half.z),
+		Vector2(first_half.x * 2.0, first_half.z * 2.0)
+	)
+	var second_rect := Rect2(
+		Vector2(second_center.x - second_half.x, second_center.z - second_half.z),
+		Vector2(second_half.x * 2.0, second_half.z * 2.0)
+	)
+	var overlap := first_rect.intersection(second_rect)
+	var first_top := first_center.y + first_half.y
+	var second_top := second_center.y + second_half.y
+	return overlap.size.x >= 0.5 and overlap.size.y >= 0.5 and absf(first_top - second_top) <= 0.02
 
 
 func _make_intent(phase: int, sequence: int) -> InputIntent:
