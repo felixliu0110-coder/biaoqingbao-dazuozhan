@@ -6,6 +6,7 @@ class_name EchoForestEncounter
 signal real_event_triggered(pulse_token: StringName)
 signal echo_replayed(pulse_token: StringName)
 signal investigation_clue_observed(clue_id: StringName)
+signal wrong_hollow_exposed
 
 @export var player_path: NodePath = NodePath("../../../Player")
 @export var expression_system_path: NodePath = NodePath("../../../ExpressionSystem")
@@ -16,6 +17,9 @@ signal investigation_clue_observed(clue_id: StringName)
 @export_range(1.0, 4.0, 0.1) var observation_radius: float = 2.1
 @export_range(0.5, 2.0, 0.1) var observation_hold_time: float = 1.1
 @export_range(0.2, 0.9, 0.05) var observation_view_dot_threshold: float = 0.45
+@export_range(2.0, 8.0, 0.25) var hollow_observation_radius: float = 5.0
+@export_range(0.1, 1.0, 0.05) var hollow_observation_hold_time: float = 0.25
+@export_range(0.5, 2.0, 0.1) var gate_open_duration: float = 0.8
 
 var _player: Node3D
 var _expression_system: ExpressionSystem
@@ -28,6 +32,9 @@ var _echo_leaf_pivot: Node3D
 var _fixed_rhythm_viewpoint: Node3D
 var _echo_viewpoint: Node3D
 var _wrong_hollow_pivot: Node3D
+var _hollow_viewpoint: Node3D
+var _root_gate_pivot: Node3D
+var _root_gate_collision: CollisionShape3D
 var _echo_timer: float = -1.0
 var _real_time: float = 0.0
 var _echo_time: float = 0.0
@@ -35,8 +42,14 @@ var _hollow_timer: float = -1.0
 var _hollow_time: float = 0.0
 var _hollow_base_yaw: float = 0.0
 var _remembered_hollow_yaw: float = 0.0
+var _current_hollow_event_yaw: float = 0.0
+var _hollow_observation_hold := 0.0
+var _gate_open_time := 0.0
 var _has_remembered_hollow_direction := false
 var _hollow_response_active := false
+var _hollow_contradiction_pending := false
+var _hollow_contradiction_observed := false
+var _root_gate_opening := false
 var _last_token: StringName = &""
 var _echo_token: StringName = &""
 var _real_base := Vector3.ZERO
@@ -65,6 +78,9 @@ func _ready() -> void:
 	_fixed_rhythm_viewpoint = get_node_or_null("ObservationPoints/FixedRhythmViewpoint") as Node3D
 	_echo_viewpoint = get_node_or_null("ObservationPoints/EchoViewpoint") as Node3D
 	_wrong_hollow_pivot = get_node_or_null("WrongHollow/HollowPivot") as Node3D
+	_hollow_viewpoint = get_node_or_null("ObservationPoints/HollowViewpoint") as Node3D
+	_root_gate_pivot = get_node_or_null("RootGate/GatePivot") as Node3D
+	_root_gate_collision = get_node_or_null("RootGate/GatePivot/CollisionShape3D") as CollisionShape3D
 	if is_instance_valid(_real_branch):
 		_real_base = _real_branch.rotation
 	if is_instance_valid(_echo_branch):
@@ -95,6 +111,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	_ambient_elapsed += delta
 	_update_observation(delta)
+	_update_root_gate(delta)
 	if is_instance_valid(_false_leaf_pivot):
 		_false_leaf_pivot.rotation = _false_leaf_base + Vector3(0.0, 0.0, sin(_ambient_elapsed * 2.3) * 0.18)
 	if _real_active:
@@ -146,12 +163,16 @@ func _on_pulse_released(
 	_last_token = pulse_token
 	_accepted_count += 1
 	if is_instance_valid(_wrong_hollow_pivot):
-		if not _has_remembered_hollow_direction:
-			var source_direction := _player.global_position - _wrong_hollow_pivot.global_position
-			source_direction.y = 0.0
-			if source_direction.length_squared() > 0.001:
-				_remembered_hollow_yaw = atan2(source_direction.x, source_direction.z)
+		var source_direction := _player.global_position - _wrong_hollow_pivot.global_position
+		source_direction.y = 0.0
+		if source_direction.length_squared() > 0.001:
+			_current_hollow_event_yaw = atan2(source_direction.x, source_direction.z)
+			if not _has_remembered_hollow_direction:
+				_remembered_hollow_yaw = _current_hollow_event_yaw
 				_has_remembered_hollow_direction = true
+			else:
+				_hollow_contradiction_pending = absf(wrapf(_current_hollow_event_yaw - _remembered_hollow_yaw, -PI, PI)) >= 1.0
+			_hollow_observation_hold = 0.0
 			_wrong_hollow_pivot.rotation.y = _hollow_base_yaw
 			_hollow_timer = echo_delay
 			_hollow_response_active = false
@@ -194,16 +215,49 @@ func _apply_branch_pose(branch: Node3D, base_rotation: Vector3, elapsed: float, 
 
 
 func _update_observation(delta: float) -> void:
-	if _fixed_rhythm_observed or not is_instance_valid(_player) or not is_instance_valid(_fixed_rhythm_viewpoint):
+	if not is_instance_valid(_player):
 		return
-	var distance := _player.global_position.distance_to(_fixed_rhythm_viewpoint.global_position)
-	if distance <= observation_radius and _is_viewing(_false_leaf_pivot):
-		_fixed_view_hold += delta
-		if _fixed_view_hold >= observation_hold_time:
-			_fixed_rhythm_observed = true
-			investigation_clue_observed.emit(&"fixed_rhythm")
+	if not _fixed_rhythm_observed and is_instance_valid(_fixed_rhythm_viewpoint):
+		var distance := _player.global_position.distance_to(_fixed_rhythm_viewpoint.global_position)
+		if distance <= observation_radius and _is_viewing(_false_leaf_pivot):
+			_fixed_view_hold += delta
+			if _fixed_view_hold >= observation_hold_time:
+				_fixed_rhythm_observed = true
+				investigation_clue_observed.emit(&"fixed_rhythm")
+		else:
+			_fixed_view_hold = 0.0
+	if (
+		_hollow_contradiction_pending
+		and not _hollow_contradiction_observed
+		and _hollow_response_active
+		and is_instance_valid(_hollow_viewpoint)
+		and is_instance_valid(_wrong_hollow_pivot)
+		and _player.global_position.distance_to(_hollow_viewpoint.global_position) <= hollow_observation_radius
+		and _is_viewing(_wrong_hollow_pivot)
+	):
+		_hollow_observation_hold += delta
+		if _hollow_observation_hold >= hollow_observation_hold_time:
+			_hollow_contradiction_observed = true
+			_hollow_contradiction_pending = false
+			_root_gate_opening = true
+			_gate_open_time = 0.0
+			if is_instance_valid(_root_gate_collision):
+				_root_gate_collision.set_deferred("disabled", true)
+			investigation_clue_observed.emit(&"wrong_hollow")
+			wrong_hollow_exposed.emit()
 	else:
-		_fixed_view_hold = 0.0
+		_hollow_observation_hold = 0.0
+
+
+func _update_root_gate(delta: float) -> void:
+	if not _root_gate_opening or not is_instance_valid(_root_gate_pivot):
+		return
+	_gate_open_time += delta
+	var progress := clampf(_gate_open_time / maxf(gate_open_duration, 0.01), 0.0, 1.0)
+	var eased := 0.5 - 0.5 * cos(progress * PI)
+	_root_gate_pivot.rotation.y = lerpf(0.0, PI * 0.5, eased)
+	if progress >= 1.0:
+		_root_gate_opening = false
 
 
 func _is_viewing(target: Node3D) -> bool:
@@ -235,6 +289,14 @@ func _start_wrong_hollow_response() -> void:
 
 func has_wrong_hollow_memory() -> bool:
 	return _has_remembered_hollow_direction
+
+
+func has_exposed_wrong_hollow() -> bool:
+	return _hollow_contradiction_observed
+
+
+func is_root_gate_open() -> bool:
+	return _root_gate_opening or (is_instance_valid(_root_gate_pivot) and absf(_root_gate_pivot.rotation.y) >= PI * 0.49)
 
 
 func get_wrong_hollow_yaw() -> float:
