@@ -134,9 +134,10 @@ func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 		layout_rect = Rect2(Vector2.ZERO, size)
 
 	_ui_scale = clampf(minf(layout_rect.size.x / 390.0, layout_rect.size.y / 844.0), 0.78, 1.35)
-	var margin := 22.0 * _ui_scale
-	var button_side := 88.0 * _ui_scale
-	var button_gap := 12.0 * _ui_scale
+	var margin := 28.0 * _ui_scale
+	var button_side := 112.0 * _ui_scale
+	var button_gap := 18.0 * _ui_scale
+	var button_lift := 24.0 * _ui_scale
 	_move_radius = 76.0 * _ui_scale
 	var safe_origin := layout_rect.position
 	var safe_size := layout_rect.size
@@ -150,11 +151,11 @@ func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 	)
 	_look_zone.position = safe_origin + Vector2(safe_size.x * 0.42, 0.0)
 	_look_zone.size = Vector2(safe_size.x * 0.58, safe_size.y)
-	_jump_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side, safe_size.y - margin - button_side)
+	_jump_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side, safe_size.y - margin - button_side - button_lift)
 	_jump_zone.size = Vector2(button_side, button_side)
 	_expression_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side * 2.0 - button_gap, safe_size.y - margin - button_side)
 	_expression_zone.size = Vector2(button_side, button_side)
-	_interact_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side, safe_size.y - margin - button_side * 2.0 - button_gap)
+	_interact_zone.position = safe_origin + Vector2(safe_size.x - margin - button_side, safe_size.y - margin - button_side * 2.0 - button_gap - button_lift)
 	_interact_zone.size = Vector2(button_side, button_side)
 
 	if is_instance_valid(_adapter):
