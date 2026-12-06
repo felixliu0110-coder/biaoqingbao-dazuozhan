@@ -143,8 +143,12 @@ func _update_wander(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	if is_instance_valid(_player):
-		var player_distance := global_position.distance_to(_player.global_position)
-		if player_distance <= social_pause_range:
+		# Compare on the ground plane: the player capsule origin is elevated
+		# above A-Xiao's floor-level root, so full 3D distance shortens the
+		# intended social radius and makes the pause inconsistent on slopes.
+		var player_offset := _player.global_position - global_position
+		player_offset.y = 0.0
+		if player_offset.length() <= social_pause_range:
 			_wander_direction = Vector3.ZERO
 			_wander_moving = false
 			_wander_pause_left = maxf(_wander_pause_left, 0.25)
