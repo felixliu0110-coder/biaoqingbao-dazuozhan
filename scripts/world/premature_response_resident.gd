@@ -33,6 +33,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if not _started:
+		_update_pose()
 		return
 	_elapsed += delta
 	match state:
