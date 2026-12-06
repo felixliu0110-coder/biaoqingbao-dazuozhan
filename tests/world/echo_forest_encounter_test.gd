@@ -26,9 +26,13 @@ func _run() -> void:
 	var expression := ExpressionSystem.new()
 	expression.name = "ExpressionSystem"
 	world.add_child(expression)
+	var camera := CameraController.new()
+	camera.name = "CameraController"
+	world.add_child(camera)
 	var encounter := packed.instantiate() as EchoForestEncounter
 	encounter.player_path = NodePath("../Player")
 	encounter.expression_system_path = NodePath("../ExpressionSystem")
+	encounter.camera_controller_path = NodePath("../CameraController")
 	world.add_child(encounter)
 	encounter.real_event_triggered.connect(func(token: StringName): _real_events.append(token))
 	encounter.echo_replayed.connect(func(token: StringName): _echo_events.append(token))
@@ -42,12 +46,20 @@ func _run() -> void:
 	var false_leaf_start := false_leaf.rotation.z
 	var fixed_viewpoint := encounter.get_node("ObservationPoints/FixedRhythmViewpoint") as Node3D
 	var echo_viewpoint := encounter.get_node("ObservationPoints/EchoViewpoint") as Node3D
+	var false_leaf_target := encounter.get_node("WindlessLeaves/FalseLeafPivot") as Node3D
+	var echo_leaf_target := encounter.get_node("WindlessLeaves/EchoLeafPivot") as Node3D
 	await create_timer(0.35).timeout
 	_expect(absf(false_leaf.rotation.z - false_leaf_start) > 0.03,
 		"the abnormal leaves keep repeating a fixed rhythm even without a new event")
 	_expect(absf(real_leaf.rotation.z) < 0.02,
 		"the real leaf cluster remains still until a genuine laugh pulse")
 	player.position = fixed_viewpoint.position
+	camera.global_position = player.global_position + Vector3(0, 1.4, 0)
+	camera.look_at(Vector3(40, 1.4, 0), Vector3.UP)
+	await create_timer(1.25).timeout
+	_expect(not encounter.has_observed_fixed_rhythm(),
+		"standing at the first viewpoint without looking at the abnormal leaves does not count as observation")
+	camera.look_at(false_leaf_target.global_position, Vector3.UP)
 	await create_timer(1.25).timeout
 	_expect(encounter.has_observed_fixed_rhythm(),
 		"the player must move to and hold the first viewpoint to identify the leaves repeating without an event")
@@ -62,11 +74,13 @@ func _run() -> void:
 	_expect(absf(echo_branch.rotation.z) < 0.02, "the echo branch remains still during the delay")
 	_expect(absf(echo_leaf.rotation.z) < 0.02, "the echo leaf cluster remains still during the delay")
 	player.position = echo_viewpoint.position
+	camera.global_position = player.global_position + Vector3(0, 1.4, 0)
+	camera.look_at(echo_leaf_target.global_position, Vector3.UP)
 	await create_timer(encounter.echo_delay + 0.15).timeout
 	_expect(_echo_events == [token], "the echo replays the original event token after a stable delay")
 	_expect(encounter.is_echo_active(), "the delayed branch animation is active after replay begins")
 	_expect(absf(echo_leaf.rotation.z) > 0.08,
-		"the delayed leaf echo still replays the earlier pulse after the player has moved away")
+		"the delayed leaf echo still replays the earlier pulse while the player has moved to the second observation point")
 	_expect(encounter.has_observed_delayed_echo(),
 		"the player at the second viewpoint witnesses the delayed echo after first observing the fixed rhythm")
 	_expect(encounter.get_investigation_clue_count() == 2,
