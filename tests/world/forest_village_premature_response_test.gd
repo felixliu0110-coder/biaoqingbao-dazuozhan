@@ -44,6 +44,28 @@ func _run() -> void:
 	world.add_child(encounter)
 	_expect(encounter._camera_controller == camera_controller,
 		"test encounter resolves the player camera controller from its sibling player node")
+	var receiver := encounter.get_node("ResidentReceiver") as Node3D
+	var worker := encounter.get_node("ResidentWorker") as Node3D
+	var axiao_observer := encounter.get_node("AxiaoObserver") as Node3D
+	var catch_point := encounter.get_node("CatchPoint") as Node3D
+	var receiver_to_catch := (catch_point.global_position - receiver.global_position).normalized()
+	var receiver_forward := -receiver.global_basis.z.normalized()
+	_expect(
+		receiver_forward.dot(receiver_to_catch) > 0.9,
+		"the receiving resident visibly faces the real seed catch point"
+	)
+	var worker_to_table := (encounter.get_node("SortingTable").global_position - worker.global_position).normalized()
+	var worker_forward := -worker.global_basis.z.normalized()
+	_expect(
+		worker_forward.dot(worker_to_table) > 0.9,
+		"the second resident faces the shared sorting work area"
+	)
+	var axiao_to_receiver := (receiver.global_position - axiao_observer.global_position).normalized()
+	var axiao_forward := -axiao_observer.global_basis.z.normalized()
+	_expect(
+		axiao_forward.dot(axiao_to_receiver) > 0.9,
+		"A-Xiao's initial gaze is directed toward the premature response"
+	)
 	_expect(
 		is_instance_valid(encounter.get_node_or_null("SeedRouteRails/LeftRail"))
 		and is_instance_valid(encounter.get_node_or_null("SeedRouteRails/RightRail")),
