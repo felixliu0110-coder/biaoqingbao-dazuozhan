@@ -1,4 +1,4 @@
-[gd_scene load_steps=69 format=3]
+[gd_scene load_steps=71 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -36,6 +36,7 @@
 [ext_resource type="PackedScene" path="res://scenes/encounters/spawn_to_village_path_graybox.tscn" id="34_spawn_village_path"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/spawn_to_gorge_path_graybox.tscn" id="35_spawn_gorge_path"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/chapter01_wayfinding_marker_graybox.tscn" id="36_wayfinding_marker"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/shy_shell_pod_graybox.tscn" id="37_shy_shell_pod"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -284,6 +285,8 @@ expression_system_path = NodePath("../../../ExpressionSystem")
 
 [node name="SpawnToGorgePath" parent="World" instance=ExtResource("35_spawn_gorge_path")]
 [node name="WayfindingMarker" parent="World" instance=ExtResource("36_wayfinding_marker")]
+
+[node name="ShyShellPod" parent="World" instance=ExtResource("37_shy_shell_pod")]
 position = Vector3(7.5, 0, 4.5)
 
 [node name="Player" type="CharacterBody3D" parent="."]
