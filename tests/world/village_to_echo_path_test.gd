@@ -42,6 +42,8 @@ func _run() -> void:
 				if is_instance_valid(segment):
 					_expect(segment.mesh is BoxMesh, "trail ribbon segment %02d uses graybox mesh geometry" % index)
 					_expect(segment.get_child_count() == 0, "trail ribbon segment %02d is visual-only and adds no collision" % index)
+					if index >= 2 and index <= 6:
+						_expect(segment.scale.z > 0.9, "trail ribbon segment %02d spans the full gap to the next route marker" % index)
 		var echo_entry := Vector3(11.5, 0.0, 14.2)
 		_expect(previous.distance_to(echo_entry) <= 1.0,
 			"the final stone reaches the south entrance area of the echo forest")
