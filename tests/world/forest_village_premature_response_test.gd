@@ -66,6 +66,12 @@ func _run() -> void:
 	var slope := encounter.get_node("Slope") as Node3D
 	_expect(axiao_observer.global_position.distance_to(slope.global_position) > 2.0,
 		"A-Xiao stands clear of the sloped seed ramp instead of intersecting its board")
+	var axiao_arm_left := encounter.get_node("AxiaoObserver/LeftArm/Mesh") as MeshInstance3D
+	var axiao_arm_right := encounter.get_node("AxiaoObserver/RightArm/Mesh") as MeshInstance3D
+	_expect(is_instance_valid(axiao_arm_left) and is_instance_valid(axiao_arm_right),
+		"A-Xiao has two visible primitive arm meshes for the copied reach gesture")
+	_expect(axiao_observer.position.x > 1.2 and axiao_observer.position.z > 0.5,
+		"A-Xiao stands on the open near side of the sorting area instead of hidden behind the table")
 	var axiao_to_receiver := (receiver.global_position - axiao_observer.global_position).normalized()
 	var axiao_forward := -axiao_observer.global_basis.z.normalized()
 	_expect(
@@ -174,6 +180,17 @@ func _run() -> void:
 		"resident response resets without stacking animation state")
 	_expect(worker.state == PrematureResponseResident.State.WORKING,
 		"second resident also resets its independent response clock")
+	# A player checkpoint respawn must reset the encounter independently of seed-pod recovery.
+	coordinator._response_started = true
+	coordinator.phase = ForestVillagePrematureResponse.Phase.RESPONSE_PLAYED
+	coordinator._approach_armed = false
+	coordinator._recover_after_player_respawn()
+	_expect(not coordinator._response_started and coordinator._approach_armed,
+		"player respawn resets the resident beat and rearms a fresh approach")
+	player.global_position = resident.global_position + Vector3(0, 0, 5.0)
+	await _frames(3)
+	_expect(coordinator._response_started,
+		"the resident response can play again when the respawned player approaches")
 	coordinator.continue_to_bell_tree()
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.COMPLETE,
 		"player can leave the encounter without completing a second observation")
