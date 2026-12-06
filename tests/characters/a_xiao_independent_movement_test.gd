@@ -1,0 +1,54 @@
+extends SceneTree
+
+var _passed := 0
+var _failed := 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var packed := load("res://scenes/first_encounter_graybox.tscn") as PackedScene
+	_expect(is_instance_valid(packed), "first encounter loads for A-Xiao independent movement")
+	if not is_instance_valid(packed):
+		_finish()
+		return
+	var scene := packed.instantiate() as Node3D
+	root.add_child(scene)
+	await process_frame
+	var companion := scene.get_node("AXiao") as AXiaoCompanion
+	var player := scene.get_node("Player") as Node3D
+	var home := companion.get_wander_home_position()
+	var player_start := player.global_position
+	companion.set_process(false)
+	companion._update_wander(0.9)
+	for _index in range(24):
+		companion._update_wander(0.25)
+	var displacement := Vector2(
+		companion.global_position.x - home.x,
+		companion.global_position.z - home.z
+	).length()
+	_expect(displacement > 0.2, "A-Xiao leaves the exact spawn spot and walks between nearby idle waypoints")
+	_expect(displacement <= 1.05, "A-Xiao's independent wandering stays inside the small authored home radius")
+	_expect(is_equal_approx(companion.global_position.y, home.y), "A-Xiao wandering does not drift vertically off the ground plane")
+	_expect(player.global_position.is_equal_approx(player_start), "A-Xiao movement does not move or steer the player")
+	_expect(companion.get_node("VisualRoot") is Node3D, "A-Xiao keeps the existing body, arms and hands under its moving companion root")
+	_expect(companion.can_interact(player), "A-Xiao remains within normal contextual interaction range around the spawn")
+	scene.queue_free()
+	await process_frame
+	_finish()
+
+
+func _expect(condition: bool, description: String) -> void:
+	if condition:
+		_passed += 1
+		print("PASS: " + description)
+	else:
+		_failed += 1
+		push_error("FAIL: " + description)
+
+
+func _finish() -> void:
+	print("A-Xiao independent movement tests: %d passed, %d failed" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
