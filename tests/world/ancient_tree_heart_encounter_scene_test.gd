@@ -52,6 +52,8 @@ func _run() -> void:
 	_expect(integrated != null, "the mimic encounter is part of the first chapter main scene")
 	if integrated != null:
 		_expect(integrated.position.is_equal_approx(Vector3(-9.0, 0.0, -7.0)), "the encounter occupies the reserved north-west open-ground footprint")
+	var scare_camp := main_scene.get_node("World/Encounters/ScareCamp") as Node3D
+	_expect(scare_camp.position.is_equal_approx(Vector3(-11.0, 0.0, 6.0)), "the existing scare camp keeps its authored position after the new encounter is inserted")
 	_finish()
 
 func _expect(condition: bool, message: String) -> void:
