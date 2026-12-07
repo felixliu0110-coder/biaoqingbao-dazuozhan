@@ -91,6 +91,13 @@ func _run() -> void:
 	companion._on_player_expression(&"return_laugh_after_true_root", &"laugh", 5)
 	_expect(companion._speech_label.text.contains("真正能站稳的地方"), "A-Xiao links the copied old position with the player's verified current landing")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN), "the mimic synthesis is retained only after both required experiences")
+	var left_arm := companion.get_node("VisualRoot/LeftArm") as Node3D
+	var right_arm := companion.get_node("VisualRoot/RightArm") as Node3D
+	level_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME)
+	companion._on_player_expression(&"learned_listening_pose", &"laugh", 6)
+	companion._process(0.12)
+	_expect(companion._listening_reaction_time_left > 0.0, "A-Xiao enters a distinct listening reaction after learning not to assume")
+	_expect(left_arm.rotation.z > -0.45 and right_arm.rotation.z < 0.45, "A-Xiao no longer raises both arms in a celebratory mirror of the player's laugh")
 	scene.queue_free()
 	await process_frame
 	_finish()
