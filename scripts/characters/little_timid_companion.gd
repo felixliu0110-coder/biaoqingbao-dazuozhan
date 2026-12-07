@@ -80,8 +80,6 @@ func _ready() -> void:
 		_visual_root_base = _visual_root.rotation
 	_left_arm = get_node_or_null("VisualRoot/LeftArm") as Node3D
 	_right_arm = get_node_or_null("VisualRoot/RightArm") as Node3D
-	if is_instance_valid(_visual_root):
-		_visual_root.rotation = _visual_root.rotation.lerp(body_target, clampf(delta * 5.0, 0.0, 1.0))
 	if is_instance_valid(_left_arm):
 		_left_arm_base = _left_arm.rotation
 	if is_instance_valid(_right_arm):
@@ -230,6 +228,8 @@ func _update_visual_pose(delta: float) -> void:
 			right_target.z += 0.66 + brace_strength * 0.16
 			left_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
 			right_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
+	if is_instance_valid(_visual_root):
+		_visual_root.rotation = _visual_root.rotation.lerp(body_target, clampf(delta * 5.0, 0.0, 1.0))
 	if is_instance_valid(_left_arm):
 		_left_arm.rotation = _left_arm.rotation.lerp(left_target, clampf(delta * 8.0, 0.0, 1.0))
 	if is_instance_valid(_right_arm):
