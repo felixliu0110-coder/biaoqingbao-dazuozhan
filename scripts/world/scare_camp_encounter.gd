@@ -54,9 +54,9 @@ func _ready() -> void:
 	if is_instance_valid(_curtain_pivot):
 		_curtain_closed_position = _curtain_pivot.position
 	if is_instance_valid(_level_flow):
-		_shared_response_learned = _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
 		if not _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
 			_level_flow.milestone_confirmed.connect(_on_milestone_confirmed)
+		call_deferred("_restore_shared_response_memory")
 	for performer_name in [&"ScareLeader", &"MimicOne", &"MimicTwo"]:
 		var performer := get_node_or_null(NodePath("Performers/%s" % performer_name)) as Node3D
 		if not is_instance_valid(performer):
@@ -73,6 +73,14 @@ func _ready() -> void:
 			_expression_system.pulse_released.connect(_on_pulse_released)
 	else:
 		push_warning("ScareCampEncounter: ExpressionSystem is not bound.")
+
+
+func _restore_shared_response_memory() -> void:
+	if not is_instance_valid(_level_flow):
+		return
+	var snapshot := _level_flow.get_progress_snapshot()
+	if is_instance_valid(snapshot):
+		_shared_response_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
 
 
 func _exit_tree() -> void:
