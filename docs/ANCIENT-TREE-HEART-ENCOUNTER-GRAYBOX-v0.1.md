@@ -30,3 +30,10 @@ A short discovery toast identifies this first mimic insight as “发现记录 �
 ## Player resolves the real condition
 
 After witnessing the mimic complete its stale copy, the player can physically jump onto the root landing pad in its new position. The encounter checks the CharacterBody3D's actual floor collision against that exact StaticBody3D; merely standing nearby or touching the old target does not count. On valid contact it saves found_true_root_landing and reveals the small ochre root-heart core on the pad. The core and shifted pad are reconstructed from saved milestones. A-Xiao can acknowledge the player's own verification rather than simply explaining the mimic's mistake. This remains a graybox interaction; jump reachability, collision feel and visibility still require Android device validation.
+
+
+## Grove ground footprint (2026-12-07)
+
+- The encounter now instantiates its authored 8 × 8 metre `GroveGround` as a `StaticBody3D`, reusing the scene's existing `BoxShape3D_grove` and `BoxMesh_grove` resources.
+- The collision and visible mesh share the same dimensions, and the top surface is flush with the chapter ground plane. The grove therefore has an explicit local walkable footprint instead of relying only on the larger world ground beneath it.
+- The scene regression test checks the ground body, collision/mesh dimensions and top-surface height. This structural and physics validation does not claim Android visual acceptance.
