@@ -169,7 +169,27 @@ func confirm_milestone(milestone_id: StringName) -> bool:
 		_completion_announced = true
 		# This signal means the player completed the current run, not that disk persistence succeeded.
 		level_completed.emit(_snapshot.duplicate_snapshot())
+
+	# Connect authored discoveries only after both underlying experiences are confirmed.
+	# These are derived facts, not guesses based on location, input, or elapsed time.
+	_evaluate_cross_encounter_patterns()
 	return true
+
+
+func _evaluate_cross_encounter_patterns() -> void:
+	if (
+		_snapshot.has_milestone(MILESTONE_OBSERVED_STALE_ECHO)
+		and _snapshot.has_milestone(MILESTONE_OBSERVED_APPLAUSE_MISREAD)
+		and not _snapshot.has_milestone(MILESTONE_CONNECTED_MISREAD_PATTERN)
+	):
+		confirm_milestone(MILESTONE_CONNECTED_MISREAD_PATTERN)
+
+	if (
+		_snapshot.has_milestone(MILESTONE_OBSERVED_MIMIC_STALE_COPY)
+		and _snapshot.has_milestone(MILESTONE_FOUND_TRUE_ROOT_LANDING)
+		and not _snapshot.has_milestone(MILESTONE_CONNECTED_MIMIC_PATTERN)
+	):
+		confirm_milestone(MILESTONE_CONNECTED_MIMIC_PATTERN)
 
 
 func activate_checkpoint(checkpoint: Checkpoint) -> bool:
