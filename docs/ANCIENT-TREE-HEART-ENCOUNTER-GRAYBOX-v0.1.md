@@ -37,3 +37,11 @@ After witnessing the mimic complete its stale copy, the player can physically ju
 - The encounter now instantiates its authored 8 × 8 metre `GroveGround` as a `StaticBody3D`, reusing the scene's existing `BoxShape3D_grove` and `BoxMesh_grove` resources.
 - The collision and visible mesh share the same dimensions, and the top surface is flush with the chapter ground plane. The grove therefore has an explicit local walkable footprint instead of relying only on the larger world ground beneath it.
 - The scene regression test checks the ground body, collision/mesh dimensions and top-surface height. This structural and physics validation does not claim Android visual acceptance.
+
+## Village-to-grove transition (2026-12-07)
+
+- Added `scenes/encounters/village_to_ancient_tree_path_graybox.tscn`, a four-segment, broad, ground-level visual trail from the village's western opening toward the ancient grove.
+- The trail is visual-only: it adds no collision, jump requirement, camera behavior or movement constraint. The player can continue walking freely across the shared chapter ground.
+- The grove floor now uses a muted earth/leaf material distinct from the tree-bark material, helping its walkable footprint read as a small clearing rather than a large piece of bark.
+- The new route is integrated into `first_encounter_graybox.tscn` and covered by a dedicated scene/integration test in Runtime Validation.
+- Visual readability and route discovery on Android remain unverified until real-device review.
