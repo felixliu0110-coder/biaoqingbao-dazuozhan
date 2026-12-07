@@ -229,6 +229,15 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 	if not can_interact(actor):
 		return false
 
+	# Any accepted first conversation establishes the relationship, including
+	# special discovery/reflection branches that return before ordinary dialogue.
+	var has_met_before := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
+	)
+	if not has_met_before and is_instance_valid(_level_flow):
+		_level_flow.confirm_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
+
 	var has_shared_quiet_echo_seed := (
 		is_instance_valid(_level_flow)
 		and _level_flow.get_progress_snapshot().has_milestone(
@@ -248,10 +257,6 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 		return true
 	_interaction_count += 1
 	var line := ""
-	var has_met_before := (
-		is_instance_valid(_level_flow)
-		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
-	)
 	var has_learned_not_to_assume := (
 		is_instance_valid(_level_flow)
 		and _level_flow.get_progress_snapshot().has_milestone(
@@ -273,8 +278,6 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 	else:
 		line = "这次我先不乱猜。"
 
-	if _interaction_count == 1 and not has_met_before and is_instance_valid(_level_flow):
-		_level_flow.confirm_milestone(LevelFlow.MILESTONE_MET_A_XIAO)
 	_show_speech(line)
 	return true
 
