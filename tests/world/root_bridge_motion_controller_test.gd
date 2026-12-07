@@ -83,7 +83,9 @@ func _run_tests() -> void:
 	_expect(stable_amplitude < unstable_amplitude, "stable passage moves less than the high-pressure unstable bridge")
 	_expect(motion.get_wind_lean_degrees() < 0.3, "the directional wind lean eases almost flat during the safe weak-wind window")
 
-	bridge_rules.set_wind_state(&"GUST", 0.82, run_id)
+	wind.advance_cycle(0.2)
+	bridge_rules.set_wind_state(wind.get_phase_id(), wind.get_normalized_pressure(), run_id)
+	_expect(wind.get_phase_id() == &"GUST", "the same encounter wind cycle returns to a gust without restarting the run")
 	_expect(not bridge_rules.is_passage_stable(), "high wind removes passage stability even while both contributions remain")
 	for index in range(3):
 		await physics_frame
