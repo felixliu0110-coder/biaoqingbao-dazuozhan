@@ -1,6 +1,7 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/echo_forest_encounter.gd" id="1_echo"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/echo_forest_entry_landmark_graybox.tscn" id="2_entry_landmark"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_plinth"]
 size = Vector3(12, 0.08, 16)
@@ -303,3 +304,6 @@ position = Vector3(0.0, 0.12, -0.04)
 scale = Vector3(0.04, 0.04, 0.04)
 mesh = SubResource("SphereMesh_quiet_seed")
 material_override = SubResource("Material_quiet_seed")
+
+[node name="EntryLandmark" parent="." instance=ExtResource("2_entry_landmark")]
+position = Vector3(1.1, 0.0, 4.8)
