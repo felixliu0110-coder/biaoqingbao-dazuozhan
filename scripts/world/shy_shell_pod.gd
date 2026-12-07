@@ -94,7 +94,7 @@ func _update_companion_peek(delta: float) -> void:
 	# not the full, player-triggered reveal.
 	_companion_peeked = true
 	_target_open = 0.58
-	_open_time_left = 1.8
+	_open_time_left = 2.8
 	peeked_for_companion.emit()
 
 

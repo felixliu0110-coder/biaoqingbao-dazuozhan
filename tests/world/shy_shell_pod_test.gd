@@ -104,6 +104,10 @@ func _run() -> void:
 				a_xiao_bubble.text.contains("把自己藏起来") and integrated_a_xiao._startle_reaction_time_left > 0.0,
 				"A-Xiao also reacts to the shell's actual retreat"
 			)
+			# Give the shell room before the next laugh; otherwise its correct
+			# startle response would close it in the same frame it opens.
+			main_player.global_position = integrated.global_position + Vector3(0.0, 0.0, 4.0)
+			await create_timer(0.15).timeout
 			main_expression.pulse_released.emit(&"spawn_laugh_shell_01", &"laugh", 901)
 			await create_timer(0.45).timeout
 			_expect(
