@@ -135,6 +135,9 @@ func end_run(run_id: StringName = &"") -> void:
 	if not run_id.is_empty() and run_id != _run_id:
 		return
 	_clear_anchor_fact()
+	_crossing_ack_elapsed = -1.0
+	_crossing_ack_strength = 0.0
+	_crossing_ack_has_target = false
 	_run_active = false
 	_run_id = &""
 	_player_tether_active = false
