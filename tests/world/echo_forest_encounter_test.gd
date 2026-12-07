@@ -137,6 +137,7 @@ func _run() -> void:
 	_expect(quiet_seed_inner.scale.x > 0.3,
 		"the golden seed becomes visibly present after the pod opens")
 	player.global_position = quiet_seed_inner.global_position
+	encounter._update_quiet_seed_collection()
 	await process_frame
 	_expect(encounter.has_found_quiet_echo_seed(),
 		"the seed is collected only when the player physically approaches the revealed inner seed")
