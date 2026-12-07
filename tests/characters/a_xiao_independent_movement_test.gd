@@ -78,6 +78,11 @@ func _run() -> void:
 	companion._on_player_expression(&"share_quiet_seed_up_close", &"laugh", 3)
 	_expect(companion._speech_label.text.contains("静息回声种"), "A-Xiao acknowledges the optional quiet echo seed when the player deliberately returns nearby")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED), "sharing the optional discovery nearby is retained as a durable one-time companion response")
+	_expect(companion.request_interaction(player, 4), "A-Xiao can respond to a later ordinary conversation after the player shares the discovery")
+	_expect(companion._speech_label.text.contains("愿意把它带回来告诉我"), "the follow-up conversation acknowledges the player's choice to share rather than repeating the initial discovery line")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED), "the follow-up reflection is recorded as a one-time persistent companion memory")
+	_expect(companion.request_interaction(player, 5), "A-Xiao remains interactable after the one-time follow-up")
+	_expect(not companion._speech_label.text.contains("愿意把它带回来告诉我"), "the follow-up reflection does not repeat after its memory is recorded")
 	_expect(companion._sharing_reaction_time_left > 0.0, "A-Xiao begins a distinct receiving gesture when the player shares the quiet echo seed")
 	(companion.get_node("VisualRoot") as Node3D).rotation.x = 0.0
 	companion._process(0.12)
