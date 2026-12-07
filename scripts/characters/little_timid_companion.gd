@@ -143,13 +143,6 @@ func end_run(run_id: StringName = &"") -> void:
 func acknowledge_player_crossing(run_id: StringName) -> bool:
 	if not _accept_run(run_id) or not _anchor_fact_active:
 		return false
-	if _wind_warning_elapsed >= 0.0:
-		_wind_warning_elapsed += delta
-		if _wind_warning_elapsed <= 0.85:
-			_wind_warning_strength = sin(PI * _wind_warning_elapsed / 0.85)
-		else:
-			_wind_warning_elapsed = -1.0
-			_wind_warning_strength = 0.0
 	if _crossing_ack_elapsed >= 0.0:
 		return true
 	_crossing_ack_elapsed = 0.0
@@ -237,6 +230,13 @@ func advance_behavior(delta: float) -> void:
 
 func _update_visual_pose(delta: float) -> void:
 	_visual_time += delta
+	if _wind_warning_elapsed >= 0.0:
+		_wind_warning_elapsed += delta
+		if _wind_warning_elapsed <= 0.85:
+			_wind_warning_strength = sin(PI * _wind_warning_elapsed / 0.85)
+		else:
+			_wind_warning_elapsed = -1.0
+			_wind_warning_strength = 0.0
 	if _crossing_ack_elapsed >= 0.0:
 		_crossing_ack_elapsed += delta
 		if _crossing_ack_elapsed <= 1.35:
