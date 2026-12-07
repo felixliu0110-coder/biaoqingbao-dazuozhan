@@ -72,6 +72,9 @@ func _run() -> void:
 	level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD)
 	companion._on_player_expression(&"return_laugh_after_echo", &"laugh", 2)
 	_expect(companion._speech_label.text.contains("营地的人却把你的笑当成喝彩"), "A-Xiao connects the forest echo and camp misunderstanding after both have actually happened")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN), "returning to A-Xiao after both discoveries records the player's synthesis as a durable milestone")
+	companion._on_player_expression(&"return_laugh_after_synthesis", &"laugh", 3)
+	_expect(companion._speech_label.text.contains("你已经把树林和营地的事联系起来了"), "A-Xiao acknowledges the player's retained insight on a later interaction")
 	scene.queue_free()
 	await process_frame
 	_finish()
