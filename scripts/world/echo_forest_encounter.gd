@@ -97,10 +97,7 @@ func _ready() -> void:
 	_quiet_seed_left_shell = get_node_or_null("QuietSeedPod/LeftShellPivot") as Node3D
 	_quiet_seed_right_shell = get_node_or_null("QuietSeedPod/RightShellPivot") as Node3D
 	_quiet_seed_inner = get_node_or_null("QuietSeedPod/InnerSeed") as Node3D
-	if is_instance_valid(_level_flow) and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED):
-		_quiet_seed_open_amount = 1.0
-		_quiet_seed_target_open = 1.0
-		_apply_quiet_seed_pose()
+	call_deferred("_restore_quiet_seed_state")
 	if is_instance_valid(_real_branch):
 		_real_base = _real_branch.rotation
 	if is_instance_valid(_echo_branch):
@@ -126,6 +123,14 @@ func _exit_tree() -> void:
 		and _expression_system.pulse_released.is_connected(_on_pulse_released)
 	):
 		_expression_system.pulse_released.disconnect(_on_pulse_released)
+
+
+func _restore_quiet_seed_state() -> void:
+	# LevelFlow is a sibling service and may receive _ready() after this encounter.
+	if is_instance_valid(_level_flow) and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED):
+		_quiet_seed_open_amount = 1.0
+		_quiet_seed_target_open = 1.0
+		_apply_quiet_seed_pose()
 
 
 func _process(delta: float) -> void:
