@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/ancient_tree_heart_mimic.gd" id="1_mimic"]
 
@@ -31,6 +31,11 @@ size = Vector3(2.8, 0.24, 1.35)
 size = Vector3(2.8, 0.24, 1.35)
 [sub_resource type="StandardMaterial3D" id="Material_root_pad"]
 albedo_color = Color(0.47, 0.34, 0.21, 1)
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_finger"]
+radius = 0.045
+height = 0.18
+radial_segments = 6
+rings = 3
 [sub_resource type="CylinderMesh" id="CylinderMesh_marker"]
 top_radius = 0.7
 bottom_radius = 0.7
@@ -41,6 +46,8 @@ radial_segments = 16
 script = ExtResource("1_mimic")
 player_path = NodePath("../../../Player")
 mimic_body_path = NodePath("MimicBody")
+left_arm_path = NodePath("MimicBody/LeftArm")
+right_arm_path = NodePath("MimicBody/RightArm")
 safe_landing_reference_path = NodePath("RootLandingPad")
 telegraph_marker_path = NodePath("TargetMarker")
 level_flow_path = NodePath("../../../LevelFlow")
@@ -78,27 +85,73 @@ surface_material_override/0 = SubResource("Material_mimic")
 position = Vector3(0, 0.82, 0)
 mesh = SubResource("SphereMesh_head")
 surface_material_override/0 = SubResource("Material_mimic")
-[node name="LeftArm" type="MeshInstance3D" parent="MimicBody"]
+[node name="LeftArm" type="Node3D" parent="MimicBody"]
 position = Vector3(-0.47, 0.1, -0.02)
 rotation = Vector3(0, 0, -0.5)
+[node name="Mesh" type="MeshInstance3D" parent="MimicBody/LeftArm"]
 mesh = SubResource("CapsuleMesh_mimic")
 scale = Vector3(0.24, 0.65, 0.24)
 surface_material_override/0 = SubResource("Material_mimic")
-[node name="RightArm" type="MeshInstance3D" parent="MimicBody"]
+[node name="Hand" type="Node3D" parent="MimicBody/LeftArm"]
+position = Vector3(-0.15, -0.58, -0.08)
+[node name="Palm" type="MeshInstance3D" parent="MimicBody/LeftArm/Hand"]
+mesh = SubResource("SphereMesh_head")
+scale = Vector3(0.22, 0.2, 0.22)
+surface_material_override/0 = SubResource("Material_mimic")
+[node name="Finger01" type="MeshInstance3D" parent="MimicBody/LeftArm/Hand"]
+position = Vector3(-0.11, -0.15, 0)
+mesh = SubResource("CapsuleMesh_finger")
+surface_material_override/0 = SubResource("Material_mimic")
+[node name="Finger02" type="MeshInstance3D" parent="MimicBody/LeftArm/Hand"]
+position = Vector3(-0.035, -0.17, 0)
+mesh = SubResource("CapsuleMesh_finger")
+surface_material_override/0 = SubResource("Material_mimic")
+[node name="Finger03" type="MeshInstance3D" parent="MimicBody/LeftArm/Hand"]
+position = Vector3(0.04, -0.16, 0)
+mesh = SubResource("CapsuleMesh_finger")
+surface_material_override/0 = SubResource("Material_mimic")
+[node name="Finger04" type="MeshInstance3D" parent="MimicBody/LeftArm/Hand"]
+position = Vector3(0.11, -0.14, 0)
+mesh = SubResource("CapsuleMesh_finger")
+surface_material_override/0 = SubResource("Material_mimic")
+[node name="Thumb" type="MeshInstance3D" parent="MimicBody/LeftArm/Hand"]
+position = Vector3(-0.2, -0.04, 0)
+rotation = Vector3(0, 0, -0.7)
+mesh = SubResource("CapsuleMesh_finger")
+surface_material_override/0 = SubResource("Material_mimic")
+[node name="RightArm" type="Node3D" parent="MimicBody"]
 position = Vector3(0.47, 0.1, -0.02)
 rotation = Vector3(0, 0, 0.5)
+[node name="Mesh" type="MeshInstance3D" parent="MimicBody/RightArm"]
 mesh = SubResource("CapsuleMesh_mimic")
 scale = Vector3(0.24, 0.65, 0.24)
 surface_material_override/0 = SubResource("Material_mimic")
-[node name="LeftHand" type="MeshInstance3D" parent="MimicBody"]
-position = Vector3(-0.62, -0.34, -0.08)
+[node name="Hand" type="Node3D" parent="MimicBody/RightArm"]
+position = Vector3(0.15, -0.58, -0.08)
+[node name="Palm" type="MeshInstance3D" parent="MimicBody/RightArm/Hand"]
 mesh = SubResource("SphereMesh_head")
 scale = Vector3(0.22, 0.2, 0.22)
 surface_material_override/0 = SubResource("Material_mimic")
-[node name="RightHand" type="MeshInstance3D" parent="MimicBody"]
-position = Vector3(0.62, -0.34, -0.08)
-mesh = SubResource("SphereMesh_head")
-scale = Vector3(0.22, 0.2, 0.22)
+[node name="Finger01" type="MeshInstance3D" parent="MimicBody/RightArm/Hand"]
+position = Vector3(-0.11, -0.15, 0)
+mesh = SubResource("CapsuleMesh_finger")
+surface_material_override/0 = SubResource("Material_mimic")
+[node name="Finger02" type="MeshInstance3D" parent="MimicBody/RightArm/Hand"]
+position = Vector3(-0.035, -0.17, 0)
+mesh = SubResource("CapsuleMesh_finger")
+surface_material_override/0 = SubResource("Material_mimic")
+[node name="Finger03" type="MeshInstance3D" parent="MimicBody/RightArm/Hand"]
+position = Vector3(0.04, -0.16, 0)
+mesh = SubResource("CapsuleMesh_finger")
+surface_material_override/0 = SubResource("Material_mimic")
+[node name="Finger04" type="MeshInstance3D" parent="MimicBody/RightArm/Hand"]
+position = Vector3(0.11, -0.14, 0)
+mesh = SubResource("CapsuleMesh_finger")
+surface_material_override/0 = SubResource("Material_mimic")
+[node name="Thumb" type="MeshInstance3D" parent="MimicBody/RightArm/Hand"]
+position = Vector3(0.2, -0.04, 0)
+rotation = Vector3(0, 0, 0.7)
+mesh = SubResource("CapsuleMesh_finger")
 surface_material_override/0 = SubResource("Material_mimic")
 
 [node name="TargetMarker" type="Node3D" parent="."]

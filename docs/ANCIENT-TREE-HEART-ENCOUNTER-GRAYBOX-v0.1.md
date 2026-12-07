@@ -12,7 +12,7 @@ The mimic only observes player movement inside a local 7-meter radius; it does n
 
 - A low-poly tree trunk and root branch identify the encounter.
 - A physical root landing pad is a StaticBody3D; its mesh and collision shape move together.
-- The mimic has a capsule body, head, two arms and two visible hands.
+- The mimic has a capsule body, head, two pivoted arms and two visible hands. Each hand has a palm, four fingers and an opposing thumb; the arms swing during copied movement so the hands visibly travel with the gesture.
 - A ground-level target ring marks the copied destination during preparation.
 - The encounter is placed in the north-west open area of the existing first-chapter ground at world position (-9, 0, -7), away from the village, gorge and scare camp footprints.
 

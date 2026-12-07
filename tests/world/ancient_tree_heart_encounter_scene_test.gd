@@ -30,6 +30,11 @@ func _run() -> void:
 	_expect(body != null and pad != null and marker != null, "the scene contains a readable mimic, physical root pad and target telegraph")
 	_expect(encounter._player == player, "the encounter resolves the real player before its observation loop starts")
 	_expect(pad.get_node("CollisionShape3D").shape != null, "the shifting root pad retains a physical collision shape")
+	for arm_name in ["LeftArm", "RightArm"]:
+		var arm := body.get_node(arm_name) as Node3D
+		var hand := arm.get_node("Hand") as Node3D
+		var fingers := hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D and child.name != "Palm")
+		_expect(fingers.size() == 5, arm_name + " has four fingers and an opposing thumb attached to its arm")
 	_expect(encounter.shift_condition_on_first_observation, "the authored encounter shifts its real landing condition during the copy telegraph")
 	var initial_pad_position := pad.global_position
 	player.global_position = Vector3(1.2, 0.9, 0.8)
@@ -41,7 +46,10 @@ func _run() -> void:
 	await create_timer(0.25).timeout
 	_expect(pad.global_position.distance_to(initial_pad_position) > 0.2, "the real collision platform visibly slides while the mimic is preparing")
 	_expect(body.scale.x > 1.0, "the mimic's body visibly pulses during its preparation telegraph")
-	await create_timer(1.8).timeout
+	await create_timer(0.85).timeout
+	var left_arm := body.get_node("LeftArm") as Node3D
+	_expect(absf(left_arm.rotation.x) > 0.1, "the mimic swings its arm and attached hand while copying the observed movement")
+	await create_timer(0.95).timeout
 	_expect(encounter.get_condition_mismatch_count() == 1, "the mimic records that its copied landing condition has moved")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY), "the witnessed stale copy is saved as a chapter milestone")
 	pad.global_position = initial_pad_position

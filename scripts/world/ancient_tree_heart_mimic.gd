@@ -17,6 +17,8 @@ enum State {
 
 @export var player_path: NodePath
 @export var mimic_body_path: NodePath
+@export var left_arm_path: NodePath
+@export var right_arm_path: NodePath
 @export var safe_landing_reference_path: NodePath
 @export var telegraph_marker_path: NodePath
 @export var level_flow_path: NodePath
@@ -33,6 +35,10 @@ enum State {
 var state: State = State.OBSERVING
 var _player: Node3D
 var _mimic_body: Node3D
+var _left_arm: Node3D
+var _right_arm: Node3D
+var _left_arm_base_rotation := Vector3.ZERO
+var _right_arm_base_rotation := Vector3.ZERO
 var _safe_landing_reference: Node3D
 var _telegraph_marker: Node3D
 var _level_flow: LevelFlow
@@ -51,6 +57,12 @@ var _observed_action_count := 0
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as Node3D
 	_mimic_body = get_node_or_null(mimic_body_path) as Node3D
+	_left_arm = get_node_or_null(left_arm_path) as Node3D
+	_right_arm = get_node_or_null(right_arm_path) as Node3D
+	if is_instance_valid(_left_arm):
+		_left_arm_base_rotation = _left_arm.rotation
+	if is_instance_valid(_right_arm):
+		_right_arm_base_rotation = _right_arm.rotation
 	_safe_landing_reference = get_node_or_null(safe_landing_reference_path) as Node3D
 	_telegraph_marker = get_node_or_null(telegraph_marker_path) as Node3D
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
@@ -87,6 +99,8 @@ func _process(delta: float) -> void:
 				state = State.EXECUTING
 				copy_prepared.emit(_pending_target_position)
 		State.EXECUTING:
+			_state_elapsed += delta
+			_update_copy_gesture()
 			_mimic_body.global_position = _mimic_body.global_position.move_toward(
 				_pending_target_position,
 				copy_speed * delta
@@ -104,6 +118,7 @@ func _process(delta: float) -> void:
 							_remembered_safe_landing_position,
 							current_condition
 						)
+				_reset_copy_gesture()
 				state = State.RECOVERING
 				_state_time = recovery_duration
 				copy_completed.emit(_pending_target_position)
@@ -162,3 +177,18 @@ func _restore_mimic_progress() -> void:
 	if _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY):
 		_condition_shifted = true
 		_safe_landing_reference.global_position = _safe_landing_initial_position + condition_shift_offset
+
+
+func _update_copy_gesture() -> void:
+	var swing := sin(_state_elapsed * 11.0) * 0.48
+	if is_instance_valid(_left_arm):
+		_left_arm.rotation = _left_arm_base_rotation + Vector3(swing, 0.0, -swing * 0.35)
+	if is_instance_valid(_right_arm):
+		_right_arm.rotation = _right_arm_base_rotation + Vector3(-swing, 0.0, swing * 0.35)
+
+
+func _reset_copy_gesture() -> void:
+	if is_instance_valid(_left_arm):
+		_left_arm.rotation = _left_arm_base_rotation
+	if is_instance_valid(_right_arm):
+		_right_arm.rotation = _right_arm_base_rotation
