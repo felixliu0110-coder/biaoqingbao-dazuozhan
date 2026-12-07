@@ -31,6 +31,7 @@ var _idle_time: float = 0.0
 var _speech_time_left: float = 0.0
 var _reaction_time_left: float = 0.0
 var _listening_reaction_time_left: float = 0.0
+var _sharing_reaction_time_left: float = 0.0
 var _interaction_count: int = 0
 var _laugh_reaction_count: int = 0
 var _seen_laugh_pulse_tokens: Dictionary = {}
@@ -100,6 +101,7 @@ func _process(delta: float) -> void:
 	_idle_time += delta
 	_reaction_time_left = maxf(0.0, _reaction_time_left - delta)
 	_listening_reaction_time_left = maxf(0.0, _listening_reaction_time_left - delta)
+	_sharing_reaction_time_left = maxf(0.0, _sharing_reaction_time_left - delta)
 	_speech_time_left = maxf(0.0, _speech_time_left - delta)
 	_update_wander(delta)
 
@@ -109,7 +111,11 @@ func _process(delta: float) -> void:
 		_visual_root.position = _base_visual_position
 		_visual_root.position.y += sin(_idle_time * bob_speed) * bob_amount
 		_visual_root.rotation.z = sin(_idle_time * 1.4) * 0.035
-		if _reaction_time_left > 0.0:
+		if _sharing_reaction_time_left > 0.0:
+			# A small, deliberate bow distinguishes receiving a shared discovery
+			# from the ordinary laugh reaction or the learned listening pose.
+			_visual_root.rotation.x = lerp_angle(_visual_root.rotation.x, 0.16, 1.0 - exp(-delta * 8.0))
+		elif _reaction_time_left > 0.0:
 			_visual_root.rotation.x = sin(_idle_time * 13.0) * 0.08
 		else:
 			_visual_root.rotation.x = move_toward(_visual_root.rotation.x, 0.0, delta * 2.0)
@@ -279,6 +285,7 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 		and not _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
 	):
 		_level_flow.confirm_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
+		_sharing_reaction_time_left = 0.9
 		_show_speech("你在树林里等到了那颗静息回声种。\n它没有追着声音跑，是等到自己的节奏停下来才醒的。")
 		return
 	var has_connected_mimic_pattern := (
