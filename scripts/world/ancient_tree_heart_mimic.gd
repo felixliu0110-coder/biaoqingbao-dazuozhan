@@ -1,0 +1,93 @@
+extends Node3D
+class_name AncientTreeHeartMimic
+## A deliberately bounded observer: it snapshots one visible player movement,
+## telegraphs the copy, then executes the stale destination without retargeting.
+
+signal action_observed(target_position: Vector3)
+signal copy_prepared(target_position: Vector3)
+signal copy_completed(target_position: Vector3)
+
+enum State {
+	OBSERVING,
+	PREPARING,
+	EXECUTING,
+	RECOVERING,
+}
+
+@export var player_path: NodePath
+@export var mimic_body_path: NodePath
+@export_range(0.1, 2.0, 0.05) var observation_distance: float = 0.45
+@export_range(0.2, 2.0, 0.05) var preparation_duration: float = 0.7
+@export_range(0.5, 6.0, 0.1) var copy_speed: float = 2.8
+@export_range(0.1, 1.0, 0.05) var recovery_duration: float = 0.35
+
+var state: State = State.OBSERVING
+var _player: Node3D
+var _mimic_body: Node3D
+var _last_player_position := Vector3.ZERO
+var _pending_target_position := Vector3.ZERO
+var _state_time := 0.0
+var _observed_action_count := 0
+
+
+func _ready() -> void:
+	_player = get_node_or_null(player_path) as Node3D
+	_mimic_body = get_node_or_null(mimic_body_path) as Node3D
+	if is_instance_valid(_player):
+		_last_player_position = _player.global_position
+	else:
+		push_warning("AncientTreeHeartMimic: player_path is not bound.")
+	if not is_instance_valid(_mimic_body):
+		push_warning("AncientTreeHeartMimic: mimic_body_path is not bound.")
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(_player) or not is_instance_valid(_mimic_body):
+		return
+	match state:
+		State.OBSERVING:
+			_observe_player_motion()
+		State.PREPARING:
+			_state_time -= delta
+			if _state_time <= 0.0:
+				state = State.EXECUTING
+				copy_prepared.emit(_pending_target_position)
+		State.EXECUTING:
+			_mimic_body.global_position = _mimic_body.global_position.move_toward(
+				_pending_target_position,
+				copy_speed * delta
+			)
+			if _mimic_body.global_position.distance_to(_pending_target_position) <= 0.05:
+				_mimic_body.global_position = _pending_target_position
+				state = State.RECOVERING
+				_state_time = recovery_duration
+				copy_completed.emit(_pending_target_position)
+		State.RECOVERING:
+			_state_time -= delta
+			if _state_time <= 0.0:
+				_last_player_position = _player.global_position
+				state = State.OBSERVING
+
+
+func _observe_player_motion() -> void:
+	var current_position := _player.global_position
+	if current_position.distance_to(_last_player_position) < observation_distance:
+		return
+	_pending_target_position = current_position
+	_last_player_position = current_position
+	_observed_action_count += 1
+	state = State.PREPARING
+	_state_time = preparation_duration
+	action_observed.emit(_pending_target_position)
+
+
+func get_state_name() -> String:
+	return State.keys()[state].to_lower()
+
+
+func get_pending_target_position() -> Vector3:
+	return _pending_target_position
+
+
+func get_observed_action_count() -> int:
+	return _observed_action_count

@@ -134,6 +134,9 @@ jobs:
       - name: Run scare camp applause misread encounter tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/scare_camp_encounter_test.gd
 
+      - name: Run ancient tree heart mimic behavior tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/ancient_tree_heart_mimic_test.gd
+
       - name: Run optional shy shell feedback tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/shy_shell_pod_test.gd
 
