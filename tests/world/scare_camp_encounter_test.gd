@@ -5,6 +5,7 @@ var _failed := 0
 var _applause_events: Array[int] = []
 var _bowed_events: Array[int] = []
 var _curtain_open_events := 0
+var _hesitation_events := 0
 
 
 func _initialize() -> void:
@@ -37,6 +38,7 @@ func _run() -> void:
 	camp.applause_misread.connect(func(count: int): _applause_events.append(count))
 	camp.performer_bowed.connect(func(index: int): _bowed_events.append(index))
 	camp.curtain_opened.connect(func(): _curtain_open_events += 1)
+	camp.troupe_hesitated.connect(func(): _hesitation_events += 1)
 	await process_frame
 
 	var performers := camp.get_node("Performers")
@@ -89,6 +91,15 @@ func _run() -> void:
 	var follower_one_right_hand := follower_one_body.get_node("RightArm/Hand") as MeshInstance3D
 	var follower_one_left_before := follower_one_left_hand.global_position
 	var follower_one_right_before := follower_one_right_hand.global_position
+	var follower_one := camp.get_node("Performers/MimicOne") as Node3D
+	var follower_one_yaw_before_pause := follower_one.rotation.y
+	await create_timer(1.55).timeout
+	_expect(_hesitation_events == 1,
+		"when the audience pauses, the next performer checks with the leader instead of silently waiting")
+	_expect(absf(wrapf(follower_one.rotation.y - follower_one_yaw_before_pause, -PI, PI)) > 0.08,
+		"the hesitant follower visibly glances toward the leader during the awkward pause")
+	_expect(camp.get_applause_count() == 1,
+		"the awkward pause is a free character beat and does not consume or invent an applause pulse")
 	expression.pulse_released.emit(&"laugh:2:3", &"laugh", 3)
 	await create_timer(0.32).timeout
 	_expect(follower_one_left_hand.global_position.distance_to(follower_one_left_before) > 0.06,

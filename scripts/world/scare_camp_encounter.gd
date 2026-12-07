@@ -6,6 +6,7 @@ class_name ScareCampEncounter
 signal applause_misread(laugh_count: int)
 signal performer_bowed(performer_index: int)
 signal curtain_opened
+signal troupe_hesitated
 
 @export var player_path: NodePath = NodePath("../../../Player")
 @export var expression_system_path: NodePath = NodePath("../../../ExpressionSystem")
@@ -32,6 +33,11 @@ var _bow_elapsed := 0.0
 var _curtain_elapsed := 0.0
 var _curtain_opening := false
 var _curtain_is_open := false
+var _pause_elapsed := 0.0
+var _hesitation_elapsed := 0.0
+var _hesitation_active := false
+var _hesitation_performer := 1
+var _hesitation_base_yaw := 0.0
 
 
 func _ready() -> void:
@@ -51,6 +57,8 @@ func _ready() -> void:
 		_body_pivots.append(performer.get_node("BodyPivot") as Node3D)
 		_left_arms.append(performer.get_node("BodyPivot/LeftArm") as Node3D)
 		_right_arms.append(performer.get_node("BodyPivot/RightArm") as Node3D)
+	if _performers.size() > _hesitation_performer:
+		_hesitation_base_yaw = _performers[_hesitation_performer].rotation.y
 	if is_instance_valid(_expression_system):
 		if not _expression_system.pulse_released.is_connected(_on_pulse_released):
 			_expression_system.pulse_released.connect(_on_pulse_released)
@@ -67,6 +75,7 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_audience_pause(delta)
 	if _active_performer >= 0:
 		_bow_elapsed += delta
 		var progress := clampf(_bow_elapsed / maxf(bow_duration, 0.01), 0.0, 1.0)
@@ -129,8 +138,45 @@ func _on_pulse_released(
 		return
 	_laugh_count += 1
 	_bow_queue += 1
+	_pause_elapsed = 0.0
+	_hesitation_active = false
+	_hesitation_elapsed = 0.0
 	applause_misread.emit(_laugh_count)
 	_start_next_bow()
+
+
+func _update_audience_pause(delta: float) -> void:
+	if (
+		_laugh_count <= 0
+		or _bows_started >= _performers.size()
+		or _active_performer >= 0
+		or _bow_queue > 0
+		or _curtain_opening
+		or _curtain_is_open
+		or _performers.size() <= _hesitation_performer
+	):
+		_pause_elapsed = 0.0
+		return
+	if not _hesitation_active:
+		_pause_elapsed += delta
+		if _pause_elapsed < 1.4:
+			return
+		_hesitation_active = true
+		_hesitation_elapsed = 0.0
+		troupe_hesitated.emit()
+	_hesitation_elapsed += delta
+	var follower := _performers[_hesitation_performer]
+	var leader := _performers[0]
+	var direction := leader.global_position - follower.global_position
+	direction.y = 0.0
+	if direction.length_squared() > 0.001:
+		var leader_yaw := atan2(-direction.x, -direction.z)
+		var glance := sin(minf(_hesitation_elapsed / 0.7, 1.0) * PI * 0.5)
+		var target_yaw := lerp_angle(_hesitation_base_yaw, leader_yaw, glance * 0.72)
+		follower.rotation.y = lerp_angle(follower.rotation.y, target_yaw, 1.0 - exp(-delta * 7.0))
+	if _hesitation_elapsed > 2.2:
+		_hesitation_active = false
+		_pause_elapsed = 0.0
 
 
 func _start_next_bow() -> void:
