@@ -27,6 +27,7 @@ position = Vector3(-6.0, 0.0, 4.5)
 script = ExtResource("1_shy_pod")
 player_path = NodePath("../../Player")
 expression_system_path = NodePath("../../ExpressionSystem")
+companion_path = NodePath("../../AXiao")
 activation_radius = 6.0
 startle_radius = 1.35
 open_duration = 2.8

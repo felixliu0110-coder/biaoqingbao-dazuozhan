@@ -35,6 +35,7 @@ var _reaction_time_left: float = 0.0
 var _listening_reaction_time_left: float = 0.0
 var _sharing_reaction_time_left: float = 0.0
 var _startle_reaction_time_left: float = 0.0
+var _curiosity_reaction_time_left: float = 0.0
 var _interaction_count: int = 0
 var _laugh_reaction_count: int = 0
 var _seen_laugh_pulse_tokens: Dictionary = {}
@@ -94,6 +95,8 @@ func _register_scene_hooks() -> void:
 	if is_instance_valid(_shy_shell_pod):
 		if not _shy_shell_pod.startled.is_connected(_on_shy_shell_startled):
 			_shy_shell_pod.startled.connect(_on_shy_shell_startled)
+		if not _shy_shell_pod.peeked_for_companion.is_connected(_on_shy_shell_peeked_for_companion):
+			_shy_shell_pod.peeked_for_companion.connect(_on_shy_shell_peeked_for_companion)
 
 
 func _exit_tree() -> void:
@@ -105,6 +108,8 @@ func _exit_tree() -> void:
 	if is_instance_valid(_shy_shell_pod):
 		if _shy_shell_pod.startled.is_connected(_on_shy_shell_startled):
 			_shy_shell_pod.startled.disconnect(_on_shy_shell_startled)
+		if _shy_shell_pod.peeked_for_companion.is_connected(_on_shy_shell_peeked_for_companion):
+			_shy_shell_pod.peeked_for_companion.disconnect(_on_shy_shell_peeked_for_companion)
 
 
 func _process(delta: float) -> void:
@@ -113,6 +118,7 @@ func _process(delta: float) -> void:
 	_listening_reaction_time_left = maxf(0.0, _listening_reaction_time_left - delta)
 	_sharing_reaction_time_left = maxf(0.0, _sharing_reaction_time_left - delta)
 	_startle_reaction_time_left = maxf(0.0, _startle_reaction_time_left - delta)
+	_curiosity_reaction_time_left = maxf(0.0, _curiosity_reaction_time_left - delta)
 	_speech_time_left = maxf(0.0, _speech_time_left - delta)
 	_update_wander(delta)
 
@@ -128,6 +134,8 @@ func _process(delta: float) -> void:
 			_visual_root.rotation.x = lerp_angle(_visual_root.rotation.x, 0.16, 1.0 - exp(-delta * 8.0))
 		elif _startle_reaction_time_left > 0.0:
 			_visual_root.rotation.x = lerp_angle(_visual_root.rotation.x, -0.13, 1.0 - exp(-delta * 11.0))
+		elif _curiosity_reaction_time_left > 0.0:
+			_visual_root.rotation.x = lerp_angle(_visual_root.rotation.x, 0.075, 1.0 - exp(-delta * 7.0))
 		elif _reaction_time_left > 0.0:
 			_visual_root.rotation.x = sin(_idle_time * 13.0) * 0.08
 		else:
@@ -149,6 +157,10 @@ func _process(delta: float) -> void:
 	target_x = lerpf(target_x, -0.12, listening_blend)
 	# Receiving a shared discovery is not another laugh: A-Xiao lowers his
 	# hands toward the chest and gathers them briefly, matching the small bow.
+	var curiosity_blend := clampf(_curiosity_reaction_time_left / 0.7, 0.0, 1.0)
+	left_target_z = lerpf(left_target_z, 0.12, curiosity_blend)
+	right_target_z = lerpf(right_target_z, -0.12, curiosity_blend)
+	target_x = lerpf(target_x, -0.06, curiosity_blend)
 	var startle_blend := clampf(_startle_reaction_time_left / 0.55, 0.0, 1.0)
 	left_target_z = lerpf(left_target_z, 0.42, startle_blend)
 	right_target_z = lerpf(right_target_z, -0.42, startle_blend)
@@ -159,7 +171,7 @@ func _process(delta: float) -> void:
 	left_target_z = lerpf(left_target_z, 0.28, sharing_blend)
 	right_target_z = lerpf(right_target_z, -0.28, sharing_blend)
 	target_x = lerpf(target_x, -0.22, sharing_blend)
-	var arm_follow := 1.0 - exp(-delta * (13.0 if reaction_blend > 0.0 or sharing_blend > 0.0 or startle_blend > 0.0 else 5.0))
+	var arm_follow := 1.0 - exp(-delta * (13.0 if reaction_blend > 0.0 or sharing_blend > 0.0 or startle_blend > 0.0 or curiosity_blend > 0.0 else 5.0))
 	if is_instance_valid(_left_arm):
 		_left_arm.rotation.z = lerp_angle(_left_arm.rotation.z, left_target_z, arm_follow)
 		_left_arm.rotation.x = lerp_angle(_left_arm.rotation.x, target_x, arm_follow)
@@ -445,6 +457,20 @@ func _on_shy_shell_startled() -> void:
 	# intent. His brief recoil is independent of the shell's own closing motion.
 	_startle_reaction_time_left = 0.55
 	_show_speech("它刚才明明探出头了……\n你一靠近，它又把自己藏起来了。嗯，我也有点想躲。")
+
+
+func _on_shy_shell_peeked_for_companion() -> void:
+	if not is_instance_valid(_shy_shell_pod):
+		return
+	if global_position.distance_to(_shy_shell_pod.global_position) > reaction_range:
+		return
+	# The shell chooses to peek when A-Xiao waits nearby without approaching.
+	_curiosity_reaction_time_left = 0.7
+	_show_speech("我没有碰它……\n它好像只是发现我没有急着过去。")
+
+
+func is_wandering() -> bool:
+	return _wander_moving
 
 
 func _is_player_within_social_range() -> bool:

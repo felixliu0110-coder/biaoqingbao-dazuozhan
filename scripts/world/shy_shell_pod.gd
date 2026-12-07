@@ -2,15 +2,20 @@ extends Node3D
 class_name ShyShellPod
 
 signal startled
+signal peeked_for_companion
 ## Optional, reversible laugh feedback. It is deliberately not a progression target.
 
 @export var player_path: NodePath = NodePath("../../Player")
 @export var expression_system_path: NodePath = NodePath("../../ExpressionSystem")
+@export var companion_path: NodePath
 @export_range(2.0, 10.0, 0.1) var activation_radius: float = 6.0
 @export_range(0.5, 4.0, 0.1) var startle_radius: float = 1.35
 @export_range(0.5, 6.0, 0.1) var open_duration: float = 2.8
+@export_range(1.0, 6.0, 0.1) var companion_peek_radius: float = 3.8
+@export_range(0.4, 3.0, 0.1) var companion_still_time: float = 1.1
 
 var _player: Node3D
+var _companion: Node3D
 var _expression_system: ExpressionSystem
 var _left_shell: Node3D
 var _right_shell: Node3D
@@ -19,10 +24,13 @@ var _open_amount: float = 0.0
 var _target_open: float = 0.0
 var _open_time_left: float = 0.0
 var _startled_this_cycle: bool = false
+var _companion_still_time: float = 0.0
+var _companion_peeked: bool = false
 
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as Node3D
+	_companion = get_node_or_null(companion_path) as Node3D if not companion_path.is_empty() else null
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_left_shell = get_node_or_null("LeftShellPivot") as Node3D
 	_right_shell = get_node_or_null("RightShellPivot") as Node3D
@@ -43,7 +51,8 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	if _target_open > 0.5:
+	_update_companion_peek(delta)
+	if _target_open > 0.05:
 		if (
 			is_instance_valid(_player)
 			and _player.global_position.distance_to(global_position) <= startle_radius
@@ -68,6 +77,27 @@ func _process(delta: float) -> void:
 		_startled_this_cycle = false
 
 
+func _update_companion_peek(delta: float) -> void:
+	if _companion_peeked or _target_open > 0.05 or not is_instance_valid(_companion):
+		return
+	if not _companion.has_method("is_wandering"):
+		return
+	var companion_offset := _companion.global_position - global_position
+	companion_offset.y = 0.0
+	if companion_offset.length() > companion_peek_radius or bool(_companion.call("is_wandering")):
+		_companion_still_time = 0.0
+		return
+	_companion_still_time += delta
+	if _companion_still_time < companion_still_time:
+		return
+	# It opens only partway: this is a quiet response to patient company,
+	# not the full, player-triggered reveal.
+	_companion_peeked = true
+	_target_open = 0.58
+	_open_time_left = 1.8
+	peeked_for_companion.emit()
+
+
 func _on_pulse_released(
 	pulse_token: StringName,
 	expression_id: StringName,
@@ -81,6 +111,7 @@ func _on_pulse_released(
 		return
 	_target_open = 1.0
 	_open_time_left = open_duration
+	_companion_peeked = true
 	_startled_this_cycle = false
 
 

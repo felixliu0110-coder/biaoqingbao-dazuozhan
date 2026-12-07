@@ -84,6 +84,26 @@ func _run() -> void:
 			var main_player := main.get_node("Player") as Node3D
 			var integrated_a_xiao := main.get_node("AXiao") as AXiaoCompanion
 			var a_xiao_bubble := integrated_a_xiao.get_node("SpeechBubble") as Label3D
+			main_player.global_position = integrated_a_xiao.global_position + Vector3(0.0, 0.0, 1.0)
+			await create_timer(1.45).timeout
+			_expect(
+				integrated.is_open() and integrated.get_open_amount() < 0.8,
+				"the shell cautiously peeks out partway when A-Xiao waits nearby without approaching"
+			)
+			_expect(
+				a_xiao_bubble.text.contains("没有急着过去") and integrated_a_xiao._curiosity_reaction_time_left > 0.0,
+				"A-Xiao notices the shell's voluntary peek and answers with patient curiosity"
+			)
+			main_player.global_position = integrated.global_position + Vector3(0.0, 0.0, 0.8)
+			await create_timer(0.2).timeout
+			_expect(
+				integrated.was_startled_this_cycle() and not integrated.is_open(),
+				"approaching the quietly peeking shell makes it retreat again"
+			)
+			_expect(
+				a_xiao_bubble.text.contains("把自己藏起来") and integrated_a_xiao._startle_reaction_time_left > 0.0,
+				"A-Xiao also reacts to the shell's actual retreat"
+			)
 			main_expression.pulse_released.emit(&"spawn_laugh_shell_01", &"laugh", 901)
 			await create_timer(0.45).timeout
 			_expect(
