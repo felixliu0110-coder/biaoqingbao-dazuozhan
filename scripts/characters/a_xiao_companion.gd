@@ -339,6 +339,23 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 		_level_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_SHARED_CORRECTION)
 		_show_speech("你改变了种荚的路线，他们没有继续照着旧节拍争着接。\n一个人发现了新的位置，另一个人也愿意停下来确认。原来不一样，也可以一起弄明白。")
 		return true
+	var has_observed_reciprocal_echo := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO
+		)
+	)
+	var has_reflected_reciprocal_echo := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_AXIAO_REFLECTED_RECIPROCAL_ECHO
+		)
+	)
+	if has_observed_reciprocal_echo and not has_reflected_reciprocal_echo:
+		_interaction_count += 1
+		_level_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_RECIPROCAL_ECHO)
+		_show_speech("森林里的远枝没有再照着近枝的方向重复。\n它像是在回应，却没有照搬。你在村里见过这样的事：先看清对方正在做什么，再决定自己怎么回应。")
+		return true
 	var has_reflected_quiet_echo_seed := (
 		is_instance_valid(_level_flow)
 		and _level_flow.get_progress_snapshot().has_milestone(
@@ -358,7 +375,9 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 			LevelFlow.MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME
 		)
 	)
-	if _interaction_count == 1 and has_shared_quiet_echo_seed and has_reflected_quiet_echo_seed:
+	if _interaction_count == 1 and has_observed_reciprocal_echo and has_reflected_reciprocal_echo:
+		line = "你说过森林里的远枝学会了换个方向回应。\n我想起村里的两个人：回应不一定要和对方做得一模一样。"
+	elif _interaction_count == 1 and has_shared_quiet_echo_seed and has_reflected_quiet_echo_seed:
 		line = "我还记得你带回来的那颗静息回声种。\n有些发现，要等别人愿意分享，才真正属于我们。"
 	elif _interaction_count == 1 and has_learned_not_to_assume:
 		line = "我还记得上次我把你的笑理解成开心。\n这次我先听你说，不急着猜。"

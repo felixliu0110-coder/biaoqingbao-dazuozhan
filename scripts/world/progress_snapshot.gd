@@ -19,6 +19,7 @@ const KNOWN_MILESTONES := [
 	&"observed_shared_correction",
 	&"observed_reciprocal_echo",
 	&"a_xiao_reflected_shared_correction",
+	&"a_xiao_reflected_reciprocal_echo",
 	&"seed_activated",
 	&"seed_landed_valid",
 	&"player_reached_high_platform",

@@ -24,6 +24,7 @@ const MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED: StringName = &"a_xiao_reflected
 const MILESTONE_OBSERVED_SHARED_CORRECTION: StringName = &"observed_shared_correction"
 const MILESTONE_OBSERVED_RECIPROCAL_ECHO: StringName = &"observed_reciprocal_echo"
 const MILESTONE_AXIAO_REFLECTED_SHARED_CORRECTION: StringName = &"a_xiao_reflected_shared_correction"
+const MILESTONE_AXIAO_REFLECTED_RECIPROCAL_ECHO: StringName = &"a_xiao_reflected_reciprocal_echo"
 const MILESTONE_SEED_ACTIVATED: StringName = &"seed_activated"
 const MILESTONE_SEED_LANDED_VALID: StringName = &"seed_landed_valid"
 const MILESTONE_PLAYER_REACHED_HIGH_PLATFORM: StringName = &"player_reached_high_platform"
