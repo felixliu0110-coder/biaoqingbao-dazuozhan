@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/ancient_tree_heart_mimic.gd" id="1_mimic"]
 
@@ -31,6 +31,14 @@ size = Vector3(2.8, 0.24, 1.35)
 size = Vector3(2.8, 0.24, 1.35)
 [sub_resource type="StandardMaterial3D" id="Material_root_pad"]
 albedo_color = Color(0.47, 0.34, 0.21, 1)
+[sub_resource type="SphereMesh" id="SphereMesh_heart_core"]
+radius = 0.24
+height = 0.48
+radial_segments = 8
+rings = 4
+[sub_resource type="StandardMaterial3D" id="Material_heart_core"]
+albedo_color = Color(0.78, 0.58, 0.24, 1)
+roughness = 0.62
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_finger"]
 radius = 0.045
 height = 0.18
@@ -51,6 +59,7 @@ right_arm_path = NodePath("MimicBody/RightArm")
 safe_landing_reference_path = NodePath("RootLandingPad")
 telegraph_marker_path = NodePath("TargetMarker")
 level_flow_path = NodePath("../../../LevelFlow")
+root_heart_core_path = NodePath("RootLandingPad/RootHeartCore")
 shift_condition_on_first_observation = true
 condition_shift_offset = Vector3(1.25, 0, 0)
 preparation_duration = 0.85
@@ -75,6 +84,10 @@ shape = SubResource("BoxShape3D_root_pad")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="RootLandingPad"]
 mesh = SubResource("BoxMesh_root_pad")
 surface_material_override/0 = SubResource("Material_root_pad")
+[node name="RootHeartCore" type="MeshInstance3D" parent="RootLandingPad"]
+position = Vector3(0, 0.38, 0)
+mesh = SubResource("SphereMesh_heart_core")
+surface_material_override/0 = SubResource("Material_heart_core")
 
 [node name="MimicBody" type="Node3D" parent="."]
 position = Vector3(-1.0, 0.9, 1.25)

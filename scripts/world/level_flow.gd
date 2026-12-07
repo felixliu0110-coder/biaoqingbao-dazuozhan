@@ -14,6 +14,7 @@ const MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME: StringName = &"a_xiao_learned_not_t
 const MILESTONE_OBSERVED_STALE_ECHO: StringName = &"observed_stale_echo"
 const MILESTONE_OBSERVED_APPLAUSE_MISREAD: StringName = &"observed_applause_misread"
 const MILESTONE_OBSERVED_MIMIC_STALE_COPY: StringName = &"observed_mimic_stale_copy"
+const MILESTONE_FOUND_TRUE_ROOT_LANDING: StringName = &"found_true_root_landing"
 const MILESTONE_CONNECTED_MIMIC_PATTERN: StringName = &"connected_mimic_pattern"
 const MILESTONE_CONNECTED_MISREAD_PATTERN: StringName = &"connected_misread_pattern"
 const MILESTONE_REVEALED_QUIET_ECHO_SEED: StringName = &"revealed_quiet_echo_seed"

@@ -83,6 +83,9 @@ func _run() -> void:
 	companion._on_player_expression(&"return_laugh_after_mimic", &"laugh", 4)
 	_expect(companion._speech_label.text.contains("模仿者还追着旧落点走"), "A-Xiao connects the mimic's stale landing with the earlier forest and camp misunderstandings")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN), "the player's three-experience synthesis is retained as a durable milestone")
+	level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING)
+	companion._on_player_expression(&"return_laugh_after_true_root", &"laugh", 5)
+	_expect(companion._speech_label.text.contains("真正能站稳的地方"), "A-Xiao acknowledges the player's own verification of the current landing condition")
 	scene.queue_free()
 	await process_frame
 	_finish()

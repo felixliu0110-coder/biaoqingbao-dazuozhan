@@ -269,6 +269,15 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 		_level_flow.confirm_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
 		_show_speech("你在树林里等到了那颗静息回声种。\n它没有追着声音跑，是等到自己的节奏停下来才醒的。")
 		return
+	var has_found_true_root_landing := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING
+		)
+	)
+	if has_found_true_root_landing:
+		_show_speech("这次你没有跟着它走向旧位置。\n你自己确认了，真正能站稳的地方在哪里。")
+		return
 	var has_observed_mimic_stale_copy := (
 		is_instance_valid(_level_flow)
 		and _level_flow.get_progress_snapshot().has_milestone(

@@ -35,6 +35,8 @@ func _run() -> void:
 	flow.milestone_confirmed.emit(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY, ProgressSnapshot.new())
 	_expect(label.visible and label.text.contains("旧落点"), "the mimic discovery receives its own short discovery toast")
 	_expect(label.text.contains("没记住条件"), "the second discovery communicates the causal mistake rather than only naming the character")
+	flow.milestone_confirmed.emit(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING, ProgressSnapshot.new())
+	_expect(label.visible and label.text.contains("真正的落点"), "the player receives a discovery toast after physically confirming the current landing condition")
 
 	host.queue_free()
 	await process_frame

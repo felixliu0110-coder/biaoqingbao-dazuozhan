@@ -22,6 +22,7 @@ enum State {
 @export var safe_landing_reference_path: NodePath
 @export var telegraph_marker_path: NodePath
 @export var level_flow_path: NodePath
+@export var root_heart_core_path: NodePath
 @export var shift_condition_on_first_observation: bool = false
 @export var condition_shift_offset := Vector3(1.2, 0.0, 0.0)
 @export_range(0.1, 1.5, 0.05) var condition_shift_duration: float = 0.55
@@ -42,6 +43,8 @@ var _right_arm_base_rotation := Vector3.ZERO
 var _safe_landing_reference: Node3D
 var _telegraph_marker: Node3D
 var _level_flow: LevelFlow
+var _root_heart_core: Node3D
+var _root_condition_resolved := false
 var _safe_landing_initial_position := Vector3.ZERO
 var _mimic_base_scale := Vector3.ONE
 var _condition_shifted := false
@@ -66,6 +69,9 @@ func _ready() -> void:
 	_safe_landing_reference = get_node_or_null(safe_landing_reference_path) as Node3D
 	_telegraph_marker = get_node_or_null(telegraph_marker_path) as Node3D
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
+	_root_heart_core = get_node_or_null(root_heart_core_path) as Node3D
+	if is_instance_valid(_root_heart_core):
+		_root_heart_core.visible = false
 	if is_instance_valid(_safe_landing_reference):
 		_safe_landing_initial_position = _safe_landing_reference.global_position
 	call_deferred("_restore_mimic_progress")
@@ -79,6 +85,32 @@ func _ready() -> void:
 		push_warning("AncientTreeHeartMimic: player_path is not bound.")
 	if not is_instance_valid(_mimic_body):
 		push_warning("AncientTreeHeartMimic: mimic_body_path is not bound.")
+
+
+func _physics_process(_delta: float) -> void:
+	_try_confirm_true_root_landing()
+
+
+func _try_confirm_true_root_landing() -> void:
+	if _root_condition_resolved or not is_instance_valid(_level_flow):
+		return
+	if not _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY):
+		return
+	if not _player is CharacterBody3D or not is_instance_valid(_safe_landing_reference):
+		return
+	var player_body := _player as CharacterBody3D
+	if not player_body.is_on_floor():
+		return
+	var standing_on_real_root := false
+	for index in player_body.get_slide_collision_count():
+		if player_body.get_slide_collision(index).get_collider() == _safe_landing_reference:
+			standing_on_real_root = true
+			break
+	if not standing_on_real_root:
+		return
+	_root_condition_resolved = _level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING)
+	if _root_condition_resolved and is_instance_valid(_root_heart_core):
+		_root_heart_core.visible = true
 
 
 func _process(delta: float) -> void:
@@ -178,6 +210,10 @@ func _restore_mimic_progress() -> void:
 	if _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY):
 		_condition_shifted = true
 		_safe_landing_reference.global_position = _safe_landing_initial_position + condition_shift_offset
+	if _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING):
+		_root_condition_resolved = true
+		if is_instance_valid(_root_heart_core):
+			_root_heart_core.visible = true
 
 
 func _update_copy_gesture() -> void:

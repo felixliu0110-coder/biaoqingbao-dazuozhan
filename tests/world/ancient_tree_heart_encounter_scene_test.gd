@@ -8,8 +8,14 @@ func _initialize() -> void:
 func _run() -> void:
 	var world := Node3D.new()
 	root.add_child(world)
-	var player := Node3D.new()
+	var player := CharacterBody3D.new()
 	player.name = "Player"
+	var player_shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.3
+	capsule.height = 1.5
+	player_shape.shape = capsule
+	player.add_child(player_shape)
 	world.add_child(player)
 	var level_flow := LevelFlow.new()
 	level_flow.name = "LevelFlow"
@@ -27,9 +33,11 @@ func _run() -> void:
 	var body := encounter.get_node("MimicBody") as Node3D
 	var pad := encounter.get_node("RootLandingPad") as StaticBody3D
 	var marker := encounter.get_node("TargetMarker") as Node3D
+	var heart_core := pad.get_node("RootHeartCore") as MeshInstance3D
 	_expect(body != null and pad != null and marker != null, "the scene contains a readable mimic, physical root pad and target telegraph")
 	_expect(encounter._player == player, "the encounter resolves the real player before its observation loop starts")
 	_expect(pad.get_node("CollisionShape3D").shape != null, "the shifting root pad retains a physical collision shape")
+	_expect(heart_core != null and not heart_core.visible, "the root heart remains hidden until the player confirms the real landing condition")
 	for arm_name in ["LeftArm", "RightArm"]:
 		var arm := body.get_node(arm_name) as Node3D
 		var hand := arm.get_node("Hand") as Node3D
@@ -57,6 +65,16 @@ func _run() -> void:
 	pad.global_position = initial_pad_position
 	encounter._restore_mimic_progress()
 	_expect(pad.global_position.distance_to(initial_pad_position + encounter.condition_shift_offset) < 0.01, "the moved root condition is reconstructed from the durable chapter milestone")
+	player.global_position = pad.global_position + Vector3(0.0, 2.2, 0.0)
+	var landing_ticks := 0
+	while not player.is_on_floor() and landing_ticks < 90:
+		player.velocity = Vector3(0.0, -4.0, 0.0)
+		player.move_and_slide()
+		await physics_frame
+		landing_ticks += 1
+	_expect(player.is_on_floor(), "the player can physically land on the shifted root pad")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING), "standing on the actual shifted collision surface resolves the mimic encounter")
+	_expect(heart_core.visible, "the true root heart appears only after the real landing condition is confirmed")
 	_expect(body.global_position.distance_to(player.global_position) > 0.4, "the mimic finishes at the stale position instead of following the player")
 	var main_scene := (load("res://scenes/first_encounter_graybox.tscn") as PackedScene).instantiate()
 	root.add_child(main_scene)
