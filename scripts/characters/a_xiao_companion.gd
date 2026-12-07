@@ -211,7 +211,7 @@ func _process(delta: float) -> void:
 	if _should_wait_with_shy_shell():
 		facing_direction = _shy_shell_pod.global_position - global_position
 		facing_direction.y = 0.0
-	else if not _wander_moving and is_instance_valid(_player):
+	elif not _wander_moving and is_instance_valid(_player):
 		facing_direction = _player.global_position - global_position
 		facing_direction.y = 0.0
 	if facing_direction.length_squared() > 0.01:
