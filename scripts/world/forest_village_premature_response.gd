@@ -90,6 +90,8 @@ func _ready() -> void:
 	if not _has_required_nodes():
 		push_error("ForestVillagePrematureResponse: required encounter nodes are missing.")
 		set_process(false)
+	else:
+		call_deferred("_restore_persistent_village_memory")
 
 
 func _process(delta: float) -> void:
@@ -267,3 +269,16 @@ func continue_to_bell_tree() -> void:
 		return
 	phase = Phase.COMPLETE
 	encounter_ready_to_leave.emit()
+
+
+
+func _restore_persistent_village_memory() -> void:
+	if not is_instance_valid(_level_flow) or not is_instance_valid(_pod):
+		return
+	var snapshot := _level_flow.get_progress_snapshot()
+	if not snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION):
+		return
+	if is_instance_valid(_second_resident) and _second_resident.has_method("restore_shared_correction_memory"):
+		_second_resident.call("restore_shared_correction_memory", _pod.global_position, true, false)
+	if is_instance_valid(_resident) and _resident.has_method("restore_shared_correction_memory"):
+		_resident.call("restore_shared_correction_memory", _second_resident.global_position, false, true)

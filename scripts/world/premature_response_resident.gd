@@ -72,6 +72,20 @@ func begin_response() -> void:
 	_elapsed = 0.0
 
 
+func restore_shared_correction_memory(face_target: Vector3, noticed_pod: bool, noticed_colleague: bool) -> void:
+	_started = true
+	_elapsed = 0.0
+	state = State.OBSERVING
+	_noticed_actual_pod = noticed_pod
+	_noticed_colleague = noticed_colleague
+	_inspection_active = false
+	var direction := face_target - global_position
+	direction.y = 0.0
+	if direction.length_squared() > 0.001:
+		rotation.y = atan2(-direction.x, -direction.z)
+	_update_pose()
+
+
 func notice_actual_pod(world_position: Vector3) -> void:
 	var direction := world_position - global_position
 	direction.y = 0.0
