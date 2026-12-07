@@ -36,6 +36,7 @@ var _curtain_is_open := false
 var _pause_elapsed := 0.0
 var _hesitation_elapsed := 0.0
 var _hesitation_active := false
+var _hesitation_seen_since_laugh := false
 var _hesitation_performer := 1
 var _hesitation_base_yaw := 0.0
 
@@ -140,6 +141,7 @@ func _on_pulse_released(
 	_bow_queue += 1
 	_pause_elapsed = 0.0
 	_hesitation_active = false
+	_hesitation_seen_since_laugh = false
 	_hesitation_elapsed = 0.0
 	applause_misread.emit(_laugh_count)
 	_start_next_bow()
@@ -157,15 +159,23 @@ func _update_audience_pause(delta: float) -> void:
 	):
 		_pause_elapsed = 0.0
 		return
+	var follower := _performers[_hesitation_performer]
 	if not _hesitation_active:
+		if _hesitation_seen_since_laugh:
+			follower.rotation.y = lerp_angle(
+				follower.rotation.y,
+				_hesitation_base_yaw,
+				1.0 - exp(-delta * 5.0)
+			)
+			return
 		_pause_elapsed += delta
 		if _pause_elapsed < 1.4:
 			return
 		_hesitation_active = true
+		_hesitation_seen_since_laugh = true
 		_hesitation_elapsed = 0.0
 		troupe_hesitated.emit()
 	_hesitation_elapsed += delta
-	var follower := _performers[_hesitation_performer]
 	var leader := _performers[0]
 	var direction := leader.global_position - follower.global_position
 	direction.y = 0.0

@@ -100,6 +100,11 @@ func _run() -> void:
 		"the hesitant follower visibly glances toward the leader during the awkward pause")
 	_expect(camp.get_applause_count() == 1,
 		"the awkward pause is a free character beat and does not consume or invent an applause pulse")
+	await create_timer(2.4).timeout
+	_expect(absf(wrapf(follower_one.rotation.y - follower_one_yaw_before_pause, -PI, PI)) < 0.04,
+		"after the awkward glance, the follower naturally returns to its stage-facing pose")
+	_expect(_hesitation_events == 1,
+		"one audience pause produces one hesitation beat rather than looping indefinitely")
 	expression.pulse_released.emit(&"laugh:2:3", &"laugh", 3)
 	await create_timer(0.32).timeout
 	_expect(follower_one_left_hand.global_position.distance_to(follower_one_left_before) > 0.06,
