@@ -98,6 +98,13 @@ func _run() -> void:
 	companion._process(0.24)
 	_expect(companion._listening_reaction_time_left > 0.0, "A-Xiao enters a distinct listening reaction after learning not to assume")
 	_expect(left_arm.rotation.z > 0.12 and right_arm.rotation.z < -0.12, "A-Xiao turns both forearms inward toward his chest instead of mirroring the player's laugh")
+	companion._listening_reaction_time_left = 0.0
+	player.global_position = companion.global_position + Vector3(0.0, 0.95, 2.0)
+	companion._process(0.12)
+	_expect(left_arm.rotation.z > 0.12 and right_arm.rotation.z < -0.12, "A-Xiao keeps listening while the player stays close after the short reaction ends")
+	player.global_position = companion.global_position + Vector3(20.0, 0.0, 20.0)
+	companion._process(0.55)
+	_expect(absf(left_arm.rotation.z) < 0.12 and absf(right_arm.rotation.z) < 0.12, "A-Xiao relaxes after the player leaves instead of remaining stuck")
 	scene.queue_free()
 	await process_frame
 	_finish()
