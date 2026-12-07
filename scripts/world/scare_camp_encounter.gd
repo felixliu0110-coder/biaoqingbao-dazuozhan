@@ -9,12 +9,14 @@ signal curtain_opened
 
 @export var player_path: NodePath = NodePath("../../../Player")
 @export var expression_system_path: NodePath = NodePath("../../../ExpressionSystem")
+@export var level_flow_path: NodePath = NodePath("../../../LevelFlow")
 @export_range(2.0, 20.0, 0.5) var activation_radius: float = 8.0
 @export_range(0.2, 1.5, 0.05) var bow_duration: float = 0.65
 @export_range(0.5, 2.0, 0.1) var curtain_duration: float = 1.0
 
 var _player: Node3D
 var _expression_system: ExpressionSystem
+var _level_flow: LevelFlow
 var _performers: Array[Node3D] = []
 var _body_pivots: Array[Node3D] = []
 var _left_arms: Array[Node3D] = []
@@ -35,6 +37,7 @@ var _curtain_is_open := false
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as Node3D
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
+	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_curtain_pivot = get_node_or_null("ExitCurtain/CurtainPivot") as Node3D
 	_curtain_collision = get_node_or_null("ExitCurtain/CurtainPivot/GateBody/CollisionShape3D") as CollisionShape3D
 	if is_instance_valid(_curtain_pivot):
@@ -88,6 +91,8 @@ func _process(delta: float) -> void:
 		left_arm.rotation.z = lerpf(-0.92, left_arm_target, eased)
 		right_arm.rotation.z = lerpf(0.92, right_arm_target, eased)
 		if progress >= 1.0:
+			if _active_performer == 0 and is_instance_valid(_level_flow):
+				_level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD)
 			performer_bowed.emit(_active_performer)
 			_active_performer = -1
 			_start_next_bow()
