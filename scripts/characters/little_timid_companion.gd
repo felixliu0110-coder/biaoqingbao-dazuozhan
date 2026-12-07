@@ -35,10 +35,16 @@ var _home_position: Vector3
 var _waypoint_index: int = 0
 var _settle_elapsed: float = 0.0
 var _anchor_fact_active: bool = false
+var _visual_time: float = 0.0
+var _left_arm: Node3D
+var _right_arm: Node3D
+var _left_arm_base := Vector3.ZERO
+var _right_arm_base := Vector3.ZERO
 
 
 func _process(delta: float) -> void:
 	advance_behavior(delta)
+	_update_visual_pose(delta)
 
 
 func _physics_process(delta: float) -> void:
@@ -65,6 +71,12 @@ func _ready() -> void:
 	floor_snap_length = 0.25
 	floor_max_angle = deg_to_rad(50.0)
 	_resolve_anchor()
+	_left_arm = get_node_or_null("VisualRoot/LeftArm") as Node3D
+	_right_arm = get_node_or_null("VisualRoot/RightArm") as Node3D
+	if is_instance_valid(_left_arm):
+		_left_arm_base = _left_arm.rotation
+	if is_instance_valid(_right_arm):
+		_right_arm_base = _right_arm.rotation
 
 
 func _exit_tree() -> void:
@@ -168,6 +180,40 @@ func advance_behavior(delta: float) -> void:
 				else:
 					_settle_elapsed = 0.0
 					_set_state(State.ALERTED)
+
+
+
+func _update_visual_pose(delta: float) -> void:
+	_visual_time += delta
+	var left_target := _left_arm_base
+	var right_target := _right_arm_base
+	match _state:
+		State.OBSERVING, State.RECOVERING:
+			left_target.z -= 0.12 + sin(_visual_time * 1.7) * 0.035
+			right_target.z += 0.12 + sin(_visual_time * 1.7 + 0.4) * 0.035
+		State.ALERTED:
+			left_target.z -= 0.32
+			right_target.z += 0.32
+		State.SIGNALING:
+			left_target.z -= 0.82
+			right_target.z += 0.82
+			left_target.x = -0.16
+			right_target.x = -0.16
+		State.APPROACHING_ANCHOR:
+			var stride := sin(_visual_time * 9.0) * 0.34
+			left_target.x += stride
+			right_target.x -= stride
+			left_target.z -= 0.12
+			right_target.z += 0.12
+		State.ANCHORING, State.FIXED_ANCHOR_ACTIVE:
+			left_target.z -= 0.66
+			right_target.z += 0.66
+			left_target.x = -0.12
+			right_target.x = -0.12
+	if is_instance_valid(_left_arm):
+		_left_arm.rotation = _left_arm.rotation.lerp(left_target, clampf(delta * 8.0, 0.0, 1.0))
+	if is_instance_valid(_right_arm):
+		_right_arm.rotation = _right_arm.rotation.lerp(right_target, clampf(delta * 8.0, 0.0, 1.0))
 
 
 func get_state() -> int:

@@ -19,6 +19,17 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(companion), "little timid companion instance exists")
 	_expect(companion is CharacterBody3D, "little timid is driven by CharacterBody3D physics")
 	_expect(companion.get_node_or_null("CollisionShape3D") is CollisionShape3D, "little timid has a physical capsule collider")
+	var left_hand := companion.get_node("VisualRoot/LeftArm/Hand") as Node3D
+	var right_hand := companion.get_node("VisualRoot/RightArm/Hand") as Node3D
+	var left_arm := companion.get_node("VisualRoot/LeftArm") as Node3D
+	var right_arm := companion.get_node("VisualRoot/RightArm") as Node3D
+	_expect(is_instance_valid(left_hand) and is_instance_valid(right_hand),
+		"Little Timid has two independently attached hand assemblies")
+	for hand in [left_hand, right_hand]:
+		var digits := (hand as Node3D).get_children().filter(
+			func(child: Node) -> bool: return child is MeshInstance3D and child.name != "Palm"
+		)
+		_expect(digits.size() == 5, "each Little Timid hand has four fingers and an opposing thumb")
 	for i in range(3):
 		await physics_frame
 	_expect(companion.is_on_floor(), "little timid starts grounded on the observation platform")
@@ -30,8 +41,14 @@ func _run_tests() -> void:
 	_expect(not companion.is_anchor_fact_active(), "stale tether cannot create anchor fact")
 	companion.set_wind_state(&"GUST", 0.9, run_id)
 	companion.set_player_tether_active(true, run_id)
-	for i in range(3):
-		companion.advance_behavior(0.1)
+	companion.advance_behavior(0.1)
+	companion.advance_behavior(0.1)
+	_expect(companion.get_state() == LittleTimidCompanion.State.SIGNALING,
+		"Little Timid enters a distinct signaling state before moving")
+	await process_frame
+	_expect(absf(left_arm.rotation.z) > 0.18 and absf(right_arm.rotation.z) > 0.18,
+		"Little Timid opens both arms to signal willingness before moving")
+	companion.advance_behavior(0.1)
 	_expect(companion.get_state() == LittleTimidCompanion.State.APPROACHING_ANCHOR, "little timid begins helping even during a gust instead of waiting for a timer")
 	companion._update_approach_velocity()
 	var gust_speed := Vector2(companion.velocity.x, companion.velocity.z).length()

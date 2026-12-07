@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/little_timid_encounter_controller.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/tetherable_anchor.gd" id="2_tether_anchor"]
@@ -38,6 +38,24 @@ height = 1.0
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_little_timid"]
 radius = 0.28
 height = 1.0
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_little_timid_arm"]
+radius = 0.075
+height = 0.52
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_little_timid_hand"]
+radius = 0.105
+height = 0.21
+radial_segments = 10
+rings = 6
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_little_timid_finger"]
+radius = 0.022
+height = 0.13
+radial_segments = 6
+rings = 3
 
 [node name="LittleTimidRootGorge" type="Node3D"]
 
@@ -178,6 +196,76 @@ position = Vector3(0, 0.5, 0)
 
 [node name="BodyPlaceholder" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot"]
 mesh = SubResource("CapsuleMesh_little_timid")
+
+[node name="LeftArm" type="Node3D" parent="Characters/LittleTimid/VisualRoot"]
+position = Vector3(-0.29, 0.18, -0.015)
+rotation = Vector3(0, 0, -0.12)
+
+[node name="ArmMesh" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/LeftArm"]
+position = Vector3(0, -0.18, -0.015)
+mesh = SubResource("CapsuleMesh_little_timid_arm")
+
+[node name="Hand" type="Node3D" parent="Characters/LittleTimid/VisualRoot/LeftArm"]
+position = Vector3(0, -0.43, -0.04)
+
+[node name="Palm" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/LeftArm/Hand"]
+mesh = SubResource("SphereMesh_little_timid_hand")
+
+[node name="Finger01" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.065, -0.09, -0.025)
+mesh = SubResource("CapsuleMesh_little_timid_finger")
+
+[node name="Finger02" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.022, -0.105, -0.03)
+mesh = SubResource("CapsuleMesh_little_timid_finger")
+
+[node name="Finger03" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.022, -0.105, -0.03)
+mesh = SubResource("CapsuleMesh_little_timid_finger")
+
+[node name="Finger04" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.065, -0.09, -0.025)
+mesh = SubResource("CapsuleMesh_little_timid_finger")
+
+[node name="Thumb" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.09, -0.015, -0.025)
+rotation = Vector3(0, 0, -0.9)
+mesh = SubResource("CapsuleMesh_little_timid_finger")
+
+[node name="RightArm" type="Node3D" parent="Characters/LittleTimid/VisualRoot"]
+position = Vector3(0.29, 0.18, -0.015)
+rotation = Vector3(0, 0, 0.12)
+
+[node name="ArmMesh" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/RightArm"]
+position = Vector3(0, -0.18, -0.015)
+mesh = SubResource("CapsuleMesh_little_timid_arm")
+
+[node name="Hand" type="Node3D" parent="Characters/LittleTimid/VisualRoot/RightArm"]
+position = Vector3(0, -0.43, -0.04)
+
+[node name="Palm" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/RightArm/Hand"]
+mesh = SubResource("SphereMesh_little_timid_hand")
+
+[node name="Finger01" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.065, -0.09, -0.025)
+mesh = SubResource("CapsuleMesh_little_timid_finger")
+
+[node name="Finger02" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.022, -0.105, -0.03)
+mesh = SubResource("CapsuleMesh_little_timid_finger")
+
+[node name="Finger03" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/RightArm/Hand"]
+position = Vector3(0.022, -0.105, -0.03)
+mesh = SubResource("CapsuleMesh_little_timid_finger")
+
+[node name="Finger04" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/RightArm/Hand"]
+position = Vector3(0.065, -0.09, -0.025)
+mesh = SubResource("CapsuleMesh_little_timid_finger")
+
+[node name="Thumb" type="MeshInstance3D" parent="Characters/LittleTimid/VisualRoot/RightArm/Hand"]
+position = Vector3(0.09, -0.015, -0.025)
+rotation = Vector3(0, 0, 0.9)
+mesh = SubResource("CapsuleMesh_little_timid_finger")
 
 [node name="RouteEvidence" type="Node3D" parent="."]
 
