@@ -74,7 +74,10 @@ func _run() -> void:
 	_expect(mimic.state == AncientTreeHeartMimic.State.OBSERVING,
 		"the mimic exits its bounded recovery state and resumes observation")
 	player.global_position = Vector3(0.0, 0.0, 3.0)
-	await process_frame
+	var observe_wait := 0.0
+	while mimic.state != AncientTreeHeartMimic.State.PREPARING and observe_wait < 0.5:
+		await create_timer(0.05).timeout
+		observe_wait += 0.05
 	_expect(mimic.state == AncientTreeHeartMimic.State.PREPARING,
 		"the mimic can observe a new action after recovery without replaying an old queue")
 	_expect(mimic.get_observed_action_count() == 2,
