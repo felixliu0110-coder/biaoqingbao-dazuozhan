@@ -66,6 +66,10 @@ func _run() -> void:
 	_expect(left_hand.global_position.distance_to(left_hand_before) > 0.04, "A-Xiao's left hand visibly follows the laugh gesture in world space")
 	_expect(right_hand.global_position.distance_to(right_hand_before) > 0.04, "A-Xiao's right hand visibly follows the laugh gesture in world space")
 	var level_flow := scene.get_node("LevelFlow") as LevelFlow
+	level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED)
+	companion._on_player_expression(&"share_quiet_seed", &"laugh", 2)
+	_expect(companion._speech_label.text.contains("静息回声种"), "A-Xiao acknowledges the optional quiet echo seed after the player discovers it")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED), "sharing the optional discovery is retained as a durable one-time companion response")
 	if not level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO):
 		level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO), "the chapter retains the discovered stale-echo fact")

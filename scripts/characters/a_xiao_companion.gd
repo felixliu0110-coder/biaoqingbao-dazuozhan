@@ -261,6 +261,14 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 
 	_reaction_time_left = 0.72
 	reacted_to_expression.emit(expression_id)
+	if (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED)
+		and not _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
+	):
+		_level_flow.confirm_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
+		_show_speech("你在树林里等到了那颗静息回声种。\n它没有追着声音跑，是等到自己的节奏停下来才醒的。")
+		return
 	var has_observed_applause_misread := (
 		is_instance_valid(_level_flow)
 		and _level_flow.get_progress_snapshot().has_milestone(
