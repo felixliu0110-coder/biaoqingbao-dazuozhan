@@ -105,6 +105,10 @@ func _run() -> void:
 		var hand_node := encounter.get_node(hand_path) as MeshInstance3D
 		var finger_meshes := hand_node.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
 		_expect(finger_meshes.size() == 5, hand_path + " renders four fingers and an opposing thumb")
+		for finger in finger_meshes:
+			var finger_capsule := (finger as MeshInstance3D).mesh as CapsuleMesh
+			_expect(finger_capsule != null and finger_capsule.radius <= 0.031,
+				hand_path + " keeps finger capsules narrow enough to read as separate digits")
 	_expect(axiao_observer.position.is_equal_approx(Vector3(-1.7, 0.0, -1.9)),
 		"A-Xiao stands beside the receiving resident in the open player-facing area")
 	var axiao_to_receiver := (receiver.global_position - axiao_observer.global_position).normalized()
