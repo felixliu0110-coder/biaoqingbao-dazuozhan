@@ -37,6 +37,12 @@ func _run() -> void:
 	_expect(label.text.contains("没记住条件"), "the second discovery communicates the causal mistake rather than only naming the character")
 	flow.milestone_confirmed.emit(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING, ProgressSnapshot.new())
 	_expect(label.visible and label.text.contains("真正的落点"), "the player receives a discovery toast after physically confirming the current landing condition")
+	flow.milestone_confirmed.emit(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN, ProgressSnapshot.new())
+	_expect(label.visible and label.text.contains("相同的误读"), "connecting the forest and camp experiences produces a cross-encounter discovery")
+	_expect(label.text.contains("不代表理解发生了"), "the cross-encounter message states the chapter's central distinction")
+	flow.milestone_confirmed.emit(LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN, ProgressSnapshot.new())
+	_expect(label.visible and label.text.contains("模仿的边界"), "connecting the mimic and true-landing experiences produces a distinct discovery")
+	_expect(label.text.contains("理解当时的条件"), "the mimic discovery reinforces the difference between copying and understanding")
 
 	host.queue_free()
 	await process_frame
