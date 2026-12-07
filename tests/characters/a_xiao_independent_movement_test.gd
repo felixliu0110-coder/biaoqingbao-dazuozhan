@@ -97,8 +97,14 @@ func _run() -> void:
 	)
 	_expect(companion._sharing_reaction_time_left > 0.0, "A-Xiao begins a distinct receiving gesture when the player shares the quiet echo seed")
 	(companion.get_node("VisualRoot") as Node3D).rotation.x = 0.0
+	left_arm.rotation = Vector3.ZERO
+	right_arm.rotation = Vector3.ZERO
 	companion._process(0.12)
 	_expect(companion.get_node("VisualRoot").rotation.x > 0.08, "A-Xiao visibly inclines his body in a small appreciative bow instead of reusing the laugh animation")
+	_expect(left_arm.rotation.z > 0.04 and right_arm.rotation.z < -0.04,
+		"A-Xiao gathers both hands inward while receiving the player's shared discovery")
+	_expect(left_arm.rotation.x < -0.04 and right_arm.rotation.x < -0.04,
+		"the receiving gesture lowers both hands toward the chest rather than repeating the raised laugh pose")
 	if not level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO):
 		level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO), "the chapter retains the discovered stale-echo fact")

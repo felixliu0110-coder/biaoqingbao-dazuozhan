@@ -134,7 +134,13 @@ func _process(delta: float) -> void:
 	left_target_z = lerpf(left_target_z, 0.24, listening_blend)
 	right_target_z = lerpf(right_target_z, -0.24, listening_blend)
 	target_x = lerpf(target_x, -0.12, listening_blend)
-	var arm_follow := 1.0 - exp(-delta * (13.0 if reaction_blend > 0.0 else 5.0))
+	# Receiving a shared discovery is not another laugh: A-Xiao lowers his
+	# hands toward the chest and gathers them briefly, matching the small bow.
+	var sharing_blend := clampf(_sharing_reaction_time_left / 0.9, 0.0, 1.0)
+	left_target_z = lerpf(left_target_z, 0.14, sharing_blend)
+	right_target_z = lerpf(right_target_z, -0.14, sharing_blend)
+	target_x = lerpf(target_x, -0.22, sharing_blend)
+	var arm_follow := 1.0 - exp(-delta * (13.0 if reaction_blend > 0.0 or sharing_blend > 0.0 else 5.0))
 	if is_instance_valid(_left_arm):
 		_left_arm.rotation.z = lerp_angle(_left_arm.rotation.z, left_target_z, arm_follow)
 		_left_arm.rotation.x = lerp_angle(_left_arm.rotation.x, target_x, arm_follow)
