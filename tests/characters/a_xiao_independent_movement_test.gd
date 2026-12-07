@@ -97,7 +97,7 @@ func _run() -> void:
 	companion._on_player_expression(&"learned_listening_pose", &"laugh", 6)
 	companion._process(0.12)
 	_expect(companion._listening_reaction_time_left > 0.0, "A-Xiao enters a distinct listening reaction after learning not to assume")
-	_expect(left_arm.rotation.z > -0.45 and right_arm.rotation.z < 0.45, "A-Xiao no longer raises both arms in a celebratory mirror of the player's laugh")
+	_expect(left_arm.rotation.z > 0.12 and right_arm.rotation.z < -0.12, "A-Xiao turns both forearms inward toward his chest instead of mirroring the player's laugh")
 	scene.queue_free()
 	await process_frame
 	_finish()
