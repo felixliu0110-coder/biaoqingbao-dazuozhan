@@ -77,6 +77,9 @@ func _run() -> void:
 			_expect(integrated.get_chime_count() == 1, "the integrated fruit responds through the shared expression system")
 		main.queue_free()
 		await process_frame
+		# AudioServer releases a stopped one-shot playback asynchronously after
+		# the scene owner exits; let one short mix interval complete before exit.
+		await create_timer(0.2).timeout
 	_finish()
 
 
