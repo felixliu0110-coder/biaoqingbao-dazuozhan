@@ -5,6 +5,7 @@ var _failed := 0
 var _observed_targets: Array[Vector3] = []
 var _prepared_targets: Array[Vector3] = []
 var _completed_targets: Array[Vector3] = []
+var _missed_conditions: Array[Vector3] = []
 
 
 func _initialize() -> void:
@@ -25,9 +26,11 @@ func _run() -> void:
 	mimic.name = "MimicController"
 	mimic.player_path = NodePath("../Player")
 	mimic.mimic_body_path = NodePath("../MimicBody")
+	mimic.safe_landing_reference_path = NodePath("../RootLandingPad")
 	mimic.preparation_duration = 0.65
 	mimic.copy_speed = 5.0
 	world.add_child(mimic)
+	mimic.copy_missed_condition.connect(func(target: Vector3, _remembered: Vector3, current: Vector3): _missed_conditions.append(current))
 	mimic.action_observed.connect(func(target: Vector3): _observed_targets.append(target))
 	mimic.copy_prepared.connect(func(target: Vector3): _prepared_targets.append(target))
 	mimic.copy_completed.connect(func(target: Vector3): _completed_targets.append(target))
@@ -63,6 +66,8 @@ func _run() -> void:
 		"the visible result proves copied motion does not imply copied current intent")
 	_expect(not mimic_body.global_position.is_equal_approx(root_landing_pad.global_position),
 		"the copied landing misses the platform after its real safe condition moves")
+	_expect(_missed_conditions.size() == 1 and mimic.get_condition_mismatch_count() == 1,
+		"the mimic recognizes that its copied action no longer matches the changed landing condition")
 	_expect(mimic.state == AncientTreeHeartMimic.State.RECOVERING or mimic.state == AncientTreeHeartMimic.State.OBSERVING,
 		"the mimic enters a bounded recovery state after its copied action")
 

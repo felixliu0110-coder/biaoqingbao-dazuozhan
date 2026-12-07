@@ -6,6 +6,7 @@ class_name AncientTreeHeartMimic
 signal action_observed(target_position: Vector3)
 signal copy_prepared(target_position: Vector3)
 signal copy_completed(target_position: Vector3)
+signal copy_missed_condition(target_position: Vector3, remembered_condition: Vector3, current_condition: Vector3)
 
 enum State {
 	OBSERVING,
@@ -16,6 +17,8 @@ enum State {
 
 @export var player_path: NodePath
 @export var mimic_body_path: NodePath
+@export var safe_landing_reference_path: NodePath
+@export_range(0.1, 2.0, 0.05) var condition_change_threshold: float = 0.35
 @export_range(0.1, 2.0, 0.05) var observation_distance: float = 0.45
 @export_range(0.2, 2.0, 0.05) var preparation_duration: float = 0.7
 @export_range(0.5, 6.0, 0.1) var copy_speed: float = 2.8
@@ -24,6 +27,9 @@ enum State {
 var state: State = State.OBSERVING
 var _player: Node3D
 var _mimic_body: Node3D
+var _safe_landing_reference: Node3D
+var _remembered_safe_landing_position := Vector3.ZERO
+var _condition_mismatch_count := 0
 var _last_player_position := Vector3.ZERO
 var _pending_target_position := Vector3.ZERO
 var _state_time := 0.0
@@ -33,6 +39,7 @@ var _observed_action_count := 0
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as Node3D
 	_mimic_body = get_node_or_null(mimic_body_path) as Node3D
+	_safe_landing_reference = get_node_or_null(safe_landing_reference_path) as Node3D
 	if is_instance_valid(_player):
 		_last_player_position = _player.global_position
 	else:
@@ -59,6 +66,15 @@ func _process(delta: float) -> void:
 			)
 			if _mimic_body.global_position.distance_to(_pending_target_position) <= 0.05:
 				_mimic_body.global_position = _pending_target_position
+				if is_instance_valid(_safe_landing_reference):
+					var current_condition := _safe_landing_reference.global_position
+					if current_condition.distance_to(_remembered_safe_landing_position) > condition_change_threshold:
+						_condition_mismatch_count += 1
+						copy_missed_condition.emit(
+							_pending_target_position,
+							_remembered_safe_landing_position,
+							current_condition
+						)
 				state = State.RECOVERING
 				_state_time = recovery_duration
 				copy_completed.emit(_pending_target_position)
@@ -74,6 +90,8 @@ func _observe_player_motion() -> void:
 	if current_position.distance_to(_last_player_position) < observation_distance:
 		return
 	_pending_target_position = current_position
+	if is_instance_valid(_safe_landing_reference):
+		_remembered_safe_landing_position = _safe_landing_reference.global_position
 	_last_player_position = current_position
 	_observed_action_count += 1
 	state = State.PREPARING
@@ -91,3 +109,7 @@ func get_pending_target_position() -> Vector3:
 
 func get_observed_action_count() -> int:
 	return _observed_action_count
+
+
+func get_condition_mismatch_count() -> int:
+	return _condition_mismatch_count
