@@ -59,6 +59,10 @@ func _run() -> void:
 	var left_fingers := left_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
 	var right_fingers := right_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
 	_expect(left_fingers.size() == 5 and right_fingers.size() == 5, "Both hands retain four fingers and an opposing thumb")
+	for finger in left_fingers + right_fingers:
+		var finger_mesh := (finger as MeshInstance3D).mesh as CapsuleMesh
+		_expect(finger_mesh != null and finger_mesh.radius <= 0.04,
+			"each A-Xiao finger stays narrow enough to remain visually distinct from its neighbours")
 	var left_hand_before := left_hand.global_position
 	var right_hand_before := right_hand.global_position
 	companion._on_player_expression(&"test_laugh_hand_motion", &"laugh", 1)
