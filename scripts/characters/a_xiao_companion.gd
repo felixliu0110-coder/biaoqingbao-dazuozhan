@@ -269,6 +269,24 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 		_level_flow.confirm_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
 		_show_speech("你在树林里等到了那颗静息回声种。\n它没有追着声音跑，是等到自己的节奏停下来才醒的。")
 		return
+	var has_connected_mimic_pattern := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN
+		)
+	)
+	if has_connected_mimic_pattern:
+		_show_speech("它记住了你之前站的地方，却没记住你为什么能站在那里。\n你后来自己找到了真正能站稳的地方。")
+		return
+	var has_connected_misread_pattern := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN
+		)
+	)
+	if has_connected_misread_pattern:
+		_show_speech("树林里的树洞重复旧方向，营地的人却把你的笑当成喝彩。\n你已经把树林和营地的事联系起来了。")
+		return
 	var has_found_true_root_landing := (
 		is_instance_valid(_level_flow)
 		and _level_flow.get_progress_snapshot().has_milestone(
@@ -285,18 +303,7 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 		)
 	)
 	if has_observed_mimic_stale_copy:
-		var has_seen_both_earlier_misreads := (
-			_level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
-			and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD)
-		)
-		if has_seen_both_earlier_misreads:
-			if _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN):
-				_show_speech("你已经看出它们的共同点了。\n照着动作做，不代表知道动作为什么成立。")
-			else:
-				_level_flow.confirm_milestone(LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN)
-				_show_speech("树洞重复旧方向，营地把笑声当成喝彩，模仿者还追着旧落点走。\n它们都做出了动作，却没有理解动作背后的条件。")
-		else:
-			_show_speech("它记住了你刚才走过的位置，可根板已经挪开了。\n它复制了动作，却没看见动作成立的条件。")
+		_show_speech("它记住了你刚才走过的位置，可根板已经挪开了。\n它复制了动作，却没看见动作成立的条件。")
 		return
 	var has_observed_applause_misread := (
 		is_instance_valid(_level_flow)
