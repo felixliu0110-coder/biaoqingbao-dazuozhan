@@ -62,3 +62,9 @@ After witnessing the mimic complete its stale copy, the player can physically ju
 - This corrects the known geometric crowding risk. It still does not certify on-device visibility; a screenshot from the actual Android camera remains the final acceptance criterion.
 
 - The ancient-tree mimic's own hands were also checked in this pass: its finger capsules had the same crowding risk. They are now 0.028 m radius, slightly spread apart and brought forward; the encounter test asserts the new digit width.
+
+## Observation threshold correction (2026-12-07)
+
+- The mimic previously reacted to any player displacement above 0.45 m inside its radius. That was too sensitive for ordinary joystick correction and casual traversal, making it possible to trigger the encounter without deliberately engaging with the mimic.
+- The authored threshold is now 0.9 m. Small incidental drift is ignored; a deliberate move still starts the copied-action beat. Runtime coverage explicitly checks both a sub-threshold nudge and the subsequent intentional movement.
+- This is a trigger-quality correction, not a camera lock or forced approach. Player movement and camera look remain independent.
