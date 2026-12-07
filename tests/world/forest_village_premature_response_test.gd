@@ -243,15 +243,6 @@ func _run() -> void:
 		"mismatch is confirmed only after player-caused pod movement leaves the catch area")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION),
 		"the player's route change and both residents' mutual correction become a durable chapter fact")
-	coordinator._restore_persistent_village_memory()
-	_expect(resident.state == PrematureResponseResident.State.OBSERVING
-		and worker.state == PrematureResponseResident.State.OBSERVING,
-		"once the correction is remembered, both residents revisit the village in their learned observing state")
-	_expect(worker.has_noticed_actual_pod() and not worker._noticed_colleague
-		and resident._noticed_colleague and not resident.has_noticed_actual_pod(),
-		"the revisited workers divide attention between the real seed and each other instead of repeating the stale reach")
-	_expect(not worker._inspection_active,
-		"restoring learned behavior does not make residents walk or shove the seed on scene load")
 	_expect(worker.has_noticed_actual_pod(),
 		"the second resident notices the seed at its real diverted position instead of continuing the old scripted beat")
 	_expect(absf(wrapf(worker.rotation.y - worker_yaw_before_mismatch, -PI, PI)) > 0.15,
@@ -269,6 +260,15 @@ func _run() -> void:
 		"the original receiver answers with a distinct one-handed 'there it is' gesture instead of repeating the failed reach")
 	_expect(pod.global_position.distance_to(worker.global_position) > 1.0,
 		"the resident's inspection keeps clear of the physical seed pod")
+	coordinator._restore_persistent_village_memory()
+	_expect(resident.state == PrematureResponseResident.State.OBSERVING
+		and worker.state == PrematureResponseResident.State.OBSERVING,
+		"once the correction is remembered, both residents revisit the village in their learned observing state")
+	_expect(worker.has_noticed_actual_pod() and not worker._noticed_colleague
+		and resident._noticed_colleague and not resident.has_noticed_actual_pod(),
+		"the revisited workers divide attention between the real seed and each other instead of repeating the stale reach")
+	_expect(not worker._inspection_active,
+		"restoring learned behavior does not make residents walk or shove the seed on scene load")
 
 	coordinator.reset_seed_pod()
 	_expect(worker.global_position.is_equal_approx(worker_position_before_mismatch),
