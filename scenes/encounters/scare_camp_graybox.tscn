@@ -37,8 +37,8 @@ radius = 0.13
 height = 0.24
 
 [sub_resource type="CapsuleMesh" id="PerformerFinger"]
-radius = 0.05
-height = 0.22
+radius = 0.028
+height = 0.19
 
 [sub_resource type="BoxShape3D" id="CurtainShape"]
 size = Vector3(6.8, 2.4, 0.28)
