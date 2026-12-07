@@ -305,8 +305,7 @@ func _try_find_quiet_echo_seed() -> void:
 		return
 	var snapshot := _level_flow.get_progress_snapshot()
 	if (
-		not snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
-		or not _fixed_rhythm_observed
+		not _fixed_rhythm_observed
 		or not _echo_observed
 		or not is_instance_valid(_player)
 		or not is_instance_valid(_synthesis_viewpoint)
