@@ -57,3 +57,10 @@
 ## Southern entrance and far-side exit gate
 
 The root gate is positioned on the northern/far side of the echo forest (`z = 7.6`) rather than across the southern entrance. This preserves the intended traversal order: enter from the village-side southern approach, investigate the real event and delayed replay, observe the hollow repeating its stale direction, then pass through the opened far-side gate. The gate remains a physical barrier until the observation condition is satisfied.
+
+## Chapter continuity: A-Xiao remembers what the player discovered
+
+- The moment the player watches the hollow repeat its first direction despite a new event, `LevelFlow` records `observed_stale_echo` in the existing durable progress snapshot.
+- When the player later returns to A-Xiao and releases a laugh nearby, A-Xiao refers to the discovery: seeing an action is not enough; the player must notice whether the actor understood what is happening now.
+- This is a consequence of the player's actual observation, not a new ability, quest marker, dialogue tree, or automatic camera action. The existing laugh interpretation milestone remains separate and unchanged.
+- Runtime coverage verifies that the observation unlock condition is recorded. Android visual readability and the later in-world return conversation still require device playtesting.
