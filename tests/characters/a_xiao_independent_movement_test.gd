@@ -114,6 +114,30 @@ func _run() -> void:
 	companion._on_player_expression(&"return_laugh_after_echo", &"laugh", 2)
 	_expect(companion._speech_label.text.contains("营地的人却把你的笑当成喝彩"), "A-Xiao connects the forest echo and camp misunderstanding after both have actually happened")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN), "the shared misread is derived when both source experiences exist")
+	var home_after_discovery := companion.get_wander_home_position()
+	var local_loop_radius := companion._wander_offset(0).length()
+	companion.global_position = home_after_discovery
+	companion._wander_moving = false
+	companion._wander_pause_left = 0.0
+	companion._wander_index = 0
+	var position_before_expanded_patrol := companion.global_position
+	companion._update_wander(0.25)
+	_expect(
+		companion.global_position.distance_to(position_before_expanded_patrol) <= companion.wander_speed * 0.25 + 0.001,
+		"A-Xiao begins the expanded patrol by walking rather than teleporting after the player connects the two encounters"
+	)
+	var expanded_loop_radius := companion._wander_offset(0).length()
+	_expect(expanded_loop_radius > local_loop_radius * 1.5, "the cross-encounter discovery gives A-Xiao a visibly wider exploratory patrol")
+	player.global_position = companion.global_position + Vector3(20.0, 0.0, 20.0)
+	for _index in range(20):
+		companion._update_wander(0.25)
+	_expect(
+		Vector2(companion.global_position.x - home_after_discovery.x, companion.global_position.z - home_after_discovery.z).length() > 1.05,
+		"A-Xiao physically reaches beyond his original idle loop after the shared discovery"
+	)
+	companion.global_position = home_after_discovery
+	companion._wander_moving = false
+	companion._wander_pause_left = 0.0
 	companion._on_player_expression(&"return_laugh_after_synthesis", &"laugh", 3)
 	_expect(companion._speech_label.text.contains("你已经把树林和营地的事联系起来了"), "A-Xiao acknowledges the player's retained insight on a later interaction")
 	level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY)

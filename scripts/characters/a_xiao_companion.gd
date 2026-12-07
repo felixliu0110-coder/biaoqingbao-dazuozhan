@@ -202,7 +202,19 @@ func _update_wander(delta: float) -> void:
 
 
 func _wander_offset(index: int) -> Vector3:
-	var radius := wander_radius
+	# Once the player connects two separate encounter experiences, A-Xiao
+	# becomes more willing to explore instead of pacing only around his home.
+	# The larger loop is still local, pauses for nearby social contact, and
+	# never moves the player or changes any encounter collision.
+	var radius_scale := 1.0
+	if is_instance_valid(_level_flow):
+		var progress := _level_flow.get_progress_snapshot()
+		if (
+			progress.has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
+			or progress.has_milestone(LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN)
+		):
+			radius_scale = 1.55
+	var radius := wander_radius * radius_scale
 	match posmod(index, 4):
 		0:
 			return Vector3(radius * 0.85, 0.0, radius * 0.3)
