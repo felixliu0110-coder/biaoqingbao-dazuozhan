@@ -475,7 +475,7 @@ func _on_hollow_bell_chimed(pulse_token: StringName) -> void:
 		return
 	_bell_curiosity_time_left = 0.9
 	_bell_curiosity_direction = signf(sound_offset.x)
-	_show_speech("咦？刚才那声……\\n像是从树那边传来的。")
+	_show_speech("咦？刚才那声……\n像是从树那边传来的。")
 
 
 func _on_shy_shell_startled() -> void:
