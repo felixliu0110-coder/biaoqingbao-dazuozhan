@@ -51,6 +51,10 @@ func _exit_tree() -> void:
 		and _expression_system.pulse_released.is_connected(_on_pulse_released)
 	):
 		_expression_system.pulse_released.disconnect(_on_pulse_released)
+	if is_instance_valid(_audio):
+		# Stop any still-playing one-shot before the encounter scene is freed.
+		_audio.stop()
+		_audio.stream = null
 
 
 func _process(delta: float) -> void:
