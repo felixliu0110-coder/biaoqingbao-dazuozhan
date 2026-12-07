@@ -66,8 +66,10 @@ func _run_tests() -> void:
 	await process_frame
 	_expect(companion.get_anchor_ready_signal_strength() > 0.0,
 		"Little Timid gives a visible two-beat arm signal after the anchor fact becomes active")
+	# Advance the visual clock explicitly: headless process_frame cadence is
+	# runner-dependent and must not decide whether this timed gesture has ended.
 	for i in range(70):
-		await process_frame
+		companion._update_visual_pose(0.02)
 	_expect(is_zero_approx(companion.get_anchor_ready_signal_strength()),
 		"the two-beat ready gesture resolves back to the holding pose")
 	_expect(companion.is_anchor_fact_active(),
