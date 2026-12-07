@@ -33,6 +33,7 @@ func _run() -> void:
 				var to_stone := route.get_node("Stone%02d" % (segment_index + 2)) as Node3D
 				var route_delta: Vector3 = to_stone.position - from_stone.position
 				var expected_yaw := atan2(route_delta.x, route_delta.z)
+				print("ROUTE_DIRECTION_DEBUG %02d delta=%s expected_yaw=%.4f actual_yaw=%.4f" % [segment_index + 1, route_delta, expected_yaw, segment.rotation.y])
 				_expect(absf(wrapf(segment.rotation.y - expected_yaw, -PI, PI)) < 0.12,
 					"trail segment %02d is authored along the actual route direction rather than crossing it" % (segment_index + 1))
 	var previous_position := Vector3.ZERO
