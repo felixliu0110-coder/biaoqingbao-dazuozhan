@@ -27,7 +27,7 @@ enum State {
 @export var condition_shift_offset := Vector3(1.2, 0.0, 0.0)
 @export_range(0.1, 1.5, 0.05) var condition_shift_duration: float = 0.55
 @export_range(0.1, 2.0, 0.05) var condition_change_threshold: float = 0.35
-@export_range(0.1, 2.0, 0.05) var observation_distance: float = 0.45
+@export_range(0.1, 2.0, 0.05) var observation_distance: float = 0.9
 @export_range(2.0, 20.0, 0.5) var observation_radius: float = 7.0
 @export_range(0.2, 2.0, 0.05) var preparation_duration: float = 0.7
 @export_range(0.5, 6.0, 0.1) var copy_speed: float = 2.8
