@@ -44,7 +44,7 @@ func _run() -> void:
 		var segment_two := route.get_node("TrailRibbon/Segment02") as Node3D
 		var segment_three := route.get_node("TrailRibbon/Segment03") as Node3D
 		var crossing_midpoint := (segment_two.global_position + segment_three.global_position) * 0.5
-		_expect(threshold.global_position.distance_to(crossing_midpoint) < 5.0,
+		_expect(strip.global_position.distance_to(crossing_midpoint) < 5.0,
 			"the threshold is placed beside the actual village-to-echo walking trail")
 	var village := scene.get_node("World/Encounters/ForestVillagePrematureResponse") as Node3D
 	var village_ground := village.get_node("Ground/MeshInstance3D") as MeshInstance3D
