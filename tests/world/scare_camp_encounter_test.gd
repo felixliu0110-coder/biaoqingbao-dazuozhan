@@ -38,13 +38,16 @@ func _run() -> void:
 	var performers := camp.get_node("Performers")
 	_expect(performers.get_child_count() == 3, "the troupe contains one leader and two followers")
 	for performer in performers.get_children():
-		_expect(
-			(
-				performer.get_node_or_null("BodyPivot/LeftArm/Hand") is MeshInstance3D
-				and performer.get_node_or_null("BodyPivot/RightArm/Hand") is MeshInstance3D
-			),
-			"each performer has visible hand geometry attached to both arms"
-		)
+		for side in ["LeftArm", "RightArm"]:
+			var hand := performer.get_node_or_null("BodyPivot/%s/Hand" % side) as MeshInstance3D
+			_expect(is_instance_valid(hand),
+				"%s has a hand mesh attached to %s" % [performer.name, side])
+			if is_instance_valid(hand):
+				var finger_count := hand.get_children().filter(
+					func(child: Node) -> bool: return child is MeshInstance3D
+				).size()
+				_expect(finger_count == 5,
+					"%s %s hand has four fingers and an opposing thumb, not a featureless sphere" % [performer.name, side])
 	var curtain_pivot := camp.get_node("ExitCurtain/CurtainPivot") as Node3D
 	var curtain_closed_y := curtain_pivot.position.y
 	var curtain_collision := camp.get_node("ExitCurtain/CurtainPivot/GateBody/CollisionShape3D") as CollisionShape3D
