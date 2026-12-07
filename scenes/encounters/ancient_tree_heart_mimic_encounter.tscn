@@ -64,6 +64,7 @@ root_heart_core_path = NodePath("RootLandingPad/RootHeartCore")
 shift_condition_on_first_observation = true
 condition_shift_offset = Vector3(1.25, 0, 0)
 preparation_duration = 0.85
+observation_distance = 0.9
 copy_speed = 2.8
 
 [node name="GroveGround" type="Node3D" parent="."]
