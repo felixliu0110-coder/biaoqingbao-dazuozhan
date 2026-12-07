@@ -47,6 +47,10 @@ func _run() -> void:
 		var mesh := mesh_instance.mesh as BoxMesh
 		_expect(shape.size.y <= 0.08 and mesh.size.y <= 0.08,
 			"route stone %02d keeps matching low-profile collision and visible geometry" % (index + 1))
+		_expect(collision.rotation.is_zero_approx() and mesh_instance.rotation.is_zero_approx(),
+			"route stone %02d keeps mesh and collision aligned under the shared body transform" % (index + 1))
+		_expect(absf(stone.rotation.y) > 0.1,
+			"route stone %02d applies its authored heading to both the visible mesh and physical footprint" % (index + 1))
 		_expect(absf(stone.position.y - 0.04) < 0.001,
 			"route stone %02d sits flush with the chapter ground" % (index + 1))
 		if index > 0:
