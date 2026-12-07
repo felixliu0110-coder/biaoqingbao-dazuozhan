@@ -51,6 +51,10 @@ func _run() -> void:
 		var hand := arm.get_node("Hand") as Node3D
 		var fingers := hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D and child.name != "Palm")
 		_expect(fingers.size() == 5, arm_name + " has four fingers and an opposing thumb attached to its arm")
+		for finger in fingers:
+			var finger_capsule := (finger as MeshInstance3D).mesh as CapsuleMesh
+			_expect(finger_capsule != null and finger_capsule.radius <= 0.03,
+				arm_name + " keeps each digit narrow enough to remain visually distinct")
 	_expect(encounter.shift_condition_on_first_observation, "the authored encounter shifts its real landing condition during the copy telegraph")
 	var initial_pad_position := pad.global_position
 	player.global_position = Vector3(1.2, 0.9, 0.8)
