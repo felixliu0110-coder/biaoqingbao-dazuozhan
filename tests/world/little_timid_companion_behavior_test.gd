@@ -74,12 +74,14 @@ func _run_tests() -> void:
 		"the visual ready gesture does not alter the fixed anchor fact")
 	_expect(companion.set_wind_state(&"GUST", 1.0, run_id), "companion accepts the current-run gust state")
 	for i in range(12):
+		companion._update_visual_pose(0.1)
 		await process_frame
 	var visual_root := companion.get_node("VisualRoot") as Node3D
 	_expect(absf(visual_root.rotation.x) > 0.045,
 		"Little Timid visibly braces its body under strong wind while holding the anchor")
 	_expect(companion.set_wind_state(&"WEAK", 0.12, run_id), "companion accepts the easing weak-wind state")
 	for i in range(18):
+		companion._update_visual_pose(0.1)
 		await process_frame
 	_expect(absf(visual_root.rotation.x) < 0.045,
 		"Little Timid releases the wind brace as the gust eases")
