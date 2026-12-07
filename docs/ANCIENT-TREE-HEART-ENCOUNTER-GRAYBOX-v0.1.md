@@ -1,0 +1,21 @@
+# Ancient Tree Heart — Encounter Graybox v0.1
+
+## Purpose
+
+This is the first authored playable-space implementation of the bounded mimic prototype, integrated into Chapter 01 rather than remaining a detached controller test.
+
+The player moves to a clear destination. The mimic snapshots that destination and marks it with a ground-level ring. During the visible preparation, the real root landing pad slides sideways with its collision shape. The mimic executes the old destination and records that the landing condition no longer matches.
+
+The mimic does not retarget, teleport, damage the player, or lock the camera. The player remains free to move and look around while the sequence plays.
+
+## Graybox composition
+
+- A low-poly tree trunk and root branch identify the encounter.
+- A physical root landing pad is a StaticBody3D; its mesh and collision shape move together.
+- The mimic has a capsule body, head, two arms and two visible hands.
+- A ground-level target ring marks the copied destination during preparation.
+- The encounter is placed in the north-west open area of the existing first-chapter ground at world position (-9, 0, -7), away from the village, gorge and scare camp footprints.
+
+## Current limits
+
+This is a first playable-space graybox, not final art or a complete puzzle. The pad movement is a scripted authored beat. It does not yet support player grabbing or manually repositioning the root. Android visual readability and the route into this space still require device validation.

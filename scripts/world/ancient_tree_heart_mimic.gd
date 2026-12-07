@@ -18,6 +18,10 @@ enum State {
 @export var player_path: NodePath
 @export var mimic_body_path: NodePath
 @export var safe_landing_reference_path: NodePath
+@export var telegraph_marker_path: NodePath
+@export var shift_condition_on_first_observation: bool = false
+@export var condition_shift_offset := Vector3(1.2, 0.0, 0.0)
+@export_range(0.1, 1.5, 0.05) var condition_shift_duration: float = 0.55
 @export_range(0.1, 2.0, 0.05) var condition_change_threshold: float = 0.35
 @export_range(0.1, 2.0, 0.05) var observation_distance: float = 0.45
 @export_range(0.2, 2.0, 0.05) var preparation_duration: float = 0.7
@@ -28,6 +32,10 @@ var state: State = State.OBSERVING
 var _player: Node3D
 var _mimic_body: Node3D
 var _safe_landing_reference: Node3D
+var _telegraph_marker: Node3D
+var _mimic_base_scale := Vector3.ONE
+var _condition_shifted := false
+var _state_elapsed := 0.0
 var _remembered_safe_landing_position := Vector3.ZERO
 var _condition_mismatch_count := 0
 var _last_player_position := Vector3.ZERO
@@ -40,6 +48,11 @@ func _ready() -> void:
 	_player = get_node_or_null(player_path) as Node3D
 	_mimic_body = get_node_or_null(mimic_body_path) as Node3D
 	_safe_landing_reference = get_node_or_null(safe_landing_reference_path) as Node3D
+	_telegraph_marker = get_node_or_null(telegraph_marker_path) as Node3D
+	if is_instance_valid(_mimic_body):
+		_mimic_base_scale = _mimic_body.scale
+	if is_instance_valid(_telegraph_marker):
+		_telegraph_marker.visible = false
 	if is_instance_valid(_player):
 		_last_player_position = _player.global_position
 	else:
@@ -56,7 +69,13 @@ func _process(delta: float) -> void:
 			_observe_player_motion()
 		State.PREPARING:
 			_state_time -= delta
+			_state_elapsed += delta
+			_mimic_body.scale = _mimic_base_scale * (1.0 + 0.055 * absf(sin(_state_elapsed * 10.0)))
+			_mimic_body.look_at(Vector3(_pending_target_position.x, _mimic_body.global_position.y, _pending_target_position.z), Vector3.UP)
 			if _state_time <= 0.0:
+				_mimic_body.scale = _mimic_base_scale
+				if is_instance_valid(_telegraph_marker):
+					_telegraph_marker.visible = false
 				state = State.EXECUTING
 				copy_prepared.emit(_pending_target_position)
 		State.EXECUTING:
@@ -90,12 +109,21 @@ func _observe_player_motion() -> void:
 	if current_position.distance_to(_last_player_position) < observation_distance:
 		return
 	_pending_target_position = current_position
+	if is_instance_valid(_telegraph_marker):
+		_telegraph_marker.global_position = Vector3(current_position.x, 0.055, current_position.z)
+		_telegraph_marker.visible = true
 	if is_instance_valid(_safe_landing_reference):
 		_remembered_safe_landing_position = _safe_landing_reference.global_position
 	_last_player_position = current_position
 	_observed_action_count += 1
 	state = State.PREPARING
 	_state_time = preparation_duration
+	_state_elapsed = 0.0
+	if shift_condition_on_first_observation and not _condition_shifted and is_instance_valid(_safe_landing_reference):
+		_condition_shifted = true
+		var shifted_position := _safe_landing_reference.global_position + condition_shift_offset
+		var shift_tween := create_tween()
+		shift_tween.tween_property(_safe_landing_reference, "global_position", shifted_position, condition_shift_duration)
 	action_observed.emit(_pending_target_position)
 
 

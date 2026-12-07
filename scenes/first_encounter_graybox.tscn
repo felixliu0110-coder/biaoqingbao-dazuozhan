@@ -1,4 +1,4 @@
-[gd_scene load_steps=73 format=3]
+[gd_scene load_steps=74 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -39,6 +39,7 @@
 [ext_resource type="PackedScene" path="res://scenes/encounters/chapter01_wayfinding_marker_graybox.tscn" id="36_wayfinding_marker"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/shy_shell_pod_graybox.tscn" id="37_shy_shell_pod"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/echo_to_scare_camp_path_graybox.tscn" id="38_echo_scare_path"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/ancient_tree_heart_mimic_encounter.tscn" id="40_ancient_tree_heart"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -280,6 +281,9 @@ position = Vector3(10, 0, 10)
 level_flow_path = NodePath("../../../LevelFlow")
 
 [node name="ScareCamp" parent="World/Encounters" instance=ExtResource("31_scare_camp")]
+
+[node name="AncientTreeHeartMimicEncounter" parent="World/Encounters" instance=ExtResource("40_ancient_tree_heart")]
+position = Vector3(-9, 0, -7)
 level_flow_path = NodePath("../../../LevelFlow")
 position = Vector3(-11, 0, 6)
 player_path = NodePath("../../../Player")

@@ -1,0 +1,53 @@
+extends SceneTree
+var _passed := 0
+var _failed := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var world := Node3D.new()
+	root.add_child(world)
+	var player := Node3D.new()
+	player.name = "Player"
+	world.add_child(player)
+	var packed := load("res://scenes/encounters/ancient_tree_heart_mimic_encounter.tscn") as PackedScene
+	_expect(packed != null, "the ancient tree heart encounter scene is available")
+	if packed == null:
+		_finish()
+		return
+	var encounter := packed.instantiate()
+	world.add_child(encounter)
+	encounter.player_path = NodePath("../Player")
+	await process_frame
+	var body := encounter.get_node("MimicBody") as Node3D
+	var pad := encounter.get_node("RootLandingPad") as StaticBody3D
+	var marker := encounter.get_node("TargetMarker") as Node3D
+	_expect(body != null and pad != null and marker != null, "the scene contains a readable mimic, physical root pad and target telegraph")
+	_expect(pad.get_node("CollisionShape3D").shape != null, "the shifting root pad retains a physical collision shape")
+	_expect(encounter.shift_condition_on_first_observation, "the authored encounter shifts its real landing condition during the copy telegraph")
+	var initial_pad_position := pad.global_position
+	player.global_position = Vector3(1.2, 0.9, 0.8)
+	await process_frame
+	_expect(encounter.state == AncientTreeHeartMimic.State.PREPARING, "player movement starts the mimic's preparation")
+	_expect(marker.visible, "the mimic marks the exact position it intends to copy")
+	_expect(marker.global_position.distance_to(Vector3(1.2, 0.055, 0.8)) < 0.01, "the target marker is grounded at the observed destination")
+	await create_timer(0.25).timeout
+	_expect(pad.global_position.distance_to(initial_pad_position) > 0.2, "the real collision platform visibly slides while the mimic is preparing")
+	_expect(body.scale.x > 1.0, "the mimic's body visibly pulses during its preparation telegraph")
+	await create_timer(1.8).timeout
+	_expect(encounter.get_condition_mismatch_count() == 1, "the mimic records that its copied landing condition has moved")
+	_expect(body.global_position.distance_to(player.global_position) > 0.4, "the mimic finishes at the stale position instead of following the player")
+	_finish()
+
+func _expect(condition: bool, message: String) -> void:
+	if condition:
+		_passed += 1
+		print("PASS: ", message)
+	else:
+		_failed += 1
+		push_error("FAIL: " + message)
+
+func _finish() -> void:
+	print("Ancient tree heart encounter scene tests: %d passed, %d failed" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
