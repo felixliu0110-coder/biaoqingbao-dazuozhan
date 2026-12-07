@@ -208,7 +208,10 @@ func _process(delta: float) -> void:
 		_right_arm.rotation.x = lerp_angle(_right_arm.rotation.x, target_x, arm_follow)
 
 	var facing_direction := _wander_direction
-	if not _wander_moving and is_instance_valid(_player):
+	if _should_wait_with_shy_shell():
+		facing_direction = _shy_shell_pod.global_position - global_position
+		facing_direction.y = 0.0
+	else if not _wander_moving and is_instance_valid(_player):
 		facing_direction = _player.global_position - global_position
 		facing_direction.y = 0.0
 	if facing_direction.length_squared() > 0.01:
@@ -221,6 +224,14 @@ func _process(delta: float) -> void:
 
 func _update_wander(delta: float) -> void:
 	if delta <= 0.0:
+		return
+	if _should_wait_with_shy_shell():
+		# After learning to listen, A-Xiao makes room for the shell's own timing.
+		# He waits at a respectful distance while the player watches, allowing
+		# the pod's existing stillness rule to decide whether it peeks.
+		_wander_direction = Vector3.ZERO
+		_wander_moving = false
+		_wander_pause_left = maxf(_wander_pause_left, 0.25)
 		return
 	if is_instance_valid(_player):
 		# Compare on the ground plane: the player capsule origin is elevated
@@ -256,6 +267,20 @@ func _update_wander(delta: float) -> void:
 	var step := minf(distance, wander_speed * delta)
 	global_position += _wander_direction * step
 	global_position.y = _wander_home_position.y
+
+
+func _should_wait_with_shy_shell() -> bool:
+	if not _has_learned_not_to_assume() or not is_instance_valid(_player) or not is_instance_valid(_shy_shell_pod):
+		return false
+	var player_offset := _player.global_position - _shy_shell_pod.global_position
+	player_offset.y = 0.0
+	var companion_offset := global_position - _shy_shell_pod.global_position
+	companion_offset.y = 0.0
+	return (
+		player_offset.length() <= _shy_shell_pod.activation_radius
+		and player_offset.length() > _shy_shell_pod.startle_radius + 0.45
+		and companion_offset.length() <= _shy_shell_pod.companion_peek_radius
+	)
 
 
 func _wander_offset(index: int) -> Vector3:

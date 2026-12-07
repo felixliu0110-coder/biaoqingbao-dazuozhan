@@ -178,6 +178,27 @@ func _run() -> void:
 	player.global_position = companion.global_position + Vector3(20.0, 0.0, 20.0)
 	companion._process(0.55)
 	_expect(absf(left_arm.rotation.z) < 0.12 and absf(right_arm.rotation.z) < 0.12, "A-Xiao relaxes after the player leaves instead of remaining stuck")
+	# A-Xiao's learned listening becomes a world behavior: when the player
+	# watches the shy shell from a safe distance, he stops his patrol and waits.
+	var shy_pod := scene.get_node("World/ShyShellPod") as ShyShellPod
+	companion.global_position = home
+	companion._wander_moving = true
+	companion._wander_pause_left = 0.0
+	shy_pod._companion_peeked = false
+	shy_pod._companion_still_time = 0.0
+	shy_pod._target_open = 0.0
+	shy_pod._open_amount = 0.0
+	player.global_position = shy_pod.global_position + Vector3(0.0, 0.0, 3.5)
+	companion._update_wander(0.1)
+	_expect(not companion.is_wandering(), "after learning to listen, A-Xiao pauses his patrol when the player quietly watches the shy shell")
+	companion._process(1.0)
+	var shell_direction := shy_pod.global_position - companion.global_position
+	shell_direction.y = 0.0
+	var expected_shell_yaw := atan2(-shell_direction.x, -shell_direction.z)
+	_expect(absf(wrapf(companion.global_rotation.y - expected_shell_yaw, -PI, PI)) < 0.2, "A-Xiao turns toward the shy shell instead of demanding the player's attention")
+	await create_timer(1.3).timeout
+	_expect(shy_pod.is_open() and shy_pod.get_open_amount() < 0.8, "A-Xiao's patient pause lets the shy shell choose to peek without the player touching it")
+	_expect(companion._speech_label.text.contains("没有急着过去"), "A-Xiao acknowledges the shell's voluntary peek as a response to patience")
 	scene.queue_free()
 	await process_frame
 	_finish()
