@@ -42,7 +42,6 @@ func _run_tests() -> void:
 	companion.set_wind_state(&"GUST", 0.9, run_id)
 	companion.set_player_tether_active(true, run_id)
 	companion.advance_behavior(0.1)
-	companion.advance_behavior(0.1)
 	_expect(companion.get_state() == LittleTimidCompanion.State.SIGNALING,
 		"Little Timid enters a distinct signaling state before moving")
 	await process_frame
