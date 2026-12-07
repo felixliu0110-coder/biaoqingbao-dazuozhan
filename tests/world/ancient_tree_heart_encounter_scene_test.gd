@@ -33,6 +33,7 @@ func _run() -> void:
 	_expect(encounter.state == AncientTreeHeartMimic.State.PREPARING, "player movement starts the mimic's preparation")
 	_expect(marker.visible, "the mimic marks the exact position it intends to copy")
 	_expect(marker.global_position.distance_to(Vector3(1.2, 0.055, 0.8)) < 0.01, "the target marker is grounded at the observed destination")
+	player.global_position = Vector3(0.3, 0.9, 2.1)
 	await create_timer(0.25).timeout
 	_expect(pad.global_position.distance_to(initial_pad_position) > 0.2, "the real collision platform visibly slides while the mimic is preparing")
 	_expect(body.scale.x > 1.0, "the mimic's body visibly pulses during its preparation telegraph")
@@ -45,7 +46,7 @@ func _run() -> void:
 	var integrated := main_scene.get_node_or_null("World/Encounters/AncientTreeHeartMimicEncounter")
 	_expect(integrated != null, "the mimic encounter is part of the first chapter main scene")
 	if integrated != null:
-		_expect(integrated.global_position.is_equal_approx(Vector3(-9.0, 0.0, -7.0)), "the encounter occupies the reserved north-west open-ground footprint")
+		_expect(integrated.position.is_equal_approx(Vector3(-9.0, 0.0, -7.0)), "the encounter occupies the reserved north-west open-ground footprint")
 	_finish()
 
 func _expect(condition: bool, message: String) -> void:
