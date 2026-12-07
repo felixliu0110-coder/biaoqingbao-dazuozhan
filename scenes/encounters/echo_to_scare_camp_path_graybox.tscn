@@ -49,7 +49,7 @@ material_override = SubResource("RouteStoneMaterial")
 
 [node name="Stone01" type="StaticBody3D" parent="."]
 position = Vector3(3.0, 0.04, 12.4)
-rotation.y = 0.22
+rotation = Vector3(0, 0.22, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone01"]
 shape = SubResource("RouteStoneShape")
@@ -60,7 +60,7 @@ material_override = SubResource("RouteStoneMaterial")
 
 [node name="Stone02" type="StaticBody3D" parent="."]
 position = Vector3(1.5, 0.04, 11.0)
-rotation.y = 0.35
+rotation = Vector3(0, 0.35, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone02"]
 shape = SubResource("RouteStoneShape")
@@ -71,7 +71,7 @@ material_override = SubResource("RouteStoneMaterial")
 
 [node name="Stone03" type="StaticBody3D" parent="."]
 position = Vector3(0.0, 0.04, 9.6)
-rotation.y = 0.42
+rotation = Vector3(0, 0.42, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone03"]
 shape = SubResource("RouteStoneShape")
@@ -82,7 +82,7 @@ material_override = SubResource("RouteStoneMaterial")
 
 [node name="Stone04" type="StaticBody3D" parent="."]
 position = Vector3(-1.5, 0.04, 8.1)
-rotation.y = 0.42
+rotation = Vector3(0, 0.42, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone04"]
 shape = SubResource("RouteStoneShape")
@@ -93,7 +93,7 @@ material_override = SubResource("RouteStoneMaterial")
 
 [node name="Stone05" type="StaticBody3D" parent="."]
 position = Vector3(-2.8, 0.04, 6.6)
-rotation.y = 0.52
+rotation = Vector3(0, 0.52, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone05"]
 shape = SubResource("RouteStoneShape")
@@ -104,7 +104,7 @@ material_override = SubResource("RouteStoneMaterial")
 
 [node name="Stone06" type="StaticBody3D" parent="."]
 position = Vector3(-3.7, 0.04, 5.1)
-rotation.y = 0.58
+rotation = Vector3(0, 0.58, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stone06"]
 shape = SubResource("RouteStoneShape")
