@@ -22,6 +22,9 @@ func _run() -> void:
 	var expression := world.get_node("ExpressionSystem") as ExpressionSystem
 	var bell := world.get_node("World/HollowBellFruit") as HollowBellFruit
 	var shell := world.get_node("World/ShyShellPod") as ShyShellPod
+	var axiao := world.get_node("AXiao") as AXiaoCompanion
+	var shell_resonance_events := [0]
+	shell.bell_resonated.connect(func(_origin: Vector3): shell_resonance_events[0] += 1)
 	_expect(is_instance_valid(bell) and is_instance_valid(shell), "bell and shy shell are both present in the first encounter")
 	_expect(
 		shell.get_node_or_null(shell.hollow_bell_fruit_path) == bell,
@@ -44,7 +47,13 @@ func _run() -> void:
 	await create_timer(0.14).timeout
 	_expect(bell.get_chime_count() == 1, "the player's laugh activates the nearby hollow bell")
 	_expect(shell.get_bell_resonance_amount() > 0.035, "the distant bell chime creates a visible sympathetic shell tremor")
+	_expect(shell_resonance_events[0] == 1, "the shell emits one distinct response event when it hears the bell")
 	_expect(not shell.is_open(), "sound alone never opens the shy shell or bypasses its own interaction")
+	await create_timer(0.12).timeout
+	var axiao_head := axiao.get_node("VisualRoot/Head") as Node3D
+	_expect(axiao_head.rotation.z < -0.02, "A-Xiao turns toward the shell's answer rather than staring only toward the bell")
+	var speech := axiao.get_node("SpeechBubble") as Label3D
+	_expect(speech.text.contains("轻轻回应"), "A-Xiao notices that another living thing answered the chime")
 	await create_timer(0.9).timeout
 	_expect(shell.get_bell_resonance_amount() <= 0.001, "the shell's sound response fades back to stillness")
 	_expect(not shell.is_open(), "the shell remains closed after the transient sound has passed")

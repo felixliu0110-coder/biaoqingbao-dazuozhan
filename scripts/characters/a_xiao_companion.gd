@@ -41,6 +41,8 @@ var _startle_reaction_time_left: float = 0.0
 var _curiosity_reaction_time_left: float = 0.0
 var _bell_curiosity_time_left: float = 0.0
 var _bell_curiosity_direction: float = 0.0
+var _shell_resonance_time_left: float = 0.0
+var _shell_resonance_direction: float = 0.0
 var _interaction_count: int = 0
 var _laugh_reaction_count: int = 0
 var _seen_laugh_pulse_tokens: Dictionary = {}
@@ -104,6 +106,8 @@ func _register_scene_hooks() -> void:
 			_shy_shell_pod.startled.connect(_on_shy_shell_startled)
 		if not _shy_shell_pod.peeked_for_companion.is_connected(_on_shy_shell_peeked_for_companion):
 			_shy_shell_pod.peeked_for_companion.connect(_on_shy_shell_peeked_for_companion)
+		if not _shy_shell_pod.bell_resonated.is_connected(_on_shy_shell_bell_resonated):
+			_shy_shell_pod.bell_resonated.connect(_on_shy_shell_bell_resonated)
 	if is_instance_valid(_hollow_bell_fruit):
 		if not _hollow_bell_fruit.chimed.is_connected(_on_hollow_bell_chimed):
 			_hollow_bell_fruit.chimed.connect(_on_hollow_bell_chimed)
@@ -120,6 +124,8 @@ func _exit_tree() -> void:
 			_shy_shell_pod.startled.disconnect(_on_shy_shell_startled)
 		if _shy_shell_pod.peeked_for_companion.is_connected(_on_shy_shell_peeked_for_companion):
 			_shy_shell_pod.peeked_for_companion.disconnect(_on_shy_shell_peeked_for_companion)
+		if _shy_shell_pod.bell_resonated.is_connected(_on_shy_shell_bell_resonated):
+			_shy_shell_pod.bell_resonated.disconnect(_on_shy_shell_bell_resonated)
 	if is_instance_valid(_hollow_bell_fruit):
 		if _hollow_bell_fruit.chimed.is_connected(_on_hollow_bell_chimed):
 			_hollow_bell_fruit.chimed.disconnect(_on_hollow_bell_chimed)
@@ -133,6 +139,7 @@ func _process(delta: float) -> void:
 	_startle_reaction_time_left = maxf(0.0, _startle_reaction_time_left - delta)
 	_curiosity_reaction_time_left = maxf(0.0, _curiosity_reaction_time_left - delta)
 	_bell_curiosity_time_left = maxf(0.0, _bell_curiosity_time_left - delta)
+	_shell_resonance_time_left = maxf(0.0, _shell_resonance_time_left - delta)
 	_speech_time_left = maxf(0.0, _speech_time_left - delta)
 	_update_wander(delta)
 
@@ -155,7 +162,11 @@ func _process(delta: float) -> void:
 		else:
 			_visual_root.rotation.x = move_toward(_visual_root.rotation.x, 0.0, delta * 2.0)
 	if is_instance_valid(_head):
-		var head_tilt := _bell_curiosity_direction * 0.14 if _bell_curiosity_time_left > 0.0 else 0.0
+		var head_tilt := 0.0
+		if _shell_resonance_time_left > 0.0:
+			head_tilt = _shell_resonance_direction * 0.19
+		elif _bell_curiosity_time_left > 0.0:
+			head_tilt = _bell_curiosity_direction * 0.14
 		_head.rotation.z = lerp_angle(_head.rotation.z, head_tilt, 1.0 - exp(-delta * 8.0))
 
 	# The companion's hands are part of the primary player-facing model, not
@@ -484,6 +495,26 @@ func _on_hollow_bell_chimed(pulse_token: StringName) -> void:
 	)
 	if not player_is_nearby and _speech_time_left <= 0.0:
 		_show_speech("咦？刚才那声……\n像是从树那边传来的。")
+
+
+func _on_shy_shell_bell_resonated(_sound_origin: Vector3) -> void:
+	if not is_instance_valid(_shy_shell_pod):
+		return
+	var shell_offset := _shy_shell_pod.global_position - global_position
+	shell_offset.y = 0.0
+	if shell_offset.length() > reaction_range:
+		return
+	# He notices the second life answering the bell, not just the sound itself.
+	# The shell's direction briefly takes priority over the bell's direction.
+	_shell_resonance_time_left = 0.68
+	_shell_resonance_direction = signf(shell_offset.x)
+	var player_is_nearby := (
+		is_instance_valid(_player)
+		and _player.global_position.distance_to(global_position) <= reaction_range
+	)
+	if not player_is_nearby and _speech_time_left <= 0.0:
+		_curiosity_reaction_time_left = maxf(_curiosity_reaction_time_left, 0.55)
+		_show_speech("咦……不是树在响。\n是它也听见了，轻轻回应了一下。")
 
 
 func _on_shy_shell_startled() -> void:

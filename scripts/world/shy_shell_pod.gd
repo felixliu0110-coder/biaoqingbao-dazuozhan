@@ -3,6 +3,7 @@ class_name ShyShellPod
 
 signal startled
 signal peeked_for_companion
+signal bell_resonated
 ## Optional, reversible laugh feedback. It is deliberately not a progression target.
 
 @export var player_path: NodePath = NodePath("../../Player")
@@ -147,6 +148,7 @@ func _on_hollow_bell_chimed(_pulse_token: StringName) -> void:
 		return
 	_bell_resonance_strength = 0.085 * (1.0 - 0.35 * distance / maxf(bell_resonance_radius, 0.01))
 	_bell_resonance_time_left = 0.72
+	bell_resonated.emit(_hollow_bell_fruit.global_position)
 
 
 func get_bell_resonance_amount() -> float:
