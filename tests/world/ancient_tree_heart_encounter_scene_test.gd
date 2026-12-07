@@ -17,13 +17,14 @@ func _run() -> void:
 		_finish()
 		return
 	var encounter := packed.instantiate()
-	world.add_child(encounter)
 	encounter.player_path = NodePath("../Player")
+	world.add_child(encounter)
 	await process_frame
 	var body := encounter.get_node("MimicBody") as Node3D
 	var pad := encounter.get_node("RootLandingPad") as StaticBody3D
 	var marker := encounter.get_node("TargetMarker") as Node3D
 	_expect(body != null and pad != null and marker != null, "the scene contains a readable mimic, physical root pad and target telegraph")
+	_expect(encounter._player == player, "the encounter resolves the real player before its observation loop starts")
 	_expect(pad.get_node("CollisionShape3D").shape != null, "the shifting root pad retains a physical collision shape")
 	_expect(encounter.shift_condition_on_first_observation, "the authored encounter shifts its real landing condition during the copy telegraph")
 	var initial_pad_position := pad.global_position
@@ -38,6 +39,13 @@ func _run() -> void:
 	await create_timer(1.8).timeout
 	_expect(encounter.get_condition_mismatch_count() == 1, "the mimic records that its copied landing condition has moved")
 	_expect(body.global_position.distance_to(player.global_position) > 0.4, "the mimic finishes at the stale position instead of following the player")
+	var main_scene := (load("res://scenes/first_encounter_graybox.tscn") as PackedScene).instantiate()
+	root.add_child(main_scene)
+	await process_frame
+	var integrated := main_scene.get_node_or_null("World/Encounters/AncientTreeHeartMimicEncounter")
+	_expect(integrated != null, "the mimic encounter is part of the first chapter main scene")
+	if integrated != null:
+		_expect(integrated.global_position.is_equal_approx(Vector3(-9.0, 0.0, -7.0)), "the encounter occupies the reserved north-west open-ground footprint")
 	_finish()
 
 func _expect(condition: bool, message: String) -> void:
