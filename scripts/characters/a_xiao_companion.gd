@@ -268,7 +268,13 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 		)
 	)
 	if has_observed_applause_misread:
-		_show_speech("树林里的树洞重复了旧方向，营地的人却把你的笑当成喝彩。\n同一个动作或声音，别人可能会理解成完全不同的事。")
+		var has_observed_stale_echo := _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_OBSERVED_STALE_ECHO
+		)
+		if has_observed_stale_echo:
+			_show_speech("树林里的树洞重复了旧方向，营地的人却把你的笑当成喝彩。\n同一个动作或声音，别人可能会理解成完全不同的事。")
+		else:
+			_show_speech("营地的人把你的笑当成喝彩，还认真谢了幕。\n他们理解了你的声音，却未必理解你为什么笑。")
 		return
 	var has_observed_stale_echo := (
 		is_instance_valid(_level_flow)
