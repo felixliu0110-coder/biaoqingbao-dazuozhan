@@ -112,6 +112,34 @@ func _run() -> void:
 	player.position = Vector3(30, 0, 0)
 	expression.pulse_released.emit(&"laugh:4:5", &"laugh", 5)
 	_expect(camp.get_applause_count() == 3, "laughs outside the camp do not trigger the troupe")
+	camp.queue_free()
+	world.queue_free()
+	await process_frame
+
+	var rapid_world := Node3D.new()
+	root.add_child(rapid_world)
+	var rapid_player := Node3D.new()
+	rapid_player.name = "Player"
+	rapid_world.add_child(rapid_player)
+	var rapid_expression := ExpressionSystem.new()
+	rapid_expression.name = "ExpressionSystem"
+	rapid_world.add_child(rapid_expression)
+	var rapid_camp := packed.instantiate() as ScareCampEncounter
+	rapid_camp.player_path = NodePath("../Player")
+	rapid_camp.expression_system_path = NodePath("../ExpressionSystem")
+	rapid_world.add_child(rapid_camp)
+	var rapid_bows: Array[int] = []
+	rapid_camp.performer_bowed.connect(func(index: int): rapid_bows.append(index))
+	await process_frame
+	for index in range(3):
+		rapid_expression.pulse_released.emit(StringName("rapid_laugh_%d" % index), &"laugh", index + 1)
+	_expect(rapid_camp.get_applause_count() == 3,
+		"three quick laughs are queued without requiring the player to wait between performances")
+	await create_timer(rapid_camp.bow_duration * 3.0 + rapid_camp.curtain_duration + 0.3).timeout
+	_expect(rapid_bows == [0, 1, 2],
+		"the queued rapid laughs still produce three distinct bows in the intended order")
+	_expect(rapid_camp.is_curtain_fully_open(),
+		"the exit opens after the queued performance sequence completes")
 	_finish()
 
 
