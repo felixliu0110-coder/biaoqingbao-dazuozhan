@@ -69,8 +69,9 @@ func _run() -> void:
 	if not level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO):
 		level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO), "the chapter retains the discovered stale-echo fact")
+	level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD)
 	companion._on_player_expression(&"return_laugh_after_echo", &"laugh", 2)
-	_expect(companion._speech_label.text.contains("树林里发现了它只会重复旧方向"), "A-Xiao references the player's actual forest discovery on a later laugh instead of guessing its emotion")
+	_expect(companion._speech_label.text.contains("营地的人却把你的笑当成喝彩"), "A-Xiao connects the forest echo and camp misunderstanding after both have actually happened")
 	scene.queue_free()
 	await process_frame
 	_finish()
