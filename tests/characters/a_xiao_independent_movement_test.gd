@@ -21,6 +21,7 @@ func _run() -> void:
 	var player := scene.get_node("Player") as Node3D
 	var home := companion.get_wander_home_position()
 	companion.set_process(false)
+	var initial_patrol_radius := companion._wander_offset(0).length()
 	player.global_position = home + Vector3(20.0, 0.0, 20.0)
 	var player_start := player.global_position
 	companion._update_wander(0.9)
@@ -115,7 +116,7 @@ func _run() -> void:
 	_expect(companion._speech_label.text.contains("营地的人却把你的笑当成喝彩"), "A-Xiao connects the forest echo and camp misunderstanding after both have actually happened")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN), "the shared misread is derived when both source experiences exist")
 	var home_after_discovery := companion.get_wander_home_position()
-	var local_loop_radius := companion._wander_offset(0).length()
+	var local_loop_radius := initial_patrol_radius
 	companion.global_position = home_after_discovery
 	companion._wander_moving = false
 	companion._wander_pause_left = 0.0
