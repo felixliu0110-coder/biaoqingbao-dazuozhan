@@ -261,6 +261,15 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 
 	_reaction_time_left = 0.72
 	reacted_to_expression.emit(expression_id)
+	var has_observed_stale_echo := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_OBSERVED_STALE_ECHO
+		)
+	)
+	if has_observed_stale_echo:
+		_show_speech("你在树林里发现了它只会重复旧方向。\n原来看到动作，还要看它有没有理解现在发生的事。")
+		return
 	var has_learned_not_to_assume := (
 		is_instance_valid(_level_flow)
 		and _level_flow.get_progress_snapshot().has_milestone(
