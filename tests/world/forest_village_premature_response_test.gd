@@ -151,6 +151,10 @@ func _run() -> void:
 	var receiver_right_hand := resident.get_node("VisualRoot/RightArm/Hand") as MeshInstance3D
 	var worker_left_hand := worker.get_node("VisualRoot/LeftArm/Hand") as MeshInstance3D
 	var worker_right_hand := worker.get_node("VisualRoot/RightArm/Hand") as MeshInstance3D
+	var receiver_left_finger := receiver_left_hand.get_node("Finger01") as MeshInstance3D
+	var worker_left_finger := worker_left_hand.get_node("Finger01") as MeshInstance3D
+	var receiver_left_finger_start := receiver_left_finger.global_position
+	var worker_left_finger_start := worker_left_finger.global_position
 	var receiver_left_hand_start := receiver_left_hand.global_position
 	var receiver_right_hand_start := receiver_right_hand.global_position
 	var worker_left_hand_start := worker_left_hand.global_position
@@ -192,6 +196,8 @@ func _run() -> void:
 		and receiver_right_hand.global_position.distance_to(receiver_right_hand_start) > 0.15,
 		"the receiving resident's actual hand meshes travel forward with the reaching arm pose"
 	)
+	_expect(receiver_left_finger.global_position.distance_to(receiver_left_finger_start) > 0.15,
+		"the receiving resident's individual finger geometry follows the moving arm rather than remaining detached")
 	await _frames(105)
 
 	_expect(resident.state == PrematureResponseResident.State.OBSERVING,
@@ -212,6 +218,8 @@ func _run() -> void:
 		and worker_right_hand.global_position.distance_to(worker_right_hand_start) > 0.15,
 		"the second resident's actual hand meshes also move through its delayed response"
 	)
+	_expect(worker_left_finger.global_position.distance_to(worker_left_finger_start) > 0.15,
+		"the second resident's individual fingers also follow the delayed arm response")
 
 	coordinator._push_controller.pod_pushed.emit(pod, Vector3.RIGHT)
 	await _frames(2)
