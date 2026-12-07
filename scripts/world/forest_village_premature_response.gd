@@ -219,6 +219,7 @@ func _confirm_or_retry_observation() -> void:
 	phase = Phase.MISMATCH_CONFIRMED
 	if is_instance_valid(_second_resident):
 		_second_resident.notice_actual_pod(_pod.global_position)
+		_resident.notice_colleague_inspecting(_second_resident.global_position, _pod.global_position)
 	if is_instance_valid(_axiao):
 		_axiao.set_meta("has_observed_mismatch", true)
 		_axiao.rotation.y = lerp_angle(_axiao.rotation.y, 0.7, 0.35)

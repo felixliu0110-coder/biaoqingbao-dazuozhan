@@ -228,6 +228,8 @@ func _run() -> void:
 	var worker_yaw_before_mismatch := worker.rotation.y
 	var worker_position_before_mismatch := worker.global_position
 	var worker_right_hand_before_mismatch := worker_right_hand.global_position
+	var receiver_yaw_before_colleague := resident.rotation.y
+	var receiver_right_hand_before_colleague := receiver_right_hand.global_position
 	pod.global_position += Vector3(0.0, 0.0, 2.5)
 	coordinator._push_controller.pod_pushed.emit(pod, Vector3.RIGHT)
 	await _frames(2)
@@ -237,12 +239,17 @@ func _run() -> void:
 		"the second resident notices the seed at its real diverted position instead of continuing the old scripted beat")
 	_expect(absf(wrapf(worker.rotation.y - worker_yaw_before_mismatch, -PI, PI)) > 0.15,
 		"the second resident visibly turns toward the pod's actual location")
+	_expect(absf(wrapf(resident.rotation.y - receiver_yaw_before_colleague, -PI, PI)) > 0.15,
+		"the original receiver turns toward the colleague who found the diverted pod")
 	await _frames(45)
 	var worker_inspection_displacement := worker.global_position.distance_to(worker_position_before_mismatch)
 	_expect(worker_inspection_displacement > 0.3 and worker_inspection_displacement <= 1.3,
 		"the second resident takes a short inspection step toward the real diverted pod without chasing it across the village")
 	_expect(worker_right_hand.global_position.distance_to(worker_right_hand_before_mismatch) > 0.12,
 		"the second resident raises one hand while checking the pod's actual position")
+	await _frames(24)
+	_expect(receiver_right_hand.global_position.distance_to(receiver_right_hand_before_colleague) > 0.1,
+		"the original receiver answers with a distinct one-handed 'there it is' gesture instead of repeating the failed reach")
 	_expect(pod.global_position.distance_to(worker.global_position) > 1.0,
 		"the resident's inspection keeps clear of the physical seed pod")
 
