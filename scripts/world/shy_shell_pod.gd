@@ -76,8 +76,6 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_inner_pod):
 		_inner_pod.scale = Vector3.ONE * maxf(0.04, _open_amount)
 		_inner_pod.position.y = lerpf(0.12, 0.34, _open_amount)
-	if _open_amount <= 0.01 and _target_open <= 0.01:
-		_startled_this_cycle = false
 
 
 func _update_companion_peek(delta: float) -> void:
