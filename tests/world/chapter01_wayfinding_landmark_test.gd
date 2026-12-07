@@ -37,8 +37,13 @@ func _run() -> void:
 			"the rotating direction indicator retains its crossbar")
 		_expect(marker.get_node_or_null("DirectionIndicator/ArrowHead") is MeshInstance3D,
 			"the direction indicator has a readable arrowhead")
-		_expect(marker.get_child_count() == expected_parts.size() + 1,
-			"the landmark stays a small authored visual assembly")
+		_expect(marker.get_child_count() == expected_parts.size() + 4,
+			"the landmark stays a compact assembly with three memory tokens")
+		var echo_memory := marker.get_node("EchoMemory") as MeshInstance3D
+		var scare_memory := marker.get_node("ScareMemory") as MeshInstance3D
+		var mimic_memory := marker.get_node("MimicMemory") as MeshInstance3D
+		_expect(not echo_memory.visible and not scare_memory.visible and not mimic_memory.visible,
+			"all three memory tokens begin dark before the player witnesses those encounters")
 		_expect(_count_collision_nodes(marker) == 0,
 			"the landmark adds no collision obstruction to the shared traversal space")
 		var flow := scene.get_node("LevelFlow") as LevelFlow
@@ -51,6 +56,10 @@ func _run() -> void:
 			"the arrowhead aligns with the actual Echo Forest direction")
 		_expect(indicator.visible, "the guidance remains visible while a major encounter is unobserved")
 		flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
+		_expect(echo_memory.visible and not scare_memory.visible and not mimic_memory.visible,
+			"the Echo Forest memory token lights only after its discovery is confirmed")
+		_expect(marker.get_memory_token_count() == 1,
+			"the landmark visibly records one completed encounter")
 		_expect(marker.get_guided_destination_id() == &"scare_camp",
 			"confirming the Echo Forest discovery redirects the marker toward the Scare Camp")
 		var scare_direction := (Vector3(-11.0, 0.0, 6.0) - marker.global_position)
@@ -58,9 +67,19 @@ func _run() -> void:
 		_expect(marker.get_guided_direction_world().dot(scare_direction.normalized()) > 0.995,
 			"the marker rotates to the Scare Camp without moving the player or camera")
 		flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD)
+		_expect(echo_memory.visible and scare_memory.visible and not mimic_memory.visible,
+			"the Scare Camp token lights without erasing the earlier memory")
 		_expect(marker.get_guided_destination_id() == &"ancient_tree",
 			"confirming the Scare Camp discovery redirects the marker toward the Ancient Tree")
 		flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY)
+		_expect(echo_memory.visible and scare_memory.visible and mimic_memory.visible,
+			"the Ancient Tree token completes the landmark three-part memory")
+		_expect(marker.get_memory_token_count() == 3,
+			"all three witnessed encounters remain represented in the world")
+		var saved_progress := flow.get_progress_snapshot()
+		flow.restore_from_snapshot(saved_progress)
+		_expect(marker.get_memory_token_count() == 3,
+			"the three memory tokens restore from saved chapter progress")
 		_expect(marker.get_guided_destination_id().is_empty() and not indicator.visible,
 			"the marker rests after all three major encounters have been observed")
 	var high_platform := scene.get_node("World/HighPlatform") as Node3D

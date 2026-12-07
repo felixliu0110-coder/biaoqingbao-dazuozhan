@@ -5,6 +5,9 @@ class_name Chapter01WayfindingMarker
 
 @export var level_flow_path: NodePath
 @export var direction_indicator_path: NodePath
+@export var echo_memory_path: NodePath
+@export var scare_memory_path: NodePath
+@export var mimic_memory_path: NodePath
 
 @export var echo_forest_target: Vector3 = Vector3(10.0, 0.0, 10.0)
 @export var scare_camp_target: Vector3 = Vector3(-11.0, 0.0, 6.0)
@@ -12,6 +15,9 @@ class_name Chapter01WayfindingMarker
 
 var _level_flow: LevelFlow
 var _direction_indicator: Node3D
+var _echo_memory: Node3D
+var _scare_memory: Node3D
+var _mimic_memory: Node3D
 var _guided_destination_id: StringName = &""
 var _guided_target_position: Vector3 = Vector3.ZERO
 
@@ -19,7 +25,10 @@ var _guided_target_position: Vector3 = Vector3.ZERO
 func _ready() -> void:
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_direction_indicator = get_node_or_null(direction_indicator_path) as Node3D
-	if not is_instance_valid(_level_flow) or not is_instance_valid(_direction_indicator):
+	_echo_memory = get_node_or_null(echo_memory_path) as Node3D
+	_scare_memory = get_node_or_null(scare_memory_path) as Node3D
+	_mimic_memory = get_node_or_null(mimic_memory_path) as Node3D
+	if not is_instance_valid(_level_flow) or not is_instance_valid(_direction_indicator) or not is_instance_valid(_echo_memory) or not is_instance_valid(_scare_memory) or not is_instance_valid(_mimic_memory):
 		push_error("Chapter01WayfindingMarker: chapter progress or direction indicator is missing.")
 		return
 	if not _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
@@ -43,6 +52,7 @@ func _refresh_direction() -> void:
 	var snapshot := _level_flow.get_progress_snapshot()
 	if not is_instance_valid(snapshot):
 		return
+	_refresh_memory_tokens(snapshot)
 
 	if not snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO):
 		_set_destination(&"echo_forest", echo_forest_target)
@@ -80,3 +90,17 @@ func get_guided_direction_world() -> Vector3:
 	if not is_instance_valid(_direction_indicator) or not _direction_indicator.visible:
 		return Vector3.ZERO
 	return _direction_indicator.global_basis.x.normalized()
+
+
+func _refresh_memory_tokens(snapshot: ProgressSnapshot) -> void:
+	_echo_memory.visible = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
+	_scare_memory.visible = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD)
+	_mimic_memory.visible = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY)
+
+
+func get_memory_token_count() -> int:
+	var count := 0
+	for token in [_echo_memory, _scare_memory, _mimic_memory]:
+		if is_instance_valid(token) and token.visible:
+			count += 1
+	return count
