@@ -53,7 +53,9 @@ func _run_tests() -> void:
 	for index in range(90):
 		await physics_frame
 	var unstable_amplitude := motion.get_motion_amplitude_degrees()
+	var gust_lean := motion.get_wind_lean_degrees()
 	_expect(unstable_amplitude > 2.4, "high wind pressure produces a visibly larger unstable bridge motion amplitude")
+	_expect(gust_lean > 0.9, "bridge develops a readable one-direction lean as the gust pressure builds")
 	_expect(absf(bridge.rotation.x - rest_rotation.x) > 0.001, "AnimatableBody3D bridge deck physically receives the driven pitch transform")
 
 	wind.begin_run(run_id)
@@ -79,18 +81,21 @@ func _run_tests() -> void:
 	var stable_amplitude := motion.get_motion_amplitude_degrees()
 	_expect(is_equal_approx(stable_amplitude, motion.stable_sway_degrees), "stable passage reduces motion to the authored stable sway amplitude")
 	_expect(stable_amplitude < unstable_amplitude, "stable passage moves less than the high-pressure unstable bridge")
+	_expect(motion.get_wind_lean_degrees() < 0.3, "the directional wind lean eases almost flat during the safe weak-wind window")
 
 	bridge_rules.set_wind_state(&"GUST", 0.82, run_id)
 	_expect(not bridge_rules.is_passage_stable(), "high wind removes passage stability even while both contributions remain")
 	for index in range(3):
 		await physics_frame
 	_expect(motion.get_motion_amplitude_degrees() > stable_amplitude, "bridge motion responds again when the same passage becomes unstable")
+	_expect(motion.get_wind_lean_degrees() > 0.9, "a returning gust restores the directional lean without resetting the encounter")
 
 	bridge_rules.end_run()
 	wind.end_run(run_id)
 	for index in range(90):
 		await physics_frame
 	_expect(motion.get_motion_amplitude_degrees() == 0.0, "ending the encounter run clears bridge motion amplitude")
+	_expect(motion.get_wind_lean_degrees() == 0.0, "ending the encounter run clears the wind lean")
 	_expect(bridge.rotation.is_equal_approx(rest_rotation), "bridge deck smoothly restores its exact authored rest rotation after run end")
 
 	encounter.queue_free()
