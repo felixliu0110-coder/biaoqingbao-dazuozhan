@@ -51,6 +51,8 @@ func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapsh
 	match milestone_id:
 		LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED:
 			_show_discovery("发现记录 · 静息回声种\n你等到了它自己的节奏。")
+		LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY:
+			_show_discovery("发现记录 · 旧落点\n它记住了位置，却没记住条件。")
 
 
 func _show_discovery(message: String) -> void:

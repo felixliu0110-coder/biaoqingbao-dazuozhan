@@ -23,3 +23,5 @@ This is a first playable-space graybox, not final art or a complete puzzle. The 
 ## Chapter continuity
 
 When the mimic completes a stale copy whose remembered root-pad condition has moved, the encounter confirms the durable milestone observed_mimic_stale_copy. On a later laugh reaction near A-Xiao, the companion can connect this event with the already witnessed stale echo and applause misunderstanding. The moved root pad is reconstructed from that milestone after scene restoration.
+
+A short discovery toast identifies this first mimic insight as “发现记录 · 旧落点” and states “它记住了位置，却没记住条件。” It reuses the existing discovery feedback presenter and does not add another HUD panel.

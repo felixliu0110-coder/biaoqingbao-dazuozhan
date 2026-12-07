@@ -32,6 +32,9 @@ func _run() -> void:
 	_expect(label.text.contains("自己的节奏"), "the toast reinforces the encounter's observation-and-timing theme")
 	presenter._on_milestone_confirmed(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED, ProgressSnapshot.new())
 	_expect(label.visible and label.text.contains("静息回声种"), "repeated presentation refreshes the same toast rather than stacking duplicate panels")
+	flow.milestone_confirmed.emit(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY, ProgressSnapshot.new())
+	_expect(label.visible and label.text.contains("旧落点"), "the mimic discovery receives its own short discovery toast")
+	_expect(label.text.contains("没记住条件"), "the second discovery communicates the causal mistake rather than only naming the character")
 
 	host.queue_free()
 	await process_frame
