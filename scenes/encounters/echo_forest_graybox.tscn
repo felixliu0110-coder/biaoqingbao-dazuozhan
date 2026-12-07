@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/echo_forest_encounter.gd" id="1_echo"]
 
@@ -53,6 +53,26 @@ size = Vector3(4.4, 2.2, 0.32)
 [sub_resource type="StandardMaterial3D" id="Material_root_gate"]
 albedo_color = Color(0.26, 0.19, 0.13, 1)
 roughness = 0.96
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_quiet_seed_shell"]
+radius = 0.2
+height = 0.72
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_quiet_seed"]
+radius = 0.22
+height = 0.44
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="Material_quiet_seed_shell"]
+albedo_color = Color(0.48, 0.34, 0.22, 1)
+roughness = 0.98
+
+[sub_resource type="StandardMaterial3D" id="Material_quiet_seed"]
+albedo_color = Color(0.94, 0.72, 0.28, 1)
+roughness = 0.78
 
 [node name="EchoForestEncounter" type="Node3D"]
 script = ExtResource("1_echo")
@@ -246,3 +266,40 @@ material_override = SubResource("Material_trunk")
 position = Vector3(0.92, 0.18, 0)
 mesh = SubResource("SphereMesh_leaf")
 material_override = SubResource("Material_leaf")
+
+
+[node name="SynthesisViewpoint" type="Node3D" parent="ObservationPoints"]
+position = Vector3(0.0, 0.0, 5.45)
+
+[node name="Pad" type="MeshInstance3D" parent="ObservationPoints/SynthesisViewpoint"]
+position = Vector3(0.0, 0.08, 0.0)
+mesh = SubResource("BoxMesh_observation_pad")
+material_override = SubResource("Material_observation_pad")
+
+
+[node name="QuietSeedPod" type="Node3D" parent="."]
+position = Vector3(-4.55, 0.0, -4.65)
+
+[node name="LeftShellPivot" type="Node3D" parent="QuietSeedPod"]
+position = Vector3(-0.2, 0.34, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="QuietSeedPod/LeftShellPivot"]
+position = Vector3(-0.16, 0.0, 0.0)
+rotation_degrees = Vector3(0, 0, -8)
+mesh = SubResource("CapsuleMesh_quiet_seed_shell")
+material_override = SubResource("Material_quiet_seed_shell")
+
+[node name="RightShellPivot" type="Node3D" parent="QuietSeedPod"]
+position = Vector3(0.2, 0.34, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="QuietSeedPod/RightShellPivot"]
+position = Vector3(0.16, 0.0, 0.0)
+rotation_degrees = Vector3(0, 0, 8)
+mesh = SubResource("CapsuleMesh_quiet_seed_shell")
+material_override = SubResource("Material_quiet_seed_shell")
+
+[node name="InnerSeed" type="MeshInstance3D" parent="QuietSeedPod"]
+position = Vector3(0.0, 0.12, -0.04)
+scale = Vector3(0.04, 0.04, 0.04)
+mesh = SubResource("SphereMesh_quiet_seed")
+material_override = SubResource("Material_quiet_seed")

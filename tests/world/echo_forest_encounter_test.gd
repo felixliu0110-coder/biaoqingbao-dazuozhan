@@ -109,6 +109,32 @@ func _run() -> void:
 	_expect(encounter.get_investigation_clue_count() == 2,
 		"both spatial observations are recorded as a two-clue investigation without an answer UI")
 
+	var synthesis_viewpoint := encounter.get_node("ObservationPoints/SynthesisViewpoint") as Node3D
+	var quiet_seed_left := encounter.get_node("QuietSeedPod/LeftShellPivot") as Node3D
+	var quiet_seed_right := encounter.get_node("QuietSeedPod/RightShellPivot") as Node3D
+	var quiet_seed_inner := encounter.get_node("QuietSeedPod/InnerSeed") as MeshInstance3D
+	player.position = Vector3.ZERO
+	encounter._ambient_elapsed = 0.0
+	expression.pulse_released.emit(&"laugh:insight-away", &"laugh", 10)
+	_expect(not encounter.has_found_quiet_echo_seed(),
+		"the optional seed does not reveal merely because both clues were collected elsewhere")
+	player.position = synthesis_viewpoint.position
+	encounter._ambient_elapsed = PI / (2.0 * 2.3)
+	expression.pulse_released.emit(&"laugh:insight-wrong-beat", &"laugh", 11)
+	_expect(not encounter.has_found_quiet_echo_seed(),
+		"the optional seed stays closed when the player laughs during the false rhythm active swing")
+	encounter._ambient_elapsed = 0.0
+	expression.pulse_released.emit(&"laugh:insight-right-beat", &"laugh", 12)
+	_expect(encounter.has_found_quiet_echo_seed(),
+		"after learning both patterns, the player can reveal the quiet seed by laughing from the synthesis stone during the false rhythm pause")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED),
+		"finding the optional seed records a durable chapter collectible milestone")
+	await create_timer(0.45).timeout
+	_expect(quiet_seed_left.rotation.z < -0.2 and quiet_seed_right.rotation.z > 0.2,
+		"the optional seed pod visibly opens from its two shell halves")
+	_expect(quiet_seed_inner.scale.x > 0.3,
+		"the golden seed becomes visibly present after the pod opens")
+
 	_expect(encounter.has_wrong_hollow_memory(),
 		"the wrong hollow remembers the direction of the first real event")
 	var first_remembered_yaw := encounter.get_remembered_hollow_yaw()

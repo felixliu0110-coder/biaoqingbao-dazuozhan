@@ -9,6 +9,7 @@ const KNOWN_MILESTONES := [
 	&"observed_stale_echo",
 	&"observed_applause_misread",
 	&"connected_misread_pattern",
+	&"found_quiet_echo_seed",
 	&"seed_activated",
 	&"seed_landed_valid",
 	&"player_reached_high_platform",

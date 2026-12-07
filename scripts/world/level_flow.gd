@@ -14,6 +14,7 @@ const MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME: StringName = &"a_xiao_learned_not_t
 const MILESTONE_OBSERVED_STALE_ECHO: StringName = &"observed_stale_echo"
 const MILESTONE_OBSERVED_APPLAUSE_MISREAD: StringName = &"observed_applause_misread"
 const MILESTONE_CONNECTED_MISREAD_PATTERN: StringName = &"connected_misread_pattern"
+const MILESTONE_FOUND_QUIET_ECHO_SEED: StringName = &"found_quiet_echo_seed"
 const MILESTONE_SEED_ACTIVATED: StringName = &"seed_activated"
 const MILESTONE_SEED_LANDED_VALID: StringName = &"seed_landed_valid"
 const MILESTONE_PLAYER_REACHED_HIGH_PLATFORM: StringName = &"player_reached_high_platform"

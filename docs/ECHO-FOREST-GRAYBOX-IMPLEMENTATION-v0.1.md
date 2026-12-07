@@ -64,3 +64,13 @@ The root gate is positioned on the northern/far side of the echo forest (`z = 7.
 - When the player later returns to A-Xiao and releases a laugh nearby, A-Xiao refers to the discovery: seeing an action is not enough; the player must notice whether the actor understood what is happening now.
 - This is a consequence of the player's actual observation, not a new ability, quest marker, dialogue tree, or automatic camera action. The existing laugh interpretation milestone remains separate and unchanged.
 - Runtime coverage verifies that the observation unlock condition is recorded. Android visual readability and the later in-world return conversation still require device playtesting.
+
+
+### 回声树林可选发现：静息时刻的回声种（2026-12-07）
+
+- 新增一处可选灰盒收藏物“静息回声种”，位于回声树林西北侧的双壳荚中；它不是主出口机关，不影响根门解谜和离开路线。
+- 玩家必须先分别观察无事件自摆的叶片节奏、以及真实事件稍后被重复的延迟回声，再走到两处观察点之间的综合观察石。
+- 玩家需要在假节奏短暂停歇时释放欢笑，才能打开双壳荚；在错误位置或叶片摆动期间释放，不会获得收藏物。
+- 获得后写入 found_quiet_echo_seed 持久里程碑，场景重载时双壳荚会保持打开。
+- 该奖励将观察转化为一次主动应用，而不是自动完成观察任务；无提示箭头、无自动镜头、无新表达能力。
+- 自动化测试覆盖错误位置、错误节拍、正确节拍、壳体动画与持久进度；实际节拍可读性和玩家是否能自然推断，仍需人工游玩验收。

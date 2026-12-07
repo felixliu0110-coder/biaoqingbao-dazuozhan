@@ -7,6 +7,7 @@ signal real_event_triggered(pulse_token: StringName)
 signal echo_replayed(pulse_token: StringName)
 signal investigation_clue_observed(clue_id: StringName)
 signal wrong_hollow_exposed
+signal quiet_echo_seed_found
 
 @export var player_path: NodePath = NodePath("../../../Player")
 @export var expression_system_path: NodePath = NodePath("../../../ExpressionSystem")
@@ -21,6 +22,8 @@ signal wrong_hollow_exposed
 @export_range(2.0, 8.0, 0.25) var hollow_observation_radius: float = 5.0
 @export_range(0.1, 1.0, 0.05) var hollow_observation_hold_time: float = 0.25
 @export_range(0.5, 2.0, 0.1) var gate_open_duration: float = 0.8
+@export_range(0.8, 3.0, 0.1) var synthesis_radius: float = 1.8
+@export_range(0.05, 0.5, 0.01) var stillness_threshold: float = 0.28
 
 var _player: Node3D
 var _expression_system: ExpressionSystem
@@ -37,6 +40,12 @@ var _wrong_hollow_pivot: Node3D
 var _hollow_viewpoint: Node3D
 var _root_gate_pivot: Node3D
 var _root_gate_collision: CollisionShape3D
+var _synthesis_viewpoint: Node3D
+var _quiet_seed_left_shell: Node3D
+var _quiet_seed_right_shell: Node3D
+var _quiet_seed_inner: Node3D
+var _quiet_seed_open_amount: float = 0.0
+var _quiet_seed_target_open: float = 0.0
 var _echo_timer: float = -1.0
 var _real_time: float = 0.0
 var _echo_time: float = 0.0
@@ -84,6 +93,14 @@ func _ready() -> void:
 	_hollow_viewpoint = get_node_or_null("ObservationPoints/HollowViewpoint") as Node3D
 	_root_gate_pivot = get_node_or_null("RootGate/GatePivot") as Node3D
 	_root_gate_collision = get_node_or_null("RootGate/GatePivot/GateBody/CollisionShape3D") as CollisionShape3D
+	_synthesis_viewpoint = get_node_or_null("ObservationPoints/SynthesisViewpoint") as Node3D
+	_quiet_seed_left_shell = get_node_or_null("QuietSeedPod/LeftShellPivot") as Node3D
+	_quiet_seed_right_shell = get_node_or_null("QuietSeedPod/RightShellPivot") as Node3D
+	_quiet_seed_inner = get_node_or_null("QuietSeedPod/InnerSeed") as Node3D
+	if is_instance_valid(_level_flow) and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED):
+		_quiet_seed_open_amount = 1.0
+		_quiet_seed_target_open = 1.0
+		_apply_quiet_seed_pose()
 	if is_instance_valid(_real_branch):
 		_real_base = _real_branch.rotation
 	if is_instance_valid(_echo_branch):
@@ -113,6 +130,9 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_ambient_elapsed += delta
+	if _quiet_seed_open_amount != _quiet_seed_target_open:
+		_quiet_seed_open_amount = move_toward(_quiet_seed_open_amount, _quiet_seed_target_open, delta * 2.8)
+		_apply_quiet_seed_pose()
 	_update_observation(delta)
 	_update_root_gate(delta)
 	if is_instance_valid(_false_leaf_pivot):
@@ -165,6 +185,7 @@ func _on_pulse_released(
 	# A new pulse replaces a still-pending echo rather than stacking effects.
 	_last_token = pulse_token
 	_accepted_count += 1
+	_try_find_quiet_echo_seed()
 	if is_instance_valid(_wrong_hollow_pivot):
 		var source_direction := _player.global_position - _wrong_hollow_pivot.global_position
 		source_direction.y = 0.0
@@ -271,6 +292,44 @@ func _is_viewing(target: Node3D) -> bool:
 	var to_target := (target.global_position - _camera_controller.global_position).normalized()
 	return _camera_controller.get_aim_forward().dot(to_target) >= observation_view_dot_threshold
 
+
+
+
+func _try_find_quiet_echo_seed() -> void:
+	if _quiet_seed_target_open > 0.5 or not is_instance_valid(_level_flow):
+		return
+	var snapshot := _level_flow.get_progress_snapshot()
+	if (
+		not snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
+		or not _fixed_rhythm_observed
+		or not _echo_observed
+		or not is_instance_valid(_player)
+		or not is_instance_valid(_synthesis_viewpoint)
+		or not is_instance_valid(_false_leaf_pivot)
+	):
+		return
+	if _player.global_position.distance_to(_synthesis_viewpoint.global_position) > synthesis_radius:
+		return
+	# The player has to act during the pause in the false, self-running rhythm.
+	if absf(sinf(_ambient_elapsed * 2.3)) > stillness_threshold:
+		return
+	if _level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED):
+		_quiet_seed_target_open = 1.0
+		quiet_echo_seed_found.emit()
+
+
+func _apply_quiet_seed_pose() -> void:
+	if is_instance_valid(_quiet_seed_left_shell):
+		_quiet_seed_left_shell.rotation.z = lerpf(0.0, -0.88, _quiet_seed_open_amount)
+	if is_instance_valid(_quiet_seed_right_shell):
+		_quiet_seed_right_shell.rotation.z = lerpf(0.0, 0.88, _quiet_seed_open_amount)
+	if is_instance_valid(_quiet_seed_inner):
+		_quiet_seed_inner.scale = Vector3.ONE * maxf(0.04, _quiet_seed_open_amount)
+		_quiet_seed_inner.position.y = lerpf(0.12, 0.42, _quiet_seed_open_amount)
+
+
+func has_found_quiet_echo_seed() -> bool:
+	return _quiet_seed_target_open > 0.5
 
 func has_observed_fixed_rhythm() -> bool:
 	return _fixed_rhythm_observed
