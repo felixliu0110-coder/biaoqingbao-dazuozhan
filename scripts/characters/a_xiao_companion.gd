@@ -512,7 +512,7 @@ func _on_shy_shell_bell_resonated(_sound_origin: Vector3) -> void:
 		is_instance_valid(_player)
 		and _player.global_position.distance_to(global_position) <= reaction_range
 	)
-	if not player_is_nearby and _speech_time_left <= 0.0:
+	if not player_is_nearby and _speech_time_left <= 0.0 and _bell_curiosity_time_left <= 0.0:
 		_curiosity_reaction_time_left = maxf(_curiosity_reaction_time_left, 0.55)
 		_show_speech("咦……不是树在响。\n是它也听见了，轻轻回应了一下。")
 
