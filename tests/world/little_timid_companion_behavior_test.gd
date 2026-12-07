@@ -95,6 +95,20 @@ func _run_tests() -> void:
 	_expect(companion.is_anchor_fact_active(),
 		"acknowledging the player's crossing never releases the companion's anchor")
 	_expect(companion.set_wind_state(&"GUST", 1.0, run_id), "companion accepts the current-run gust state")
+	_expect(companion.get_wind_warning_strength() == 0.0, "wind warning begins as a timed visual response rather than an immediate state mutation")
+	companion._update_visual_pose(0.12)
+	var first_wind_warning := companion.get_wind_warning_strength()
+	_expect(first_wind_warning > 0.0, "Little Timid gives a brief physical warning as wind pressure rises into a gust")
+	_expect(companion.set_wind_state(&"GUST", 0.95, run_id), "companion accepts a continuing gust update")
+	for i in range(12):
+		companion._update_visual_pose(0.1)
+		await process_frame
+	_expect(is_zero_approx(companion.get_wind_warning_strength()), "wind warning settles instead of looping throughout a sustained gust")
+	_expect(companion.is_anchor_fact_active(), "the warning gesture leaves the actual anchor contribution untouched")
+	_expect(companion.set_wind_state(&"WEAK", 0.12, run_id), "companion accepts the wind easing before another gust")
+	companion._update_visual_pose(0.1)
+	_expect(companion.set_wind_state(&"GUST", 1.0, run_id), "companion accepts a later gust transition")
+	_expect(companion.get_wind_warning_strength() == 0.0, "a new gust starts a fresh warning pulse")
 	for i in range(12):
 		companion._update_visual_pose(0.1)
 		await process_frame
@@ -131,6 +145,7 @@ func _run_tests() -> void:
 	companion.end_run(run_id)
 	_expect(not companion.is_anchor_fact_active(), "run end revokes temporary companion contribution")
 	_expect(not companion.set_player_tether_active(true, run_id), "ended run rejects late tether input")
+	_expect(is_zero_approx(companion.get_wind_warning_strength()), "ending a run clears any wind warning state")
 	encounter.queue_free()
 	await process_frame
 

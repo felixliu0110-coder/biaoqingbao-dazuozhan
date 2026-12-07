@@ -31,6 +31,8 @@ var _player_tether_active: bool = false
 var _wind_phase: StringName = &"WEAK"
 var _wind_pressure: float = 0.12
 var _tether_tension: float = 0.0
+var _wind_warning_elapsed: float = -1.0
+var _wind_warning_strength: float = 0.0
 var _anchor_target: Node3D
 var _home_position: Vector3
 var _waypoint_index: int = 0
@@ -108,6 +110,8 @@ func begin_run(run_id: StringName) -> bool:
 	_wind_phase = &"WEAK"
 	_wind_pressure = 0.12
 	_tether_tension = 0.0
+	_wind_warning_elapsed = -1.0
+	_wind_warning_strength = 0.0
 	_waypoint_index = 0
 	_settle_elapsed = 0.0
 	_anchor_fact_active = false
@@ -127,6 +131,8 @@ func end_run(run_id: StringName = &"") -> void:
 	_run_id = &""
 	_player_tether_active = false
 	_tether_tension = 0.0
+	_wind_warning_elapsed = -1.0
+	_wind_warning_strength = 0.0
 	_waypoint_index = 0
 	_settle_elapsed = 0.0
 	velocity.x = 0.0
@@ -137,6 +143,13 @@ func end_run(run_id: StringName = &"") -> void:
 func acknowledge_player_crossing(run_id: StringName) -> bool:
 	if not _accept_run(run_id) or not _anchor_fact_active:
 		return false
+	if _wind_warning_elapsed >= 0.0:
+		_wind_warning_elapsed += delta
+		if _wind_warning_elapsed <= 0.85:
+			_wind_warning_strength = sin(PI * _wind_warning_elapsed / 0.85)
+		else:
+			_wind_warning_elapsed = -1.0
+			_wind_warning_strength = 0.0
 	if _crossing_ack_elapsed >= 0.0:
 		return true
 	_crossing_ack_elapsed = 0.0
@@ -180,8 +193,12 @@ func set_wind_state(phase_id: StringName, pressure: float, run_id: StringName) -
 		return false
 	if not is_finite(pressure):
 		return false
+	var next_pressure := clampf(pressure, 0.0, 1.0)
+	if _wind_pressure < 0.35 and next_pressure >= 0.35:
+		_wind_warning_elapsed = 0.0
+		_wind_warning_strength = 0.0
 	_wind_phase = phase_id
-	_wind_pressure = clampf(pressure, 0.0, 1.0)
+	_wind_pressure = next_pressure
 	return true
 
 
@@ -268,6 +285,9 @@ func _update_visual_pose(delta: float) -> void:
 			right_target.z -= _crossing_ack_strength * 0.10
 			left_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
 			right_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
+	left_target.x -= _wind_warning_strength * 0.22
+	right_target.x -= _wind_warning_strength * 0.22
+	body_target.z += _wind_warning_strength * 0.035
 	if is_instance_valid(_visual_root):
 		_visual_root.rotation = _visual_root.rotation.lerp(body_target, clampf(delta * 5.0, 0.0, 1.0))
 	if is_instance_valid(_left_arm):
@@ -298,6 +318,10 @@ func get_anchor_ready_signal_strength() -> float:
 
 func get_crossing_ack_strength() -> float:
 	return _crossing_ack_strength
+
+
+func get_wind_warning_strength() -> float:
+	return _wind_warning_strength
 
 
 func _update_approach_velocity() -> void:
