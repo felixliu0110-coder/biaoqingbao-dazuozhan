@@ -29,10 +29,14 @@ func _run() -> void:
 	var camera := CameraController.new()
 	camera.name = "CameraController"
 	world.add_child(camera)
+	var level_flow := LevelFlow.new()
+	level_flow.name = "LevelFlow"
+	world.add_child(level_flow)
 	var encounter := packed.instantiate() as EchoForestEncounter
 	encounter.player_path = NodePath("../Player")
 	encounter.expression_system_path = NodePath("../ExpressionSystem")
 	encounter.camera_controller_path = NodePath("../CameraController")
+	encounter.level_flow_path = NodePath("../LevelFlow")
 	world.add_child(encounter)
 	encounter.real_event_triggered.connect(func(token: StringName): _real_events.append(token))
 	encounter.echo_replayed.connect(func(token: StringName): _echo_events.append(token))
@@ -134,6 +138,8 @@ func _run() -> void:
 	await create_timer(encounter.echo_delay + encounter.hollow_observation_hold_time + encounter.gate_open_duration + 0.2).timeout
 	_expect(encounter.has_exposed_wrong_hollow(),
 		"the player exposes the hollow only by watching its stale response from the marked opposite-side viewpoint")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO),
+		"observing the stale hollow response records a durable chapter milestone for later character reactions")
 	_expect(encounter.is_root_gate_open(),
 		"the root gate opens after the player observes the hollow repeating the old direction")
 	_expect(root_gate_collision.disabled,
