@@ -65,6 +65,14 @@ condition_shift_offset = Vector3(1.25, 0, 0)
 preparation_duration = 0.85
 copy_speed = 2.8
 
+[node name="GroveGround" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.125, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroveGround"]
+shape = SubResource("BoxShape3D_grove")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="GroveGround"]
+mesh = SubResource("BoxMesh_grove")
+surface_material_override/0 = SubResource("Material_trunk")
+
 [node name="TreeTrunk" type="MeshInstance3D" parent="."]
 position = Vector3(-2.15, 1.9, -2.0)
 mesh = SubResource("CylinderMesh_trunk")
