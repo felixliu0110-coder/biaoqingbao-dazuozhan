@@ -11,6 +11,7 @@ signal wrong_hollow_exposed
 @export var player_path: NodePath = NodePath("../../../Player")
 @export var expression_system_path: NodePath = NodePath("../../../ExpressionSystem")
 @export var camera_controller_path: NodePath = NodePath("../../../Player/CameraRig/CameraController")
+@export var level_flow_path: NodePath = NodePath("../../../LevelFlow")
 @export_range(2.0, 20.0, 0.5) var activation_radius: float = 9.0
 @export_range(0.2, 2.0, 0.05) var echo_delay: float = 0.85
 @export_range(0.2, 3.0, 0.05) var response_duration: float = 0.65
@@ -24,6 +25,7 @@ signal wrong_hollow_exposed
 var _player: Node3D
 var _expression_system: ExpressionSystem
 var _camera_controller: CameraController
+var _level_flow: LevelFlow
 var _real_branch: Node3D
 var _echo_branch: Node3D
 var _false_leaf_pivot: Node3D
@@ -70,6 +72,7 @@ func _ready() -> void:
 	_player = get_node_or_null(player_path) as Node3D
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_camera_controller = get_node_or_null(camera_controller_path) as CameraController
+	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_real_branch = get_node_or_null("RealEvent/BranchPivot") as Node3D
 	_echo_branch = get_node_or_null("EchoEvent/BranchPivot") as Node3D
 	_false_leaf_pivot = get_node_or_null("WindlessLeaves/FalseLeafPivot") as Node3D
@@ -244,6 +247,8 @@ func _update_observation(delta: float) -> void:
 			if is_instance_valid(_root_gate_collision):
 				_root_gate_collision.set_deferred("disabled", true)
 			investigation_clue_observed.emit(&"wrong_hollow")
+			if is_instance_valid(_level_flow):
+				_level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
 			wrong_hollow_exposed.emit()
 	else:
 		_hollow_observation_hold = 0.0
