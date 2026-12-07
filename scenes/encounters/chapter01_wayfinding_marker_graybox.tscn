@@ -1,4 +1,6 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chapter01_wayfinding_marker.gd" id="1_wayfinding"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_base"]
 top_radius = 0.62
@@ -26,7 +28,16 @@ roughness = 0.92
 albedo_color = Color(0.72, 0.57, 0.32, 1)
 roughness = 0.82
 
+[sub_resource type="ConeMesh" id="ConeMesh_direction_tip"]
+top_radius = 0.0
+bottom_radius = 0.2
+height = 0.48
+radial_segments = 5
+
 [node name="Chapter01WayfindingMarker" type="Node3D"]
+script = ExtResource("1_wayfinding")
+level_flow_path = NodePath("../../LevelFlow")
+direction_indicator_path = NodePath("DirectionIndicator")
 
 [node name="Base" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.09, 0)
@@ -50,10 +61,18 @@ rotation = Vector3(0, 0, -0.42)
 mesh = SubResource("CylinderMesh_branch")
 material_override = SubResource("Material_marker_wood")
 
-[node name="DirectionCrossbar" type="MeshInstance3D" parent="."]
+[node name="DirectionIndicator" type="Node3D" parent="."]
 position = Vector3(0, 3.38, 0)
+
+[node name="DirectionCrossbar" type="MeshInstance3D" parent="DirectionIndicator"]
 rotation = Vector3(0, 0, 1.5708)
 mesh = SubResource("CylinderMesh_branch")
+material_override = SubResource("Material_marker_cloth")
+
+[node name="ArrowHead" type="MeshInstance3D" parent="DirectionIndicator"]
+position = Vector3(1.05, 0, 0)
+rotation = Vector3(0, 0, -1.5708)
+mesh = SubResource("ConeMesh_direction_tip")
 material_override = SubResource("Material_marker_cloth")
 
 [node name="TopMarker" type="MeshInstance3D" parent="."]

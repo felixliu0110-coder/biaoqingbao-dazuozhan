@@ -34,6 +34,28 @@ func _run() -> void:
 			"the landmark stays a small authored visual assembly")
 		_expect(_count_collision_nodes(marker) == 0,
 			"the landmark adds no collision obstruction to the shared traversal space")
+		var flow := scene.get_node("LevelFlow") as LevelFlow
+		var indicator := marker.get_node("DirectionIndicator") as Node3D
+		_expect(marker.get_guided_destination_id() == &"echo_forest",
+			"the marker initially points toward the first unobserved major encounter")
+		var initial_direction := (Vector3(10.0, 0.0, 10.0) - marker.global_position).normalized()
+		initial_direction.y = 0.0
+		_expect(marker.get_guided_direction_world().dot(initial_direction.normalized()) > 0.995,
+			"the arrowhead aligns with the actual Echo Forest direction")
+		_expect(indicator.visible, "the guidance remains visible while a major encounter is unobserved")
+		flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
+		_expect(marker.get_guided_destination_id() == &"scare_camp",
+			"confirming the Echo Forest discovery redirects the marker toward the Scare Camp")
+		var scare_direction := (Vector3(-11.0, 0.0, 6.0) - marker.global_position)
+		scare_direction.y = 0.0
+		_expect(marker.get_guided_direction_world().dot(scare_direction.normalized()) > 0.995,
+			"the marker rotates to the Scare Camp without moving the player or camera")
+		flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD)
+		_expect(marker.get_guided_destination_id() == &"ancient_tree",
+			"confirming the Scare Camp discovery redirects the marker toward the Ancient Tree")
+		flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY)
+		_expect(marker.get_guided_destination_id().is_empty() and not indicator.visible,
+			"the marker rests after all three major encounters have been observed")
 	var high_platform := scene.get_node("World/HighPlatform") as Node3D
 	_expect(marker.global_position.distance_to(high_platform.global_position) >= 7.0,
 		"the landmark stays clear of the central jump tutorial")
@@ -41,6 +63,7 @@ func _run() -> void:
 	_expect(marker.global_position.distance_to(player.global_position) >= 8.0,
 		"the landmark does not crowd the player spawn")
 	scene.queue_free()
+	save_repository.delete_snapshot()
 	await process_frame
 	_finish()
 
