@@ -7,6 +7,7 @@ const KNOWN_MILESTONES := [
 	&"met_a_xiao",
 	&"a_xiao_learned_not_to_assume",
 	&"observed_stale_echo",
+	&"observed_applause_misread",
 	&"seed_activated",
 	&"seed_landed_valid",
 	&"player_reached_high_platform",
