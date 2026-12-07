@@ -97,6 +97,14 @@ func _run() -> void:
 		and is_instance_valid(encounter.get_node_or_null("ResidentWorker/VisualRoot/LeftArm/Hand"))
 		and is_instance_valid(encounter.get_node_or_null("ResidentWorker/VisualRoot/RightArm/Hand")),
 		"both residents have separate visible hand meshes, not just arm capsules")
+	for hand_path in [
+		"ResidentReceiver/VisualRoot/LeftArm/Hand", "ResidentReceiver/VisualRoot/RightArm/Hand",
+		"ResidentWorker/VisualRoot/LeftArm/Hand", "ResidentWorker/VisualRoot/RightArm/Hand",
+		"AxiaoObserver/LeftArm/Hand", "AxiaoObserver/RightArm/Hand"
+	]:
+		var hand_node := encounter.get_node(hand_path) as MeshInstance3D
+		var finger_meshes := hand_node.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
+		_expect(finger_meshes.size() == 5, hand_path + " renders four fingers and an opposing thumb")
 	_expect(axiao_observer.position.is_equal_approx(Vector3(-1.7, 0.0, -1.9)),
 		"A-Xiao stands beside the receiving resident in the open player-facing area")
 	var axiao_to_receiver := (receiver.global_position - axiao_observer.global_position).normalized()
@@ -264,6 +272,10 @@ func _run() -> void:
 			and main_axiao_left_hand.mesh != null and main_axiao_right_hand.mesh != null
 			and main_axiao_left_hand.visible and main_axiao_right_hand.visible,
 			"the actual chapter companion model has two rendered hand meshes, not only the encounter observer")
+		var main_left_fingers := main_axiao_left_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
+		var main_right_fingers := main_axiao_right_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
+		_expect(main_left_fingers.size() == 5 and main_right_fingers.size() == 5,
+			"the actual chapter A-Xiao model renders five distinct hand digits on both sides")
 		main_axiao._on_player_expression(&"test_laugh_hand_gesture", &"laugh", 1)
 		await _frames(8)
 		var main_left_arm := main_scene.get_node("AXiao/VisualRoot/LeftArm") as Node3D
