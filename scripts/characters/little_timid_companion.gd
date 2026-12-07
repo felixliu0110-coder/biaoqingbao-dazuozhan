@@ -95,6 +95,9 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_clear_anchor_fact()
+	_crossing_ack_elapsed = -1.0
+	_crossing_ack_strength = 0.0
+	_crossing_ack_has_target = false
 	_run_active = false
 	_run_id = &""
 
@@ -120,9 +123,6 @@ func begin_run(run_id: StringName) -> bool:
 	_waypoint_index = 0
 	_settle_elapsed = 0.0
 	_anchor_fact_active = false
-	_crossing_ack_elapsed = -1.0
-	_crossing_ack_strength = 0.0
-	_crossing_ack_has_target = false
 	velocity = Vector3.ZERO
 	global_position = _home_position
 	_set_state(State.OBSERVING)
