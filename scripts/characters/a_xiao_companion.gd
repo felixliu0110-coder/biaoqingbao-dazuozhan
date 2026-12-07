@@ -475,9 +475,14 @@ func _on_hollow_bell_chimed(pulse_token: StringName) -> void:
 		return
 	_bell_curiosity_time_left = 0.9
 	_bell_curiosity_direction = signf(sound_offset.x)
-	# Do not let ambient reactions overwrite a line A-Xiao is already saying.
-	# The head turn still acknowledges the sound while preserving his current thought.
-	if _speech_time_left <= 0.0:
+	# When the player is close, A-Xiao is already responding to their laugh;
+	# keep that social response and let the head turn carry the ambient reaction.
+	# A distant chime can receive its own line when no nearby laugh needs answering.
+	var player_is_nearby := (
+		is_instance_valid(_player)
+		and _player.global_position.distance_to(global_position) <= reaction_range
+	)
+	if not player_is_nearby and _speech_time_left <= 0.0:
 		_show_speech("咦？刚才那声……\n像是从树那边传来的。")
 
 
