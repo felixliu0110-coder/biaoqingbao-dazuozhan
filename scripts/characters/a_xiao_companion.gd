@@ -30,6 +30,7 @@ var _right_arm: Node3D
 var _idle_time: float = 0.0
 var _speech_time_left: float = 0.0
 var _reaction_time_left: float = 0.0
+var _listening_reaction_time_left: float = 0.0
 var _interaction_count: int = 0
 var _laugh_reaction_count: int = 0
 var _seen_laugh_pulse_tokens: Dictionary = {}
@@ -98,6 +99,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	_idle_time += delta
 	_reaction_time_left = maxf(0.0, _reaction_time_left - delta)
+	_listening_reaction_time_left = maxf(0.0, _listening_reaction_time_left - delta)
 	_speech_time_left = maxf(0.0, _speech_time_left - delta)
 	_update_wander(delta)
 
@@ -116,9 +118,16 @@ func _process(delta: float) -> void:
 	# only the separate village-observer graybox. Keep a readable idle sway and
 	# give the laugh reaction a clear two-arm gesture.
 	var reaction_blend := 1.0 if _reaction_time_left > 0.0 else 0.0
+	var listening_blend := 1.0 if _listening_reaction_time_left > 0.0 else 0.0
 	var left_target_z := lerpf(-0.07, -0.62, reaction_blend)
 	var right_target_z := lerpf(0.07, 0.62, reaction_blend)
 	var target_x := 0.32 * reaction_blend
+	# Once A-Xiao learns not to assume what laughter means, he stops
+	# celebrating in sync with every laugh and shifts into a quieter,
+	# attentive hand-to-chest pose.
+	left_target_z = lerpf(left_target_z, -0.20, listening_blend)
+	right_target_z = lerpf(right_target_z, 0.20, listening_blend)
+	target_x = lerpf(target_x, -0.12, listening_blend)
 	var arm_follow := 1.0 - exp(-delta * (13.0 if reaction_blend > 0.0 else 5.0))
 	if is_instance_valid(_left_arm):
 		_left_arm.rotation.z = lerp_angle(_left_arm.rotation.z, left_target_z, arm_follow)
@@ -260,6 +269,8 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 	_seen_laugh_pulse_tokens[pulse_token] = true
 
 	_reaction_time_left = 0.72
+	if _has_learned_not_to_assume():
+		_listening_reaction_time_left = 0.72
 	reacted_to_expression.emit(expression_id)
 	if (
 		is_instance_valid(_level_flow)
@@ -352,9 +363,19 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 		3:
 			if is_instance_valid(_level_flow):
 				_level_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME)
+			_listening_reaction_time_left = 0.72
 			_show_speech("原来笑也可能有很多意思。\n刚才是我猜得太快了。")
 		_:
 			_show_speech("好，我先不乱猜了。")
+
+
+func _has_learned_not_to_assume() -> bool:
+	return (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME
+		)
+	)
 
 
 func _show_speech(line: String) -> void:
