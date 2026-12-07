@@ -303,7 +303,6 @@ func _is_viewing(target: Node3D) -> bool:
 func _try_find_quiet_echo_seed() -> void:
 	if _quiet_seed_target_open > 0.5 or not is_instance_valid(_level_flow):
 		return
-	var snapshot := _level_flow.get_progress_snapshot()
 	if (
 		not _fixed_rhythm_observed
 		or not _echo_observed
