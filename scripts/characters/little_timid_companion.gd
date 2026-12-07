@@ -30,6 +30,7 @@ var _run_active: bool = false
 var _player_tether_active: bool = false
 var _wind_phase: StringName = &"WEAK"
 var _wind_pressure: float = 0.12
+var _tether_tension: float = 0.0
 var _anchor_target: Node3D
 var _home_position: Vector3
 var _waypoint_index: int = 0
@@ -106,6 +107,7 @@ func begin_run(run_id: StringName) -> bool:
 	_player_tether_active = false
 	_wind_phase = &"WEAK"
 	_wind_pressure = 0.12
+	_tether_tension = 0.0
 	_waypoint_index = 0
 	_settle_elapsed = 0.0
 	_anchor_fact_active = false
@@ -124,6 +126,7 @@ func end_run(run_id: StringName = &"") -> void:
 	_run_active = false
 	_run_id = &""
 	_player_tether_active = false
+	_tether_tension = 0.0
 	_waypoint_index = 0
 	_settle_elapsed = 0.0
 	velocity.x = 0.0
@@ -145,6 +148,8 @@ func set_player_tether_active(active: bool, run_id: StringName) -> bool:
 	if not _accept_run(run_id):
 		return false
 	_player_tether_active = active
+	if not active:
+		_tether_tension = 0.0
 	if _state == State.FIXED_ANCHOR_ACTIVE:
 		return true
 	if not active:
@@ -154,6 +159,13 @@ func set_player_tether_active(active: bool, run_id: StringName) -> bool:
 		return true
 	if _state == State.OBSERVING:
 		_set_state(State.ALERTED)
+	return true
+
+
+func set_tether_tension(normalized_tension: float, run_id: StringName) -> bool:
+	if not _accept_run(run_id) or not is_finite(normalized_tension):
+		return false
+	_tether_tension = clampf(normalized_tension, 0.0, 1.0) if _player_tether_active else 0.0
 	return true
 
 
@@ -220,7 +232,9 @@ func _update_visual_pose(delta: float) -> void:
 			_anchor_ready_signal_strength = 0.0
 	var left_target := _left_arm_base
 	var right_target := _right_arm_base
-	var brace_strength := clampf((_wind_pressure - 0.25) / 0.75, 0.0, 1.0)
+	var wind_brace_strength := clampf((_wind_pressure - 0.25) / 0.75, 0.0, 1.0)
+	var tension_brace_strength := _tether_tension * 0.7 if _player_tether_active else 0.0
+	var brace_strength := maxf(wind_brace_strength, tension_brace_strength)
 	var body_target := _visual_root_base
 	body_target.z += _crossing_ack_strength * 0.055
 	if _state in [State.APPROACHING_ANCHOR, State.ANCHORING, State.FIXED_ANCHOR_ACTIVE]:

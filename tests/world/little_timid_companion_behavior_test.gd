@@ -107,6 +107,21 @@ func _run_tests() -> void:
 		"Little Timid releases the wind brace as the gust eases")
 	_expect(companion.is_anchor_fact_active(),
 		"wind-reactive body posing never changes the physical anchor fact")
+	_expect(companion.set_player_tether_active(true, run_id), "current-run tether can resume for load feedback")
+	_expect(companion.set_tether_tension(1.0, run_id), "companion accepts normalized tether load from the active run")
+	for i in range(12):
+		companion._update_visual_pose(0.1)
+		await process_frame
+	var high_load_left_arm_z := absf(left_arm.rotation.z)
+	_expect(high_load_left_arm_z > 0.72,
+		"Little Timid visibly deepens its support-arm brace when the live tether is heavily loaded")
+	_expect(companion.set_tether_tension(0.0, run_id), "companion accepts a released tether load")
+	for i in range(18):
+		companion._update_visual_pose(0.1)
+		await process_frame
+	_expect(absf(left_arm.rotation.z) < high_load_left_arm_z,
+		"Little Timid relaxes the extra arm brace when tether load falls")
+	_expect(companion.is_anchor_fact_active(), "tether-load posing does not alter the physical anchor fact")
 	_expect(companion.set_player_tether_active(false, run_id), "player may release tether after companion has fixed the anchor")
 	_expect(companion.is_anchor_fact_active(), "completed companion contribution persists independently of player tether")
 	companion.set_wind_state(&"GUST", 0.95, run_id)

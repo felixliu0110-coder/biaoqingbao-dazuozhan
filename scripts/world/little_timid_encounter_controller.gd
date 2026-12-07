@@ -185,6 +185,7 @@ func _on_tether_snapshot_updated(snapshot: TetherSnapshot) -> void:
 		if valid_tether and is_instance_valid(_wind_cycle) and not _wind_cycle.is_active():
 			_wind_cycle.begin_run(_run_id)
 		_companion.set_player_tether_active(valid_tether, _run_id)
+		_companion.set_tether_tension(snapshot.normalized_tension if valid_tether else 0.0, _run_id)
 
 
 func _on_companion_anchor_fact_changed(active: bool, run_id: StringName) -> void:
