@@ -229,6 +229,21 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 	if not can_interact(actor):
 		return false
 
+	if (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
+		and not _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED
+		)
+	):
+		_interaction_count += 1
+		_level_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED)
+		_show_speech("你愿意把它带回来告诉我……\n我也会记住这次不是我先猜出来的，是你愿意和我分享。")
+		return true
+
+	if not can_interact(actor):
+		return false
+
 	_interaction_count += 1
 	var line := ""
 	var has_met_before := (
