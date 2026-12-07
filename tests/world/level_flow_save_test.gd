@@ -147,9 +147,22 @@ func _run_tests() -> void:
 		pattern_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN),
 		"the mimic pattern is derived from stale copying and the player's verified alternative"
 	)
+
 	_expect(
 		pattern_events.count(LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN) == 1,
 		"the mimic conclusion emits exactly one discovery event"
+	)
+	_expect(
+		pattern_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION),
+		"the village's player-caused mutual correction is accepted as a known durable fact"
+	)
+	_expect(
+		pattern_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION),
+		"the mutual-correction fact remains in the progress snapshot"
+	)
+	_expect(
+		pattern_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_SHARED_CORRECTION),
+		"A-Xiao can record reflecting on the shared correction after hearing about it"
 	)
 	pattern_flow.free()
 	await process_frame

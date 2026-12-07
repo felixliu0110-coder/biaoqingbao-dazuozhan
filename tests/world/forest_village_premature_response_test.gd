@@ -38,7 +38,12 @@ func _run() -> void:
 	player.position = Vector3(-10.5, 0.6, 4.5)
 	world.add_child(player)
 
+
+	var level_flow := LevelFlow.new()
+	level_flow.name = "LevelFlow"
+	world.add_child(level_flow)
 	var encounter := packed.instantiate() as ForestVillagePrematureResponse
+	encounter.level_flow_path = NodePath("../LevelFlow")
 	var village_ground_shape := encounter.get_node("Ground/CollisionShape3D").shape as BoxShape3D
 	var village_ground_mesh := (encounter.get_node("Ground/MeshInstance3D") as MeshInstance3D).mesh as BoxMesh
 	var edge_root := encounter.get_node_or_null("VillageNaturalEdge") as Node3D
@@ -233,8 +238,11 @@ func _run() -> void:
 	pod.global_position += Vector3(0.0, 0.0, 2.5)
 	coordinator._push_controller.pod_pushed.emit(pod, Vector3.RIGHT)
 	await _frames(2)
+
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.MISMATCH_CONFIRMED,
 		"mismatch is confirmed only after player-caused pod movement leaves the catch area")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION),
+		"the player's route change and both residents' mutual correction become a durable chapter fact")
 	_expect(worker.has_noticed_actual_pod(),
 		"the second resident notices the seed at its real diverted position instead of continuing the old scripted beat")
 	_expect(absf(wrapf(worker.rotation.y - worker_yaw_before_mismatch, -PI, PI)) > 0.15,

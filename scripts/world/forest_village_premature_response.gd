@@ -8,6 +8,7 @@ signal encounter_ready_to_leave
 enum Phase { WAITING, RESPONSE_PLAYED, MISMATCH_CONFIRMED, COMPLETE }
 
 @export var player_path: NodePath = NodePath("../../../Player")
+@export var level_flow_path: NodePath = NodePath("../../../LevelFlow")
 @export var pod_path: NodePath = NodePath("SeedPod")
 @export var resident_path: NodePath = NodePath("ResidentReceiver")
 @export var second_resident_path: NodePath = NodePath("ResidentWorker")
@@ -23,6 +24,7 @@ enum Phase { WAITING, RESPONSE_PLAYED, MISMATCH_CONFIRMED, COMPLETE }
 
 var phase: Phase = Phase.WAITING
 var _player: CharacterBody3D
+var _level_flow: LevelFlow
 var _pod: RigidBody3D
 var _resident: PrematureResponseResident
 var _second_resident: Node3D
@@ -49,6 +51,7 @@ var _pod_start_transform: Transform3D
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as CharacterBody3D
+	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	if is_instance_valid(_player):
 		_last_player_position = _player.global_position
 		_has_last_player_position = true
@@ -217,6 +220,10 @@ func _confirm_or_retry_observation() -> void:
 	if distance <= mismatch_distance:
 		return
 	phase = Phase.MISMATCH_CONFIRMED
+	# This is a durable chapter fact: the player changed the route, then both
+	# residents abandoned the stale response and compared the real outcome.
+	if is_instance_valid(_level_flow):
+		_level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
 	if is_instance_valid(_second_resident):
 		_second_resident.notice_actual_pod(_pod.global_position)
 		_resident.notice_colleague_inspecting(_second_resident.global_position, _pod.global_position)

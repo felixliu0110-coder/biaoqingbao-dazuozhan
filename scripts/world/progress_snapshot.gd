@@ -16,6 +16,8 @@ const KNOWN_MILESTONES := [
 	&"found_quiet_echo_seed",
 	&"shared_quiet_echo_seed",
 	&"a_xiao_reflected_quiet_echo_seed",
+	&"observed_shared_correction",
+	&"a_xiao_reflected_shared_correction",
 	&"seed_activated",
 	&"seed_landed_valid",
 	&"player_reached_high_platform",

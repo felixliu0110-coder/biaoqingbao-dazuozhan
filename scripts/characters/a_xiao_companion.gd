@@ -321,6 +321,24 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 			LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED
 		)
 	)
+
+	var has_observed_shared_correction := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION
+		)
+	)
+	var has_reflected_shared_correction := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_AXIAO_REFLECTED_SHARED_CORRECTION
+		)
+	)
+	if has_observed_shared_correction and not has_reflected_shared_correction:
+		_interaction_count += 1
+		_level_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_SHARED_CORRECTION)
+		_show_speech("你改变了种荚的路线，他们没有继续照着旧节拍争着接。\n一个人发现了新的位置，另一个人也愿意停下来确认。原来不一样，也可以一起弄明白。")
+		return true
 	var has_reflected_quiet_echo_seed := (
 		is_instance_valid(_level_flow)
 		and _level_flow.get_progress_snapshot().has_milestone(
