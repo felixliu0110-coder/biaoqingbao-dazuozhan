@@ -11,6 +11,7 @@ signal respawn_started
 
 const MILESTONE_MET_A_XIAO: StringName = &"met_a_xiao"
 const MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME: StringName = &"a_xiao_learned_not_to_assume"
+const MILESTONE_OBSERVED_STALE_ECHO: StringName = &"observed_stale_echo"
 const MILESTONE_SEED_ACTIVATED: StringName = &"seed_activated"
 const MILESTONE_SEED_LANDED_VALID: StringName = &"seed_landed_valid"
 const MILESTONE_PLAYER_REACHED_HIGH_PLATFORM: StringName = &"player_reached_high_platform"
