@@ -1,4 +1,4 @@
-[gd_scene load_steps=76 format=3]
+[gd_scene load_steps=77 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -38,6 +38,7 @@
 [ext_resource type="PackedScene" path="res://scenes/encounters/spawn_to_gorge_path_graybox.tscn" id="35_spawn_gorge_path"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/chapter01_wayfinding_marker_graybox.tscn" id="36_wayfinding_marker"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/shy_shell_pod_graybox.tscn" id="37_shy_shell_pod"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/hollow_bell_fruit_graybox.tscn" id="43_hollow_bell_fruit"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/echo_to_scare_camp_path_graybox.tscn" id="38_echo_scare_path"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/ancient_tree_heart_mimic_encounter.tscn" id="40_ancient_tree_heart"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/village_to_ancient_tree_path_graybox.tscn" id="41_village_ancient_tree"]
@@ -309,6 +310,9 @@ position = Vector3(7.5, 0, 4.5)
 
 [node name="ShyShellPod" parent="World" instance=ExtResource("37_shy_shell_pod")]
 position = Vector3(-6, 0, 4.5)
+
+[node name="HollowBellFruit" parent="World" instance=ExtResource("43_hollow_bell_fruit")]
+position = Vector3(1.5, 0, 7.0)
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(-2, 0.95, 4)

@@ -1,0 +1,101 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/hollow_bell_fruit.gd" id="1_bell_fruit"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_stem"]
+top_radius = 0.035
+bottom_radius = 0.055
+height = 1.8
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_branch"]
+size = Vector3(0.9, 0.08, 0.08)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hanger"]
+top_radius = 0.018
+bottom_radius = 0.018
+height = 0.42
+radial_segments = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_fruit"]
+radius = 0.28
+height = 0.56
+radial_segments = 12
+rings = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_leaf"]
+radius = 0.16
+height = 0.12
+radial_segments = 8
+rings = 4
+
+[sub_resource type="TorusMesh" id="TorusMesh_resonance"]
+inner_radius = 0.025
+outer_radius = 0.045
+rings = 16
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="Material_wood"]
+albedo_color = Color(0.35, 0.27, 0.19, 1)
+roughness = 0.98
+
+[sub_resource type="StandardMaterial3D" id="Material_fruit"]
+albedo_color = Color(0.73, 0.48, 0.2, 1)
+roughness = 0.78
+
+[node name="HollowBellFruit" type="Node3D"]
+position = Vector3(1.5, 0.0, 7.0)
+script = ExtResource("1_bell_fruit")
+player_path = NodePath("../../Player")
+expression_system_path = NodePath("../../ExpressionSystem")
+activation_radius = 5.5
+sway_impulse = 0.72
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 0.9, 0.0)
+mesh = SubResource("CylinderMesh_stem")
+material_override = SubResource("Material_wood")
+
+[node name="Branch" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 1.82, 0.0)
+mesh = SubResource("BoxMesh_branch")
+material_override = SubResource("Material_wood")
+
+[node name="FruitPivot" type="Node3D" parent="."]
+position = Vector3(0.0, 1.58, 0.0)
+
+[node name="Hanger" type="MeshInstance3D" parent="FruitPivot"]
+position = Vector3(0.0, -0.2, 0.0)
+mesh = SubResource("CylinderMesh_hanger")
+material_override = SubResource("Material_wood")
+
+[node name="Fruit" type="MeshInstance3D" parent="FruitPivot"]
+position = Vector3(0.0, -0.54, 0.0)
+mesh = SubResource("SphereMesh_fruit")
+material_override = SubResource("Material_fruit")
+
+[node name="LeafLeft" type="MeshInstance3D" parent="FruitPivot"]
+position = Vector3(-0.23, -0.37, 0.0)
+rotation_degrees = Vector3(0.0, 0.0, -34.0)
+scale = Vector3(1.25, 0.42, 0.7)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_wood")
+
+[node name="LeafRight" type="MeshInstance3D" parent="FruitPivot"]
+position = Vector3(0.23, -0.37, 0.0)
+rotation_degrees = Vector3(0.0, 0.0, 34.0)
+scale = Vector3(1.25, 0.42, 0.7)
+mesh = SubResource("SphereMesh_leaf")
+material_override = SubResource("Material_wood")
+
+[node name="ResonanceRing" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 1.04, 0.02)
+rotation_degrees = Vector3(90.0, 0.0, 0.0)
+visible = false
+mesh = SubResource("TorusMesh_resonance")
+
+[node name="ChimeAudio" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0.0, 1.05, 0.0)
+unit_size = 4.0
+max_distance = 12.0
+volume_db = -7.0
