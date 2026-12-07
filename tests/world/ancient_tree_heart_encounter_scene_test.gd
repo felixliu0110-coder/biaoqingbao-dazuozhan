@@ -44,6 +44,9 @@ func _run() -> void:
 	await create_timer(1.8).timeout
 	_expect(encounter.get_condition_mismatch_count() == 1, "the mimic records that its copied landing condition has moved")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY), "the witnessed stale copy is saved as a chapter milestone")
+	pad.global_position = initial_pad_position
+	encounter._restore_mimic_progress()
+	_expect(pad.global_position.distance_to(initial_pad_position + encounter.condition_shift_offset) < 0.01, "the moved root condition is reconstructed from the durable chapter milestone")
 	_expect(body.global_position.distance_to(player.global_position) > 0.4, "the mimic finishes at the stale position instead of following the player")
 	var main_scene := (load("res://scenes/first_encounter_graybox.tscn") as PackedScene).instantiate()
 	root.add_child(main_scene)
