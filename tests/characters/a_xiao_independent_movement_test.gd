@@ -66,7 +66,9 @@ func _run() -> void:
 	_expect(left_hand.global_position.distance_to(left_hand_before) > 0.04, "A-Xiao's left hand visibly follows the laugh gesture in world space")
 	_expect(right_hand.global_position.distance_to(right_hand_before) > 0.04, "A-Xiao's right hand visibly follows the laugh gesture in world space")
 	var level_flow := scene.get_node("LevelFlow") as LevelFlow
-	_expect(level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO), "the chapter can retain the discovered stale-echo fact")
+	if not level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO):
+		level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO), "the chapter retains the discovered stale-echo fact")
 	companion._on_player_expression(&"return_laugh_after_echo", &"laugh", 2)
 	_expect(companion._speech_label.text.contains("树林里发现了它只会重复旧方向"), "A-Xiao references the player's actual forest discovery on a later laugh instead of guessing its emotion")
 	scene.queue_free()
