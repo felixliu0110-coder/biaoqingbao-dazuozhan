@@ -7,6 +7,7 @@ signal real_event_triggered(pulse_token: StringName)
 signal echo_replayed(pulse_token: StringName)
 signal investigation_clue_observed(clue_id: StringName)
 signal wrong_hollow_exposed
+signal quiet_echo_seed_revealed
 signal quiet_echo_seed_found
 
 @export var player_path: NodePath = NodePath("../../../Player")
@@ -24,6 +25,7 @@ signal quiet_echo_seed_found
 @export_range(0.5, 2.0, 0.1) var gate_open_duration: float = 0.8
 @export_range(0.8, 3.0, 0.1) var synthesis_radius: float = 1.8
 @export_range(0.2, 0.8, 0.05) var stillness_threshold: float = 0.55
+@export_range(0.6, 2.0, 0.05) var quiet_seed_pickup_radius: float = 1.25
 
 var _player: Node3D
 var _expression_system: ExpressionSystem
@@ -41,6 +43,7 @@ var _hollow_viewpoint: Node3D
 var _root_gate_pivot: Node3D
 var _root_gate_collision: CollisionShape3D
 var _synthesis_viewpoint: Node3D
+var _quiet_seed_pod: Node3D
 var _quiet_seed_left_shell: Node3D
 var _quiet_seed_right_shell: Node3D
 var _quiet_seed_inner: Node3D
@@ -94,6 +97,7 @@ func _ready() -> void:
 	_root_gate_pivot = get_node_or_null("RootGate/GatePivot") as Node3D
 	_root_gate_collision = get_node_or_null("RootGate/GatePivot/GateBody/CollisionShape3D") as CollisionShape3D
 	_synthesis_viewpoint = get_node_or_null("ObservationPoints/SynthesisViewpoint") as Node3D
+	_quiet_seed_pod = get_node_or_null("QuietSeedPod") as Node3D
 	_quiet_seed_left_shell = get_node_or_null("QuietSeedPod/LeftShellPivot") as Node3D
 	_quiet_seed_right_shell = get_node_or_null("QuietSeedPod/RightShellPivot") as Node3D
 	_quiet_seed_inner = get_node_or_null("QuietSeedPod/InnerSeed") as Node3D
@@ -127,7 +131,13 @@ func _exit_tree() -> void:
 
 func _restore_quiet_seed_state() -> void:
 	# LevelFlow is a sibling service and may receive _ready() after this encounter.
-	if is_instance_valid(_level_flow) and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED):
+	if (
+		is_instance_valid(_level_flow)
+		and (
+			_level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_REVEALED_QUIET_ECHO_SEED)
+			or _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED)
+		)
+	):
 		_quiet_seed_open_amount = 1.0
 		_quiet_seed_target_open = 1.0
 		_apply_quiet_seed_pose()
@@ -138,6 +148,7 @@ func _process(delta: float) -> void:
 	if _quiet_seed_open_amount != _quiet_seed_target_open:
 		_quiet_seed_open_amount = move_toward(_quiet_seed_open_amount, _quiet_seed_target_open, delta * 2.8)
 		_apply_quiet_seed_pose()
+	_update_quiet_seed_collection()
 	_update_observation(delta)
 	_update_root_gate(delta)
 	if is_instance_valid(_false_leaf_pivot):
@@ -190,7 +201,7 @@ func _on_pulse_released(
 	# A new pulse replaces a still-pending echo rather than stacking effects.
 	_last_token = pulse_token
 	_accepted_count += 1
-	_try_find_quiet_echo_seed()
+	_try_reveal_quiet_echo_seed()
 	if is_instance_valid(_wrong_hollow_pivot):
 		var source_direction := _player.global_position - _wrong_hollow_pivot.global_position
 		source_direction.y = 0.0
@@ -300,7 +311,7 @@ func _is_viewing(target: Node3D) -> bool:
 
 
 
-func _try_find_quiet_echo_seed() -> void:
+func _try_reveal_quiet_echo_seed() -> void:
 	if _quiet_seed_target_open > 0.5 or not is_instance_valid(_level_flow):
 		return
 	if (
@@ -316,8 +327,27 @@ func _try_find_quiet_echo_seed() -> void:
 	# The player has to act during the pause in the false, self-running rhythm.
 	if absf(cos(_ambient_elapsed * 2.3)) > stillness_threshold:
 		return
-	if _level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED):
+	if _level_flow.confirm_milestone(LevelFlow.MILESTONE_REVEALED_QUIET_ECHO_SEED):
 		_quiet_seed_target_open = 1.0
+		quiet_echo_seed_revealed.emit()
+
+
+func _update_quiet_seed_collection() -> void:
+	if (
+		not is_instance_valid(_level_flow)
+		or not is_instance_valid(_player)
+		or not is_instance_valid(_quiet_seed_inner)
+	):
+		return
+	var snapshot := _level_flow.get_progress_snapshot()
+	if (
+		not snapshot.has_milestone(LevelFlow.MILESTONE_REVEALED_QUIET_ECHO_SEED)
+		or snapshot.has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED)
+	):
+		return
+	if _player.global_position.distance_to(_quiet_seed_inner.global_position) > quiet_seed_pickup_radius:
+		return
+	if _level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED):
 		quiet_echo_seed_found.emit()
 
 
@@ -331,8 +361,15 @@ func _apply_quiet_seed_pose() -> void:
 		_quiet_seed_inner.position.y = lerpf(0.12, 0.42, _quiet_seed_open_amount)
 
 
-func has_found_quiet_echo_seed() -> bool:
+func has_revealed_quiet_echo_seed() -> bool:
 	return _quiet_seed_target_open > 0.5
+
+
+func has_found_quiet_echo_seed() -> bool:
+	return (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED)
+	)
 
 func has_observed_fixed_rhythm() -> bool:
 	return _fixed_rhythm_observed

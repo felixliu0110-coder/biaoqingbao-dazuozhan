@@ -125,23 +125,31 @@ func _run() -> void:
 		"the optional seed stays closed when the player laughs during the false rhythm active swing")
 	encounter._ambient_elapsed = PI / (2.0 * 2.3)
 	expression.pulse_released.emit(&"laugh:insight-right-beat", &"laugh", 12)
-	_expect(encounter.has_found_quiet_echo_seed(),
+	_expect(encounter.has_revealed_quiet_echo_seed(),
 		"after learning both patterns, the player can reveal the quiet seed by laughing from the synthesis stone during the false rhythm pause")
-	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED),
-		"finding the optional seed records a durable chapter collectible milestone")
+	_expect(not encounter.has_found_quiet_echo_seed(),
+		"revealing the pod is not falsely counted as collecting the seed before the player approaches it")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_REVEALED_QUIET_ECHO_SEED),
+		"revealing the optional seed records a durable discovery state")
 	await create_timer(0.45).timeout
 	_expect(quiet_seed_left.rotation.z < -0.2 and quiet_seed_right.rotation.z > 0.2,
 		"the optional seed pod visibly opens from its two shell halves")
 	_expect(quiet_seed_inner.scale.x > 0.3,
 		"the golden seed becomes visibly present after the pod opens")
+	player.position = quiet_seed_inner.global_position
+	await process_frame
+	_expect(encounter.has_found_quiet_echo_seed(),
+		"the seed is collected only when the player physically approaches the revealed inner seed")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED),
+		"physical collection writes the durable collectible milestone")
 	encounter._quiet_seed_open_amount = 0.0
 	encounter._quiet_seed_target_open = 0.0
 	quiet_seed_left.rotation.z = 0.0
 	quiet_seed_right.rotation.z = 0.0
 	quiet_seed_inner.scale = Vector3.ONE * 0.04
 	encounter._restore_quiet_seed_state()
-	_expect(encounter.has_found_quiet_echo_seed(),
-		"the optional collectible is reconstructed from the saved milestone when the encounter restores")
+	_expect(encounter.has_revealed_quiet_echo_seed() and encounter.has_found_quiet_echo_seed(),
+		"the opened pod and collected state are reconstructed from saved milestones when the encounter restores")
 	_expect(quiet_seed_left.rotation.z < -0.8 and quiet_seed_inner.scale.x > 0.95,
 		"the restore path rebuilds the opened pod and visible seed from the saved milestone")
 

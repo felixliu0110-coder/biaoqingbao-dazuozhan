@@ -9,6 +9,7 @@ const KNOWN_MILESTONES := [
 	&"observed_stale_echo",
 	&"observed_applause_misread",
 	&"connected_misread_pattern",
+	&"revealed_quiet_echo_seed",
 	&"found_quiet_echo_seed",
 	&"shared_quiet_echo_seed",
 	&"seed_activated",
