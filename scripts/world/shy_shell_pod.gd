@@ -1,5 +1,7 @@
 extends Node3D
 class_name ShyShellPod
+
+signal startled
 ## Optional, reversible laugh feedback. It is deliberately not a progression target.
 
 @export var player_path: NodePath = NodePath("../../Player")
@@ -49,6 +51,7 @@ func _process(delta: float) -> void:
 			_target_open = 0.0
 			_open_time_left = 0.0
 			_startled_this_cycle = true
+			startled.emit()
 		else:
 			_open_time_left = maxf(0.0, _open_time_left - delta)
 			if _open_time_left <= 0.0:

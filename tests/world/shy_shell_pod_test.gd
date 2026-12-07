@@ -96,6 +96,10 @@ func _run() -> void:
 				integrated.was_startled_this_cycle() and not integrated.is_open(),
 				"the shell's shy response remains independent from A-Xiao's companion reaction"
 			)
+			_expect(
+				a_xiao_bubble.text.contains("把自己藏起来") and integrated_a_xiao._startle_reaction_time_left > 0.0,
+				"A-Xiao notices the shell's actual retreat and briefly recoils with his own response"
+			)
 		main.queue_free()
 		await process_frame
 	_finish()

@@ -407,6 +407,7 @@ player_path = NodePath("../Player")
 interaction_system_path = NodePath("../InteractionSystem")
 expression_system_path = NodePath("../ExpressionSystem")
 level_flow_path = NodePath("../LevelFlow")
+shy_shell_path = NodePath("../World/ShyShellPod")
 
 [node name="VisualRoot" type="Node3D" parent="AXiao"]
 

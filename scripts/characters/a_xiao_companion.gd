@@ -10,6 +10,7 @@ signal reacted_to_expression(expression_id: StringName)
 @export var interaction_system_path: NodePath
 @export var expression_system_path: NodePath
 @export var level_flow_path: NodePath
+@export var shy_shell_path: NodePath
 @export var visual_root_path: NodePath = NodePath("VisualRoot")
 @export var speech_label_path: NodePath = NodePath("SpeechBubble")
 @export_range(0.5, 8.0, 0.1) var interaction_range: float = 3.2
@@ -23,6 +24,7 @@ var _player: Node3D
 var _interaction_system: InteractionSystem
 var _expression_system: ExpressionSystem
 var _level_flow: LevelFlow
+var _shy_shell_pod: ShyShellPod
 var _visual_root: Node3D
 var _speech_label: Label3D
 var _left_arm: Node3D
@@ -32,6 +34,7 @@ var _speech_time_left: float = 0.0
 var _reaction_time_left: float = 0.0
 var _listening_reaction_time_left: float = 0.0
 var _sharing_reaction_time_left: float = 0.0
+var _startle_reaction_time_left: float = 0.0
 var _interaction_count: int = 0
 var _laugh_reaction_count: int = 0
 var _seen_laugh_pulse_tokens: Dictionary = {}
@@ -70,6 +73,7 @@ func _resolve_scene_references() -> void:
 	_interaction_system = get_node_or_null(interaction_system_path) as InteractionSystem
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
+	_shy_shell_pod = get_node_or_null(shy_shell_path) as ShyShellPod
 	_visual_root = get_node_or_null(visual_root_path) as Node3D
 	_speech_label = get_node_or_null(speech_label_path) as Label3D
 	_left_arm = get_node_or_null(NodePath("VisualRoot/LeftArm")) as Node3D
@@ -87,6 +91,9 @@ func _register_scene_hooks() -> void:
 	if is_instance_valid(_expression_system):
 		if not _expression_system.pulse_released.is_connected(_on_player_expression):
 			_expression_system.pulse_released.connect(_on_player_expression)
+	if is_instance_valid(_shy_shell_pod):
+		if not _shy_shell_pod.startled.is_connected(_on_shy_shell_startled):
+			_shy_shell_pod.startled.connect(_on_shy_shell_startled)
 
 
 func _exit_tree() -> void:
@@ -95,6 +102,9 @@ func _exit_tree() -> void:
 	if is_instance_valid(_expression_system):
 		if _expression_system.pulse_released.is_connected(_on_player_expression):
 			_expression_system.pulse_released.disconnect(_on_player_expression)
+	if is_instance_valid(_shy_shell_pod):
+		if _shy_shell_pod.startled.is_connected(_on_shy_shell_startled):
+			_shy_shell_pod.startled.disconnect(_on_shy_shell_startled)
 
 
 func _process(delta: float) -> void:
@@ -102,6 +112,7 @@ func _process(delta: float) -> void:
 	_reaction_time_left = maxf(0.0, _reaction_time_left - delta)
 	_listening_reaction_time_left = maxf(0.0, _listening_reaction_time_left - delta)
 	_sharing_reaction_time_left = maxf(0.0, _sharing_reaction_time_left - delta)
+	_startle_reaction_time_left = maxf(0.0, _startle_reaction_time_left - delta)
 	_speech_time_left = maxf(0.0, _speech_time_left - delta)
 	_update_wander(delta)
 
@@ -115,6 +126,8 @@ func _process(delta: float) -> void:
 			# A small, deliberate bow distinguishes receiving a shared discovery
 			# from the ordinary laugh reaction or the learned listening pose.
 			_visual_root.rotation.x = lerp_angle(_visual_root.rotation.x, 0.16, 1.0 - exp(-delta * 8.0))
+		elif _startle_reaction_time_left > 0.0:
+			_visual_root.rotation.x = lerp_angle(_visual_root.rotation.x, -0.13, 1.0 - exp(-delta * 11.0))
 		elif _reaction_time_left > 0.0:
 			_visual_root.rotation.x = sin(_idle_time * 13.0) * 0.08
 		else:
@@ -136,13 +149,17 @@ func _process(delta: float) -> void:
 	target_x = lerpf(target_x, -0.12, listening_blend)
 	# Receiving a shared discovery is not another laugh: A-Xiao lowers his
 	# hands toward the chest and gathers them briefly, matching the small bow.
+	var startle_blend := clampf(_startle_reaction_time_left / 0.55, 0.0, 1.0)
+	left_target_z = lerpf(left_target_z, 0.42, startle_blend)
+	right_target_z = lerpf(right_target_z, -0.42, startle_blend)
+	target_x = lerpf(target_x, -0.18, startle_blend)
 	var sharing_blend := clampf(_sharing_reaction_time_left / 0.9, 0.0, 1.0)
 	# The laugh blend can still be active during the first receiving frame.
 	# Use a stronger inward target so the short share gesture visibly wins that blend.
 	left_target_z = lerpf(left_target_z, 0.28, sharing_blend)
 	right_target_z = lerpf(right_target_z, -0.28, sharing_blend)
 	target_x = lerpf(target_x, -0.22, sharing_blend)
-	var arm_follow := 1.0 - exp(-delta * (13.0 if reaction_blend > 0.0 or sharing_blend > 0.0 else 5.0))
+	var arm_follow := 1.0 - exp(-delta * (13.0 if reaction_blend > 0.0 or sharing_blend > 0.0 or startle_blend > 0.0 else 5.0))
 	if is_instance_valid(_left_arm):
 		_left_arm.rotation.z = lerp_angle(_left_arm.rotation.z, left_target_z, arm_follow)
 		_left_arm.rotation.x = lerp_angle(_left_arm.rotation.x, target_x, arm_follow)
@@ -417,6 +434,17 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 			_show_speech("原来笑也可能有很多意思。\n刚才是我猜得太快了。")
 		_:
 			_show_speech("好，我先不乱猜了。")
+
+
+func _on_shy_shell_startled() -> void:
+	if not is_instance_valid(_shy_shell_pod):
+		return
+	if global_position.distance_to(_shy_shell_pod.global_position) > reaction_range:
+		return
+	# A-Xiao reacts to the shell's actual retreat, not to the player's approach
+	# intent. His brief recoil is independent of the shell's own closing motion.
+	_startle_reaction_time_left = 0.55
+	_show_speech("它刚才明明探出头了……\n你一靠近，它又把自己藏起来了。嗯，我也有点想躲。")
 
 
 func _is_player_within_social_range() -> bool:
