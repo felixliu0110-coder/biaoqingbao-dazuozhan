@@ -208,6 +208,21 @@ func _run() -> void:
 		"the leader's acknowledgement settles before the follower begins its own performance")
 	_expect(learned_camp._bows_started == 2 and learned_camp._active_performer == 1,
 		"after checking the leader, the follower continues the performance")
+	await create_timer(learned_camp.bow_duration + 0.12).timeout
+	learned_expression.pulse_released.emit(&"learned_third_laugh", &"laugh", 3)
+	await create_timer(0.18).timeout
+	var learned_final_follower := learned_camp.get_node("Performers/MimicTwo") as Node3D
+	var learned_previous_body := learned_camp.get_node("Performers/MimicOne/BodyPivot") as Node3D
+	var final_yaw_before := learned_final_follower.rotation.y
+	_expect(learned_camp._final_confirmation_waiting,
+		"the final performer checks the cautious follower instead of treating the leader as the only source of truth")
+	_expect(absf(wrapf(learned_final_follower.rotation.y - final_yaw_before, -PI, PI)) > 0.08,
+		"the final performer visibly turns toward the previous performer's distinct style")
+	_expect(absf(learned_previous_body.rotation.z) > 0.03,
+		"the cautious follower answers the final performer's question with its own small acknowledgement")
+	await create_timer(0.8).timeout
+	_expect(learned_camp._bows_started == 3 and learned_camp._active_performer == 2,
+		"the final performer begins its exaggerated bow only after receiving the previous performer's acknowledgement")
 	learned_world.queue_free()
 	_finish()
 	_finish()

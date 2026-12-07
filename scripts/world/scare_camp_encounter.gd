@@ -43,6 +43,9 @@ var _shared_response_learned := false
 var _reciprocal_confirmation_waiting := false
 var _reciprocal_confirmation_elapsed := 0.0
 var _reciprocal_confirmation_complete := false
+var _final_confirmation_waiting := false
+var _final_confirmation_elapsed := 0.0
+var _final_confirmation_complete := false
 
 
 func _ready() -> void:
@@ -96,6 +99,7 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	_update_audience_pause(delta)
 	_update_reciprocal_confirmation(delta)
+	_update_final_confirmation(delta)
 	if _active_performer >= 0:
 		_bow_elapsed += delta
 		var progress := clampf(_bow_elapsed / maxf(bow_duration, 0.01), 0.0, 1.0)
@@ -215,6 +219,10 @@ func _start_next_bow() -> void:
 		_reciprocal_confirmation_waiting = true
 		_reciprocal_confirmation_elapsed = 0.0
 		return
+	if _shared_response_learned and _bows_started == 2 and not _final_confirmation_complete:
+		_final_confirmation_waiting = true
+		_final_confirmation_elapsed = 0.0
+		return
 	_bow_queue -= 1
 	_active_performer = _bows_started
 	_bows_started += 1
@@ -243,6 +251,36 @@ func _update_reciprocal_confirmation(delta: float) -> void:
 		_reciprocal_confirmation_waiting = false
 		_reciprocal_confirmation_complete = true
 		_body_pivots[0].rotation.z = 0.0
+		_start_next_bow()
+
+
+
+func _update_final_confirmation(delta: float) -> void:
+	if not _final_confirmation_waiting:
+		return
+	_final_confirmation_elapsed += delta
+	if _performers.size() > 2:
+		var final_follower := _performers[2]
+		var previous_follower := _performers[1]
+		var direction := previous_follower.global_position - final_follower.global_position
+		direction.y = 0.0
+		if direction.length_squared() > 0.001:
+			var target_yaw := atan2(-direction.x, -direction.z)
+			final_follower.rotation.y = lerp_angle(final_follower.rotation.y, target_yaw, 1.0 - exp(-delta * 5.0))
+		# The cautious performer answers with a small shoulder dip. The last
+		# performer waits for that answer before choosing its own exaggerated bow.
+		var previous_body := _body_pivots[1]
+		var progress := clampf(_final_confirmation_elapsed / 0.72, 0.0, 1.0)
+		var acknowledgement := sin(progress * PI) * 0.11
+		previous_body.rotation.z = lerpf(
+			previous_body.rotation.z,
+			-acknowledgement,
+			1.0 - exp(-delta * 8.0)
+		)
+	if _final_confirmation_elapsed >= 0.72:
+		_final_confirmation_waiting = false
+		_final_confirmation_complete = true
+		_body_pivots[1].rotation.z = 0.0
 		_start_next_bow()
 
 
