@@ -310,6 +310,8 @@ position = Vector3(7.5, 0, 4.5)
 
 [node name="ShyShellPod" parent="World" instance=ExtResource("37_shy_shell_pod")]
 position = Vector3(-6, 0, 4.5)
+hollow_bell_fruit_path = NodePath("../HollowBellFruit")
+bell_resonance_radius = 9.0
 
 [node name="HollowBellFruit" parent="World" instance=ExtResource("43_hollow_bell_fruit")]
 position = Vector3(1.5, 0, 7.0)

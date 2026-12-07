@@ -157,6 +157,9 @@ jobs:
       - name: Run optional hollow bell fruit feedback tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/hollow_bell_fruit_test.gd
 
+      - name: Run hollow bell to shy shell sound propagation tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/bell_shell_resonance_test.gd
+
       - name: Run echo forest to scare camp transition route tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/echo_to_scare_camp_path_test.gd
 
