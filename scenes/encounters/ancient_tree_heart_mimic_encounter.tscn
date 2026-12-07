@@ -1,9 +1,7 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/ancient_tree_heart_mimic.gd" id="1_mimic"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_grove"]
-size = Vector3(8, 0.25, 8)
 [sub_resource type="BoxMesh" id="BoxMesh_grove"]
 size = Vector3(8, 0.25, 8)
 [sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
@@ -68,11 +66,9 @@ condition_shift_offset = Vector3(1.25, 0, 0)
 preparation_duration = 0.85
 copy_speed = 2.8
 
-[node name="GroveGround" type="StaticBody3D" parent="."]
-position = Vector3(0, -0.125, 0)
-[node name="CollisionShape3D" type="CollisionShape3D" parent="GroveGround"]
-shape = SubResource("BoxShape3D_grove")
+[node name="GroveGround" type="Node3D" parent="."]
 [node name="MeshInstance3D" type="MeshInstance3D" parent="GroveGround"]
+position = Vector3(0, -0.125, 0)
 mesh = SubResource("BoxMesh_grove")
 surface_material_override/0 = SubResource("Material_grove_ground")
 
