@@ -57,6 +57,8 @@ func _run_tests() -> void:
 	_expect(gust_speed < calm_speed, "strong wind slows the companion's approach without freezing its agency")
 	for i in range(180):
 		await physics_frame
+		if companion.is_anchor_fact_active():
+			break
 	_expect(companion.get_waypoint_index() == companion.approach_waypoints.size(), "physics movement traverses both authored approach waypoints")
 	_expect(companion.is_on_floor(), "companion remains grounded while traversing the connected root path")
 	_expect(companion.is_anchor_fact_active(), "safe tethered behavior physically reaches and settles at fixed anchor")
