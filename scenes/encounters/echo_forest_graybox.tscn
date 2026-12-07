@@ -246,6 +246,39 @@ rotation_degrees = Vector3(0, 5, 0)
 mesh = SubResource("BoxMesh_route_stone")
 material_override = SubResource("Material_observation_pad")
 
+
+[node name="HollowApproachPath" type="Node3D" parent="."]
+
+[node name="Stone01" type="MeshInstance3D" parent="HollowApproachPath"]
+position = Vector3(1.35, 0.1, 2.35)
+rotation_degrees = Vector3(0, 4, 0)
+mesh = SubResource("BoxMesh_route_stone")
+material_override = SubResource("Material_observation_pad")
+
+[node name="Stone02" type="MeshInstance3D" parent="HollowApproachPath"]
+position = Vector3(1.55, 0.1, 0.55)
+rotation_degrees = Vector3(0, -5, 0)
+mesh = SubResource("BoxMesh_route_stone")
+material_override = SubResource("Material_observation_pad")
+
+[node name="Stone03" type="MeshInstance3D" parent="HollowApproachPath"]
+position = Vector3(1.55, 0.1, -1.25)
+rotation_degrees = Vector3(0, 7, 0)
+mesh = SubResource("BoxMesh_route_stone")
+material_override = SubResource("Material_observation_pad")
+
+[node name="Stone04" type="MeshInstance3D" parent="HollowApproachPath"]
+position = Vector3(1.35, 0.1, -3.05)
+rotation_degrees = Vector3(0, -4, 0)
+mesh = SubResource("BoxMesh_route_stone")
+material_override = SubResource("Material_observation_pad")
+
+[node name="Stone05" type="MeshInstance3D" parent="HollowApproachPath"]
+position = Vector3(0.55, 0.1, -4.75)
+rotation_degrees = Vector3(0, 12, 0)
+mesh = SubResource("BoxMesh_route_stone")
+material_override = SubResource("Material_observation_pad")
+
 [node name="EchoEvent" type="Node3D" parent="."]
 position = Vector3(2.5, 0.2, -1.2)
 
