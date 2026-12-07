@@ -40,6 +40,8 @@ var _left_arm: Node3D
 var _right_arm: Node3D
 var _left_arm_base := Vector3.ZERO
 var _right_arm_base := Vector3.ZERO
+var _anchor_ready_signal_elapsed: float = -1.0
+var _anchor_ready_signal_strength: float = 0.0
 
 
 func _process(delta: float) -> void:
@@ -185,6 +187,13 @@ func advance_behavior(delta: float) -> void:
 
 func _update_visual_pose(delta: float) -> void:
 	_visual_time += delta
+	if _state == State.FIXED_ANCHOR_ACTIVE and _anchor_ready_signal_elapsed >= 0.0:
+		_anchor_ready_signal_elapsed += delta
+		if _anchor_ready_signal_elapsed <= 1.0:
+			_anchor_ready_signal_strength = maxf(0.0, sin(_anchor_ready_signal_elapsed * TAU * 2.0))
+		else:
+			_anchor_ready_signal_elapsed = -1.0
+			_anchor_ready_signal_strength = 0.0
 	var left_target := _left_arm_base
 	var right_target := _right_arm_base
 	match _state:
@@ -208,8 +217,8 @@ func _update_visual_pose(delta: float) -> void:
 		State.ANCHORING, State.FIXED_ANCHOR_ACTIVE:
 			left_target.z -= 0.66
 			right_target.z += 0.66
-			left_target.x = -0.12
-			right_target.x = -0.12
+			left_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
+			right_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
 	if is_instance_valid(_left_arm):
 		_left_arm.rotation = _left_arm.rotation.lerp(left_target, clampf(delta * 8.0, 0.0, 1.0))
 	if is_instance_valid(_right_arm):
@@ -230,6 +239,10 @@ func is_anchor_fact_active() -> bool:
 
 func get_waypoint_index() -> int:
 	return _waypoint_index
+
+
+func get_anchor_ready_signal_strength() -> float:
+	return _anchor_ready_signal_strength
 
 
 func _update_approach_velocity() -> void:
@@ -306,4 +319,10 @@ func _set_state(next_state: int) -> void:
 	if _state == next_state:
 		return
 	_state = next_state
+	if _state == State.FIXED_ANCHOR_ACTIVE:
+		_anchor_ready_signal_elapsed = 0.0
+		_anchor_ready_signal_strength = 0.0
+	elif _state != State.FIXED_ANCHOR_ACTIVE:
+		_anchor_ready_signal_elapsed = -1.0
+		_anchor_ready_signal_strength = 0.0
 	state_changed.emit(_state, _run_id)

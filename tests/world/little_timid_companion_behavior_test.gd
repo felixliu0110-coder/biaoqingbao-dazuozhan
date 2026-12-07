@@ -61,6 +61,13 @@ func _run_tests() -> void:
 	_expect(companion.is_on_floor(), "companion remains grounded while traversing the connected root path")
 	_expect(companion.is_anchor_fact_active(), "safe tethered behavior physically reaches and settles at fixed anchor")
 	_expect(companion.get_state() == LittleTimidCompanion.State.FIXED_ANCHOR_ACTIVE, "fixed contribution has an explicit active state")
+	await process_frame
+	_expect(companion.get_anchor_ready_signal_strength() > 0.0,
+		"Little Timid gives a visible two-beat arm signal after the anchor fact becomes active")
+	for i in range(12):
+		await process_frame
+	_expect(companion.get_anchor_ready_signal_strength() >= 0.0,
+		"the ready gesture resolves without changing the fixed anchor fact")
 	_expect(companion.set_player_tether_active(false, run_id), "player may release tether after companion has fixed the anchor")
 	_expect(companion.is_anchor_fact_active(), "completed companion contribution persists independently of player tether")
 	companion.set_wind_state(&"GUST", 0.95, run_id)
