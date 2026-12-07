@@ -64,10 +64,12 @@ func _run_tests() -> void:
 	await process_frame
 	_expect(companion.get_anchor_ready_signal_strength() > 0.0,
 		"Little Timid gives a visible two-beat arm signal after the anchor fact becomes active")
-	for i in range(12):
+	for i in range(70):
 		await process_frame
-	_expect(companion.get_anchor_ready_signal_strength() >= 0.0,
-		"the ready gesture resolves without changing the fixed anchor fact")
+	_expect(is_zero_approx(companion.get_anchor_ready_signal_strength()),
+		"the two-beat ready gesture resolves back to the holding pose")
+	_expect(companion.is_anchor_fact_active(),
+		"the visual ready gesture does not alter the fixed anchor fact")
 	_expect(companion.set_player_tether_active(false, run_id), "player may release tether after companion has fixed the anchor")
 	_expect(companion.is_anchor_fact_active(), "completed companion contribution persists independently of player tether")
 	companion.set_wind_state(&"GUST", 0.95, run_id)
