@@ -33,7 +33,11 @@ func _run() -> void:
 	mimic.copy_completed.connect(func(target: Vector3): _completed_targets.append(target))
 	await process_frame
 
-	player.global_position = Vector3(1.0, 0.0, 0.0)
+	var root_landing_pad := Node3D.new()
+	root_landing_pad.name = "RootLandingPad"
+	root_landing_pad.position = Vector3(1.0, 0.0, 0.0)
+	world.add_child(root_landing_pad)
+	player.global_position = root_landing_pad.global_position
 	await process_frame
 	_expect(mimic.state == AncientTreeHeartMimic.State.PREPARING,
 		"the mimic enters a readable preparation state after observing a clear player movement")
@@ -41,12 +45,10 @@ func _run() -> void:
 		"the mimic snapshots the visible destination instead of continuously reading player input")
 	var remembered_target := mimic.get_pending_target_position()
 
-	# The player changes direction and the environmental reference moves while
-	# the mimic is preparing. The copy must remain committed to the old condition.
-	player.global_position = Vector3(0.0, 0.0, 2.0)
-	var moved_root_pad := Node3D.new()
-	moved_root_pad.position = Vector3(0.0, 0.0, 2.0)
-	world.add_child(moved_root_pad)
+	# The player changes direction and the safe landing pad moves while
+	# the mimic is preparing. The copy remains committed to the old location.
+	root_landing_pad.position = Vector3(0.0, 0.0, 2.0)
+	player.global_position = root_landing_pad.global_position
 	await create_timer(0.72).timeout
 	_expect(_prepared_targets.size() == 1,
 		"the mimic visibly completes its preparation delay before executing")
@@ -59,6 +61,8 @@ func _run() -> void:
 		"the mimic ends at the stale destination, not the player's new position")
 	_expect(not mimic_body.global_position.is_equal_approx(player.global_position),
 		"the visible result proves copied motion does not imply copied current intent")
+	_expect(not mimic_body.global_position.is_equal_approx(root_landing_pad.global_position),
+		"the copied landing misses the platform after its real safe condition moves")
 	_expect(mimic.state == AncientTreeHeartMimic.State.RECOVERING or mimic.state == AncientTreeHeartMimic.State.OBSERVING,
 		"the mimic enters a bounded recovery state after its copied action")
 
