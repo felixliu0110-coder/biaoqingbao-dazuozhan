@@ -83,6 +83,16 @@ func _run() -> void:
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED), "the follow-up reflection is recorded as a one-time persistent companion memory")
 	_expect(companion.request_interaction(player, 5), "A-Xiao remains interactable after the one-time follow-up")
 	_expect(not companion._speech_label.text.contains("愿意把它带回来告诉我"), "the follow-up reflection does not repeat after its memory is recorded")
+	var saved_companion_progress := level_flow.get_progress_snapshot()
+	level_flow.restore_from_snapshot(saved_companion_progress)
+	companion._interaction_count = 0
+	var revision_before_revisit := level_flow.get_progress_snapshot().revision
+	_expect(companion.request_interaction(player, 6), "A-Xiao remains interactable after restoring the saved companion progress")
+	_expect(companion._speech_label.text.contains("我还记得你带回来的那颗静息回声种"), "A-Xiao recalls the shared discovery in a fresh interaction after progress restoration")
+	_expect(
+		level_flow.get_progress_snapshot().revision == revision_before_revisit,
+		"revisiting the remembered discovery does not grant the one-time reflection milestone again"
+	)
 	_expect(companion._sharing_reaction_time_left > 0.0, "A-Xiao begins a distinct receiving gesture when the player shares the quiet echo seed")
 	(companion.get_node("VisualRoot") as Node3D).rotation.x = 0.0
 	companion._process(0.12)
