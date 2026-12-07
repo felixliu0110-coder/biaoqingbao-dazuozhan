@@ -302,7 +302,7 @@ func _sample_expected_route_gate(previous_position: Vector3, current_position: V
 		if crossed[0] == &"bridge_commit":
 			_stable_passage_proven_run_id = _run_id
 			if is_instance_valid(_companion):
-				_companion.acknowledge_player_crossing(_run_id)
+				_companion.acknowledge_player_crossing(_run_id, _player.global_position)
 			stable_passage_committed.emit(_run_id)
 		_route_sequence.consume_gate(crossed[0], _run_id)
 

@@ -76,17 +76,19 @@ func _run_tests() -> void:
 		"the two-beat ready gesture resolves back to the holding pose")
 	_expect(companion.is_anchor_fact_active(),
 		"the visual ready gesture does not alter the fixed anchor fact")
-	_expect(not companion.acknowledge_player_crossing(&"stale_run"),
+	_expect(not companion.acknowledge_player_crossing(&"stale_run", companion.global_position + Vector3(2.0, 0.0, 0.0)),
 		"Little Timid rejects a crossing acknowledgement from a stale run")
-	_expect(companion.acknowledge_player_crossing(run_id),
+	_expect(companion.acknowledge_player_crossing(run_id, companion.global_position + Vector3(2.0, 0.0, 0.0)),
 		"Little Timid acknowledges the player's physically confirmed bridge crossing")
-	_expect(companion.acknowledge_player_crossing(run_id),
-		"repeated crossing acknowledgement remains idempotent")
+	_expect(companion.acknowledge_player_crossing(run_id, companion.global_position + Vector3(-2.0, 0.0, 0.0)),
+		"repeated crossing acknowledgement remains idempotent and keeps the first player direction")
 	for i in range(6):
 		companion._update_visual_pose(0.1)
 		await process_frame
 	_expect(companion.get_crossing_ack_strength() > 0.0,
 		"Little Timid gives a brief shy relief gesture after the player crosses")
+	_expect(absf(companion._visual_root.rotation.y) > 0.08,
+		"Little Timid turns toward the actual player position before giving its shy relief wave")
 	for i in range(12):
 		companion._update_visual_pose(0.1)
 		await process_frame

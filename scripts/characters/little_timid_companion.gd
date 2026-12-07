@@ -49,6 +49,8 @@ var _anchor_ready_signal_elapsed: float = -1.0
 var _anchor_ready_signal_strength: float = 0.0
 var _crossing_ack_elapsed: float = -1.0
 var _crossing_ack_strength: float = 0.0
+var _crossing_ack_target_yaw: float = 0.0
+var _crossing_ack_has_target: bool = false
 
 
 func _process(delta: float) -> void:
@@ -112,9 +114,15 @@ func begin_run(run_id: StringName) -> bool:
 	_tether_tension = 0.0
 	_wind_warning_elapsed = -1.0
 	_wind_warning_strength = 0.0
+	_crossing_ack_elapsed = -1.0
+	_crossing_ack_strength = 0.0
+	_crossing_ack_has_target = false
 	_waypoint_index = 0
 	_settle_elapsed = 0.0
 	_anchor_fact_active = false
+	_crossing_ack_elapsed = -1.0
+	_crossing_ack_strength = 0.0
+	_crossing_ack_has_target = false
 	velocity = Vector3.ZERO
 	global_position = _home_position
 	_set_state(State.OBSERVING)
@@ -140,11 +148,20 @@ func end_run(run_id: StringName = &"") -> void:
 	_set_state(State.OBSERVING)
 
 
-func acknowledge_player_crossing(run_id: StringName) -> bool:
+func acknowledge_player_crossing(run_id: StringName, player_position: Vector3) -> bool:
 	if not _accept_run(run_id) or not _anchor_fact_active:
+		return false
+	if not is_finite(player_position.x) or not is_finite(player_position.y) or not is_finite(player_position.z):
 		return false
 	if _crossing_ack_elapsed >= 0.0:
 		return true
+	var player_direction := to_local(player_position)
+	player_direction.y = 0.0
+	if player_direction.length_squared() > 0.0001:
+		_crossing_ack_target_yaw = atan2(player_direction.x, player_direction.z)
+		_crossing_ack_has_target = true
+	else:
+		_crossing_ack_has_target = false
 	_crossing_ack_elapsed = 0.0
 	_crossing_ack_strength = 0.0
 	return true
@@ -244,6 +261,7 @@ func _update_visual_pose(delta: float) -> void:
 		else:
 			_crossing_ack_elapsed = -1.0
 			_crossing_ack_strength = 0.0
+			_crossing_ack_has_target = false
 	if _state == State.FIXED_ANCHOR_ACTIVE and _anchor_ready_signal_elapsed >= 0.0:
 		_anchor_ready_signal_elapsed += delta
 		if _anchor_ready_signal_elapsed <= 1.0:
@@ -258,6 +276,8 @@ func _update_visual_pose(delta: float) -> void:
 	var brace_strength := maxf(wind_brace_strength, tension_brace_strength)
 	var body_target := _visual_root_base
 	body_target.z += _crossing_ack_strength * 0.055
+	if _crossing_ack_has_target:
+		body_target.y = lerp_angle(_visual_root_base.y, _crossing_ack_target_yaw, _crossing_ack_strength)
 	if _state in [State.APPROACHING_ANCHOR, State.ANCHORING, State.FIXED_ANCHOR_ACTIVE]:
 		body_target.x -= brace_strength * 0.12
 	match _state:
@@ -285,6 +305,7 @@ func _update_visual_pose(delta: float) -> void:
 			right_target.z -= _crossing_ack_strength * 0.10
 			left_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
 			right_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
+			right_target.z += sin(_visual_time * 13.0) * 0.20 * _crossing_ack_strength
 	left_target.x -= _wind_warning_strength * 0.22
 	right_target.x -= _wind_warning_strength * 0.22
 	body_target.z += _wind_warning_strength * 0.035
