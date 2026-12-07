@@ -11,6 +11,7 @@ signal reacted_to_expression(expression_id: StringName)
 @export var expression_system_path: NodePath
 @export var level_flow_path: NodePath
 @export var shy_shell_path: NodePath
+@export var hollow_bell_fruit_path: NodePath
 @export var visual_root_path: NodePath = NodePath("VisualRoot")
 @export var speech_label_path: NodePath = NodePath("SpeechBubble")
 @export_range(0.5, 8.0, 0.1) var interaction_range: float = 3.2
@@ -25,8 +26,10 @@ var _interaction_system: InteractionSystem
 var _expression_system: ExpressionSystem
 var _level_flow: LevelFlow
 var _shy_shell_pod: ShyShellPod
+var _hollow_bell_fruit: HollowBellFruit
 var _visual_root: Node3D
 var _speech_label: Label3D
+var _head: Node3D
 var _left_arm: Node3D
 var _right_arm: Node3D
 var _idle_time: float = 0.0
@@ -36,6 +39,8 @@ var _listening_reaction_time_left: float = 0.0
 var _sharing_reaction_time_left: float = 0.0
 var _startle_reaction_time_left: float = 0.0
 var _curiosity_reaction_time_left: float = 0.0
+var _bell_curiosity_time_left: float = 0.0
+var _bell_curiosity_direction: float = 0.0
 var _interaction_count: int = 0
 var _laugh_reaction_count: int = 0
 var _seen_laugh_pulse_tokens: Dictionary = {}
@@ -75,8 +80,10 @@ func _resolve_scene_references() -> void:
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_shy_shell_pod = get_node_or_null(shy_shell_path) as ShyShellPod
+	_hollow_bell_fruit = get_node_or_null(hollow_bell_fruit_path) as HollowBellFruit
 	_visual_root = get_node_or_null(visual_root_path) as Node3D
 	_speech_label = get_node_or_null(speech_label_path) as Label3D
+	_head = get_node_or_null(NodePath("VisualRoot/Head")) as Node3D
 	_left_arm = get_node_or_null(NodePath("VisualRoot/LeftArm")) as Node3D
 	_right_arm = get_node_or_null(NodePath("VisualRoot/RightArm")) as Node3D
 	if is_instance_valid(_visual_root):
@@ -97,6 +104,9 @@ func _register_scene_hooks() -> void:
 			_shy_shell_pod.startled.connect(_on_shy_shell_startled)
 		if not _shy_shell_pod.peeked_for_companion.is_connected(_on_shy_shell_peeked_for_companion):
 			_shy_shell_pod.peeked_for_companion.connect(_on_shy_shell_peeked_for_companion)
+	if is_instance_valid(_hollow_bell_fruit):
+		if not _hollow_bell_fruit.chimed.is_connected(_on_hollow_bell_chimed):
+			_hollow_bell_fruit.chimed.connect(_on_hollow_bell_chimed)
 
 
 func _exit_tree() -> void:
@@ -110,6 +120,9 @@ func _exit_tree() -> void:
 			_shy_shell_pod.startled.disconnect(_on_shy_shell_startled)
 		if _shy_shell_pod.peeked_for_companion.is_connected(_on_shy_shell_peeked_for_companion):
 			_shy_shell_pod.peeked_for_companion.disconnect(_on_shy_shell_peeked_for_companion)
+	if is_instance_valid(_hollow_bell_fruit):
+		if _hollow_bell_fruit.chimed.is_connected(_on_hollow_bell_chimed):
+			_hollow_bell_fruit.chimed.disconnect(_on_hollow_bell_chimed)
 
 
 func _process(delta: float) -> void:
@@ -119,6 +132,7 @@ func _process(delta: float) -> void:
 	_sharing_reaction_time_left = maxf(0.0, _sharing_reaction_time_left - delta)
 	_startle_reaction_time_left = maxf(0.0, _startle_reaction_time_left - delta)
 	_curiosity_reaction_time_left = maxf(0.0, _curiosity_reaction_time_left - delta)
+	_bell_curiosity_time_left = maxf(0.0, _bell_curiosity_time_left - delta)
 	_speech_time_left = maxf(0.0, _speech_time_left - delta)
 	_update_wander(delta)
 
@@ -140,6 +154,9 @@ func _process(delta: float) -> void:
 			_visual_root.rotation.x = sin(_idle_time * 13.0) * 0.08
 		else:
 			_visual_root.rotation.x = move_toward(_visual_root.rotation.x, 0.0, delta * 2.0)
+	if is_instance_valid(_head):
+		var head_tilt := _bell_curiosity_direction * 0.14 if _bell_curiosity_time_left > 0.0 else 0.0
+		_head.rotation.z = lerp_angle(_head.rotation.z, head_tilt, 1.0 - exp(-delta * 8.0))
 
 	# The companion's hands are part of the primary player-facing model, not
 	# only the separate village-observer graybox. Keep a readable idle sway and
@@ -446,6 +463,19 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 			_show_speech("原来笑也可能有很多意思。\n刚才是我猜得太快了。")
 		_:
 			_show_speech("好，我先不乱猜了。")
+
+
+func _on_hollow_bell_chimed(pulse_token: StringName) -> void:
+	if pulse_token.is_empty() or not is_instance_valid(_hollow_bell_fruit):
+		return
+	var sound_offset := _hollow_bell_fruit.global_position - global_position
+	sound_offset.y = 0.0
+	# A-Xiao can hear the small chime beyond his normal social-reaction radius.
+	if sound_offset.length() > 10.0:
+		return
+	_bell_curiosity_time_left = 0.9
+	_bell_curiosity_direction = signf(sound_offset.x)
+	_show_speech("咦？刚才那声……\\n像是从树那边传来的。")
 
 
 func _on_shy_shell_startled() -> void:
