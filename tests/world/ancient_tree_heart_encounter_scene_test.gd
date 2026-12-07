@@ -34,9 +34,15 @@ func _run() -> void:
 	var pad := encounter.get_node("RootLandingPad") as AnimatableBody3D
 	var marker := encounter.get_node("TargetMarker") as Node3D
 	var heart_core := pad.get_node("RootHeartCore") as MeshInstance3D
+	var grove_ground := encounter.get_node("GroveGround") as StaticBody3D
+	var grove_shape := grove_ground.get_node("CollisionShape3D").shape as BoxShape3D
+	var grove_mesh := (grove_ground.get_node("MeshInstance3D") as MeshInstance3D).mesh as BoxMesh
 	_expect(body != null and pad != null and marker != null, "the scene contains a readable mimic, physical root pad and target telegraph")
 	_expect(encounter._player == player, "the encounter resolves the real player before its observation loop starts")
 	_expect(pad.get_node("CollisionShape3D").shape != null, "the shifting root pad retains a physical collision shape")
+	_expect(grove_ground != null and grove_shape != null and grove_mesh != null, "the ancient tree grove owns a visible physical ground surface")
+	_expect(grove_shape.size.is_equal_approx(Vector3(8.0, 0.25, 8.0)) and grove_mesh.size.is_equal_approx(grove_shape.size), "the grove ground visual and collision footprints match at eight by eight metres")
+	_expect(is_equal_approx(grove_ground.position.y + grove_shape.size.y * 0.5, 0.0), "the grove ground top is flush with the chapter ground plane")
 	_expect(pad is AnimatableBody3D and pad.sync_to_physics, "the moving root pad is physics-synced so CharacterBody3D can inherit its platform motion")
 	_expect(heart_core != null and not heart_core.visible, "the root heart remains hidden until the player confirms the real landing condition")
 	for arm_name in ["LeftArm", "RightArm"]:
