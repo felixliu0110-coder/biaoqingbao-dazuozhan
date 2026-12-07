@@ -86,6 +86,7 @@ func _run() -> void:
 	var saved_companion_progress := level_flow.get_progress_snapshot()
 	level_flow.restore_from_snapshot(saved_companion_progress)
 	companion._interaction_count = 0
+	player.global_position = companion.global_position + Vector3(0.0, 0.95, 1.0)
 	var revision_before_revisit := level_flow.get_progress_snapshot().revision
 	_expect(companion.request_interaction(player, 6), "A-Xiao remains interactable after restoring the saved companion progress")
 	_expect(companion._speech_label.text.contains("我还记得你带回来的那颗静息回声种"), "A-Xiao recalls the shared discovery in a fresh interaction after progress restoration")
