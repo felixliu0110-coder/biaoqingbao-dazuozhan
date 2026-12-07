@@ -55,6 +55,10 @@ func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapsh
 			_show_discovery("发现记录 · 旧落点\n它记住了位置，却没记住条件。")
 		LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING:
 			_show_discovery("发现记录 · 真正的落点\n不是记住旧位置，而是确认现在能站稳的地方。")
+		LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN:
+			_show_discovery("发现记录 · 相同的误读\n树林重复旧方向，营地把笑声当成喝彩。回应发生了，不代表理解发生了。")
+		LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN:
+			_show_discovery("发现记录 · 模仿的边界\n复制动作和位置，不等于理解当时的条件。")
 
 
 func _show_discovery(message: String) -> void:
