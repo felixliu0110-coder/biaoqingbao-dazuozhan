@@ -25,3 +25,8 @@ This is a first playable-space graybox, not final art or a complete puzzle. The 
 When the mimic completes a stale copy whose remembered root-pad condition has moved, the encounter confirms the durable milestone observed_mimic_stale_copy. On a later laugh reaction near A-Xiao, the companion can connect this event with the already witnessed stale echo and applause misunderstanding. The moved root pad is reconstructed from that milestone after scene restoration.
 
 A short discovery toast identifies this first mimic insight as “发现记录 · 旧落点” and states “它记住了位置，却没记住条件。” It reuses the existing discovery feedback presenter and does not add another HUD panel.
+
+
+## Player resolves the real condition
+
+After witnessing the mimic complete its stale copy, the player can physically jump onto the root landing pad in its new position. The encounter checks the CharacterBody3D's actual floor collision against that exact StaticBody3D; merely standing nearby or touching the old target does not count. On valid contact it saves found_true_root_landing and reveals the small ochre root-heart core on the pad. The core and shifted pad are reconstructed from saved milestones. A-Xiao can acknowledge the player's own verification rather than simply explaining the mimic's mistake. This remains a graybox interaction; jump reachability, collision feel and visibility still require Android device validation.
