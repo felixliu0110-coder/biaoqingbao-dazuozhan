@@ -229,21 +229,23 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 	if not can_interact(actor):
 		return false
 
-	if (
+	var has_shared_quiet_echo_seed := (
 		is_instance_valid(_level_flow)
-		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
-		and not _level_flow.get_progress_snapshot().has_milestone(
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED
+		)
+	)
+	var has_reflected_quiet_echo_seed := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
 			LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED
 		)
-	):
+	)
+	if has_shared_quiet_echo_seed and not has_reflected_quiet_echo_seed:
 		_interaction_count += 1
 		_level_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED)
 		_show_speech("你愿意把它带回来告诉我……\n我也会记住这次不是我先猜出来的，是你愿意和我分享。")
 		return true
-
-	if not can_interact(actor):
-		return false
-
 	_interaction_count += 1
 	var line := ""
 	var has_met_before := (
@@ -256,7 +258,9 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 			LevelFlow.MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME
 		)
 	)
-	if _interaction_count == 1 and has_learned_not_to_assume:
+	if _interaction_count == 1 and has_shared_quiet_echo_seed and has_reflected_quiet_echo_seed:
+		line = "我还记得你带回来的那颗静息回声种。\n有些发现，要等别人愿意分享，才真正属于我们。"
+	elif _interaction_count == 1 and has_learned_not_to_assume:
 		line = "我还记得上次我把你的笑理解成开心。\n这次我先听你说，不急着猜。"
 	elif _interaction_count == 1 and has_met_before:
 		line = "你又来了！\n上次我好像接得太快了，这次我先听你说。"
