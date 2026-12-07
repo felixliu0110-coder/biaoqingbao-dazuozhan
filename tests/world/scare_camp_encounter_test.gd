@@ -194,6 +194,8 @@ func _run() -> void:
 	var learned_yaw_before := learned_follower.rotation.y
 	learned_expression.pulse_released.emit(&"learned_laugh", &"laugh", 1)
 	await create_timer(learned_camp.bow_duration + 0.18).timeout
+	learned_expression.pulse_released.emit(&"learned_second_laugh", &"laugh", 2)
+	await create_timer(0.18).timeout
 	_expect(learned_camp._reciprocal_confirmation_waiting,
 		"the follower pauses for confirmation because the player previously observed reciprocal response in the forest")
 	_expect(absf(wrapf(learned_follower.rotation.y - learned_yaw_before, -PI, PI)) > 0.08,
