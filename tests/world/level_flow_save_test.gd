@@ -106,6 +106,54 @@ func _run_tests() -> void:
 		"pause-triggered save retains the newly confirmed relationship milestone"
 	)
 
+	# Cross-encounter pattern discoveries are derived only after both source facts exist.
+	var pattern_flow := LevelFlow.new()
+	pattern_flow._snapshot = ProgressSnapshot.new()
+	pattern_flow._save_repository = accepting_repository
+	var pattern_events: Array[StringName] = []
+	pattern_flow.milestone_confirmed.connect(
+		func(milestone_id: StringName, _snapshot: ProgressSnapshot) -> void:
+			pattern_events.append(milestone_id)
+	)
+	_expect(
+		pattern_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO),
+		"the first misread experience is recorded independently"
+	)
+	_expect(
+		not pattern_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN),
+		"one experience alone cannot unlock a cross-encounter conclusion"
+	)
+	_expect(
+		pattern_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD),
+		"the second misread experience is recorded independently"
+	)
+	_expect(
+		pattern_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN),
+		"the shared misread pattern is derived when both authored experiences are confirmed"
+	)
+	_expect(
+		pattern_events.count(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN) == 1,
+		"the shared misread conclusion emits exactly one discovery event"
+	)
+	_expect(
+		pattern_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY),
+		"the stale-copy experience is recorded independently"
+	)
+	_expect(
+		pattern_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING),
+		"the player-confirmed true landing is recorded independently"
+	)
+	_expect(
+		pattern_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN),
+		"the mimic pattern is derived from stale copying and the player's verified alternative"
+	)
+	_expect(
+		pattern_events.count(LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN) == 1,
+		"the mimic conclusion emits exactly one discovery event"
+	)
+	pattern_flow.free()
+	await process_frame
+
 	flow._save_repository = null
 	flow._snapshot = null
 	flow.free()
