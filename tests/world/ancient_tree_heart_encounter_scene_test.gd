@@ -31,12 +31,13 @@ func _run() -> void:
 	world.add_child(encounter)
 	await process_frame
 	var body := encounter.get_node("MimicBody") as Node3D
-	var pad := encounter.get_node("RootLandingPad") as StaticBody3D
+	var pad := encounter.get_node("RootLandingPad") as AnimatableBody3D
 	var marker := encounter.get_node("TargetMarker") as Node3D
 	var heart_core := pad.get_node("RootHeartCore") as MeshInstance3D
 	_expect(body != null and pad != null and marker != null, "the scene contains a readable mimic, physical root pad and target telegraph")
 	_expect(encounter._player == player, "the encounter resolves the real player before its observation loop starts")
 	_expect(pad.get_node("CollisionShape3D").shape != null, "the shifting root pad retains a physical collision shape")
+	_expect(pad is AnimatableBody3D and pad.sync_to_physics, "the moving root pad is physics-synced so CharacterBody3D can inherit its platform motion")
 	_expect(heart_core != null and not heart_core.visible, "the root heart remains hidden until the player confirms the real landing condition")
 	for arm_name in ["LeftArm", "RightArm"]:
 		var arm := body.get_node(arm_name) as Node3D
