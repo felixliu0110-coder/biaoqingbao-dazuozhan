@@ -49,6 +49,8 @@ var _quiet_seed_right_shell: Node3D
 var _quiet_seed_inner: Node3D
 var _quiet_seed_open_amount: float = 0.0
 var _quiet_seed_target_open: float = 0.0
+var _quiet_seed_collect_elapsed: float = -1.0
+var _quiet_seed_collect_start_y: float = 0.0
 var _echo_timer: float = -1.0
 var _real_time: float = 0.0
 var _echo_time: float = 0.0
@@ -141,6 +143,8 @@ func _restore_quiet_seed_state() -> void:
 		_quiet_seed_open_amount = 1.0
 		_quiet_seed_target_open = 1.0
 		_apply_quiet_seed_pose()
+		if _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED):
+			_quiet_seed_inner.scale = Vector3.ZERO
 
 
 func _process(delta: float) -> void:
@@ -149,6 +153,7 @@ func _process(delta: float) -> void:
 		_quiet_seed_open_amount = move_toward(_quiet_seed_open_amount, _quiet_seed_target_open, delta * 2.8)
 		_apply_quiet_seed_pose()
 	_update_quiet_seed_collection()
+	_update_quiet_seed_collection_feedback(delta)
 	_update_observation(delta)
 	_update_root_gate(delta)
 	if is_instance_valid(_false_leaf_pivot):
@@ -348,7 +353,22 @@ func _update_quiet_seed_collection() -> void:
 	if _player.global_position.distance_to(_quiet_seed_inner.global_position) > quiet_seed_pickup_radius:
 		return
 	if _level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED):
+		_quiet_seed_collect_elapsed = 0.0
+		_quiet_seed_collect_start_y = _quiet_seed_inner.position.y
 		quiet_echo_seed_found.emit()
+
+
+func _update_quiet_seed_collection_feedback(delta: float) -> void:
+	if _quiet_seed_collect_elapsed < 0.0 or not is_instance_valid(_quiet_seed_inner):
+		return
+	_quiet_seed_collect_elapsed += delta
+	var progress := clampf(_quiet_seed_collect_elapsed / 0.58, 0.0, 1.0)
+	var eased := 1.0 - pow(1.0 - progress, 3.0)
+	_quiet_seed_inner.position.y = _quiet_seed_collect_start_y + eased * 0.42
+	_quiet_seed_inner.scale = Vector3.ONE * (1.0 - eased)
+	if progress >= 1.0:
+		_quiet_seed_collect_elapsed = -1.0
+		_quiet_seed_inner.scale = Vector3.ZERO
 
 
 func _apply_quiet_seed_pose() -> void:

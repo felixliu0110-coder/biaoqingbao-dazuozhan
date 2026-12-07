@@ -4,6 +4,7 @@ var _passed := 0
 var _failed := 0
 var _real_events: Array[StringName] = []
 var _echo_events: Array[StringName] = []
+var _quiet_seed_found_events := 0
 
 
 func _initialize() -> void:
@@ -40,6 +41,7 @@ func _run() -> void:
 	world.add_child(encounter)
 	encounter.real_event_triggered.connect(func(token: StringName): _real_events.append(token))
 	encounter.echo_replayed.connect(func(token: StringName): _echo_events.append(token))
+	encounter.quiet_echo_seed_found.connect(func(): _quiet_seed_found_events += 1)
 	await process_frame
 
 	var real_branch := encounter.get_node("RealEvent/BranchPivot") as Node3D
@@ -143,6 +145,11 @@ func _run() -> void:
 		"the seed is collected only when the player physically approaches the revealed inner seed")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED),
 		"physical collection writes the durable collectible milestone")
+	_expect(_quiet_seed_found_events == 1,
+		"physical collection emits one distinct pickup event for presentation feedback")
+	await create_timer(0.7).timeout
+	_expect(quiet_seed_inner.scale.length() < 0.01,
+		"the collected seed rises and fades from the open shell instead of remaining as a misleading collectible")
 	encounter._quiet_seed_open_amount = 0.0
 	encounter._quiet_seed_target_open = 0.0
 	quiet_seed_left.rotation.z = 0.0
@@ -151,8 +158,8 @@ func _run() -> void:
 	encounter._restore_quiet_seed_state()
 	_expect(encounter.has_revealed_quiet_echo_seed() and encounter.has_found_quiet_echo_seed(),
 		"the opened pod and collected state are reconstructed from saved milestones when the encounter restores")
-	_expect(quiet_seed_left.rotation.z < -0.8 and quiet_seed_inner.scale.x > 0.95,
-		"the restore path rebuilds the opened pod and visible seed from the saved milestone")
+	_expect(quiet_seed_left.rotation.z < -0.8 and quiet_seed_inner.scale.length() < 0.01,
+		"the restore path keeps the pod open but does not respawn an already collected seed")
 
 	_expect(encounter.has_wrong_hollow_memory(),
 		"the wrong hollow remembers the direction of the first real event")
