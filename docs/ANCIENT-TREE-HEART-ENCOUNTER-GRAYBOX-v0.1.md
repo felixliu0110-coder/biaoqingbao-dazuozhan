@@ -11,7 +11,7 @@ The mimic only observes player movement inside a local 7-meter radius; it does n
 ## Graybox composition
 
 - A low-poly tree trunk and root branch identify the encounter.
-- A physical root landing pad is a StaticBody3D; its mesh and collision shape move together.
+- A physical root landing pad is an `AnimatableBody3D` with physics synchronization enabled; its mesh and collision shape move together, allowing the player body to inherit platform motion.
 - The mimic has a capsule body, head, two pivoted arms and two visible hands. Each hand has a palm, four fingers and an opposing thumb; the arms swing during copied movement so the hands visibly travel with the gesture.
 - A ground-level target ring marks the copied destination during preparation.
 - The encounter is placed in the north-west open area of the existing first-chapter ground at world position (-9, 0, -7), away from the village, gorge and scare camp footprints.
@@ -29,7 +29,7 @@ A short discovery toast identifies this first mimic insight as “发现记录 �
 
 ## Player resolves the real condition
 
-After witnessing the mimic complete its stale copy, the player can physically jump onto the root landing pad in its new position. The encounter checks the CharacterBody3D's actual floor collision against that exact StaticBody3D; merely standing nearby or touching the old target does not count. On valid contact it saves found_true_root_landing and reveals the small ochre root-heart core on the pad. The core and shifted pad are reconstructed from saved milestones. A-Xiao can acknowledge the player's own verification rather than simply explaining the mimic's mistake. This remains a graybox interaction; jump reachability, collision feel and visibility still require Android device validation.
+After witnessing the mimic complete its stale copy, the player can physically jump onto the root landing pad in its new position. The encounter checks the CharacterBody3D's actual floor collision against that exact `AnimatableBody3D`; merely standing nearby or touching the old target does not count. On valid contact it saves found_true_root_landing and reveals the small ochre root-heart core on the pad. The core and shifted pad are reconstructed from saved milestones. A-Xiao can acknowledge the player's own verification rather than simply explaining the mimic's mistake. This remains a graybox interaction; jump reachability, collision feel and visibility still require Android device validation.
 
 
 ## Grove ground footprint (2026-12-07)
@@ -45,3 +45,11 @@ After witnessing the mimic complete its stale copy, the player can physically ju
 - The grove floor now uses a muted earth/leaf material distinct from the tree-bark material, helping its walkable footprint read as a small clearing rather than a large piece of bark.
 - The new route is integrated into `first_encounter_graybox.tscn` and covered by a dedicated scene/integration test in Runtime Validation.
 - Visual readability and route discovery on Android remain unverified until real-device review.
+
+## Character hand readability pass (2026-12-07)
+
+- The village residents now have explicit four-finger-and-thumb geometry on both hands; A-Xiao's village observer has the same hand detail.
+- The main chapter A-Xiao hand silhouette is enlarged and the fingers are brought slightly forward and downward so they do not merge into the arm silhouette at the authored graybox scale.
+- The three scare-camp performers retain separate five-digit hands; their finger geometry is enlarged and brought forward to improve silhouette separation during bows.
+- Regression coverage now checks all village hand digits and verifies that individual finger meshes follow the resident arm animation. Scare-camp tests already check five digit meshes per hand and moving hand positions.
+- These are graybox geometry and motion checks, not proof of visibility on every Android screen size or camera angle. The user's prior on-device report that hands were not visible remains an open visual acceptance item until a real screenshot/device review is performed.
