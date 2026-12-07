@@ -119,11 +119,11 @@ func _run() -> void:
 	_expect(not encounter.has_found_quiet_echo_seed(),
 		"the optional seed does not reveal merely because both clues were collected elsewhere")
 	player.position = synthesis_viewpoint.position
-	encounter._ambient_elapsed = PI / (2.0 * 2.3)
+	encounter._ambient_elapsed = 0.0
 	expression.pulse_released.emit(&"laugh:insight-wrong-beat", &"laugh", 11)
 	_expect(not encounter.has_found_quiet_echo_seed(),
 		"the optional seed stays closed when the player laughs during the false rhythm active swing")
-	encounter._ambient_elapsed = 0.0
+	encounter._ambient_elapsed = PI / (2.0 * 2.3)
 	expression.pulse_released.emit(&"laugh:insight-right-beat", &"laugh", 12)
 	_expect(encounter.has_found_quiet_echo_seed(),
 		"after learning both patterns, the player can reveal the quiet seed by laughing from the synthesis stone during the false rhythm pause")

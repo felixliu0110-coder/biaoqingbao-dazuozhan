@@ -23,7 +23,7 @@ signal quiet_echo_seed_found
 @export_range(0.1, 1.0, 0.05) var hollow_observation_hold_time: float = 0.25
 @export_range(0.5, 2.0, 0.1) var gate_open_duration: float = 0.8
 @export_range(0.8, 3.0, 0.1) var synthesis_radius: float = 1.8
-@export_range(0.05, 0.5, 0.01) var stillness_threshold: float = 0.28
+@export_range(0.2, 0.8, 0.05) var stillness_threshold: float = 0.55
 
 var _player: Node3D
 var _expression_system: ExpressionSystem
@@ -311,7 +311,7 @@ func _try_find_quiet_echo_seed() -> void:
 	if _player.global_position.distance_to(_synthesis_viewpoint.global_position) > synthesis_radius:
 		return
 	# The player has to act during the pause in the false, self-running rhythm.
-	if absf(sin(_ambient_elapsed * 2.3)) > stillness_threshold:
+	if absf(cos(_ambient_elapsed * 2.3)) > stillness_threshold:
 		return
 	if _level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED):
 		_quiet_seed_target_open = 1.0
