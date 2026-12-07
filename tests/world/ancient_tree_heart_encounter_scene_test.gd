@@ -48,7 +48,9 @@ func _run() -> void:
 	_expect(body.scale.x > 1.0, "the mimic's body visibly pulses during its preparation telegraph")
 	await create_timer(0.85).timeout
 	var left_arm := body.get_node("LeftArm") as Node3D
-	_expect(absf(left_arm.rotation.x) > 0.1, "the mimic swings its arm and attached hand while copying the observed movement")
+	var right_arm := body.get_node("RightArm") as Node3D
+	_expect(absf(left_arm.rotation.x) > 0.1, "the mimic swings its left arm and attached hand while copying the observed movement")
+	_expect(absf(right_arm.rotation.x) > 0.1, "the mimic swings its right arm and attached hand while copying the observed movement")
 	await create_timer(0.95).timeout
 	_expect(encounter.get_condition_mismatch_count() == 1, "the mimic records that its copied landing condition has moved")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY), "the witnessed stale copy is saved as a chapter milestone")

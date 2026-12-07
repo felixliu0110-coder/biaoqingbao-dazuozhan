@@ -96,6 +96,7 @@ func _process(delta: float) -> void:
 				_mimic_body.scale = _mimic_base_scale
 				if is_instance_valid(_telegraph_marker):
 					_telegraph_marker.visible = false
+				_state_elapsed = 0.0
 				state = State.EXECUTING
 				copy_prepared.emit(_pending_target_position)
 		State.EXECUTING:
