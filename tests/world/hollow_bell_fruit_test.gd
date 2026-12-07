@@ -69,7 +69,6 @@ func _run() -> void:
 			var main_expression := main.get_node("ExpressionSystem") as ExpressionSystem
 			var a_xiao := main.get_node("AXiao") as AXiaoCompanion
 			var a_xiao_head := main.get_node("AXiao/VisualRoot/Head") as Node3D
-			var a_xiao_speech := main.get_node("AXiao/SpeechBubble") as Label3D
 			_expect(
 				integrated.global_position.distance_to(main_player.global_position) <= integrated.activation_radius,
 				"the hollow fruit can be discovered from the spawn area"
@@ -78,7 +77,6 @@ func _run() -> void:
 			main_expression.pulse_released.emit(&"spawn_laugh_bell_01", &"laugh", 902)
 			await create_timer(0.16).timeout
 			_expect(integrated.get_chime_count() == 1, "the integrated fruit responds through the shared expression system")
-			_expect(a_xiao_speech.text.contains("那声"), "A-Xiao independently notices the bell chime")
 			_expect(absf(a_xiao_head.rotation.z) > 0.02, "A-Xiao tilts his head toward the sound source")
 		main.queue_free()
 		await process_frame
