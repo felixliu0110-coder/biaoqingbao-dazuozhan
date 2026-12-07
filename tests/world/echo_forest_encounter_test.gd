@@ -206,6 +206,21 @@ func _run() -> void:
 	expression.pulse_released.emit(&"skeptic:5:5", &"skeptic", 5)
 	_expect(encounter.get_accepted_event_count() == accepted_before,
 		"unsupported expressions do not trigger a laugh echo")
+	# A lesson learned in the village changes a distant forest response.
+	level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	_expect(encounter.has_learned_non_mimic_echo(),
+		"the echo forest receives the village's shared-correction milestone immediately")
+	player.position = echo_viewpoint.position
+	expression.pulse_released.emit(&"laugh:learned-echo", &"laugh", 6)
+	await create_timer(encounter.echo_delay + 0.2).timeout
+	_expect(encounter.is_echo_active(),
+		"the forest still produces a delayed response after the shared lesson is learned")
+	_expect((encounter.get_node("EchoEvent/BranchPivot") as Node3D).rotation.z > 0.02,
+		"after the village lesson, the distant branch opens in a new direction instead of copying the old downward motion")
+	var restored_snapshot := level_flow.get_progress_snapshot()
+	encounter._on_progress_restored(restored_snapshot)
+	_expect(encounter.has_learned_non_mimic_echo(),
+		"the changed forest response is restored from durable chapter progress")
 	world.queue_free()
 	await process_frame
 	_finish()

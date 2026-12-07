@@ -80,6 +80,7 @@ var _accepted_count := 0
 var _fixed_view_hold := 0.0
 var _fixed_rhythm_observed := false
 var _echo_observed := false
+var _shared_correction_learned := false
 
 
 func _ready() -> void:
@@ -104,6 +105,12 @@ func _ready() -> void:
 	_quiet_seed_right_shell = get_node_or_null("QuietSeedPod/RightShellPivot") as Node3D
 	_quiet_seed_inner = get_node_or_null("QuietSeedPod/InnerSeed") as Node3D
 	call_deferred("_restore_quiet_seed_state")
+	call_deferred("_restore_shared_correction_memory")
+	if is_instance_valid(_level_flow):
+		if not _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
+			_level_flow.milestone_confirmed.connect(_on_milestone_confirmed)
+		if not _level_flow.progress_restored.is_connected(_on_progress_restored):
+			_level_flow.progress_restored.connect(_on_progress_restored)
 	if is_instance_valid(_real_branch):
 		_real_base = _real_branch.rotation
 	if is_instance_valid(_echo_branch):
@@ -124,11 +131,35 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_level_flow):
+		if _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
+			_level_flow.milestone_confirmed.disconnect(_on_milestone_confirmed)
+		if _level_flow.progress_restored.is_connected(_on_progress_restored):
+			_level_flow.progress_restored.disconnect(_on_progress_restored)
 	if (
 		is_instance_valid(_expression_system)
 		and _expression_system.pulse_released.is_connected(_on_pulse_released)
 	):
 		_expression_system.pulse_released.disconnect(_on_pulse_released)
+
+
+func _restore_shared_correction_memory() -> void:
+	if not is_instance_valid(_level_flow):
+		return
+	_shared_correction_learned = _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+
+
+func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapshot) -> void:
+	if milestone_id == LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION:
+		_shared_correction_learned = true
+
+
+func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
+	_shared_correction_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+
+
+func has_learned_non_mimic_echo() -> bool:
+	return _shared_correction_learned
 
 
 func _restore_quiet_seed_state() -> void:
@@ -184,8 +215,8 @@ func _process(delta: float) -> void:
 			_start_echo_replay()
 	if _echo_active:
 		_echo_time += delta
-		_apply_branch_pose(_echo_branch, _echo_base, _echo_time, response_duration)
-		_apply_branch_pose(_echo_leaf_pivot, _echo_leaf_base, _echo_time, response_duration)
+		_apply_echo_pose(_echo_branch, _echo_base, _echo_time, response_duration)
+		_apply_echo_pose(_echo_leaf_pivot, _echo_leaf_base, _echo_time, response_duration)
 		if _echo_time >= response_duration:
 			_echo_active = false
 			_echo_branch.rotation = _echo_base
@@ -249,6 +280,18 @@ func _start_echo_replay() -> void:
 	if is_instance_valid(_echo_leaf_pivot):
 		_echo_leaf_pivot.rotation = _echo_leaf_base
 	echo_replayed.emit(_echo_token)
+
+
+func _apply_echo_pose(branch: Node3D, base_rotation: Vector3, elapsed: float, duration: float) -> void:
+	if not is_instance_valid(branch):
+		return
+	var progress := clampf(elapsed / maxf(duration, 0.01), 0.0, 1.0)
+	var envelope := sin(progress * PI)
+	# The forest initially repeats the old motion exactly. After the player has
+	# witnessed the village learn from one another, this distant response opens
+	# in a different direction: it has learned to respond, not merely copy.
+	var response_angle := 0.34 if _shared_correction_learned else -0.58
+	branch.rotation = base_rotation + Vector3(0.0, 0.0, response_angle * envelope)
 
 
 func _apply_branch_pose(branch: Node3D, base_rotation: Vector3, elapsed: float, duration: float) -> void:
