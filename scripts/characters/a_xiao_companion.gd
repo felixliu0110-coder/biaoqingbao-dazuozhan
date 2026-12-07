@@ -274,6 +274,7 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 	reacted_to_expression.emit(expression_id)
 	if (
 		is_instance_valid(_level_flow)
+		and _is_player_within_social_range()
 		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED)
 		and not _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
 	):
@@ -367,6 +368,14 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 			_show_speech("原来笑也可能有很多意思。\n刚才是我猜得太快了。")
 		_:
 			_show_speech("好，我先不乱猜了。")
+
+
+func _is_player_within_social_range() -> bool:
+	if not is_instance_valid(_player):
+		return false
+	var player_offset := _player.global_position - global_position
+	player_offset.y = 0.0
+	return player_offset.length() <= interaction_range
 
 
 func _should_hold_listening_pose() -> bool:
