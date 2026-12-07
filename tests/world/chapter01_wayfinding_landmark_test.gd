@@ -15,6 +15,9 @@ func _run() -> void:
 		_finish()
 		return
 	var scene := packed.instantiate() as Node3D
+	var save_repository := scene.get_node("SaveRepository") as SaveRepository
+	save_repository.save_file_path = "user://chapter01_wayfinding_validation.json"
+	save_repository.delete_snapshot()
 	root.add_child(scene)
 	await process_frame
 	var marker := scene.get_node_or_null("World/WayfindingMarker") as Node3D
