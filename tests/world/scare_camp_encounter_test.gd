@@ -52,6 +52,11 @@ func _run() -> void:
 				).size()
 				_expect(finger_count == 5,
 					"%s %s hand has four fingers and an opposing thumb, not a featureless sphere" % [performer.name, side])
+				for finger in hand.get_children():
+					if finger is MeshInstance3D:
+						var finger_capsule := finger.mesh as CapsuleMesh
+						_expect(finger_capsule != null and finger_capsule.radius <= 0.03,
+							"%s %s fingers remain visually separated" % [performer.name, side])
 	var curtain_pivot := camp.get_node("ExitCurtain/CurtainPivot") as Node3D
 	var curtain_closed_y := curtain_pivot.position.y
 	var curtain_collision := camp.get_node("ExitCurtain/CurtainPivot/GateBody/CollisionShape3D") as CollisionShape3D
