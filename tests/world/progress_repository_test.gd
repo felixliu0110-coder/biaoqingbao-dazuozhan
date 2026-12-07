@@ -252,6 +252,30 @@ func _run_tests() -> void:
 		"double corruption emits an explicit load failure reason"
 	)
 
+	# A-Xiao's share and later reflection must survive an actual file-backed save/load.
+	var companion_memory := ProgressSnapshot.new()
+	_expect(
+		companion_memory.confirm_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED),
+		"companion memory fixture records the player's intentional discovery share"
+	)
+	_expect(
+		companion_memory.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED),
+		"companion memory fixture records A-Xiao's one-time later reflection"
+	)
+	_expect(repository.save_snapshot(companion_memory), "shared-discovery relationship memory saves to the real repository")
+	var companion_memory_after_reload := repository.load_snapshot()
+	_expect(
+		is_instance_valid(companion_memory_after_reload)
+		and companion_memory_after_reload.has_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
+		and companion_memory_after_reload.has_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED),
+		"both sides of A-Xiao's shared-discovery memory survive a file-backed reload"
+	)
+	_expect(
+		is_instance_valid(companion_memory_after_reload)
+		and not companion_memory_after_reload.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED),
+		"reloaded companion reflection remains one-time and cannot be granted twice"
+	)
+
 	_expect(repository.delete_snapshot(), "test save artifacts can be cleaned up")
 	print("")
 	print("Progress repository tests: %d passed, %d failed" % [_passed, _failed])
