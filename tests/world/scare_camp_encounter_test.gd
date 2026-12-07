@@ -71,13 +71,31 @@ func _run() -> void:
 	_expect(leader_body.rotation.x > 0.5, "the leader visibly performs a forward bow")
 	_expect(absf(follower_one_body.rotation.x) < 0.05 and absf(follower_two_body.rotation.x) < 0.05,
 		"the followers do not all move at once; the reaction is staged one performer at a time")
+	var follower_one_left_hand := follower_one_body.get_node("LeftArm/Hand") as MeshInstance3D
+	var follower_one_right_hand := follower_one_body.get_node("RightArm/Hand") as MeshInstance3D
+	var follower_one_left_before := follower_one_left_hand.global_position
+	var follower_one_right_before := follower_one_right_hand.global_position
 	expression.pulse_released.emit(&"laugh:2:3", &"laugh", 3)
-	await create_timer(camp.bow_duration + 0.12).timeout
+	await create_timer(0.32).timeout
+	_expect(follower_one_left_hand.global_position.distance_to(follower_one_left_before) > 0.06,
+		"the first follower's left hand follows its hesitant bow")
+	_expect(follower_one_right_hand.global_position.distance_to(follower_one_right_before) > 0.06,
+		"the first follower's right hand follows its hesitant bow")
+	await create_timer(camp.bow_duration - 0.32 + 0.12).timeout
 	_expect(_bowed_events == [0, 1], "the second laugh makes the first follower join the bow")
 	_expect(follower_one_body.rotation.x > 0.3 and follower_one_body.rotation.x < 0.5,
 		"the first follower performs a cautious half-bow rather than copying the leader")
+	var follower_two_left_hand := follower_two_body.get_node("LeftArm/Hand") as MeshInstance3D
+	var follower_two_right_hand := follower_two_body.get_node("RightArm/Hand") as MeshInstance3D
+	var follower_two_left_before := follower_two_left_hand.global_position
+	var follower_two_right_before := follower_two_right_hand.global_position
 	expression.pulse_released.emit(&"laugh:3:4", &"laugh", 4)
-	await create_timer(camp.bow_duration + camp.curtain_duration + 0.25).timeout
+	await create_timer(0.32).timeout
+	_expect(follower_two_left_hand.global_position.distance_to(follower_two_left_before) > 0.08,
+		"the final performer's left hand follows its exaggerated bow")
+	_expect(follower_two_right_hand.global_position.distance_to(follower_two_right_before) > 0.08,
+		"the final performer's right hand follows its exaggerated bow")
+	await create_timer(camp.bow_duration - 0.32 + camp.curtain_duration + 0.25).timeout
 	_expect(_bowed_events == [0, 1, 2], "the third laugh completes the troupe's three-person bow")
 	_expect(follower_two_body.rotation.x > leader_body.rotation.x,
 		"the last follower overdoes the bow with a deeper forward lean")
