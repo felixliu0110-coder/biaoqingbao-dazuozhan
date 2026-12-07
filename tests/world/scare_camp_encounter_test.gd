@@ -189,6 +189,7 @@ func _run() -> void:
 	learned_camp.expression_system_path = NodePath("../ExpressionSystem")
 	learned_camp.level_flow_path = NodePath("../LevelFlow")
 	learned_world.add_child(learned_camp)
+	await process_frame
 	var learned_follower := learned_camp.get_node("Performers/MimicOne") as Node3D
 	var learned_yaw_before := learned_follower.rotation.y
 	learned_expression.pulse_released.emit(&"learned_laugh", &"laugh", 1)
