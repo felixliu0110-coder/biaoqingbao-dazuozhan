@@ -53,10 +53,13 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	_update_companion_peek(delta)
 	if _target_open > 0.05:
-		if (
-			is_instance_valid(_player)
-			and _player.global_position.distance_to(global_position) <= startle_radius
-		):
+		var player_offset := Vector3.ZERO
+		if is_instance_valid(_player):
+			player_offset = _player.global_position - global_position
+			# Startle is based on ground-plane approach. Character origins sit
+			# above the ground, so vertical height must not hide a close approach.
+			player_offset.y = 0.0
+		if is_instance_valid(_player) and player_offset.length() <= startle_radius:
 			_target_open = 0.0
 			_open_time_left = 0.0
 			_startled_this_cycle = true
