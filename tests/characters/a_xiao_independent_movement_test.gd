@@ -79,6 +79,7 @@ func _run() -> void:
 	_expect(companion._speech_label.text.contains("静息回声种"), "A-Xiao acknowledges the optional quiet echo seed when the player deliberately returns nearby")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED), "sharing the optional discovery nearby is retained as a durable one-time companion response")
 	_expect(companion.request_interaction(player, 4), "A-Xiao can respond to a later ordinary conversation after the player shares the discovery")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_MET_A_XIAO), "the first accepted special conversation still records that the player met A-Xiao")
 	_expect(companion._speech_label.text.contains("愿意把它带回来告诉我"), "the follow-up conversation acknowledges the player's choice to share rather than repeating the initial discovery line")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED), "the follow-up reflection is recorded as a one-time persistent companion memory")
 	_expect(companion.request_interaction(player, 5), "A-Xiao remains interactable after the one-time follow-up")
