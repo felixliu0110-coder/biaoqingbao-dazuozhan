@@ -76,6 +76,16 @@ func _run_tests() -> void:
 		"the two-beat ready gesture resolves back to the holding pose")
 	_expect(companion.is_anchor_fact_active(),
 		"the visual ready gesture does not alter the fixed anchor fact")
+	_expect(not companion.acknowledge_observation_route(&"stale_run", companion.global_position + Vector3(2.0, 0.0, 0.0)),
+		"Little Timid rejects observation-route acknowledgement from a stale run")
+	_expect(companion.acknowledge_observation_route(run_id, companion.global_position + Vector3(-2.0, 0.0, 0.0)),
+		"Little Timid notices the player's confirmed choice of the observation route")
+	_expect(not companion.acknowledge_observation_route(run_id, companion.global_position + Vector3(2.0, 0.0, 0.0)),
+		"observation-route acknowledgement is one-shot and cannot be redirected by duplicate events")
+	for i in range(5):
+		companion._update_visual_pose(0.1)
+	_expect(companion.get_observation_ack_strength() > 0.0,
+		"Little Timid gives a brief attentive gesture after the player chooses the observation route")
 	_expect(not companion.acknowledge_player_crossing(&"stale_run", companion.global_position + Vector3(2.0, 0.0, 0.0)),
 		"Little Timid rejects a crossing acknowledgement from a stale run")
 	_expect(companion.acknowledge_player_crossing(run_id, companion.global_position + Vector3(2.0, 0.0, 0.0)),
@@ -171,6 +181,10 @@ func _run_tests() -> void:
 	_expect(controller2.bind_runtime(tether, resolver, player, motor), "encounter controller binds parent-owned runtime services")
 	companion2.approach_speed = 5.0
 	var integrated_run := controller2.begin_run()
+	_expect(controller2._route_sequence.consume_gate(&"observation_entry", integrated_run), "route-sequence event can select the observation detour in the integration harness")
+	_expect(companion2.get_observation_ack_strength() == 0.0, "observation response begins on its visual clock rather than mutating route evidence")
+	companion2._update_visual_pose(0.2)
+	_expect(companion2.get_observation_ack_strength() > 0.0, "encounter relays confirmed observation-route selection to Little Timid")
 	var validated_snapshot := TetherSnapshot.new(
 		&"companion_behavior_test_session",
 		integrated_run,

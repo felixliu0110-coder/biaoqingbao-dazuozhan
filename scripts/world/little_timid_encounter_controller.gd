@@ -352,6 +352,8 @@ func _resolve_route_gates() -> void:
 	}
 	if not _route_sequence.configure_routes(routes):
 		return
+	if not _route_sequence.route_selected.is_connected(_on_route_sequence_selected):
+		_route_sequence.route_selected.connect(_on_route_sequence_selected)
 	if not _route_sequence.route_completed.is_connected(_on_route_sequence_completed):
 		_route_sequence.route_completed.connect(_on_route_sequence_completed)
 	var floor_paths := {
@@ -372,6 +374,13 @@ func _resolve_route_gates() -> void:
 				return
 			_route_floor_collider_ids[gate_id] = floor_body.get_instance_id()
 	_route_configuration_valid = true
+
+
+func _on_route_sequence_selected(route_id: StringName, run_id: StringName) -> void:
+	if not _run_active or run_id != _run_id or route_id != &"observation_detour":
+		return
+	if is_instance_valid(_companion) and is_instance_valid(_player):
+		_companion.acknowledge_observation_route(run_id, _player.global_position)
 
 
 func _on_route_sequence_completed(route_id: StringName, run_id: StringName) -> void:
