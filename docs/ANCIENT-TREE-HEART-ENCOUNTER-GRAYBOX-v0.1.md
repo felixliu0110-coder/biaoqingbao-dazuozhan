@@ -60,3 +60,5 @@ After witnessing the mimic complete its stale copy, the player can physically ju
 - Main A-Xiao fingers are now 0.035 m radius with wider spacing and a more forward palm-facing position; the opposing thumbs sit farther out and rotate away from the finger row.
 - Village character fingers are 0.03 m radius; scare-camp performer fingers are 0.028 m radius. Their hand tests now assert the narrower geometry rather than only counting nodes.
 - This corrects the known geometric crowding risk. It still does not certify on-device visibility; a screenshot from the actual Android camera remains the final acceptance criterion.
+
+- The ancient-tree mimic's own hands were also checked in this pass: its finger capsules had the same crowding risk. They are now 0.028 m radius, slightly spread apart and brought forward; the encounter test asserts the new digit width.
