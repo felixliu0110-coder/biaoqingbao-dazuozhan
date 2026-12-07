@@ -40,6 +40,13 @@ func _run() -> void:
 	mimic.copy_completed.connect(func(target: Vector3): _completed_targets.append(target))
 	await process_frame
 
+	player.global_position = Vector3(30.0, 0.0, 0.0)
+	await process_frame
+	_expect(mimic.state == AncientTreeHeartMimic.State.OBSERVING and mimic.get_observed_action_count() == 0,
+		"the mimic ignores player movement outside its local observation radius")
+	player.global_position = Vector3.ZERO
+	await process_frame
+
 	player.global_position = root_landing_pad.global_position
 	await process_frame
 	_expect(mimic.state == AncientTreeHeartMimic.State.PREPARING,

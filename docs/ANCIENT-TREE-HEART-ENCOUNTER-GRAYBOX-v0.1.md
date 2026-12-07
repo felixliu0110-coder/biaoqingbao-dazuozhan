@@ -6,7 +6,7 @@ This is the first authored playable-space implementation of the bounded mimic pr
 
 The player moves to a clear destination. The mimic snapshots that destination and marks it with a ground-level ring. During the visible preparation, the real root landing pad slides sideways with its collision shape. The mimic executes the old destination and records that the landing condition no longer matches.
 
-The mimic does not retarget, teleport, damage the player, or lock the camera. The player remains free to move and look around while the sequence plays.
+The mimic only observes player movement inside a local 7-meter radius; it does not monitor the whole chapter. It does not retarget, teleport, damage the player, or lock the camera. The player remains free to move and look around while the sequence plays.
 
 ## Graybox composition
 
