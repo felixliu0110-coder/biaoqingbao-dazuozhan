@@ -371,6 +371,16 @@ func _update_visual_pose(delta: float) -> void:
 		body_target.y = lerp_angle(body_target.y, _observation_ack_target_yaw, _observation_ack_strength)
 	if _observation_clue_has_target and _crossing_ack_elapsed < 0.0:
 		body_target.y = lerp_angle(body_target.y, _observation_clue_target_yaw, _observation_clue_strength)
+	# A gust is not just a generic danger animation: Little Timid turns toward
+	# the actual far anchor so the player can connect the warning to the bridge
+	# hardware. This is presentation only; route proof and wind physics stay owned
+	# by their existing authorities.
+	if _wind_warning_strength > 0.05 and is_instance_valid(_anchor_target):
+		var anchor_direction := to_local(_anchor_target.global_position)
+		anchor_direction.y = 0.0
+		if anchor_direction.length_squared() > 0.0001 and _crossing_ack_elapsed < 0.0 and _observation_ack_elapsed < 0.0 and _observation_clue_elapsed < 0.0:
+			var anchor_yaw := atan2(anchor_direction.x, anchor_direction.z)
+			body_target.y = lerp_angle(body_target.y, anchor_yaw, _wind_warning_strength)
 	if _state in [State.APPROACHING_ANCHOR, State.ANCHORING, State.FIXED_ANCHOR_ACTIVE]:
 		body_target.x -= brace_strength * 0.12
 	match _state:

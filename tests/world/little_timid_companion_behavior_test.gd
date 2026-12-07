@@ -111,6 +111,15 @@ func _run_tests() -> void:
 	companion._update_visual_pose(0.12)
 	var first_wind_warning := companion.get_wind_warning_strength()
 	_expect(first_wind_warning > 0.0, "Little Timid gives a brief physical warning as wind pressure rises into a gust")
+	var visual_root := companion.get_node("VisualRoot") as Node3D
+	var anchor_direction := companion.to_local(companion._anchor_target.global_position)
+	anchor_direction.y = 0.0
+	var anchor_yaw := atan2(anchor_direction.x, anchor_direction.z)
+	companion._update_visual_pose(0.18)
+	var warning_facing := Vector3(sin(visual_root.rotation.y), 0.0, cos(visual_root.rotation.y))
+	var anchor_facing := Vector3(sin(anchor_yaw), 0.0, cos(anchor_yaw))
+	_expect(warning_facing.dot(anchor_facing) > 0.5,
+		"Little Timid turns toward the actual far anchor during a gust warning instead of giving an undirected alarm")
 	_expect(companion.set_wind_state(&"GUST", 0.95, run_id), "companion accepts a continuing gust update")
 	for i in range(12):
 		companion._update_visual_pose(0.1)
@@ -124,7 +133,6 @@ func _run_tests() -> void:
 	for i in range(12):
 		companion._update_visual_pose(0.1)
 		await process_frame
-	var visual_root := companion.get_node("VisualRoot") as Node3D
 	_expect(absf(visual_root.rotation.x) > 0.045,
 		"Little Timid visibly braces its body under strong wind while holding the anchor")
 	_expect(companion.set_wind_state(&"WEAK", 0.12, run_id), "companion accepts the easing weak-wind state")
