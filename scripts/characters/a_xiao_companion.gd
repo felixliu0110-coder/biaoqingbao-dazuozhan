@@ -125,8 +125,8 @@ func _process(delta: float) -> void:
 	# Once A-Xiao learns not to assume what laughter means, he stops
 	# celebrating in sync with every laugh and shifts into a quieter,
 	# attentive hand-to-chest pose.
-	left_target_z = lerpf(left_target_z, -0.20, listening_blend)
-	right_target_z = lerpf(right_target_z, 0.20, listening_blend)
+	left_target_z = lerpf(left_target_z, 0.24, listening_blend)
+	right_target_z = lerpf(right_target_z, -0.24, listening_blend)
 	target_x = lerpf(target_x, -0.12, listening_blend)
 	var arm_follow := 1.0 - exp(-delta * (13.0 if reaction_blend > 0.0 else 5.0))
 	if is_instance_valid(_left_arm):
