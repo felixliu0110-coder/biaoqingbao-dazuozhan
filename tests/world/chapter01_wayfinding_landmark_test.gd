@@ -23,14 +23,18 @@ func _run() -> void:
 		_expect(marker.global_position.is_equal_approx(Vector3(7.5, 0.0, 4.5)),
 			"the landmark is placed at the open route junction, not inside an encounter")
 		var expected_parts: Array[StringName] = [
-			&"Base", &"CentralSpine", &"WestSpine", &"EastSpine", &"DirectionCrossbar", &"TopMarker"
+			&"Base", &"CentralSpine", &"WestSpine", &"EastSpine", &"TopMarker"
 		]
 		for part_name in expected_parts:
 			_expect(marker.get_node_or_null(NodePath(String(part_name))) is MeshInstance3D,
 				"wayfinding landmark includes %s graybox geometry" % String(part_name))
 		_expect((marker.get_node("CentralSpine") as Node3D).position.y >= 2.0,
 			"the central spine creates a tall silhouette visible above nearby encounter props")
-		_expect(marker.get_child_count() == expected_parts.size(),
+		_expect(marker.get_node_or_null("DirectionIndicator/DirectionCrossbar") is MeshInstance3D,
+			"the rotating direction indicator retains its crossbar")
+		_expect(marker.get_node_or_null("DirectionIndicator/ArrowHead") is MeshInstance3D,
+			"the direction indicator has a readable arrowhead")
+		_expect(marker.get_child_count() == expected_parts.size() + 1,
 			"the landmark stays a small authored visual assembly")
 		_expect(_count_collision_nodes(marker) == 0,
 			"the landmark adds no collision obstruction to the shared traversal space")
