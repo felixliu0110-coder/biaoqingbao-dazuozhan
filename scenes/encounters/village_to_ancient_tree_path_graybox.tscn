@@ -1,0 +1,36 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="BoxMesh" id="TrailMesh"]
+size = Vector3(1.55, 0.025, 1.35)
+
+[sub_resource type="StandardMaterial3D" id="TrailMaterial"]
+albedo_color = Color(0.35, 0.30, 0.22, 1)
+roughness = 0.98
+
+[node name="VillageToAncientTreePath" type="Node3D"]
+
+[node name="TrailRibbon" type="Node3D" parent="."]
+
+[node name="Segment01" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(-5.35, 0.014, -6.15)
+rotation = Vector3(0, 0.08, 0)
+mesh = SubResource("TrailMesh")
+material_override = SubResource("TrailMaterial")
+
+[node name="Segment02" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(-6.55, 0.014, -6.05)
+rotation = Vector3(0, -0.04, 0)
+mesh = SubResource("TrailMesh")
+material_override = SubResource("TrailMaterial")
+
+[node name="Segment03" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(-7.75, 0.014, -6.18)
+rotation = Vector3(0, 0.08, 0)
+mesh = SubResource("TrailMesh")
+material_override = SubResource("TrailMaterial")
+
+[node name="Segment04" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(-8.95, 0.014, -6.3)
+rotation = Vector3(0, 0.02, 0)
+mesh = SubResource("TrailMesh")
+material_override = SubResource("TrailMaterial")
