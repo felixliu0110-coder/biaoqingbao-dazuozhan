@@ -185,6 +185,11 @@ func _run_tests() -> void:
 	_expect(companion2.get_observation_ack_strength() == 0.0, "observation response begins on its visual clock rather than mutating route evidence")
 	companion2._update_visual_pose(0.2)
 	_expect(companion2.get_observation_ack_strength() > 0.0, "encounter relays confirmed observation-route selection to Little Timid")
+	_expect(controller2._route_sequence.consume_gate(&"observation_stand", integrated_run), "player's physically confirmed observation stand advances the chosen route")
+	_expect(companion2.get_observation_clue_strength() == 0.0, "route clue waits for the companion's own visual response clock")
+	companion2._update_visual_pose(0.25)
+	_expect(companion2.get_observation_clue_strength() > 0.0, "Little Timid points attention toward the next low-root feature only after the observation stand is reached")
+	_expect(not companion2.acknowledge_observation_stand(integrated_run, player.global_position, player.global_position + Vector3(2.0, 0.0, 0.0)), "Little Timid cannot be redirected by a duplicate observation-stand cue")
 	var validated_snapshot := TetherSnapshot.new(
 		&"companion_behavior_test_session",
 		integrated_run,

@@ -4,6 +4,7 @@ class_name EncounterRouteSequence
 ## Geometry and physical eligibility remain the responsibility of the encounter authority.
 
 signal route_selected(route_id: StringName, run_id: StringName)
+signal gate_advanced(gate_id: StringName, route_id: StringName, run_id: StringName)
 signal route_completed(route_id: StringName, run_id: StringName)
 
 var _definitions: Dictionary = {}
@@ -71,6 +72,7 @@ func consume_gate(gate_id: StringName, run_id: StringName) -> bool:
 			return false
 		_selected_route_id = matching_route
 		_next_gate_index = 1
+		gate_advanced.emit(gate_id, _selected_route_id, _run_id)
 		route_selected.emit(_selected_route_id, _run_id)
 		return true
 
@@ -78,6 +80,7 @@ func consume_gate(gate_id: StringName, run_id: StringName) -> bool:
 	if _next_gate_index >= selected_gates.size() or selected_gates[_next_gate_index] != gate_id:
 		return false
 	_next_gate_index += 1
+	gate_advanced.emit(gate_id, _selected_route_id, _run_id)
 	if _next_gate_index == selected_gates.size():
 		_completed_route_id = _selected_route_id
 		route_completed.emit(_completed_route_id, _run_id)

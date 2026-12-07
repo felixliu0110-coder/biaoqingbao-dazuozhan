@@ -56,6 +56,11 @@ var _observation_ack_strength: float = 0.0
 var _observation_ack_target_yaw: float = 0.0
 var _observation_ack_has_target: bool = false
 var _observation_route_acknowledged: bool = false
+var _observation_clue_elapsed: float = -1.0
+var _observation_clue_strength: float = 0.0
+var _observation_clue_target_yaw: float = 0.0
+var _observation_clue_has_target: bool = false
+var _observation_stand_acknowledged: bool = false
 
 
 func _process(delta: float) -> void:
@@ -107,6 +112,10 @@ func _exit_tree() -> void:
 	_observation_ack_strength = 0.0
 	_observation_ack_has_target = false
 	_observation_route_acknowledged = false
+	_observation_clue_elapsed = -1.0
+	_observation_clue_strength = 0.0
+	_observation_clue_has_target = false
+	_observation_stand_acknowledged = false
 	_run_active = false
 	_run_id = &""
 
@@ -133,6 +142,10 @@ func begin_run(run_id: StringName) -> bool:
 	_observation_ack_strength = 0.0
 	_observation_ack_has_target = false
 	_observation_route_acknowledged = false
+	_observation_clue_elapsed = -1.0
+	_observation_clue_strength = 0.0
+	_observation_clue_has_target = false
+	_observation_stand_acknowledged = false
 	_waypoint_index = 0
 	_settle_elapsed = 0.0
 	_anchor_fact_active = false
@@ -155,6 +168,10 @@ func end_run(run_id: StringName = &"") -> void:
 	_observation_ack_strength = 0.0
 	_observation_ack_has_target = false
 	_observation_route_acknowledged = false
+	_observation_clue_elapsed = -1.0
+	_observation_clue_strength = 0.0
+	_observation_clue_has_target = false
+	_observation_stand_acknowledged = false
 	_run_active = false
 	_run_id = &""
 	_player_tether_active = false
@@ -202,6 +219,24 @@ func acknowledge_observation_route(run_id: StringName, player_position: Vector3)
 	_observation_ack_elapsed = 0.0
 	_observation_ack_strength = 0.0
 	_observation_route_acknowledged = true
+	return true
+
+
+func acknowledge_observation_stand(run_id: StringName, player_position: Vector3, clue_position: Vector3) -> bool:
+	if not _accept_run(run_id) or _observation_stand_acknowledged:
+		return false
+	for value in [player_position.x, player_position.y, player_position.z, clue_position.x, clue_position.y, clue_position.z]:
+		if not is_finite(value):
+			return false
+	var clue_direction := to_local(clue_position)
+	clue_direction.y = 0.0
+	if clue_direction.length_squared() <= 0.0001:
+		return false
+	_observation_clue_target_yaw = atan2(clue_direction.x, clue_direction.z)
+	_observation_clue_has_target = true
+	_observation_clue_elapsed = 0.0
+	_observation_clue_strength = 0.0
+	_observation_stand_acknowledged = true
 	return true
 
 
@@ -300,6 +335,14 @@ func _update_visual_pose(delta: float) -> void:
 			_crossing_ack_elapsed = -1.0
 			_crossing_ack_strength = 0.0
 			_crossing_ack_has_target = false
+	if _observation_clue_elapsed >= 0.0:
+		_observation_clue_elapsed += delta
+		if _observation_clue_elapsed <= 1.9:
+			_observation_clue_strength = sin(PI * _observation_clue_elapsed / 1.9)
+		else:
+			_observation_clue_elapsed = -1.0
+			_observation_clue_strength = 0.0
+			_observation_clue_has_target = false
 	if _observation_ack_elapsed >= 0.0:
 		_observation_ack_elapsed += delta
 		if _observation_ack_elapsed <= 1.6:
@@ -326,6 +369,8 @@ func _update_visual_pose(delta: float) -> void:
 		body_target.y = lerp_angle(_visual_root_base.y, _crossing_ack_target_yaw, _crossing_ack_strength)
 	if _observation_ack_has_target and _crossing_ack_elapsed < 0.0:
 		body_target.y = lerp_angle(body_target.y, _observation_ack_target_yaw, _observation_ack_strength)
+	if _observation_clue_has_target and _crossing_ack_elapsed < 0.0:
+		body_target.y = lerp_angle(body_target.y, _observation_clue_target_yaw, _observation_clue_strength)
 	if _state in [State.APPROACHING_ANCHOR, State.ANCHORING, State.FIXED_ANCHOR_ACTIVE]:
 		body_target.x -= brace_strength * 0.12
 	match _state:
@@ -357,6 +402,10 @@ func _update_visual_pose(delta: float) -> void:
 	if _observation_ack_elapsed >= 0.0:
 		left_target.z -= _observation_ack_strength * 0.34
 		left_target.x -= _observation_ack_strength * 0.16
+	if _observation_clue_elapsed >= 0.0:
+		left_target.z += _observation_clue_strength * 0.24
+		right_target.z -= _observation_clue_strength * 0.52
+		right_target.x -= _observation_clue_strength * 0.34
 		right_target.z += _observation_ack_strength * 0.12
 	left_target.x -= _wind_warning_strength * 0.22
 	right_target.x -= _wind_warning_strength * 0.22
@@ -395,6 +444,10 @@ func get_crossing_ack_strength() -> float:
 
 func get_observation_ack_strength() -> float:
 	return _observation_ack_strength
+
+
+func get_observation_clue_strength() -> float:
+	return _observation_clue_strength
 
 
 func get_wind_warning_strength() -> float:

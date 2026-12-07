@@ -354,6 +354,8 @@ func _resolve_route_gates() -> void:
 		return
 	if not _route_sequence.route_selected.is_connected(_on_route_sequence_selected):
 		_route_sequence.route_selected.connect(_on_route_sequence_selected)
+	if not _route_sequence.gate_advanced.is_connected(_on_route_gate_advanced):
+		_route_sequence.gate_advanced.connect(_on_route_gate_advanced)
 	if not _route_sequence.route_completed.is_connected(_on_route_sequence_completed):
 		_route_sequence.route_completed.connect(_on_route_sequence_completed)
 	var floor_paths := {
@@ -381,6 +383,16 @@ func _on_route_sequence_selected(route_id: StringName, run_id: StringName) -> vo
 		return
 	if is_instance_valid(_companion) and is_instance_valid(_player):
 		_companion.acknowledge_observation_route(run_id, _player.global_position)
+
+
+func _on_route_gate_advanced(gate_id: StringName, route_id: StringName, run_id: StringName) -> void:
+	if not _run_active or run_id != _run_id or route_id != &"observation_detour":
+		return
+	if gate_id != &"observation_stand" or not is_instance_valid(_companion) or not is_instance_valid(_player):
+		return
+	var next_feature := get_node_or_null("../../Geometry/LowRootBranch") as Node3D
+	if is_instance_valid(next_feature):
+		_companion.acknowledge_observation_stand(run_id, _player.global_position, next_feature.global_position)
 
 
 func _on_route_sequence_completed(route_id: StringName, run_id: StringName) -> void:
