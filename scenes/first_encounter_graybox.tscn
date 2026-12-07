@@ -1,4 +1,4 @@
-[gd_scene load_steps=72 format=3]
+[gd_scene load_steps=73 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scripts/ui/safe_area_hud_label.gd" id="24_safe_area_label"]
 [ext_resource type="Script" path="res://scripts/world/tether_target_resolver.gd" id="25_tether_resolver"]
 [ext_resource type="Script" path="res://scripts/world/tether_session_controller.gd" id="26_tether_controller"]
+[ext_resource type="Script" path="res://scripts/ui/discovery_feedback_presenter.gd" id="39_discovery_feedback"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/little_timid_root_gorge.tscn" id="27_little_timid_gorge"]
 [ext_resource type="Script" path="res://scripts/world/chapter01_encounter_host.gd" id="28_encounter_host"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/forest_village_premature_response.tscn" id="29_forest_village"]
@@ -538,6 +539,11 @@ script = ExtResource("23_completion_presenter")
 level_flow_path = NodePath("../LevelFlow")
 completion_label_path = NodePath("../HUD/Instructions")
 
+[node name="DiscoveryFeedbackPresenter" type="Node" parent="."]
+script = ExtResource("39_discovery_feedback")
+level_flow_path = NodePath("../LevelFlow")
+discovery_label_path = NodePath("../HUD/DiscoveryToast")
+
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10
 
@@ -550,6 +556,19 @@ grow_vertical = 2
 script = ExtResource("16_touch_controls")
 adapter_path = NodePath("../../InputSystem/InputAdapter")
 router_path = NodePath("../../InputSystem/InputRouter")
+
+[node name="DiscoveryToast" type="Label" parent="HUD"]
+anchors_preset = 10
+anchor_left = 0.18
+anchor_top = 0.075
+anchor_right = 0.82
+anchor_bottom = 0.19
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+visible = false
+text = ""
 
 [node name="Instructions" type="Label" parent="HUD"]
 offset_left = 22.0
