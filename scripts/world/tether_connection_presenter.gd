@@ -87,6 +87,10 @@ func get_line_feedback_color() -> Color:
 	return _line_material.albedo_color if is_instance_valid(_line_material) else Color.BLACK
 
 
+func get_line_width_scale() -> float:
+	return _line_mesh.scale.x if is_instance_valid(_line_mesh) else 0.0
+
+
 func _on_tether_snapshot_updated(snapshot: TetherSnapshot) -> void:
 	if not is_instance_valid(snapshot) or _run_id.is_empty():
 		return
