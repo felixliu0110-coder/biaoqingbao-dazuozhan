@@ -54,10 +54,19 @@ func _run() -> void:
 
 	expression.pulse_released.emit(&"skeptic:1:1", &"skeptic", 1)
 	_expect(camp.get_applause_count() == 0, "non-laugh expressions do not count as applause")
+	var leader_left_hand := leader_body.get_node("LeftArm/Hand") as MeshInstance3D
+	var leader_right_hand := leader_body.get_node("RightArm/Hand") as MeshInstance3D
+	var leader_left_hand_before := leader_left_hand.global_position
+	var leader_right_hand_before := leader_right_hand.global_position
 	expression.pulse_released.emit(&"laugh:1:2", &"laugh", 2)
 	_expect(camp.get_applause_count() == 1 and camp.has_misread_laughter(),
 		"the troupe mistakes the first laugh pulse for applause")
-	await create_timer(camp.bow_duration + 0.12).timeout
+	await create_timer(0.32).timeout
+	_expect(leader_left_hand.global_position.distance_to(leader_left_hand_before) > 0.08,
+		"the leader's left hand physically follows the bowing arm")
+	_expect(leader_right_hand.global_position.distance_to(leader_right_hand_before) > 0.08,
+		"the leader's right hand physically follows the bowing arm")
+	await create_timer(camp.bow_duration - 0.32 + 0.12).timeout
 	_expect(_bowed_events == [0], "the leader bows first in response to the supposed applause")
 	_expect(leader_body.rotation.x > 0.5, "the leader visibly performs a forward bow")
 	_expect(absf(follower_one_body.rotation.x) < 0.05 and absf(follower_two_body.rotation.x) < 0.05,
