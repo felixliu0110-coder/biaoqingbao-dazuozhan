@@ -22,10 +22,15 @@ func _run_tests() -> void:
 	_expect(presenter.get_target_label() == "近端藤端", "near anchor identity is explicitly presented")
 	_expect(presenter.get_connection_endpoints()[0].is_equal_approx(Vector3(1, 1, 1)), "line start matches the snapshot player endpoint")
 	_expect(presenter.get_connection_endpoints()[1].is_equal_approx(Vector3(2, 2, 2)), "line end matches the snapshot anchor endpoint")
+	_expect(is_equal_approx(presenter.get_tension_feedback_strength(), 0.2), "relaxed connection exposes its low visual tension state")
+	var relaxed_color := presenter.get_line_feedback_color()
 
 	controller.tether_snapshot_updated.emit(_snapshot(&"session-a", &"run-a", &"little_timid_near_vine", true, 11, Vector3(1, 1.2, 1), Vector3(2, 2.5, 2), 0.8))
 	_expect(presenter.get_last_physics_tick() == 11, "new physics tick advances the presentation snapshot")
 	_expect(presenter.get_connection_endpoints()[1].is_equal_approx(Vector3(2, 2.5, 2)), "line endpoints update from the latest physics snapshot")
+	_expect(is_equal_approx(presenter.get_tension_feedback_strength(), 0.8), "high connection load updates the visual tension state")
+	var loaded_color := presenter.get_line_feedback_color()
+	_expect(loaded_color.r > relaxed_color.r and loaded_color.g < relaxed_color.g, "loaded tether shifts from calm green toward warm amber for readable strain feedback")
 
 	controller.tether_snapshot_updated.emit(_snapshot(&"session-a", &"run-a", &"little_timid_near_vine", true, 9, Vector3.ZERO, Vector3.ONE, 0.1))
 	_expect(presenter.get_last_physics_tick() == 11, "older physics tick cannot roll back the line")

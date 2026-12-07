@@ -18,11 +18,20 @@ var _target_label_text: String = ""
 var _player_endpoint: Vector3 = Vector3.ZERO
 var _anchor_endpoint: Vector3 = Vector3.ZERO
 var _normalized_tension: float = 0.0
+var _visual_time: float = 0.0
+var _line_material: StandardMaterial3D
 
 
 func _ready() -> void:
 	_build_visuals()
 	_clear_visuals()
+
+
+func _process(delta: float) -> void:
+	if not _visible or not is_instance_valid(_line_mesh) or not is_instance_valid(_line_material):
+		return
+	_visual_time += maxf(0.0, delta)
+	_apply_tension_style()
 
 
 func _exit_tree() -> void:
@@ -68,6 +77,14 @@ func get_connection_endpoints() -> Array[Vector3]:
 
 func get_last_physics_tick() -> int:
 	return _last_physics_tick
+
+
+func get_tension_feedback_strength() -> float:
+	return _normalized_tension
+
+
+func get_line_feedback_color() -> Color:
+	return _line_material.albedo_color if is_instance_valid(_line_material) else Color.BLACK
 
 
 func _on_tether_snapshot_updated(snapshot: TetherSnapshot) -> void:
@@ -125,7 +142,8 @@ func _build_visuals() -> void:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.albedo_color = Color(0.72, 0.88, 0.66, 0.96)
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_line_mesh.material_override = material
+	_line_material = material
+	_line_mesh.material_override = _line_material
 	add_child(_line_mesh)
 
 	_target_label = Label3D.new()
@@ -149,12 +167,27 @@ func _update_visuals() -> void:
 		return
 	_line_mesh.global_position = (_player_endpoint + _anchor_endpoint) * 0.5
 	_line_mesh.global_basis = Basis(Quaternion(Vector3.UP, offset / distance))
-	var width_scale := 0.8 + 0.7 * _normalized_tension
-	_line_mesh.scale = Vector3(width_scale, distance, width_scale)
+	_line_mesh.scale = Vector3(1.0, distance, 1.0)
+	_apply_tension_style()
 	_target_label.text = _target_label_text
 	_target_label.global_position = _anchor_endpoint + Vector3.UP * 0.32
 	_line_mesh.visible = true
 	_target_label.visible = true
+
+
+func _apply_tension_style() -> void:
+	if not is_instance_valid(_line_mesh) or not is_instance_valid(_line_material):
+		return
+	var tension := clampf(_normalized_tension, 0.0, 1.0)
+	var base_width := 0.8 + 0.7 * tension
+	var pulse_strength := clampf((tension - 0.35) / 0.65, 0.0, 1.0)
+	var pulse := 1.0 + sin(_visual_time * TAU * 3.2) * 0.12 * pulse_strength
+	var width := base_width * pulse
+	_line_mesh.scale.x = width
+	_line_mesh.scale.z = width
+	var relaxed_color := Color(0.72, 0.88, 0.66, 0.96)
+	var loaded_color := Color(1.0, 0.62, 0.30, 0.98)
+	_line_material.albedo_color = relaxed_color.lerp(loaded_color, tension)
 
 
 func _clear_visuals(reset_tick: bool = true) -> void:
@@ -164,6 +197,7 @@ func _clear_visuals(reset_tick: bool = true) -> void:
 	_player_endpoint = Vector3.ZERO
 	_anchor_endpoint = Vector3.ZERO
 	_normalized_tension = 0.0
+	_visual_time = 0.0
 	if reset_tick:
 		_last_physics_tick = -1
 	if is_instance_valid(_line_mesh):
