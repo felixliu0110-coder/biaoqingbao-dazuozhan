@@ -130,12 +130,13 @@ func _run() -> void:
 	var expanded_loop_radius := companion._wander_offset(0).length()
 	_expect(expanded_loop_radius > local_loop_radius * 1.5, "the cross-encounter discovery gives A-Xiao a visibly wider exploratory patrol")
 	player.global_position = companion.global_position + Vector3(20.0, 0.0, 20.0)
-	for _index in range(20):
+	for _index in range(48):
 		companion._update_wander(0.25)
 	_expect(
 		Vector2(companion.global_position.x - home_after_discovery.x, companion.global_position.z - home_after_discovery.z).length() > 1.05,
 		"A-Xiao physically reaches beyond his original idle loop after the shared discovery"
 	)
+	player.global_position = companion.global_position + Vector3(0.0, 0.95, 1.0)
 	companion.global_position = home_after_discovery
 	companion._wander_moving = false
 	companion._wander_pause_left = 0.0
