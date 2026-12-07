@@ -22,6 +22,10 @@ func _run() -> void:
 	mimic_body.name = "MimicBody"
 	mimic_body.position = Vector3(4.0, 0.0, 0.0)
 	world.add_child(mimic_body)
+	var root_landing_pad := Node3D.new()
+	root_landing_pad.name = "RootLandingPad"
+	root_landing_pad.position = Vector3(1.0, 0.0, 0.0)
+	world.add_child(root_landing_pad)
 	var mimic := AncientTreeHeartMimic.new()
 	mimic.name = "MimicController"
 	mimic.player_path = NodePath("../Player")
@@ -36,10 +40,6 @@ func _run() -> void:
 	mimic.copy_completed.connect(func(target: Vector3): _completed_targets.append(target))
 	await process_frame
 
-	var root_landing_pad := Node3D.new()
-	root_landing_pad.name = "RootLandingPad"
-	root_landing_pad.position = Vector3(1.0, 0.0, 0.0)
-	world.add_child(root_landing_pad)
 	player.global_position = root_landing_pad.global_position
 	await process_frame
 	_expect(mimic.state == AncientTreeHeartMimic.State.PREPARING,
