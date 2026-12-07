@@ -20,6 +20,10 @@ var _right_arm: Node3D
 var _base_left_rotation := Vector3.ZERO
 var _base_right_rotation := Vector3.ZERO
 var _base_yaw := 0.0
+var _base_position := Vector3.ZERO
+var _inspection_target_position := Vector3.ZERO
+var _inspection_active := false
+var _inspection_speed := 0.85
 var _noticed_actual_pod := false
 
 
@@ -32,9 +36,11 @@ func _ready() -> void:
 	if is_instance_valid(_right_arm):
 		_base_right_rotation = _right_arm.rotation
 	_base_yaw = rotation.y
+	_base_position = position
 
 
 func _process(delta: float) -> void:
+	_update_inspection_motion(delta)
 	if not _started:
 		_update_pose()
 		return
@@ -69,8 +75,29 @@ func notice_actual_pod(world_position: Vector3) -> void:
 	direction.y = 0.0
 	if direction.length_squared() <= 0.001:
 		return
-	rotation.y = atan2(-direction.x, -direction.z)
+	var distance := direction.length()
+	var flat_direction := direction / distance
+	rotation.y = atan2(-flat_direction.x, -flat_direction.z)
+	# The worker takes only a short, non-blocking step toward the real pod.
+	# This is presentation movement: it never pushes the physics object or
+	# changes the player's route.
+	var step_distance := minf(maxf(distance - 1.1, 0.0), 1.25)
+	_inspection_target_position = global_position + flat_direction * step_distance
+	_inspection_target_position.y = _base_position.y
+	_inspection_active = step_distance > 0.05
 	_noticed_actual_pod = true
+
+
+func _update_inspection_motion(delta: float) -> void:
+	if not _inspection_active or delta <= 0.0:
+		return
+	global_position = global_position.move_toward(
+		_inspection_target_position,
+		_inspection_speed * delta
+	)
+	global_position.y = _base_position.y
+	if global_position.distance_to(_inspection_target_position) <= 0.035:
+		_inspection_active = false
 
 
 func has_noticed_actual_pod() -> bool:
@@ -91,6 +118,9 @@ func _update_pose() -> void:
 		elif state == State.EMPTY_HANDED or state == State.OBSERVING:
 			target_left.x = -0.42
 			target_left.z = -0.24
+		if _noticed_actual_pod:
+			target_left.x = -0.28
+			target_left.z = -0.12
 		_left_arm.rotation = _left_arm.rotation.lerp(target_left, 0.18)
 	if is_instance_valid(_right_arm):
 		var target_right := _base_right_rotation
@@ -100,6 +130,9 @@ func _update_pose() -> void:
 		elif state == State.EMPTY_HANDED or state == State.OBSERVING:
 			target_right.x = -0.42
 			target_right.z = 0.24
+		if _noticed_actual_pod:
+			target_right.x = -0.78
+			target_right.z = 0.42
 		_right_arm.rotation = _right_arm.rotation.lerp(target_right, 0.18)
 
 
@@ -108,6 +141,8 @@ func reset_response() -> void:
 	state = State.WORKING
 	_elapsed = 0.0
 	_noticed_actual_pod = false
+	_inspection_active = false
+	position = _base_position
 	rotation.y = _base_yaw
 	if is_instance_valid(_left_arm):
 		_left_arm.rotation = _base_left_rotation
