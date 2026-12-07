@@ -95,7 +95,7 @@ func _run() -> void:
 	var right_arm := companion.get_node("VisualRoot/RightArm") as Node3D
 	level_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME)
 	companion._on_player_expression(&"learned_listening_pose", &"laugh", 6)
-	companion._process(0.12)
+	companion._process(0.24)
 	_expect(companion._listening_reaction_time_left > 0.0, "A-Xiao enters a distinct listening reaction after learning not to assume")
 	_expect(left_arm.rotation.z > 0.12 and right_arm.rotation.z < -0.12, "A-Xiao turns both forearms inward toward his chest instead of mirroring the player's laugh")
 	scene.queue_free()
