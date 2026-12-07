@@ -66,8 +66,13 @@ func _run() -> void:
 	_expect(mimic.state == AncientTreeHeartMimic.State.RECOVERING or mimic.state == AncientTreeHeartMimic.State.OBSERVING,
 		"the mimic enters a bounded recovery state after its copied action")
 
-	# Once recovered, it can observe a new action; no action queue is accumulated.
-	await create_timer(0.5).timeout
+	# Wait for the explicit recovery boundary instead of assuming a frame count.
+	var recovery_wait := 0.0
+	while mimic.state != AncientTreeHeartMimic.State.OBSERVING and recovery_wait < 1.0:
+		await create_timer(0.05).timeout
+		recovery_wait += 0.05
+	_expect(mimic.state == AncientTreeHeartMimic.State.OBSERVING,
+		"the mimic exits its bounded recovery state and resumes observation")
 	player.global_position = Vector3(0.0, 0.0, 3.0)
 	await process_frame
 	_expect(mimic.state == AncientTreeHeartMimic.State.PREPARING,
