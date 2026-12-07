@@ -209,11 +209,11 @@ func _run() -> void:
 	_expect(learned_camp._bows_started == 2 and learned_camp._active_performer == 1,
 		"after checking the leader, the follower continues the performance")
 	await create_timer(learned_camp.bow_duration + 0.12).timeout
-	learned_expression.pulse_released.emit(&"learned_third_laugh", &"laugh", 3)
-	await create_timer(0.18).timeout
 	var learned_final_follower := learned_camp.get_node("Performers/MimicTwo") as Node3D
 	var learned_previous_body := learned_camp.get_node("Performers/MimicOne/BodyPivot") as Node3D
 	var final_yaw_before := learned_final_follower.rotation.y
+	learned_expression.pulse_released.emit(&"learned_third_laugh", &"laugh", 3)
+	await create_timer(0.18).timeout
 	_expect(learned_camp._final_confirmation_waiting,
 		"the final performer checks the cautious follower instead of treating the leader as the only source of truth")
 	_expect(absf(wrapf(learned_final_follower.rotation.y - final_yaw_before, -PI, PI)) > 0.08,
