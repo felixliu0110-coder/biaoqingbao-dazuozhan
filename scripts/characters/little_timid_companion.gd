@@ -36,6 +36,8 @@ var _waypoint_index: int = 0
 var _settle_elapsed: float = 0.0
 var _anchor_fact_active: bool = false
 var _visual_time: float = 0.0
+var _visual_root: Node3D
+var _visual_root_base := Vector3.ZERO
 var _left_arm: Node3D
 var _right_arm: Node3D
 var _left_arm_base := Vector3.ZERO
@@ -73,8 +75,13 @@ func _ready() -> void:
 	floor_snap_length = 0.25
 	floor_max_angle = deg_to_rad(50.0)
 	_resolve_anchor()
+	_visual_root = get_node_or_null("VisualRoot") as Node3D
+	if is_instance_valid(_visual_root):
+		_visual_root_base = _visual_root.rotation
 	_left_arm = get_node_or_null("VisualRoot/LeftArm") as Node3D
 	_right_arm = get_node_or_null("VisualRoot/RightArm") as Node3D
+	if is_instance_valid(_visual_root):
+		_visual_root.rotation = _visual_root.rotation.lerp(body_target, clampf(delta * 5.0, 0.0, 1.0))
 	if is_instance_valid(_left_arm):
 		_left_arm_base = _left_arm.rotation
 	if is_instance_valid(_right_arm):
@@ -196,6 +203,10 @@ func _update_visual_pose(delta: float) -> void:
 			_anchor_ready_signal_strength = 0.0
 	var left_target := _left_arm_base
 	var right_target := _right_arm_base
+	var brace_strength := clampf((_wind_pressure - 0.25) / 0.75, 0.0, 1.0)
+	var body_target := _visual_root_base
+	if _state in [State.APPROACHING_ANCHOR, State.ANCHORING, State.FIXED_ANCHOR_ACTIVE]:
+		body_target.x -= brace_strength * 0.12
 	match _state:
 		State.OBSERVING, State.RECOVERING:
 			left_target.z -= 0.12 + sin(_visual_time * 1.7) * 0.035
@@ -215,8 +226,8 @@ func _update_visual_pose(delta: float) -> void:
 			left_target.z -= 0.12
 			right_target.z += 0.12
 		State.ANCHORING, State.FIXED_ANCHOR_ACTIVE:
-			left_target.z -= 0.66
-			right_target.z += 0.66
+			left_target.z -= 0.66 + brace_strength * 0.16
+			right_target.z += 0.66 + brace_strength * 0.16
 			left_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
 			right_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
 	if is_instance_valid(_left_arm):
