@@ -169,6 +169,10 @@ func set_tether_tension(normalized_tension: float, run_id: StringName) -> bool:
 	return true
 
 
+func get_tether_tension() -> float:
+	return _tether_tension
+
+
 func set_wind_state(phase_id: StringName, pressure: float, run_id: StringName) -> bool:
 	if not _accept_run(run_id):
 		return false

@@ -38,6 +38,8 @@ func _run_tests() -> void:
 	_expect(companion.begin_run(run_id), "companion accepts a non-empty run")
 	_expect(companion.get_state() == LittleTimidCompanion.State.OBSERVING, "new run begins in observing state")
 	_expect(not companion.set_player_tether_active(true, &"stale_run"), "companion rejects stale run tether input")
+	_expect(not companion.set_tether_tension(0.8, &"stale_run"), "companion rejects stale run load feedback")
+	_expect(not companion.set_tether_tension(INF, run_id), "companion rejects non-finite tether load")
 	_expect(not companion.is_anchor_fact_active(), "stale tether cannot create anchor fact")
 	companion.set_wind_state(&"GUST", 0.9, run_id)
 	companion.set_player_tether_active(true, run_id)
@@ -167,12 +169,22 @@ func _run_tests() -> void:
 	)
 	tether.tether_snapshot_updated.emit(validated_snapshot)
 	_expect(companion2.get_state() == LittleTimidCompanion.State.ALERTED, "encounter forwards a validated current-run TETHER snapshot to the companion")
+	_expect(is_equal_approx(companion2.get_tether_tension(), 0.5), "encounter forwards live normalized tether load into companion behavior")
+	validated_snapshot.normalized_tension = 0.9
+	tether.tether_snapshot_updated.emit(validated_snapshot)
+	_expect(is_equal_approx(companion2.get_tether_tension(), 0.9), "newer tether snapshots update the companion's live load")
 	for i in range(180):
 		await physics_frame
 	_expect(companion2.get_waypoint_index() == companion2.approach_waypoints.size(), "integrated companion physically traverses the encounter path")
 	_expect(companion2.is_on_floor(), "integrated companion remains grounded on the root path")
 	_expect(companion2.is_anchor_fact_active(), "valid TETHER snapshots drive companion to its anchor through encounter authority")
 	_expect(bridge2.get_state() == RootBridgeController.State.PASSAGE_STABLE, "bridge opens only after behavior-confirmed companion fact")
+	validated_snapshot.active = false
+	validated_snapshot.validity = &"inactive"
+	validated_snapshot.normalized_tension = 0.0
+	tether.tether_snapshot_updated.emit(validated_snapshot)
+	_expect(is_zero_approx(companion2.get_tether_tension()), "released tether snapshots clear stale companion load feedback")
+	_expect(companion2.is_anchor_fact_active(), "releasing live tether feedback does not undo the completed anchor fact")
 	controller2.abort_run(&"integration_cleanup")
 	_expect(not companion2.is_anchor_fact_active(), "encounter abort revokes integrated companion fact")
 	_expect(bridge2.get_state() == RootBridgeController.State.UNSTABLE, "encounter abort closes bridge state")
