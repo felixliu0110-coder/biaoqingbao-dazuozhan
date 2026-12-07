@@ -47,9 +47,9 @@ func _run() -> void:
 		_expect(threshold.global_position.distance_to(crossing_midpoint) < 5.0,
 			"the threshold is placed beside the actual village-to-echo walking trail")
 	var village := scene.get_node("World/Encounters/ForestVillagePrematureResponse") as Node3D
-	var village_ground := village.get_node("VillageGround/MeshInstance3D") as MeshInstance3D
+	var village_ground := village.get_node("Ground/MeshInstance3D") as MeshInstance3D
 	var ground_mesh := village_ground.mesh as BoxMesh
-	_expect(ground_mesh != null and absf(village.global_position.z + 3.0 + ground_mesh.size.z * 0.5 - 3.0) < 0.01,
+	_expect(ground_mesh != null and absf(village.global_position.z + ground_mesh.size.z * 0.5 - 3.0) < 0.01,
 		"the threshold aligns with the visible southern boundary of the village")
 	scene.queue_free()
 	await process_frame
