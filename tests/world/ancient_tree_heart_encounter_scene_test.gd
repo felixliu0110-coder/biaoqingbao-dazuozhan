@@ -16,7 +16,7 @@ func _run() -> void:
 	if packed == null:
 		_finish()
 		return
-	var encounter := packed.instantiate()
+	var encounter := packed.instantiate() as AncientTreeHeartMimic
 	encounter.player_path = NodePath("../Player")
 	world.add_child(encounter)
 	await process_frame
