@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/ancient_tree_heart_mimic.gd" id="1_mimic"]
 
@@ -13,6 +13,9 @@ height = 3.8
 radial_segments = 7
 [sub_resource type="StandardMaterial3D" id="Material_trunk"]
 albedo_color = Color(0.34, 0.24, 0.16, 1)
+[sub_resource type="StandardMaterial3D" id="Material_grove_ground"]
+albedo_color = Color(0.30, 0.31, 0.24, 1)
+roughness = 1.0
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_mimic"]
 radius = 0.42
 height = 1.45
@@ -71,7 +74,7 @@ position = Vector3(0, -0.125, 0)
 shape = SubResource("BoxShape3D_grove")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="GroveGround"]
 mesh = SubResource("BoxMesh_grove")
-surface_material_override/0 = SubResource("Material_trunk")
+surface_material_override/0 = SubResource("Material_grove_ground")
 
 [node name="TreeTrunk" type="MeshInstance3D" parent="."]
 position = Vector3(-2.15, 1.9, -2.0)
