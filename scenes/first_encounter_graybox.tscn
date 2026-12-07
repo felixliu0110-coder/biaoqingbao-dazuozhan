@@ -279,6 +279,7 @@ position = Vector3(10, 0, 10)
 level_flow_path = NodePath("../../../LevelFlow")
 
 [node name="ScareCamp" parent="World/Encounters" instance=ExtResource("31_scare_camp")]
+level_flow_path = NodePath("../../../LevelFlow")
 position = Vector3(-11, 0, 6)
 player_path = NodePath("../../../Player")
 expression_system_path = NodePath("../../../ExpressionSystem")
