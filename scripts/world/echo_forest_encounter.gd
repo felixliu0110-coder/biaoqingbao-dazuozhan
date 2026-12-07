@@ -81,6 +81,8 @@ var _fixed_view_hold := 0.0
 var _fixed_rhythm_observed := false
 var _echo_observed := false
 var _shared_correction_learned := false
+var _reciprocal_echo_view_hold := 0.0
+var _reciprocal_echo_observed := false
 
 
 func _ready() -> void:
@@ -146,20 +148,29 @@ func _exit_tree() -> void:
 func _restore_shared_correction_memory() -> void:
 	if not is_instance_valid(_level_flow):
 		return
-	_shared_correction_learned = _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	var snapshot := _level_flow.get_progress_snapshot()
+	_shared_correction_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	_reciprocal_echo_observed = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
 
 
 func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapshot) -> void:
 	if milestone_id == LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION:
 		_shared_correction_learned = true
+	elif milestone_id == LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO:
+		_reciprocal_echo_observed = true
 
 
 func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
 	_shared_correction_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	_reciprocal_echo_observed = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
 
 
 func has_learned_non_mimic_echo() -> bool:
 	return _shared_correction_learned
+
+
+func has_observed_reciprocal_echo() -> bool:
+	return _reciprocal_echo_observed
 
 
 func _restore_quiet_seed_state() -> void:
@@ -314,6 +325,23 @@ func _update_observation(delta: float) -> void:
 				investigation_clue_observed.emit(&"fixed_rhythm")
 		else:
 			_fixed_view_hold = 0.0
+	if (
+		_shared_correction_learned
+		and not _reciprocal_echo_observed
+		and _echo_active
+		and is_instance_valid(_echo_viewpoint)
+		and is_instance_valid(_echo_branch)
+		and _player.global_position.distance_to(_echo_viewpoint.global_position) <= observation_radius
+		and _is_viewing(_echo_branch)
+	):
+		_reciprocal_echo_view_hold += delta
+		if _reciprocal_echo_view_hold >= minf(observation_hold_time, response_duration * 0.7):
+			_reciprocal_echo_observed = true
+			if is_instance_valid(_level_flow):
+				_level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
+			investigation_clue_observed.emit(&"reciprocal_echo")
+	else:
+		_reciprocal_echo_view_hold = 0.0
 	if (
 		_hollow_contradiction_pending
 		and not _hollow_contradiction_observed

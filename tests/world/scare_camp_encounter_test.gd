@@ -170,6 +170,38 @@ func _run() -> void:
 		"the queued rapid laughs still produce three distinct bows in the intended order")
 	_expect(rapid_camp.is_curtain_fully_open(),
 		"the exit opens after the queued performance sequence completes")
+
+	var learned_world := Node3D.new()
+	root.add_child(learned_world)
+	var learned_player := Node3D.new()
+	learned_player.name = "Player"
+	learned_world.add_child(learned_player)
+	var learned_expression := ExpressionSystem.new()
+	learned_expression.name = "ExpressionSystem"
+	learned_world.add_child(learned_expression)
+	var learned_flow := LevelFlow.new()
+	learned_flow.name = "LevelFlow"
+	learned_world.add_child(learned_flow)
+	await process_frame
+	learned_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
+	var learned_camp := packed.instantiate() as ScareCampEncounter
+	learned_camp.player_path = NodePath("../Player")
+	learned_camp.expression_system_path = NodePath("../ExpressionSystem")
+	learned_camp.level_flow_path = NodePath("../LevelFlow")
+	learned_world.add_child(learned_camp)
+	var learned_follower := learned_camp.get_node("Performers/MimicOne") as Node3D
+	var learned_yaw_before := learned_follower.rotation.y
+	learned_expression.pulse_released.emit(&"learned_laugh", &"laugh", 1)
+	await create_timer(learned_camp.bow_duration + 0.18).timeout
+	_expect(learned_camp._reciprocal_confirmation_waiting,
+		"the follower pauses for confirmation because the player previously observed reciprocal response in the forest")
+	_expect(absf(wrapf(learned_follower.rotation.y - learned_yaw_before, -PI, PI)) > 0.08,
+		"the follower turns toward the leader to check the response instead of blindly copying the next bow")
+	await create_timer(0.9).timeout
+	_expect(learned_camp._bows_started == 2 and learned_camp._active_performer == 1,
+		"after checking the leader, the follower continues the performance")
+	learned_world.queue_free()
+	_finish()
 	_finish()
 
 

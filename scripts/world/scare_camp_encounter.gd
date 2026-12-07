@@ -39,6 +39,10 @@ var _hesitation_active := false
 var _hesitation_seen_since_laugh := false
 var _hesitation_performer := 1
 var _hesitation_base_yaw := 0.0
+var _shared_response_learned := false
+var _reciprocal_confirmation_waiting := false
+var _reciprocal_confirmation_elapsed := 0.0
+var _reciprocal_confirmation_complete := false
 
 
 func _ready() -> void:
@@ -49,6 +53,10 @@ func _ready() -> void:
 	_curtain_collision = get_node_or_null("ExitCurtain/CurtainPivot/GateBody/CollisionShape3D") as CollisionShape3D
 	if is_instance_valid(_curtain_pivot):
 		_curtain_closed_position = _curtain_pivot.position
+	if is_instance_valid(_level_flow):
+		_shared_response_learned = _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
+		if not _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
+			_level_flow.milestone_confirmed.connect(_on_milestone_confirmed)
 	for performer_name in [&"ScareLeader", &"MimicOne", &"MimicTwo"]:
 		var performer := get_node_or_null(NodePath("Performers/%s" % performer_name)) as Node3D
 		if not is_instance_valid(performer):
@@ -68,6 +76,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_level_flow) and _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
+		_level_flow.milestone_confirmed.disconnect(_on_milestone_confirmed)
 	if (
 		is_instance_valid(_expression_system)
 		and _expression_system.pulse_released.is_connected(_on_pulse_released)
@@ -77,6 +87,7 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	_update_audience_pause(delta)
+	_update_reciprocal_confirmation(delta)
 	if _active_performer >= 0:
 		_bow_elapsed += delta
 		var progress := clampf(_bow_elapsed / maxf(bow_duration, 0.01), 0.0, 1.0)
@@ -192,10 +203,37 @@ func _update_audience_pause(delta: float) -> void:
 func _start_next_bow() -> void:
 	if _active_performer >= 0 or _bow_queue <= 0 or _bows_started >= _performers.size():
 		return
+	if _shared_response_learned and _bows_started == 1 and not _reciprocal_confirmation_complete:
+		_reciprocal_confirmation_waiting = true
+		_reciprocal_confirmation_elapsed = 0.0
+		return
 	_bow_queue -= 1
 	_active_performer = _bows_started
 	_bows_started += 1
 	_bow_elapsed = 0.0
+
+
+func _update_reciprocal_confirmation(delta: float) -> void:
+	if not _reciprocal_confirmation_waiting:
+		return
+	_reciprocal_confirmation_elapsed += delta
+	if _performers.size() > 1:
+		var follower := _performers[1]
+		var leader := _performers[0]
+		var direction := leader.global_position - follower.global_position
+		direction.y = 0.0
+		if direction.length_squared() > 0.001:
+			var target_yaw := atan2(-direction.x, -direction.z)
+			follower.rotation.y = lerp_angle(follower.rotation.y, target_yaw, 1.0 - exp(-delta * 5.0))
+	if _reciprocal_confirmation_elapsed >= 0.85:
+		_reciprocal_confirmation_waiting = false
+		_reciprocal_confirmation_complete = true
+		_start_next_bow()
+
+
+func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapshot) -> void:
+	if milestone_id == LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO:
+		_shared_response_learned = true
 
 
 func _begin_curtain_opening() -> void:

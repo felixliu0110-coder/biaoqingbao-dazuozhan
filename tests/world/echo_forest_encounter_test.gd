@@ -211,12 +211,18 @@ func _run() -> void:
 	_expect(encounter.has_learned_non_mimic_echo(),
 		"the echo forest receives the village's shared-correction milestone immediately")
 	player.position = echo_viewpoint.position
+	camera.global_position = player.global_position + Vector3(0, 1.4, 0)
+	camera.look_at((encounter.get_node("EchoEvent/BranchPivot") as Node3D).global_position, Vector3.UP)
 	expression.pulse_released.emit(&"laugh:learned-echo", &"laugh", 6)
-	await create_timer(encounter.echo_delay + 0.2).timeout
+	await create_timer(encounter.echo_delay + 0.52).timeout
 	_expect(encounter.is_echo_active(),
 		"the forest still produces a delayed response after the shared lesson is learned")
 	_expect((encounter.get_node("EchoEvent/BranchPivot") as Node3D).rotation.z > 0.02,
 		"after the village lesson, the distant branch opens in a new direction instead of copying the old downward motion")
+	_expect(encounter.has_observed_reciprocal_echo(),
+		"the player must look at the changed echo during its movement to record the reciprocal response")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO),
+		"observing the changed echo writes a persistent chapter milestone for a later encounter")
 	var restored_snapshot := level_flow.get_progress_snapshot()
 	encounter._on_progress_restored(restored_snapshot)
 	_expect(encounter.has_learned_non_mimic_echo(),
