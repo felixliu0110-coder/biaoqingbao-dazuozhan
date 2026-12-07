@@ -19,6 +19,7 @@ enum State {
 @export var mimic_body_path: NodePath
 @export var safe_landing_reference_path: NodePath
 @export var telegraph_marker_path: NodePath
+@export var level_flow_path: NodePath
 @export var shift_condition_on_first_observation: bool = false
 @export var condition_shift_offset := Vector3(1.2, 0.0, 0.0)
 @export_range(0.1, 1.5, 0.05) var condition_shift_duration: float = 0.55
@@ -34,6 +35,8 @@ var _player: Node3D
 var _mimic_body: Node3D
 var _safe_landing_reference: Node3D
 var _telegraph_marker: Node3D
+var _level_flow: LevelFlow
+var _safe_landing_initial_position := Vector3.ZERO
 var _mimic_base_scale := Vector3.ONE
 var _condition_shifted := false
 var _state_elapsed := 0.0
@@ -50,6 +53,10 @@ func _ready() -> void:
 	_mimic_body = get_node_or_null(mimic_body_path) as Node3D
 	_safe_landing_reference = get_node_or_null(safe_landing_reference_path) as Node3D
 	_telegraph_marker = get_node_or_null(telegraph_marker_path) as Node3D
+	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
+	if is_instance_valid(_safe_landing_reference):
+		_safe_landing_initial_position = _safe_landing_reference.global_position
+	call_deferred("_restore_mimic_progress")
 	if is_instance_valid(_mimic_body):
 		_mimic_base_scale = _mimic_body.scale
 	if is_instance_valid(_telegraph_marker):
@@ -90,6 +97,8 @@ func _process(delta: float) -> void:
 					var current_condition := _safe_landing_reference.global_position
 					if current_condition.distance_to(_remembered_safe_landing_position) > condition_change_threshold:
 						_condition_mismatch_count += 1
+						if is_instance_valid(_level_flow):
+							_level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY)
 						copy_missed_condition.emit(
 							_pending_target_position,
 							_remembered_safe_landing_position,
@@ -145,3 +154,11 @@ func get_observed_action_count() -> int:
 
 func get_condition_mismatch_count() -> int:
 	return _condition_mismatch_count
+
+
+func _restore_mimic_progress() -> void:
+	if not is_instance_valid(_level_flow) or not is_instance_valid(_safe_landing_reference):
+		return
+	if _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY):
+		_condition_shifted = true
+		_safe_landing_reference.global_position = _safe_landing_initial_position + condition_shift_offset

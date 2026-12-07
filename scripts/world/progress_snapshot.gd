@@ -8,6 +8,8 @@ const KNOWN_MILESTONES := [
 	&"a_xiao_learned_not_to_assume",
 	&"observed_stale_echo",
 	&"observed_applause_misread",
+	&"observed_mimic_stale_copy",
+	&"connected_mimic_pattern",
 	&"connected_misread_pattern",
 	&"revealed_quiet_echo_seed",
 	&"found_quiet_echo_seed",

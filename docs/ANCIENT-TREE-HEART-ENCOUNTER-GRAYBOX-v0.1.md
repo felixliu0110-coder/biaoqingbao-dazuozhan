@@ -19,3 +19,7 @@ The mimic only observes player movement inside a local 7-meter radius; it does n
 ## Current limits
 
 This is a first playable-space graybox, not final art or a complete puzzle. The pad movement is a scripted authored beat. It does not yet support player grabbing or manually repositioning the root. Android visual readability and the route into this space still require device validation.
+
+## Chapter continuity
+
+When the mimic completes a stale copy whose remembered root-pad condition has moved, the encounter confirms the durable milestone observed_mimic_stale_copy. On a later laugh reaction near A-Xiao, the companion can connect this event with the already witnessed stale echo and applause misunderstanding. The moved root pad is reconstructed from that milestone after scene restoration.

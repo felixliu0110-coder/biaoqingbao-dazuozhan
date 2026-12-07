@@ -11,6 +11,9 @@ func _run() -> void:
 	var player := Node3D.new()
 	player.name = "Player"
 	world.add_child(player)
+	var level_flow := LevelFlow.new()
+	level_flow.name = "LevelFlow"
+	world.add_child(level_flow)
 	var packed := load("res://scenes/encounters/ancient_tree_heart_mimic_encounter.tscn") as PackedScene
 	_expect(packed != null, "the ancient tree heart encounter scene is available")
 	if packed == null:
@@ -18,6 +21,7 @@ func _run() -> void:
 		return
 	var encounter := packed.instantiate() as AncientTreeHeartMimic
 	encounter.player_path = NodePath("../Player")
+	encounter.level_flow_path = NodePath("../LevelFlow")
 	world.add_child(encounter)
 	await process_frame
 	var body := encounter.get_node("MimicBody") as Node3D
@@ -39,6 +43,7 @@ func _run() -> void:
 	_expect(body.scale.x > 1.0, "the mimic's body visibly pulses during its preparation telegraph")
 	await create_timer(1.8).timeout
 	_expect(encounter.get_condition_mismatch_count() == 1, "the mimic records that its copied landing condition has moved")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY), "the witnessed stale copy is saved as a chapter milestone")
 	_expect(body.global_position.distance_to(player.global_position) > 0.4, "the mimic finishes at the stale position instead of following the player")
 	var main_scene := (load("res://scenes/first_encounter_graybox.tscn") as PackedScene).instantiate()
 	root.add_child(main_scene)

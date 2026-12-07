@@ -43,6 +43,7 @@ player_path = NodePath("../../../Player")
 mimic_body_path = NodePath("MimicBody")
 safe_landing_reference_path = NodePath("RootLandingPad")
 telegraph_marker_path = NodePath("TargetMarker")
+level_flow_path = NodePath("../../../LevelFlow")
 shift_condition_on_first_observation = true
 condition_shift_offset = Vector3(1.25, 0, 0)
 preparation_duration = 0.85

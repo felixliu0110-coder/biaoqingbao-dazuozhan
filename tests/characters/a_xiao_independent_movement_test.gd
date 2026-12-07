@@ -79,6 +79,10 @@ func _run() -> void:
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN), "returning to A-Xiao after both discoveries records the player's synthesis as a durable milestone")
 	companion._on_player_expression(&"return_laugh_after_synthesis", &"laugh", 3)
 	_expect(companion._speech_label.text.contains("你已经把树林和营地的事联系起来了"), "A-Xiao acknowledges the player's retained insight on a later interaction")
+	level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY)
+	companion._on_player_expression(&"return_laugh_after_mimic", &"laugh", 4)
+	_expect(companion._speech_label.text.contains("模仿者还追着旧落点走"), "A-Xiao connects the mimic's stale landing with the earlier forest and camp misunderstandings")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MIMIC_PATTERN), "the player's three-experience synthesis is retained as a durable milestone")
 	scene.queue_free()
 	await process_frame
 	_finish()
