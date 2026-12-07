@@ -191,6 +191,7 @@ func _run() -> void:
 	learned_world.add_child(learned_camp)
 	await process_frame
 	var learned_follower := learned_camp.get_node("Performers/MimicOne") as Node3D
+	var learned_leader_body := learned_camp.get_node("Performers/ScareLeader/BodyPivot") as Node3D
 	var learned_yaw_before := learned_follower.rotation.y
 	learned_expression.pulse_released.emit(&"learned_laugh", &"laugh", 1)
 	await create_timer(learned_camp.bow_duration + 0.18).timeout
@@ -200,7 +201,11 @@ func _run() -> void:
 		"the follower pauses for confirmation because the player previously observed reciprocal response in the forest")
 	_expect(absf(wrapf(learned_follower.rotation.y - learned_yaw_before, -PI, PI)) > 0.08,
 		"the follower turns toward the leader to check the response instead of blindly copying the next bow")
+	_expect(absf(learned_leader_body.rotation.z) > 0.04,
+		"the leader answers the follower's question with a distinct nod instead of treating it as a command")
 	await create_timer(0.9).timeout
+	_expect(absf(learned_leader_body.rotation.z) < 0.02,
+		"the leader's acknowledgement settles before the follower begins its own performance")
 	_expect(learned_camp._bows_started == 2 and learned_camp._active_performer == 1,
 		"after checking the leader, the follower continues the performance")
 	learned_world.queue_free()

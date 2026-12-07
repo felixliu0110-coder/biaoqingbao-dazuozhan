@@ -233,9 +233,16 @@ func _update_reciprocal_confirmation(delta: float) -> void:
 		if direction.length_squared() > 0.001:
 			var target_yaw := atan2(-direction.x, -direction.z)
 			follower.rotation.y = lerp_angle(follower.rotation.y, target_yaw, 1.0 - exp(-delta * 5.0))
+		# The leader reads the glance as a question, not as an order to repeat.
+		# A small, separate nod answers it; the follower then performs its own bow.
+		var leader_body := _body_pivots[0]
+		var nod_progress := clampf(_reciprocal_confirmation_elapsed / 0.85, 0.0, 1.0)
+		var nod := sin(nod_progress * PI) * 0.14
+		leader_body.rotation.z = lerpf(leader_body.rotation.z, nod, 1.0 - exp(-delta * 9.0))
 	if _reciprocal_confirmation_elapsed >= 0.85:
 		_reciprocal_confirmation_waiting = false
 		_reciprocal_confirmation_complete = true
+		_body_pivots[0].rotation.z = 0.0
 		_start_next_bow()
 
 
