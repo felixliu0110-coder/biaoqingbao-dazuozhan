@@ -44,6 +44,8 @@ var _left_arm_base := Vector3.ZERO
 var _right_arm_base := Vector3.ZERO
 var _anchor_ready_signal_elapsed: float = -1.0
 var _anchor_ready_signal_strength: float = 0.0
+var _crossing_ack_elapsed: float = -1.0
+var _crossing_ack_strength: float = 0.0
 
 
 func _process(delta: float) -> void:
@@ -129,6 +131,16 @@ func end_run(run_id: StringName = &"") -> void:
 	_set_state(State.OBSERVING)
 
 
+func acknowledge_player_crossing(run_id: StringName) -> bool:
+	if not _accept_run(run_id) or not _anchor_fact_active:
+		return false
+	if _crossing_ack_elapsed >= 0.0:
+		return true
+	_crossing_ack_elapsed = 0.0
+	_crossing_ack_strength = 0.0
+	return true
+
+
 func set_player_tether_active(active: bool, run_id: StringName) -> bool:
 	if not _accept_run(run_id):
 		return false
@@ -192,6 +204,13 @@ func advance_behavior(delta: float) -> void:
 
 func _update_visual_pose(delta: float) -> void:
 	_visual_time += delta
+	if _crossing_ack_elapsed >= 0.0:
+		_crossing_ack_elapsed += delta
+		if _crossing_ack_elapsed <= 1.35:
+			_crossing_ack_strength = sin(PI * _crossing_ack_elapsed / 1.35)
+		else:
+			_crossing_ack_elapsed = -1.0
+			_crossing_ack_strength = 0.0
 	if _state == State.FIXED_ANCHOR_ACTIVE and _anchor_ready_signal_elapsed >= 0.0:
 		_anchor_ready_signal_elapsed += delta
 		if _anchor_ready_signal_elapsed <= 1.0:
@@ -203,6 +222,7 @@ func _update_visual_pose(delta: float) -> void:
 	var right_target := _right_arm_base
 	var brace_strength := clampf((_wind_pressure - 0.25) / 0.75, 0.0, 1.0)
 	var body_target := _visual_root_base
+	body_target.z += _crossing_ack_strength * 0.055
 	if _state in [State.APPROACHING_ANCHOR, State.ANCHORING, State.FIXED_ANCHOR_ACTIVE]:
 		body_target.x -= brace_strength * 0.12
 	match _state:
@@ -226,6 +246,8 @@ func _update_visual_pose(delta: float) -> void:
 		State.ANCHORING, State.FIXED_ANCHOR_ACTIVE:
 			left_target.z -= 0.66 + brace_strength * 0.16
 			right_target.z += 0.66 + brace_strength * 0.16
+			left_target.z += _crossing_ack_strength * 0.10
+			right_target.z -= _crossing_ack_strength * 0.10
 			left_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
 			right_target.x = -0.12 - _anchor_ready_signal_strength * 0.32
 	if is_instance_valid(_visual_root):
@@ -254,6 +276,10 @@ func get_waypoint_index() -> int:
 
 func get_anchor_ready_signal_strength() -> float:
 	return _anchor_ready_signal_strength
+
+
+func get_crossing_ack_strength() -> float:
+	return _crossing_ack_strength
 
 
 func _update_approach_velocity() -> void:
