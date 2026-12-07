@@ -16,6 +16,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: android-debug-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   android-debug:
     name: Export arm64 Android debug APK

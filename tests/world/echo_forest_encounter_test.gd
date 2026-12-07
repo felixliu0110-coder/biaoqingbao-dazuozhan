@@ -134,6 +134,21 @@ func _run() -> void:
 		"the optional seed pod visibly opens from its two shell halves")
 	_expect(quiet_seed_inner.scale.x > 0.3,
 		"the golden seed becomes visibly present after the pod opens")
+	encounter.queue_free()
+	await process_frame
+	var restored_encounter := packed.instantiate() as EchoForestEncounter
+	restored_encounter.player_path = NodePath("../Player")
+	restored_encounter.expression_system_path = NodePath("../ExpressionSystem")
+	restored_encounter.camera_controller_path = NodePath("../CameraController")
+	restored_encounter.level_flow_path = NodePath("../LevelFlow")
+	world.add_child(restored_encounter)
+	await process_frame
+	var restored_left_shell := restored_encounter.get_node("QuietSeedPod/LeftShellPivot") as Node3D
+	var restored_inner_seed := restored_encounter.get_node("QuietSeedPod/InnerSeed") as MeshInstance3D
+	_expect(restored_encounter.has_found_quiet_echo_seed(),
+		"the optional collectible remains found after the encounter scene is reloaded")
+	_expect(restored_left_shell.rotation.z < -0.8 and restored_inner_seed.scale.x > 0.95,
+		"the restored encounter rebuilds the opened pod and visible seed from the saved milestone")
 
 	_expect(encounter.has_wrong_hollow_memory(),
 		"the wrong hollow remembers the direction of the first real event")

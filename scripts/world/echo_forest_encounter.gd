@@ -311,7 +311,7 @@ func _try_find_quiet_echo_seed() -> void:
 	if _player.global_position.distance_to(_synthesis_viewpoint.global_position) > synthesis_radius:
 		return
 	# The player has to act during the pause in the false, self-running rhythm.
-	if absf(sinf(_ambient_elapsed * 2.3)) > stillness_threshold:
+	if absf(sin(_ambient_elapsed * 2.3)) > stillness_threshold:
 		return
 	if _level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED):
 		_quiet_seed_target_open = 1.0
