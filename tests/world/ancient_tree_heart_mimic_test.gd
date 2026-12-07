@@ -44,11 +44,12 @@ func _run() -> void:
 	await process_frame
 	_expect(mimic.state == AncientTreeHeartMimic.State.OBSERVING and mimic.get_observed_action_count() == 0,
 		"the mimic ignores player movement outside its local observation radius")
-	player.global_position = root_landing_pad.global_position
+	var expected_first_target := root_landing_pad.global_position
+	player.global_position = expected_first_target
 	await process_frame
 	_expect(mimic.state == AncientTreeHeartMimic.State.PREPARING,
 		"the mimic enters a readable preparation state after observing a clear player movement")
-	_expect(_observed_targets.size() == 1 and _observed_targets[0].is_equal_approx(Vector3(1.0, 0.0, 0.0)),
+	_expect(_observed_targets.size() == 1 and _observed_targets[0].distance_to(expected_first_target) < 0.01,
 		"the mimic snapshots the visible destination instead of continuously reading player input")
 	var remembered_target := mimic.get_pending_target_position()
 
