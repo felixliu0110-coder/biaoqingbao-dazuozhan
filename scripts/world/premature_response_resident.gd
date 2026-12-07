@@ -26,6 +26,7 @@ var _inspection_active := false
 var _inspection_speed := 0.85
 var _noticed_actual_pod := false
 var _noticed_colleague := false
+var _colleague_gesture_side := 1.0
 
 
 func _ready() -> void:
@@ -90,6 +91,8 @@ func notice_actual_pod(world_position: Vector3) -> void:
 
 
 func notice_colleague_inspecting(colleague_position: Vector3, actual_pod_position: Vector3) -> void:
+	var local_pod_direction := global_transform.basis.inverse() * (actual_pod_position - global_position)
+	_colleague_gesture_side = 1.0 if local_pod_direction.x >= 0.0 else -1.0
 	var toward_colleague := colleague_position - global_position
 	toward_colleague.y = 0.0
 	if toward_colleague.length_squared() > 0.001:
@@ -99,7 +102,6 @@ func notice_colleague_inspecting(colleague_position: Vector3, actual_pod_positio
 	# The receiver changes from an empty-handed wait to a small "oh, there it is"
 	# gesture, indicating that the two workers are now comparing the real result.
 	# The pod remains untouched; this is a social reaction, not a second physics push.
-	_inspection_target_position = _inspection_target_position
 
 
 func _update_inspection_motion(delta: float) -> void:
@@ -152,7 +154,7 @@ func _update_pose() -> void:
 			target_right.z = 0.42
 		if _noticed_colleague:
 			target_right.x = -0.92
-			target_right.z = 0.72
+			target_right.z = 0.72 * _colleague_gesture_side
 		_right_arm.rotation = _right_arm.rotation.lerp(target_right, 0.18)
 
 
@@ -162,6 +164,7 @@ func reset_response() -> void:
 	_elapsed = 0.0
 	_noticed_actual_pod = false
 	_noticed_colleague = false
+	_colleague_gesture_side = 1.0
 	_inspection_active = false
 	position = _base_position
 	rotation.y = _base_yaw
