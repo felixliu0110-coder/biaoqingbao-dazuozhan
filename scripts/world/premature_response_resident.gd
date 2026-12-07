@@ -19,6 +19,8 @@ var _left_arm: Node3D
 var _right_arm: Node3D
 var _base_left_rotation := Vector3.ZERO
 var _base_right_rotation := Vector3.ZERO
+var _base_yaw := 0.0
+var _noticed_actual_pod := false
 
 
 func _ready() -> void:
@@ -29,6 +31,7 @@ func _ready() -> void:
 		_base_left_rotation = _left_arm.rotation
 	if is_instance_valid(_right_arm):
 		_base_right_rotation = _right_arm.rotation
+	_base_yaw = rotation.y
 
 
 func _process(delta: float) -> void:
@@ -61,6 +64,19 @@ func begin_response() -> void:
 	_elapsed = 0.0
 
 
+func notice_actual_pod(world_position: Vector3) -> void:
+	var direction := world_position - global_position
+	direction.y = 0.0
+	if direction.length_squared() <= 0.001:
+		return
+	rotation.y = atan2(-direction.x, -direction.z)
+	_noticed_actual_pod = true
+
+
+func has_noticed_actual_pod() -> bool:
+	return _noticed_actual_pod
+
+
 func _set_state(next_state: State) -> void:
 	state = next_state
 	_elapsed = 0.0
@@ -91,6 +107,8 @@ func reset_response() -> void:
 	_started = false
 	state = State.WORKING
 	_elapsed = 0.0
+	_noticed_actual_pod = false
+	rotation.y = _base_yaw
 	if is_instance_valid(_left_arm):
 		_left_arm.rotation = _base_left_rotation
 	if is_instance_valid(_right_arm):

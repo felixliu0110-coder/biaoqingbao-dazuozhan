@@ -225,10 +225,16 @@ func _run() -> void:
 	_expect(worker_left_finger.global_position.distance_to(worker_left_finger_start) > 0.15,
 		"the second resident's individual fingers also follow the delayed arm response")
 
+	var worker_yaw_before_mismatch := worker.rotation.y
+	pod.global_position += Vector3(0.0, 0.0, 2.5)
 	coordinator._push_controller.pod_pushed.emit(pod, Vector3.RIGHT)
 	await _frames(2)
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.MISMATCH_CONFIRMED,
 		"mismatch is confirmed only after player-caused pod movement leaves the catch area")
+	_expect(worker.has_noticed_actual_pod(),
+		"the second resident notices the seed at its real diverted position instead of continuing the old scripted beat")
+	_expect(absf(wrapf(worker.rotation.y - worker_yaw_before_mismatch, -PI, PI)) > 0.15,
+		"the second resident visibly turns toward the pod's actual location")
 
 	coordinator.reset_seed_pod()
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.WAITING,
