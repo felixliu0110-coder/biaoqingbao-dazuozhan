@@ -1,4 +1,4 @@
-[gd_scene load_steps=75 format=3]
+[gd_scene load_steps=76 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -41,6 +41,7 @@
 [ext_resource type="PackedScene" path="res://scenes/encounters/echo_to_scare_camp_path_graybox.tscn" id="38_echo_scare_path"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/ancient_tree_heart_mimic_encounter.tscn" id="40_ancient_tree_heart"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/village_to_ancient_tree_path_graybox.tscn" id="41_village_ancient_tree"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/village_exit_threshold_graybox.tscn" id="42_village_exit_threshold"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -291,6 +292,8 @@ player_path = NodePath("../../../Player")
 expression_system_path = NodePath("../../../ExpressionSystem")
 
 [node name="VillageToAncientTreePath" parent="World" instance=ExtResource("41_village_ancient_tree")]
+
+[node name="VillageExitThreshold" parent="World" instance=ExtResource("42_village_exit_threshold")]
 
 [node name="ScareCampApproach" parent="World" instance=ExtResource("32_scare_camp_approach")]
 
