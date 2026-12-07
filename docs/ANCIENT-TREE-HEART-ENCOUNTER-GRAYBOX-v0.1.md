@@ -53,3 +53,10 @@ After witnessing the mimic complete its stale copy, the player can physically ju
 - The three scare-camp performers retain separate five-digit hands; their finger geometry is enlarged and brought forward to improve silhouette separation during bows.
 - Regression coverage now checks all village hand digits and verifies that individual finger meshes follow the resident arm animation. Scare-camp tests already check five digit meshes per hand and moving hand positions.
 - These are graybox geometry and motion checks, not proof of visibility on every Android screen size or camera angle. The user's prior on-device report that hands were not visible remains an open visual acceptance item until a real screenshot/device review is performed.
+
+### Finger silhouette correction (2026-12-07)
+
+- The first five-digit pass used finger capsules wide enough to overlap at the graybox hand scale. That can read as a mitten or an undifferentiated palm even when five meshes exist.
+- Main A-Xiao fingers are now 0.035 m radius with wider spacing and a more forward palm-facing position; the opposing thumbs sit farther out and rotate away from the finger row.
+- Village character fingers are 0.03 m radius; scare-camp performer fingers are 0.028 m radius. Their hand tests now assert the narrower geometry rather than only counting nodes.
+- This corrects the known geometric crowding risk. It still does not certify on-device visibility; a screenshot from the actual Android camera remains the final acceptance criterion.
