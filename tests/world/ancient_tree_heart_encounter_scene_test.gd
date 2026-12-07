@@ -56,7 +56,11 @@ func _run() -> void:
 			_expect(finger_capsule != null and finger_capsule.radius <= 0.03,
 				arm_name + " keeps each digit narrow enough to remain visually distinct")
 	_expect(encounter.shift_condition_on_first_observation, "the authored encounter shifts its real landing condition during the copy telegraph")
+	_expect(encounter.observation_distance >= 0.9, "the mimic ignores small incidental player drift instead of reacting to every nudge")
 	var initial_pad_position := pad.global_position
+	player.global_position = Vector3(0.25, 0.0, 0.0)
+	await process_frame
+	_expect(encounter.state == AncientTreeHeartMimic.State.OBSERVING, "small incidental movement does not trigger the mimic encounter")
 	player.global_position = Vector3(1.2, 0.9, 0.8)
 	await process_frame
 	_expect(encounter.state == AncientTreeHeartMimic.State.PREPARING, "player movement starts the mimic's preparation")
