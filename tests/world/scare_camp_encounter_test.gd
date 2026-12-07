@@ -26,9 +26,13 @@ func _run() -> void:
 	var expression := ExpressionSystem.new()
 	expression.name = "ExpressionSystem"
 	world.add_child(expression)
+	var level_flow := LevelFlow.new()
+	level_flow.name = "LevelFlow"
+	world.add_child(level_flow)
 	var camp := packed.instantiate() as ScareCampEncounter
 	camp.player_path = NodePath("../Player")
 	camp.expression_system_path = NodePath("../ExpressionSystem")
+	camp.level_flow_path = NodePath("../LevelFlow")
 	world.add_child(camp)
 	camp.applause_misread.connect(func(count: int): _applause_events.append(count))
 	camp.performer_bowed.connect(func(index: int): _bowed_events.append(index))
@@ -71,6 +75,8 @@ func _run() -> void:
 		"the leader's right hand physically follows the bowing arm")
 	await create_timer(camp.bow_duration - 0.32 + 0.12).timeout
 	_expect(_bowed_events == [0], "the leader bows first in response to the supposed applause")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD),
+		"the first completed bow records that the troupe has mistaken the laugh for applause")
 	_expect(leader_body.rotation.x > 0.5, "the leader visibly performs a forward bow")
 	_expect(absf(follower_one_body.rotation.x) < 0.05 and absf(follower_two_body.rotation.x) < 0.05,
 		"the followers do not all move at once; the reaction is staged one performer at a time")
