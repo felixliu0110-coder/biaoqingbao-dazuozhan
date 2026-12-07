@@ -118,7 +118,7 @@ func _process(delta: float) -> void:
 	# only the separate village-observer graybox. Keep a readable idle sway and
 	# give the laugh reaction a clear two-arm gesture.
 	var reaction_blend := 1.0 if _reaction_time_left > 0.0 else 0.0
-	var listening_blend := 1.0 if _listening_reaction_time_left > 0.0 else 0.0
+	var listening_blend := 1.0 if _should_hold_listening_pose() else 0.0
 	var left_target_z := lerpf(-0.07, -0.62, reaction_blend)
 	var right_target_z := lerpf(0.07, 0.62, reaction_blend)
 	var target_x := 0.32 * reaction_blend
@@ -367,6 +367,16 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 			_show_speech("原来笑也可能有很多意思。\n刚才是我猜得太快了。")
 		_:
 			_show_speech("好，我先不乱猜了。")
+
+
+func _should_hold_listening_pose() -> bool:
+	if _listening_reaction_time_left > 0.0:
+		return true
+	if not _has_learned_not_to_assume() or not is_instance_valid(_player):
+		return false
+	var player_offset := _player.global_position - global_position
+	player_offset.y = 0.0
+	return player_offset.length() <= interaction_range
 
 
 func _has_learned_not_to_assume() -> bool:
