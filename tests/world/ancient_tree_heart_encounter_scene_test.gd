@@ -20,6 +20,9 @@ func _run() -> void:
 	var level_flow := LevelFlow.new()
 	level_flow.name = "LevelFlow"
 	world.add_child(level_flow)
+	var target_resolver := TargetResolver.new()
+	target_resolver.name = "TargetResolver"
+	world.add_child(target_resolver)
 	var packed := load("res://scenes/encounters/ancient_tree_heart_mimic_encounter.tscn") as PackedScene
 	_expect(packed != null, "the ancient tree heart encounter scene is available")
 	if packed == null:
@@ -28,6 +31,7 @@ func _run() -> void:
 	var encounter := packed.instantiate() as AncientTreeHeartMimic
 	encounter.player_path = NodePath("../Player")
 	encounter.level_flow_path = NodePath("../LevelFlow")
+	(encounter.get_node("ExpressionTargetRegistration") as ExpressionTargetRegistration).resolver_path = NodePath("../TargetResolver")
 	world.add_child(encounter)
 	await process_frame
 	var body := encounter.get_node("MimicBody") as Node3D
@@ -45,6 +49,7 @@ func _run() -> void:
 	var grove_mesh := grove_mesh_instance.mesh as BoxMesh
 	_expect(body != null and pad != null and marker != null, "the scene contains a readable mimic, physical root pad and target telegraph")
 	_expect(encounter._player == player, "the encounter resolves the real player before its observation loop starts")
+	_expect(target_resolver._registered.has(&"ancient_tree_root_heart"), "the hidden root heart is registered as a stable expression target")
 	_expect(pad.get_node("CollisionShape3D").shape != null, "the shifting root pad retains a physical collision shape")
 	_expect(grove_ground != null and grove_mesh_instance != null and grove_mesh != null, "the ancient tree grove owns a visible ground footprint")
 	_expect(grove_mesh.size.is_equal_approx(Vector3(8.0, 0.25, 8.0)), "the grove clearing has an eight by eight metre visible footprint")
@@ -101,10 +106,19 @@ func _run() -> void:
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING), "standing on the actual shifted collision surface resolves the mimic encounter")
 	_expect(heart_core.visible, "the true root heart appears only after the real landing condition is confirmed")
 	_expect(encounter.can_receive_expression(&"laugh"), "the root heart accepts a laugh only after the player physically lands on the real root")
+	var root_heart_origin := player.global_position + Vector3.UP * 1.35
+	var root_heart_direction := encounter.get_expression_point() - root_heart_origin
+	var root_heart_resolution := target_resolver.resolve_request(&"root_heart_ray_test", &"laugh", root_heart_origin, root_heart_direction, 6.0, 35.0, player)
+	_expect(root_heart_resolution.outcome == TargetResolveResult.Outcome.RESOLVED, "the revealed heart is selected through the real expression ray and line-of-sight resolver")
 	_expect(encounter.receive_expression(&"root_heart_answer_test", &"laugh"), "a valid laugh answers the revealed root heart")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART), "answering the heart records a separate durable milestone")
 	_expect(not root_exit_shape.disabled and root_exit_visual.visible, "answering the heart opens a visible route with real collision")
 	_expect(not encounter.receive_expression(&"duplicate_root_heart_test", &"laugh"), "the root heart cannot be farmed for repeated activations")
+	var saved_root_progress := level_flow.get_progress_snapshot()
+	root_exit_shape.disabled = true
+	root_exit_visual.visible = false
+	level_flow.restore_from_snapshot(saved_root_progress)
+	_expect(not root_exit_shape.disabled and root_exit_visual.visible, "a saved answered heart reconstructs the visible physical exit route after restore")
 	_expect(body.global_position.distance_to(player.global_position) > 0.4, "the mimic finishes at the stale position instead of following the player")
 
 	# A separate run proves the learned counterplay opens a real collision route
