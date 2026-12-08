@@ -21,7 +21,7 @@ func _run() -> void:
 	var echo_view := encounter.get_node_or_null("ObservationPoints/EchoViewpoint") as Node3D
 	var hollow_view := encounter.get_node_or_null("ObservationPoints/HollowViewpoint") as Node3D
 	var hollow := encounter.get_node_or_null("WrongHollow") as Node3D
-	var ground := encounter.get_node_or_null("GroundMarker/CollisionShape3D") as CollisionShape3D
+	var ground := encounter.get_node_or_null("GroundMarker") as StaticBody3D
 	_expect(is_instance_valid(path) and is_instance_valid(echo_view) and is_instance_valid(hollow_view),
 		"the delayed-echo viewpoint, hollow viewpoint, and connecting path all exist")
 	if is_instance_valid(path) and is_instance_valid(echo_view) and is_instance_valid(hollow_view):
@@ -42,11 +42,10 @@ func _run() -> void:
 		max_gap = maxf(max_gap, previous.distance_to(hollow_view.global_position))
 		_expect(max_gap <= 2.1,
 			"the approach has no large visual gaps between the delayed-echo and hollow observation points")
-		var box := ground.shape as BoxShape3D
 		for stone_node in stones:
 			var stone := stone_node as MeshInstance3D
-			_expect(absf(stone.position.x) < box.size.x * 0.5 and absf(stone.position.z) < box.size.z * 0.5,
-				"every stone remains inside the walkable forest platform footprint")
+			_expect(_is_footprint_walkable(ground, stone),
+				"every stone remains fully supported by the composite walkable forest floor")
 		_expect(_count_collision_nodes(path) == 0,
 			"the approach path is visual-only and cannot interfere with movement or jumping")
 		if is_instance_valid(hollow):
@@ -60,6 +59,28 @@ func _run() -> void:
 	encounter.queue_free()
 	await process_frame
 	_finish()
+
+
+func _is_footprint_walkable(ground: StaticBody3D, stone: MeshInstance3D) -> bool:
+	var mesh := stone.mesh as BoxMesh
+	if not is_instance_valid(mesh):
+		return false
+	for x_sign in [-1.0, 1.0]:
+		for z_sign in [-1.0, 1.0]:
+			var corner := stone.position + Vector3(x_sign * mesh.size.x * 0.5, 0.0, z_sign * mesh.size.z * 0.5)
+			var covered := false
+			for child in ground.get_children():
+				if not child is CollisionShape3D or not child.shape is BoxShape3D:
+					continue
+				var collision := child as CollisionShape3D
+				var shape := collision.shape as BoxShape3D
+				var local_corner := corner - collision.position
+				if absf(local_corner.x) <= shape.size.x * 0.5 and absf(local_corner.z) <= shape.size.z * 0.5:
+					covered = true
+					break
+			if not covered:
+				return false
+	return true
 
 
 func _count_collision_nodes(node: Node) -> int:
