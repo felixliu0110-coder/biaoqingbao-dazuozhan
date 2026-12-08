@@ -102,7 +102,9 @@ func _run_tests() -> void:
 			and root_overlook.expression_system_path == NodePath("../../ExpressionSystem"),
 			"root overlook binds to the shared chapter progression, player, and expression runtime")
 		var canopy_bridge := root_overlook.get_node_or_null("Branch/CanopyEchoLookout") as StaticBody3D
-		var canopy_bridge_collision := canopy_bridge.get_node_or_null("CollisionShape3D") as CollisionShape3D if is_instance_valid(canopy_bridge) else null
+		var canopy_bridge_collision: CollisionShape3D = null
+		if is_instance_valid(canopy_bridge):
+			canopy_bridge_collision = canopy_bridge.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		_expect(is_instance_valid(canopy_bridge_collision) and canopy_bridge_collision.disabled,
 			"the integrated canopy bridge exists in the real chapter scene but stays locked before its experiences")
 
