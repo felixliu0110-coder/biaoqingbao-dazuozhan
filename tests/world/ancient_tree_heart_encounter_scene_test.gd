@@ -122,13 +122,37 @@ func _run() -> void:
 	counter_player.global_position = Vector3(1.2, 0.0, 0.8)
 	await process_frame
 	await create_timer(0.32).timeout
-	var counter_bridge := counter_encounter.get_node("CounterRouteBridge") as StaticBody3D
-	var counter_shape := counter_bridge.get_node("CollisionShape3D") as CollisionShape3D
-	var counter_visual := counter_bridge.get_node("MeshInstance3D") as MeshInstance3D
+	var counter_route_body := counter_encounter.get_node("CounterRouteBridge") as StaticBody3D
+	var counter_shape := counter_route_body.get_node("CollisionShape3D") as CollisionShape3D
+	var counter_visual := counter_route_body.get_node("MeshInstance3D") as MeshInstance3D
 	counter_expression.pulse_released.emit(&"route_unlock_test", &"laugh", 1)
 	await process_frame
 	_expect(counter_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY), "learned laughter records the successful interruption separately from ordinary observation")
 	_expect(not counter_shape.disabled and counter_visual.visible, "the learned interruption opens both the bridge model and its real collision shape")
+	var route_tester := CharacterBody3D.new()
+	var route_capsule := CollisionShape3D.new()
+	var route_capsule_shape := CapsuleShape3D.new()
+	route_capsule_shape.radius = 0.3
+	route_capsule_shape.height = 1.5
+	route_capsule.shape = route_capsule_shape
+	route_tester.add_child(route_capsule)
+	counter_world.add_child(route_tester)
+	route_tester.global_position = Vector3(1.15, 1.5, -0.35)
+	await physics_frame
+	var route_landed := false
+	var route_landed_on_bridge := false
+	for _tick in 90:
+		route_tester.velocity = Vector3(0.0, -4.0, 0.0)
+		route_tester.move_and_slide()
+		if route_tester.is_on_floor():
+			route_landed = true
+			for collision_index in route_tester.get_slide_collision_count():
+				if route_tester.get_slide_collision(collision_index).get_collider() == counter_route_body:
+					route_landed_on_bridge = true
+					break
+			break
+		await physics_frame
+	_expect(route_landed and route_landed_on_bridge, "the unlocked sloped bridge carries a real CharacterBody3D landing rather than only displaying a mesh")
 	var saved_counter_progress := counter_flow.get_progress_snapshot()
 	counter_shape.disabled = true
 	counter_visual.visible = false
