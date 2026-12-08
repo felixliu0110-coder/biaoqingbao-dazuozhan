@@ -45,8 +45,17 @@ func _run() -> void:
 	await process_frame
 
 	var branch := overlook.get_node("Branch")
-	var platforms := branch.get_children()
+	var platforms: Array[Node] = [
+		branch.get_node("RootStep01"),
+		branch.get_node("RootStep02"),
+		branch.get_node("Lookout")
+	]
+	var canopy_step := branch.get_node("EchoCanopyStep01") as StaticBody3D
+	var canopy_lookout := branch.get_node("EchoCanopyLookout") as StaticBody3D
 	_expect(not overlook.is_unlocked(), "the overlook stays closed before both required chapter experiences")
+	_expect((canopy_step.get_node("CollisionShape3D") as CollisionShape3D).disabled, "the echo canopy starts physically absent")
+	_expect(not (canopy_step.get_node("MeshInstance3D") as MeshInstance3D).visible, "the echo canopy starts visually absent")
+	_expect((canopy_lookout.get_node("CollisionShape3D") as CollisionShape3D).disabled, "the canopy lookout starts physically absent")
 	for platform in platforms:
 		_expect((platform.get_node("CollisionShape3D") as CollisionShape3D).disabled, "each branch platform starts without collision")
 
@@ -99,10 +108,43 @@ func _run() -> void:
 	_expect(seed.is_collected(), "entering the seed pickup Area3D with the real player body collects it")
 	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED), "the root echo seed discovery is durable")
 
+	_expect((canopy_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"finding the root seed alone does not reveal the remembered canopy")
+	flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED)
+	await process_frame
+	_expect((canopy_lookout.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"one companion reflection is not enough to connect the two seed experiences")
+	flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_ROOT_ECHO_SEED)
+	await process_frame
+	_expect(not (canopy_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"reflecting on both shared seeds reveals the first canopy stepping stone")
+	_expect(not (canopy_lookout.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"the paired reflections reveal a real upper canopy lookout")
+	_expect((canopy_lookout.get_node("MeshInstance3D") as MeshInstance3D).visible,
+		"the upper canopy lookout is visible when its collision becomes available")
+
+	physics_player.global_position = canopy_lookout.global_position + Vector3.UP * 2.0
+	physics_player.velocity = Vector3.ZERO
+	await physics_frame
+	var landed_on_canopy := false
+	for _tick in 90:
+		physics_player.velocity = Vector3(0.0, -4.0, 0.0)
+		physics_player.move_and_slide()
+		if physics_player.is_on_floor():
+			for collision_index in physics_player.get_slide_collision_count():
+				if physics_player.get_slide_collision(collision_index).get_collider() == canopy_lookout:
+					landed_on_canopy = true
+					break
+			break
+		await physics_frame
+	_expect(landed_on_canopy, "a real CharacterBody3D can land on the newly revealed canopy lookout")
+
 	var saved := flow.get_progress_snapshot()
 	flow.restore_from_snapshot(saved)
 	await process_frame
 	_expect(not seed.is_revealed() and seed.is_collected(), "restoring a collected seed does not reveal it again")
+	_expect(not (canopy_lookout.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"the companion's two reflections keep the canopy route open after save restoration")
 	_finish()
 
 
