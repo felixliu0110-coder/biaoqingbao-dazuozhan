@@ -514,3 +514,7 @@ func is_echo_pending() -> bool:
 
 func is_echo_active() -> bool:
 	return _echo_active
+
+
+func is_false_rhythm_paused() -> bool:
+	return absf(cos(_ambient_elapsed * 2.3)) <= stillness_threshold
