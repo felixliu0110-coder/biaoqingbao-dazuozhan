@@ -1,4 +1,4 @@
-[gd_scene load_steps=78 format=3]
+[gd_scene load_steps=79 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -27,6 +27,7 @@
 [ext_resource type="Script" path="res://scripts/world/tether_target_resolver.gd" id="25_tether_resolver"]
 [ext_resource type="Script" path="res://scripts/world/tether_session_controller.gd" id="26_tether_controller"]
 [ext_resource type="Script" path="res://scripts/ui/discovery_feedback_presenter.gd" id="39_discovery_feedback"]
+[ext_resource type="Script" path="res://scripts/ui/experience_journal_presenter.gd" id="44_experience_journal"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/little_timid_root_gorge.tscn" id="27_little_timid_gorge"]
 [ext_resource type="Script" path="res://scripts/world/chapter01_encounter_host.gd" id="28_encounter_host"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/forest_village_premature_response.tscn" id="29_forest_village"]
@@ -561,6 +562,10 @@ completion_label_path = NodePath("../HUD/Instructions")
 script = ExtResource("39_discovery_feedback")
 level_flow_path = NodePath("../LevelFlow")
 discovery_label_path = NodePath("../HUD/DiscoveryToast")
+
+[node name="ExperienceJournalPresenter" type="Node" parent="."]
+script = ExtResource("44_experience_journal")
+level_flow_path = NodePath("../LevelFlow")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 10
