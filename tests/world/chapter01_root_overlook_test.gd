@@ -56,7 +56,6 @@ overlook.expression_system_path = NodePath("../ExpressionSystem")
 	var canopy_lookout := branch.get_node("EchoCanopyLookout") as StaticBody3D
 	var bridge_step := branch.get_node("EchoCanopyStep02") as StaticBody3D
 	var bridge_lookout := branch.get_node("CanopyEchoLookout") as StaticBody3D
-	var bridge_timer := overlook.get_node("CanopyEchoDelayTimer") as Timer
 	_expect(not overlook.is_unlocked(), "the overlook stays closed before both required chapter experiences")
 	_expect((canopy_step.get_node("CollisionShape3D") as CollisionShape3D).disabled, "the echo canopy starts physically absent")
 	_expect(not (canopy_step.get_node("MeshInstance3D") as MeshInstance3D).visible, "the echo canopy starts visually absent")
