@@ -74,7 +74,7 @@ func _run() -> void:
 			var echo_seed := integrated.get_node("RootOverlookEchoSeed") as RootOverlookEchoSeed
 			var echo_seed_area := echo_seed.get_node("PickupArea") as Area3D
 			var echo_seed_visual := echo_seed.get_node("SeedVisual") as MeshInstance3D
-			_expect(not echo_seed.is_revealed() and not echo_seed_visual.visible,
+			_expect(not echo_seed.is_revealed() and not echo_seed_visual.is_visible_in_tree(),
 				"the optional root echo seed stays hidden before the player discovers its response")
 			var player := chapter.get_node("Player") as CharacterBody3D
 			var expression_system := chapter.get_node("ExpressionSystem") as ExpressionSystem
@@ -83,12 +83,12 @@ func _run() -> void:
 			await physics_frame
 			expression_system.pulse_released.emit(&"test:overlook-laugh", &"laugh", 9001)
 			await process_frame
-			_expect(echo_seed.is_revealed() and echo_seed_visual.visible and echo_seed_area.monitoring,
+			_expect(echo_seed.is_revealed() and echo_seed_visual.is_visible_in_tree() and echo_seed_area.monitoring,
 				"a laugh released from the high overlook reveals a real pickup instead of triggering from afar")
 			player.global_position = echo_seed.global_position
 			await physics_frame
 			await physics_frame
-			_expect(echo_seed.is_collected() and not echo_seed_visual.visible,
+			_expect(echo_seed.is_collected() and not echo_seed_visual.is_visible_in_tree(),
 				"walking into the revealed seed pickup confirms the discovery")
 			_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED),
 				"the root echo seed discovery is stored as a confirmed milestone")

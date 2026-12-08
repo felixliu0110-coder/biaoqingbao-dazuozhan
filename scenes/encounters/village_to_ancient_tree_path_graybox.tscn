@@ -150,7 +150,7 @@ script = ExtResource("2_echo_seed")
 player_path = NodePath("../../../Player")
 expression_system_path = NodePath("../../../ExpressionSystem")
 level_flow_path = NodePath("../../../LevelFlow")
-lookout_path = NodePath("RootOverlookBranch/RootLookout")
+lookout_path = NodePath("../RootOverlookBranch/RootLookout")
 pickup_area_path = NodePath("PickupArea")
 
 [node name="SeedVisual" type="MeshInstance3D" parent="RootOverlookEchoSeed"]
