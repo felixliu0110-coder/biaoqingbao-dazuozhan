@@ -43,7 +43,9 @@ func _on_milestone_confirmed(milestone_id: StringName, snapshot: ProgressSnapsho
 	if milestone_id in [
 		LevelFlow.MILESTONE_ANSWERED_ROOT_HEART,
 		LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY,
-		LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED
+		LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED,
+		LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED,
+		LevelFlow.MILESTONE_AXIAO_REFLECTED_ROOT_ECHO_SEED
 	]:
 		_sync(snapshot)
 
@@ -64,13 +66,23 @@ func _sync(snapshot: ProgressSnapshot) -> void:
 		ascent_unlocked
 		and snapshot.has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED)
 	)
+	var canopy_unlocked := (
+		ascent_unlocked
+		and snapshot.has_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED)
+		and snapshot.has_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_ROOT_ECHO_SEED)
+	)
 	for platform in _branch.get_children():
 		var platform_name := String(platform.name)
 		var is_ascent_platform := platform_name in ["RootStep01", "RootStep02", "RootStep03", "RootLookout", "Lookout"]
 		var is_return_platform := platform_name in ["RootReturnStep01", "RootReturnStep02", "RootReturnLanding"]
-		if not is_ascent_platform and not is_return_platform:
+		var is_canopy_platform := platform_name in ["EchoCanopyStep01", "EchoCanopyLookout"]
+		if not is_ascent_platform and not is_return_platform and not is_canopy_platform:
 			continue
-		var platform_unlocked := return_unlocked if is_return_platform else ascent_unlocked
+		var platform_unlocked := ascent_unlocked
+		if is_return_platform:
+			platform_unlocked = return_unlocked
+		elif is_canopy_platform:
+			platform_unlocked = canopy_unlocked
 		var collision := platform.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		var visual := platform.get_node_or_null("MeshInstance3D") as MeshInstance3D
 		if is_instance_valid(collision):
