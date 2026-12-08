@@ -15,6 +15,7 @@ enum State {
 	PREPARING,
 	EXECUTING,
 	RECOVERING,
+	DISARMED,
 }
 
 @export var player_path: NodePath
@@ -207,6 +208,8 @@ func _process(delta: float) -> void:
 			if _state_time <= 0.0:
 				_last_player_position = _player.global_position
 				state = State.OBSERVING
+		State.DISARMED:
+			pass
 
 
 func _observe_player_motion() -> void:
@@ -238,6 +241,8 @@ func _observe_player_motion() -> void:
 func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapshot) -> void:
 	if milestone_id == LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN:
 		_misread_pattern_learned = true
+	elif milestone_id == LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY:
+		_apply_counterplay_aftermath()
 
 
 func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
@@ -247,6 +252,8 @@ func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
 	)
 	_sync_counter_route_bridge(snapshot)
 	_sync_root_heart_exit_path(snapshot)
+	if is_instance_valid(snapshot) and snapshot.has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY):
+		_apply_counterplay_aftermath()
 
 
 func _sync_root_heart_exit_path(snapshot: ProgressSnapshot) -> void:
@@ -298,9 +305,8 @@ func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _in
 	_mimic_body.scale = _mimic_base_scale
 	_reset_copy_gesture()
 	_state_elapsed = 0.0
-	state = State.RECOVERING
-	_state_time = recovery_duration
 	copy_interrupted.emit(stale_target, current_condition)
+	_apply_counterplay_aftermath()
 
 
 
@@ -372,6 +378,28 @@ func _restore_mimic_progress() -> void:
 		if is_instance_valid(_root_heart_core):
 			_root_heart_core.visible = true
 	_sync_root_heart_exit_path(_level_flow.get_progress_snapshot())
+	if _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY):
+		_apply_counterplay_aftermath()
+
+
+func _apply_counterplay_aftermath() -> void:
+	# The mimic does not understand why its remembered cue failed. It remains
+	# committed to the interrupted snapshot and stops replaying it.
+	state = State.DISARMED
+	_state_time = 0.0
+	_state_elapsed = 0.0
+	if is_instance_valid(_telegraph_marker):
+		_telegraph_marker.visible = false
+	if is_instance_valid(_mimic_body):
+		_mimic_body.scale = _mimic_base_scale
+		if is_instance_valid(_counter_route_bridge):
+			var route_direction := _counter_route_bridge.global_position - _mimic_body.global_position
+			_mimic_body.look_at(Vector3(_counter_route_bridge.global_position.x, _mimic_body.global_position.y, _counter_route_bridge.global_position.z), Vector3.UP)
+	_reset_copy_gesture()
+	if is_instance_valid(_left_arm):
+		_left_arm.rotation.z += 0.22
+	if is_instance_valid(_right_arm):
+		_right_arm.rotation.z -= 0.22
 
 
 func _update_copy_gesture() -> void:

@@ -141,8 +141,8 @@ func _run() -> void:
 	learned_pad.global_position = Vector3(0.0, 0.0, 2.0)
 	learned_expression.pulse_released.emit(&"learned_counter_laugh", &"laugh", 1)
 	await process_frame
-	_expect(learned_mimic.state == AncientTreeHeartMimic.State.RECOVERING,
-		"the learned laugh interrupts the stale replay during its preparation window")
+	_expect(learned_mimic.state == AncientTreeHeartMimic.State.DISARMED,
+		"the learned laugh interrupts the stale replay and leaves the mimic disarmed")
 	_expect(interrupted_targets.size() == 1 and interrupted_targets[0].is_equal_approx(learned_stale_target),
 		"the interruption reports the exact stale destination the mimic was about to copy")
 	_expect(learned_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY),
@@ -155,6 +155,16 @@ func _run() -> void:
 		"interrupting the replay prevents the mimic from executing or teleporting to its stale target")
 	_expect(learned_pad.global_position.is_equal_approx(Vector3(0.0, 0.0, 2.0)),
 		"the counterplay does not move the physical root or grant a false landing")
+	var saved_aftermath := learned_flow.get_progress_snapshot()
+	learned_mimic.state = AncientTreeHeartMimic.State.OBSERVING
+	learned_flow.restore_from_snapshot(saved_aftermath)
+	_expect(learned_mimic.state == AncientTreeHeartMimic.State.DISARMED,
+		"restoring the interruption milestone reconstructs the mimic's persistent disarmed aftermath")
+	var observed_before_reload_probe := learned_mimic.get_observed_action_count()
+	learned_player.global_position = Vector3(2.8, 0.0, 0.0)
+	await create_timer(0.25).timeout
+	_expect(learned_mimic.state == AncientTreeHeartMimic.State.DISARMED and learned_mimic.get_observed_action_count() == observed_before_reload_probe,
+		"the mimic no longer mechanically repeats the same observation puzzle after its saved counterplay")
 	learned_world.queue_free()
 	await process_frame
 	_finish()
