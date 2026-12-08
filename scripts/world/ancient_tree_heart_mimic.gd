@@ -51,6 +51,8 @@ var _telegraph_marker: Node3D
 var _level_flow: LevelFlow
 var _expression_system: ExpressionSystem
 var _misread_pattern_learned := false
+var _shared_correction_learned := false
+var _canopy_pause_learned := false
 var _root_heart_core: Node3D
 var _counter_route_bridge: StaticBody3D
 var _counter_route_bridge_shape: CollisionShape3D
@@ -241,6 +243,10 @@ func _observe_player_motion() -> void:
 func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapshot) -> void:
 	if milestone_id == LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN:
 		_misread_pattern_learned = true
+	elif milestone_id == LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION:
+		_shared_correction_learned = true
+	elif milestone_id == LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL:
+		_canopy_pause_learned = true
 	elif milestone_id == LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY:
 		_apply_counterplay_aftermath()
 	elif milestone_id == LevelFlow.MILESTONE_ANSWERED_ROOT_HEART:
@@ -251,6 +257,14 @@ func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
 	_misread_pattern_learned = (
 		is_instance_valid(snapshot)
 		and snapshot.has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
+	)
+	_shared_correction_learned = (
+		is_instance_valid(snapshot)
+		and snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	)
+	_canopy_pause_learned = (
+		is_instance_valid(snapshot)
+		and snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
 	)
 	_sync_counter_route_bridge(snapshot)
 	_sync_root_heart_exit_path(snapshot)
@@ -278,20 +292,28 @@ func _sync_counter_route_bridge(snapshot: ProgressSnapshot) -> void:
 
 
 func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int) -> void:
-	if (
-		expression_id != &"laugh"
-		or not _misread_pattern_learned
-		or state != State.PREPARING
-		or not is_instance_valid(_safe_landing_reference)
-		or not is_instance_valid(_level_flow)
-	):
+	if state != State.PREPARING or not is_instance_valid(_safe_landing_reference) or not is_instance_valid(_level_flow):
+		return
+	var misread_counterplay := expression_id == &"laugh" and _misread_pattern_learned
+	var present_fact_counterplay := (
+		expression_id == &"skeptic"
+		and _shared_correction_learned
+		and _canopy_pause_learned
+	)
+	if not misread_counterplay and not present_fact_counterplay:
 		return
 	var current_condition := _safe_landing_reference.global_position
 	if current_condition.distance_to(_remembered_safe_landing_position) <= condition_change_threshold:
 		return
-	# The player has learned to question a copied cue. Laughing during the
-	# telegraph interrupts the stale replay, but never moves or validates the
-	# real root: the player must still land on its actual collision surface.
+	# The forest village taught the player to check a shared, present fact;
+	# the canopy taught them to wait for a meaningful pause. During the mimic's
+	# real telegraph, skepticism can now interrupt a stale cue only when both
+	# lessons are known and the landing condition has actually changed.
+	# The mimic itself still never understands the reason for the interruption.
+	_interrupt_stale_copy(current_condition)
+
+
+func _interrupt_stale_copy(current_condition: Vector3) -> void:
 	var stale_target := _pending_target_position
 	_condition_mismatch_count += 1
 	_level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY)

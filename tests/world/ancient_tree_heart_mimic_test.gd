@@ -167,6 +167,55 @@ func _run() -> void:
 		"the mimic no longer mechanically repeats the same observation puzzle after its saved counterplay")
 	learned_world.queue_free()
 	await process_frame
+
+	# A second route uses the village's shared correction and the canopy's
+	# observed pause: skepticism is only effective against a real changed cue.
+	var fact_world := Node3D.new()
+	root.add_child(fact_world)
+	var fact_player := Node3D.new()
+	fact_player.name = "Player"
+	fact_world.add_child(fact_player)
+	var fact_body := Node3D.new()
+	fact_body.name = "MimicBody"
+	fact_body.position = Vector3(4.0, 0.0, 0.0)
+	fact_world.add_child(fact_body)
+	var fact_pad := Node3D.new()
+	fact_pad.name = "RootLandingPad"
+	fact_pad.position = Vector3(1.0, 0.0, 0.0)
+	fact_world.add_child(fact_pad)
+	var fact_flow := LevelFlow.new()
+	fact_flow.name = "LevelFlow"
+	fact_world.add_child(fact_flow)
+	var fact_expression := ExpressionSystem.new()
+	fact_expression.name = "ExpressionSystem"
+	fact_world.add_child(fact_expression)
+	await process_frame
+	fact_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	fact_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
+	var fact_mimic := AncientTreeHeartMimic.new()
+	fact_mimic.player_path = NodePath("../Player")
+	fact_mimic.mimic_body_path = NodePath("../MimicBody")
+	fact_mimic.safe_landing_reference_path = NodePath("../RootLandingPad")
+	fact_mimic.level_flow_path = NodePath("../LevelFlow")
+	fact_mimic.expression_system_path = NodePath("../ExpressionSystem")
+	fact_mimic.preparation_duration = 1.0
+	fact_world.add_child(fact_mimic)
+	await process_frame
+	fact_player.global_position = Vector3(1.2, 0.0, 0.0)
+	await process_frame
+	_expect(fact_mimic.state == AncientTreeHeartMimic.State.PREPARING,
+		"the fact-check route also requires the mimic to expose a real stale-copy telegraph")
+	fact_pad.global_position = Vector3(0.0, 0.0, 2.0)
+	fact_expression.pulse_released.emit(&"learned_skeptic", &"skeptic", 2)
+	await process_frame
+	_expect(fact_mimic.state == AncientTreeHeartMimic.State.DISARMED,
+		"shared correction plus the canopy pause let skepticism interrupt the changed stale cue")
+	_expect(fact_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY),
+		"the new route records the same durable interruption fact without duplicating progress schema")
+	_expect(fact_body.global_position.is_equal_approx(Vector3(4.0, 0.0, 0.0)),
+		"skepticism stops the copied movement without moving the mimic or the real landing pad")
+	fact_world.queue_free()
+	await process_frame
 	_finish()
 
 
