@@ -1,4 +1,4 @@
-name: Android Debug APK
+name: Android Debug Build
 
 on:
   workflow_dispatch:
@@ -14,15 +14,15 @@ on:
       - ".github/workflows/android-debug-build.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: android-debug-release-${{ github.ref }}
+  group: android-debug-build-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   android-debug:
-    name: Export arm64 Android debug APK
+    name: Verify arm64 Android debug export
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -71,14 +71,14 @@ jobs:
             -keystore "$GITHUB_WORKSPACE/build/android/debug.keystore" \
             -storepass android -alias androiddebugkey -keypass android \
             -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=OpenAI CI,C=US"
+            -dname "CN=Android Debug,O=CI,C=US"
 
       - name: Import project and verify main scene
         run: |
           godot --headless --editor --path . --quit
           godot --headless --path . --quit-after 5
 
-      - name: Export Android debug APK
+      - name: Verify Android debug export
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/build/android/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
@@ -87,25 +87,3 @@ jobs:
           godot --headless --path . --export-debug "Android" build/android/biaoqingbao-debug.apk
           test -s build/android/biaoqingbao-debug.apk
           unzip -t build/android/biaoqingbao-debug.apk
-
-      - name: Upload installable APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: biaoqingbao-android-debug-${{ github.sha }}
-          path: build/android/biaoqingbao-debug.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish APK to GitHub Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: android-debug-latest
-          target_commitish: reconstructed/prototype-4.1-r-phase7-k
-          name: Android Debug APK (Latest)
-          body: |
-            Automatically published Android debug build from the development branch.
-            Download biaoqingbao-debug.apk below.
-          prerelease: true
-          make_latest: false
-          overwrite_files: true
-          files: build/android/biaoqingbao-debug.apk
