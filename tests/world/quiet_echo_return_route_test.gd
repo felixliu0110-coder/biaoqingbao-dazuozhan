@@ -17,8 +17,8 @@ func _run() -> void:
 	ground.position = Vector3(0.0, -0.04, 0.0)
 	_add_ground_patch(ground, "West", Vector3(-4.9, 0.0, 0.0), Vector3(2.2, 0.08, 16.0))
 	_add_ground_patch(ground, "East", Vector3(2.4, 0.0, 0.0), Vector3(4.8, 0.08, 16.0))
-	_add_ground_patch(ground, "North", Vector3(-2.5, 0.0, 1.9), Vector3(2.6, 0.08, 12.2))
-	_add_ground_patch(ground, "South", Vector3(-2.5, 0.0, -7.05), Vector3(2.6, 0.08, 1.9))
+	_add_ground_patch(ground, "North", Vector3(-1.3, 0.0, 1.9), Vector3(5.0, 0.08, 12.2))
+	_add_ground_patch(ground, "South", Vector3(-1.3, 0.0, -7.05), Vector3(5.0, 0.08, 1.9))
 	host.add_child(ground)
 
 	var pod := Node3D.new()
