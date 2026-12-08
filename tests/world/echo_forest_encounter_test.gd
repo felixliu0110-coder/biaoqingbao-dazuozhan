@@ -247,6 +247,33 @@ func _run() -> void:
 	encounter._on_progress_restored(restored_snapshot)
 	_expect(encounter.has_learned_non_mimic_echo(),
 		"the changed forest response is restored from durable chapter progress")
+
+	level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
+	_expect(encounter.has_learned_canopy_pause_signal(),
+		"the forest receives the far-canopy pause lesson immediately")
+	player.position = hollow_viewpoint.position
+	camera.global_position = player.global_position + Vector3(0, 1.4, 0)
+	camera.look_at(hollow_pivot.global_position, Vector3.UP)
+	encounter._hollow_contradiction_observed = false
+	encounter._hollow_contradiction_pending = true
+	encounter._hollow_response_active = true
+	encounter._hollow_observation_hold = 0.0
+	encounter._root_gate_opening = false
+	encounter._gate_open_time = 0.0
+	root_gate_pivot.rotation.y = 0.0
+	root_gate_collision.set_deferred("disabled", false)
+	encounter._ambient_elapsed = 0.0
+	encounter._update_observation(encounter.hollow_observation_hold_time + 0.1)
+	_expect(not encounter.has_exposed_wrong_hollow() and not encounter.is_root_gate_open(),
+		"after learning the canopy signal, watching the stale hollow during the active leaf swing is insufficient")
+	encounter._ambient_elapsed = PI / (2.0 * 2.3)
+	encounter._update_observation(encounter.hollow_observation_hold_time + 0.1)
+	_expect(encounter.has_exposed_wrong_hollow() and encounter.is_root_gate_open(),
+		"the canopy lesson makes the player wait for the forest's own pause before exposing the stale hollow")
+	var restored_with_canopy_lesson := level_flow.get_progress_snapshot()
+	encounter._on_progress_restored(restored_with_canopy_lesson)
+	_expect(encounter.has_learned_canopy_pause_signal(),
+		"the canopy pause lesson remains active after progress restoration")
 	world.queue_free()
 	await process_frame
 	_finish()

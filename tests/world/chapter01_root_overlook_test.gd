@@ -190,6 +190,28 @@ func _run() -> void:
 		await physics_frame
 	_expect(landed_on_far_canopy, "a real CharacterBody3D can cross and land on the far echo lookout")
 
+	player.global_position = canopy_lookout.global_position + Vector3.UP * 0.7
+	player.velocity = Vector3.ZERO
+	overlook._canopy_signal_elapsed = 2.4
+	overlook._process(0.9)
+	_expect(not flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL),
+		"the first canopy lookout cannot grant the distant pause observation")
+	player.global_position = bridge_lookout.global_position + Vector3.UP * 0.7
+	player.velocity = Vector3(1.0, 0.0, 0.0)
+	overlook._canopy_signal_elapsed = 2.4
+	overlook._process(0.9)
+	_expect(not flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL),
+		"moving across the far lookout cannot be mistaken for observing its still signal")
+	player.velocity = Vector3.ZERO
+	overlook._canopy_signal_elapsed = 2.4
+	overlook._process(0.9)
+	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL),
+		"standing still through the far leaves' matched pause records a durable canopy observation")
+	var left_signal_leaf := overlook.get_node("Branch/CanopyEchoLookout/CanopyPauseSignal/LeftLeaf") as Node3D
+	var right_signal_leaf := overlook.get_node("Branch/CanopyEchoLookout/CanopyPauseSignal/RightLeaf") as Node3D
+	_expect(is_equal_approx(left_signal_leaf.rotation.z, 0.34) and is_equal_approx(right_signal_leaf.rotation.z, -0.34),
+		"the two canopy leaves visibly settle into their matched inward pause")
+
 	var saved := flow.get_progress_snapshot()
 	flow.restore_from_snapshot(saved)
 	await process_frame
@@ -198,6 +220,8 @@ func _run() -> void:
 		"the companion's two reflections keep the canopy route open after save restoration")
 	_expect(not (bridge_lookout.get_node("CollisionShape3D") as CollisionShape3D).disabled,
 		"the delayed echo bridge remains open after save restoration")
+	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL),
+		"the far canopy pause observation survives save restoration")
 	_finish()
 
 

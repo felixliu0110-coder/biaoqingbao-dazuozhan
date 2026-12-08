@@ -27,7 +27,8 @@ const JOURNAL_ENTRIES: Array[Dictionary] = [
 	{"id": "found_root_echo_seed", "group": "收藏", "title": "根回声种", "body": "你在古树高处找到了没有被旧回声替代的真实发现。"},
 	{"id": "shared_root_echo_seed", "group": "共同经历", "title": "分享根回声种", "body": "你把古树高处的发现带回给阿笑。"},
 	{"id": "found_root_return_echo", "group": "收藏", "title": "回程的另一条路", "body": "你在回程根台上亲自触发并找到隐藏侧支。"},
-	{"id": "answered_root_heart", "group": "经历", "title": "回答古树之心", "body": "你完成了与古树之心的真实互动，出口路线因此开放。"}
+	{"id": "answered_root_heart", "group": "经历", "title": "回答古树之心", "body": "你完成了与古树之心的真实互动，出口路线因此开放。"},
+	{"id": "observed_canopy_pause_signal", "group": "发现", "title": "树冠的停顿", "body": "你在高处等到两片叶子同时静下来，发现回声也会用沉默传递条件。"}
 ]
 
 var _level_flow: LevelFlow

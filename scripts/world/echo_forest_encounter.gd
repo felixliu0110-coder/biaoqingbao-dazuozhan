@@ -81,6 +81,7 @@ var _fixed_view_hold := 0.0
 var _fixed_rhythm_observed := false
 var _echo_observed := false
 var _shared_correction_learned := false
+var _canopy_pause_learned := false
 var _reciprocal_echo_view_hold := 0.0
 var _reciprocal_echo_observed := false
 
@@ -150,6 +151,7 @@ func _restore_shared_correction_memory() -> void:
 		return
 	var snapshot := _level_flow.get_progress_snapshot()
 	_shared_correction_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	_canopy_pause_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
 	_reciprocal_echo_observed = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
 
 
@@ -158,10 +160,13 @@ func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapsh
 		_shared_correction_learned = true
 	elif milestone_id == LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO:
 		_reciprocal_echo_observed = true
+	elif milestone_id == LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL:
+		_canopy_pause_learned = true
 
 
 func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
 	_shared_correction_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	_canopy_pause_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
 	_reciprocal_echo_observed = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
 
 
@@ -171,6 +176,10 @@ func has_learned_non_mimic_echo() -> bool:
 
 func has_observed_reciprocal_echo() -> bool:
 	return _reciprocal_echo_observed
+
+
+func has_learned_canopy_pause_signal() -> bool:
+	return _canopy_pause_learned
 
 
 func _restore_quiet_seed_state() -> void:
@@ -350,6 +359,7 @@ func _update_observation(delta: float) -> void:
 		and is_instance_valid(_wrong_hollow_pivot)
 		and _player.global_position.distance_to(_hollow_viewpoint.global_position) <= hollow_observation_radius
 		and _is_viewing(_wrong_hollow_pivot)
+		and (not _canopy_pause_learned or is_false_rhythm_paused())
 	):
 		_hollow_observation_hold += delta
 		if _hollow_observation_hold >= hollow_observation_hold_time:

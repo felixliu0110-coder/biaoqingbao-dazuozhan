@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/chapter01_root_overlook.gd" id="1_branch"]
 [ext_resource type="Script" path="res://scripts/world/root_overlook_echo_seed.gd" id="2_seed"]
@@ -14,6 +14,10 @@ radius = 0.2
 height = 0.4
 [sub_resource type="SphereShape3D" id="EchoSeedShape"]
 radius = 0.42
+[sub_resource type="BoxMesh" id="CanopyLeafMesh"]
+size = Vector3(0.42, 0.055, 0.18)
+[sub_resource type="StandardMaterial3D" id="CanopyLeafMaterial"]
+albedo_color = Color(0.27, 0.42, 0.24, 1)
 
 [node name="Chapter01RootOverlook" type="Node3D"]
 script = ExtResource("1_branch")
@@ -93,6 +97,18 @@ shape = SubResource("PlatformShape")
 visible = false
 mesh = SubResource("PlatformMesh")
 material_override = SubResource("PlatformMaterial")
+[node name="CanopyPauseSignal" type="Node3D" parent="Branch/CanopyEchoLookout"]
+position = Vector3(0, 0.24, 0)
+[node name="LeftLeaf" type="Node3D" parent="Branch/CanopyEchoLookout/CanopyPauseSignal"]
+position = Vector3(-0.18, 0.12, 0)
+[node name="Mesh" type="MeshInstance3D" parent="Branch/CanopyEchoLookout/CanopyPauseSignal/LeftLeaf"]
+mesh = SubResource("CanopyLeafMesh")
+material_override = SubResource("CanopyLeafMaterial")
+[node name="RightLeaf" type="Node3D" parent="Branch/CanopyEchoLookout/CanopyPauseSignal"]
+position = Vector3(0.18, 0.12, 0)
+[node name="Mesh" type="MeshInstance3D" parent="Branch/CanopyEchoLookout/CanopyPauseSignal/RightLeaf"]
+mesh = SubResource("CanopyLeafMesh")
+material_override = SubResource("CanopyLeafMaterial")
 
 [node name="CanopyEchoDelayTimer" type="Timer" parent="."]
 wait_time = 0.9

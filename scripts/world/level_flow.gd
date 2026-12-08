@@ -37,6 +37,7 @@ const MILESTONE_FOUND_ROOT_RETURN_ECHO: StringName = &"found_root_return_echo"
 const MILESTONE_REVEALED_QUIET_ECHO_RETURN_PATH: StringName = &"revealed_quiet_echo_return_path"
 const MILESTONE_FOUND_QUIET_ECHO_RETURN_PATH: StringName = &"found_quiet_echo_return_path"
 const MILESTONE_FOUND_CANOPY_ECHO_BRIDGE: StringName = &"found_canopy_echo_bridge"
+const MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL: StringName = &"observed_canopy_pause_signal"
 
 @export var seed_path: NodePath
 @export var completion_zone_path: NodePath

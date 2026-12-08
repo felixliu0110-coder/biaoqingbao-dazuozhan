@@ -13,6 +13,15 @@ var _branch: Node3D
 var _player: CharacterBody3D
 var _expression_system: ExpressionSystem
 var _canopy_echo_timer: Timer
+var _canopy_signal_left: Node3D
+var _canopy_signal_right: Node3D
+var _canopy_signal_elapsed := 0.0
+var _canopy_pause_observation_hold := 0.0
+
+const CANOPY_SIGNAL_CYCLE := 3.6
+const CANOPY_SIGNAL_PAUSE_START := 2.25
+const CANOPY_SIGNAL_OBSERVATION_TIME := 0.85
+const CANOPY_SIGNAL_STILL_SPEED := 0.18
 
 
 func _ready() -> void:
@@ -21,6 +30,8 @@ func _ready() -> void:
 	_player = get_node_or_null(player_path) as CharacterBody3D
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_canopy_echo_timer = get_node_or_null("CanopyEchoDelayTimer") as Timer
+	_canopy_signal_left = get_node_or_null("Branch/CanopyEchoLookout/CanopyPauseSignal/LeftLeaf") as Node3D
+	_canopy_signal_right = get_node_or_null("Branch/CanopyEchoLookout/CanopyPauseSignal/RightLeaf") as Node3D
 	if not is_instance_valid(_branch):
 		push_error("Chapter01RootOverlook: branch path is missing.")
 		return
@@ -48,6 +59,59 @@ func _exit_tree() -> void:
 			_level_flow.milestone_confirmed.disconnect(_on_milestone_confirmed)
 		if _level_flow.progress_restored.is_connected(_on_progress_restored):
 			_level_flow.progress_restored.disconnect(_on_progress_restored)
+
+
+func _process(delta: float) -> void:
+	_canopy_signal_elapsed += delta
+	_update_canopy_signal_pose()
+	_update_canopy_pause_observation(delta)
+
+
+func _update_canopy_signal_pose() -> void:
+	if not is_instance_valid(_canopy_signal_left) or not is_instance_valid(_canopy_signal_right):
+		return
+	var phase := fposmod(_canopy_signal_elapsed, CANOPY_SIGNAL_CYCLE)
+	if phase < CANOPY_SIGNAL_PAUSE_START:
+		var swing := sin(phase / CANOPY_SIGNAL_PAUSE_START * TAU) * 0.42
+		_canopy_signal_left.rotation.z = swing
+		_canopy_signal_right.rotation.z = -swing
+	else:
+		_canopy_signal_left.rotation.z = 0.34
+		_canopy_signal_right.rotation.z = -0.34
+
+
+func _update_canopy_pause_observation(delta: float) -> void:
+	if (
+		not is_instance_valid(_level_flow)
+		or not is_instance_valid(_player)
+		or _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
+	):
+		return
+	if not _is_player_at_far_canopy_lookout():
+		_canopy_pause_observation_hold = 0.0
+		return
+	var horizontal_speed := Vector2(_player.velocity.x, _player.velocity.z).length()
+	if horizontal_speed > CANOPY_SIGNAL_STILL_SPEED or absf(_player.velocity.y) > 0.25:
+		_canopy_pause_observation_hold = 0.0
+		return
+	var phase := fposmod(_canopy_signal_elapsed, CANOPY_SIGNAL_CYCLE)
+	if phase < CANOPY_SIGNAL_PAUSE_START:
+		_canopy_pause_observation_hold = 0.0
+		return
+	_canopy_pause_observation_hold += delta
+	if _canopy_pause_observation_hold >= CANOPY_SIGNAL_OBSERVATION_TIME:
+		_level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
+		_canopy_pause_observation_hold = 0.0
+
+
+func _is_player_at_far_canopy_lookout() -> bool:
+	if not is_instance_valid(_player) or not is_instance_valid(_branch):
+		return false
+	var lookout := _branch.get_node_or_null("CanopyEchoLookout") as Node3D
+	if not is_instance_valid(lookout):
+		return false
+	var offset := _player.global_position - lookout.global_position
+	return Vector2(offset.x, offset.z).length() <= 1.05 and absf(offset.y) <= 1.55
 
 
 func _sync_current_progress() -> void:

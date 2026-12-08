@@ -32,6 +32,7 @@ const KNOWN_MILESTONES := [
 	&"revealed_quiet_echo_return_path",
 	&"found_quiet_echo_return_path",
 	&"found_canopy_echo_bridge",
+	&"observed_canopy_pause_signal",
 ]
 
 @export var schema_version: int = CURRENT_VERSION
