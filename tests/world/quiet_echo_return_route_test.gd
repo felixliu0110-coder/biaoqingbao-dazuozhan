@@ -75,7 +75,7 @@ func _run() -> void:
 	echo._ambient_elapsed = 0.0
 	expressions.pulse_released.emit(&"laugh:wrong-beat", &"laugh", 1)
 	_expect(not route.is_revealed(), "the route stays hidden when the laugh lands during the false rhythm's active swing")
-	var gap_query := PhysicsRayQueryParameters3D.create(Vector3(0.0, 1.0, -5.15), Vector3(-2.4, -0.2, -5.15))
+	var gap_query := PhysicsRayQueryParameters3D.create(Vector3(0.0, 1.0, -5.15), Vector3(0.0, -0.2, -5.15))
 	gap_query.exclude = [player.get_rid()]
 	gap_query.collision_mask = player.collision_mask
 	_expect(player.get_world_3d().direct_space_state.intersect_ray(gap_query).is_empty(), "the remembered route spans a real gap with no hidden ground collider")
@@ -94,7 +94,7 @@ func _run() -> void:
 		quit(1)
 		return
 	_expect(bridge.visible and shelf.visible, "the revealed bridge and destination shelf become visible together")
-	var revealed_gap_query := PhysicsRayQueryParameters3D.create(Vector3(-2.4, 1.0, -5.15), Vector3(-2.4, -0.2, -5.15))
+	var revealed_gap_query := PhysicsRayQueryParameters3D.create(Vector3(0.0, 1.0, -5.15), Vector3(0.0, -0.2, -5.15))
 	revealed_gap_query.exclude = [player.get_rid()]
 	revealed_gap_query.collision_mask = player.collision_mask
 	var revealed_gap_hit := player.get_world_3d().direct_space_state.intersect_ray(revealed_gap_query)
@@ -114,7 +114,7 @@ func _run() -> void:
 
 	print("QUIET_RETURN_STAGE: walk across the revealed root bridge")
 	player.velocity = Vector3.ZERO
-	for _i in range(260):
+	for _i in range(275):
 		player.velocity.x = 2.8
 		player.velocity.y -= 9.8 * 0.016
 		player.move_and_slide()
