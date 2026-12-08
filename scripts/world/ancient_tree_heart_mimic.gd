@@ -58,6 +58,7 @@ var _counter_route_bridge: StaticBody3D
 var _counter_route_bridge_shape: CollisionShape3D
 var _counter_route_bridge_visual: MeshInstance3D
 var _root_condition_resolved := false
+var _root_heart_exit: StaticBody3D
 var _root_heart_exit_shape: CollisionShape3D
 var _root_heart_exit_visual: MeshInstance3D
 var _safe_landing_initial_position := Vector3.ZERO
@@ -91,6 +92,7 @@ func _ready() -> void:
 	_root_heart_core = get_node_or_null(root_heart_core_path) as Node3D
 	_counter_route_bridge = get_node_or_null(counter_route_bridge_path) as StaticBody3D
 	var root_heart_exit := get_node_or_null(root_heart_exit_path) as StaticBody3D
+	_root_heart_exit = root_heart_exit
 	if is_instance_valid(root_heart_exit):
 		_root_heart_exit_shape = root_heart_exit.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		_root_heart_exit_visual = root_heart_exit.get_node_or_null("MeshInstance3D") as MeshInstance3D
@@ -285,14 +287,36 @@ func _sync_root_heart_exit_path(snapshot: ProgressSnapshot) -> void:
 
 
 func _sync_counter_route_bridge(snapshot: ProgressSnapshot) -> void:
+	# The counter-route is a real span between the *current* root landing and
+	# the exit, not a decorative bridge left at the root's old position.
+	_align_counter_route_bridge()
 	var route_unlocked := (
 		is_instance_valid(snapshot)
 		and snapshot.has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)
 	)
 	if is_instance_valid(_counter_route_bridge_shape):
-		_counter_route_bridge_shape.disabled = not route_unlocked
+		_counter_route_bridge_shape.set_deferred("disabled", not route_unlocked)
 	if is_instance_valid(_counter_route_bridge_visual):
 		_counter_route_bridge_visual.visible = route_unlocked
+
+
+func _align_counter_route_bridge() -> void:
+	if (
+		not is_instance_valid(_counter_route_bridge)
+		or not is_instance_valid(_safe_landing_reference)
+		or not is_instance_valid(_root_heart_exit)
+	):
+		return
+	var landing_position := _safe_landing_reference.global_position
+	var exit_position := _root_heart_exit.global_position
+	var horizontal_span := Vector2(
+		exit_position.x - landing_position.x,
+		exit_position.z - landing_position.z
+	)
+	if horizontal_span.length() < 0.05:
+		return
+	_counter_route_bridge.global_position = landing_position.lerp(exit_position, 0.5)
+	_counter_route_bridge.look_at(exit_position, Vector3.UP)
 
 
 func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int) -> void:

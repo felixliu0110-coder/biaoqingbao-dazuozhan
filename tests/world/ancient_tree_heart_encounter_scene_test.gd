@@ -176,6 +176,15 @@ func _run() -> void:
 	await process_frame
 	_expect(counter_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY), "learned laughter records the successful interruption separately from ordinary observation")
 	_expect(not counter_shape.disabled and counter_visual.visible, "the learned interruption opens both the bridge model and its real collision shape")
+	var counter_pad := counter_encounter.get_node("RootLandingPad") as Node3D
+	var counter_exit := counter_encounter.get_node("RootHeartExitPath") as Node3D
+	var expected_route_midpoint := counter_pad.global_position.lerp(counter_exit.global_position, 0.5)
+	_expect(counter_route_body.global_position.distance_to(expected_route_midpoint) < 0.01,
+		"the counter-route bridge relocates to span the shifted landing pad and the exit")
+	var route_axis := (counter_exit.global_position - counter_pad.global_position).normalized()
+	var bridge_axis := counter_route_body.global_transform.basis.z.normalized()
+	_expect(absf(route_axis.dot(bridge_axis)) > 0.98,
+		"the counter-route bridge rotates to follow the actual direction between both physical endpoints")
 	var route_tester := CharacterBody3D.new()
 	var route_capsule := CollisionShape3D.new()
 	var route_capsule_shape := CapsuleShape3D.new()
@@ -184,7 +193,7 @@ func _run() -> void:
 	route_capsule.shape = route_capsule_shape
 	route_tester.add_child(route_capsule)
 	counter_world.add_child(route_tester)
-	route_tester.global_position = Vector3(1.15, 1.5, -0.35)
+	route_tester.global_position = counter_route_body.global_position + Vector3.UP * 1.5
 	await physics_frame
 	var route_landed := false
 	var route_landed_on_bridge := false
@@ -203,8 +212,11 @@ func _run() -> void:
 	var saved_counter_progress := counter_flow.get_progress_snapshot()
 	counter_shape.disabled = true
 	counter_visual.visible = false
+	counter_route_body.global_position += Vector3(3.0, 0.0, 2.0)
 	counter_flow.restore_from_snapshot(saved_counter_progress)
 	_expect(not counter_shape.disabled and counter_visual.visible, "restoring progress reconstructs the physical counter-route without replaying the interruption")
+	_expect(counter_route_body.global_position.distance_to(counter_pad.global_position.lerp(counter_exit.global_position, 0.5)) < 0.01,
+		"restoring progress realigns the route to the persisted shifted root and exit positions")
 	counter_world.queue_free()
 	await process_frame
 
