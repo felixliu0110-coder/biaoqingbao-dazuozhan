@@ -110,6 +110,7 @@ func _run() -> void:
 			)
 			level_flow.restore_from_snapshot(level_flow.get_progress_snapshot())
 			await process_frame
+			await physics_frame
 			_expect(echo_seed.is_collected() and not echo_seed.is_revealed(),
 				"restoring progress keeps the collected root echo seed from reappearing")
 			player.set_physics_process(true)

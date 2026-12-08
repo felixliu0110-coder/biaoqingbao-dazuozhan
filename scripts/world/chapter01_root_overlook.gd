@@ -70,7 +70,7 @@ func _sync(snapshot: ProgressSnapshot) -> void:
 		var collision := platform.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		var visual := platform.get_node_or_null("MeshInstance3D") as MeshInstance3D
 		if is_instance_valid(collision):
-			collision.disabled = not platform_unlocked
+			collision.set_deferred("disabled", not platform_unlocked)
 		if is_instance_valid(visual):
 			visual.visible = platform_unlocked
 
