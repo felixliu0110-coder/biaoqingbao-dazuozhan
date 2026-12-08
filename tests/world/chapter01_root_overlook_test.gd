@@ -37,6 +37,8 @@ func _run() -> void:
 
 	var overlook := packed.instantiate() as Chapter01RootOverlook
 	overlook.level_flow_path = NodePath("../LevelFlow")
+overlook.player_path = NodePath("../Player")
+overlook.expression_system_path = NodePath("../ExpressionSystem")
 	var seed := overlook.get_node("RootEchoSeed") as RootOverlookEchoSeed
 	seed.player_path = NodePath("../../Player")
 	seed.expression_system_path = NodePath("../../ExpressionSystem")
@@ -52,10 +54,15 @@ func _run() -> void:
 	]
 	var canopy_step := branch.get_node("EchoCanopyStep01") as StaticBody3D
 	var canopy_lookout := branch.get_node("EchoCanopyLookout") as StaticBody3D
+	var bridge_step := branch.get_node("EchoCanopyStep02") as StaticBody3D
+	var bridge_lookout := branch.get_node("CanopyEchoLookout") as StaticBody3D
+	var bridge_timer := overlook.get_node("CanopyEchoDelayTimer") as Timer
 	_expect(not overlook.is_unlocked(), "the overlook stays closed before both required chapter experiences")
 	_expect((canopy_step.get_node("CollisionShape3D") as CollisionShape3D).disabled, "the echo canopy starts physically absent")
 	_expect(not (canopy_step.get_node("MeshInstance3D") as MeshInstance3D).visible, "the echo canopy starts visually absent")
 	_expect((canopy_lookout.get_node("CollisionShape3D") as CollisionShape3D).disabled, "the canopy lookout starts physically absent")
+	_expect((bridge_step.get_node("CollisionShape3D") as CollisionShape3D).disabled, "the second echo bridge starts physically absent")
+	_expect(not (bridge_lookout.get_node("MeshInstance3D") as MeshInstance3D).visible, "the far canopy lookout starts visually absent")
 	for platform in platforms:
 		_expect((platform.get_node("CollisionShape3D") as CollisionShape3D).disabled, "each branch platform starts without collision")
 
@@ -138,6 +145,50 @@ func _run() -> void:
 			break
 		await physics_frame
 	_expect(landed_on_canopy, "a real CharacterBody3D can land on the newly revealed canopy lookout")
+	_expect((bridge_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"reaching the first canopy lookout alone does not reveal the far bridge")
+
+	player.global_position = lookout.global_position + Vector3.UP
+	expressions.pulse_released.emit(&"canopy_wrong_place", &"laugh", 2)
+	await create_timer(1.0).timeout
+	_expect((bridge_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"laughing from the lower root lookout cannot trigger the canopy echo bridge")
+
+	player.global_position = canopy_lookout.global_position + Vector3.UP
+	expressions.pulse_released.emit(&"canopy_wrong_expression", &"affection", 3)
+	await create_timer(1.0).timeout
+	_expect((bridge_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"the canopy bridge requires the already-unlocked laugh expression")
+
+	expressions.pulse_released.emit(&"canopy_delayed_echo", &"laugh", 4)
+	await process_frame
+	_expect((bridge_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"the canopy echo bridge does not appear immediately with the laugh")
+	await create_timer(1.0).timeout
+	_expect(not (bridge_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"the delayed canopy echo reveals the next real stepping stone")
+	_expect(not (bridge_lookout.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"the delayed echo reveals the far canopy lookout collision")
+	_expect((bridge_lookout.get_node("MeshInstance3D") as MeshInstance3D).visible,
+		"the far canopy lookout appears visually with its collision")
+	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_CANOPY_ECHO_BRIDGE),
+		"the delayed echo bridge discovery is durably recorded")
+
+	physics_player.global_position = bridge_lookout.global_position + Vector3.UP * 2.0
+	physics_player.velocity = Vector3.ZERO
+	await physics_frame
+	var landed_on_far_canopy := false
+	for _tick in 90:
+		physics_player.velocity = Vector3(0.0, -4.0, 0.0)
+		physics_player.move_and_slide()
+		if physics_player.is_on_floor():
+			for collision_index in physics_player.get_slide_collision_count():
+				if physics_player.get_slide_collision(collision_index).get_collider() == bridge_lookout:
+					landed_on_far_canopy = true
+					break
+			break
+		await physics_frame
+	_expect(landed_on_far_canopy, "a real CharacterBody3D can cross and land on the far echo lookout")
 
 	var saved := flow.get_progress_snapshot()
 	flow.restore_from_snapshot(saved)
@@ -145,6 +196,8 @@ func _run() -> void:
 	_expect(not seed.is_revealed() and seed.is_collected(), "restoring a collected seed does not reveal it again")
 	_expect(not (canopy_lookout.get_node("CollisionShape3D") as CollisionShape3D).disabled,
 		"the companion's two reflections keep the canopy route open after save restoration")
+	_expect(not (bridge_lookout.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+		"the delayed echo bridge remains open after save restoration")
 	_finish()
 
 
