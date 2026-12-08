@@ -37,8 +37,6 @@ func _ready() -> void:
 		if not _pickup_area.body_entered.is_connected(_on_pickup_body_entered):
 			_pickup_area.body_entered.connect(_on_pickup_body_entered)
 		call_deferred("_sync_collected_from_flow")
-	else:
-		push_warning("RootOverlookEchoSeed: LevelFlow is not bound.")
 
 
 func _exit_tree() -> void:
@@ -91,8 +89,8 @@ func _set_revealed(value: bool) -> void:
 	_revealed = value and not _collected
 	visible = _revealed
 	if is_instance_valid(_pickup_area):
-		_pickup_area.monitoring = _revealed
-		_pickup_area.monitorable = _revealed
+		_pickup_area.set_deferred("monitoring", _revealed)
+		_pickup_area.set_deferred("monitorable", _revealed)
 
 
 func is_revealed() -> bool:
