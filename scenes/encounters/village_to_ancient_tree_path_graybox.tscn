@@ -116,7 +116,7 @@ mesh = SubResource("RootLookoutMesh")
 material_override = SubResource("RootBranchMaterial")
 
 [node name="RootReturnStep01" type="StaticBody3D" parent="RootOverlookBranch"]
-position = Vector3(-11.3, 0.42, -12.0)
+position = Vector3(-11.3, 0.42, -12.95)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RootOverlookBranch/RootReturnStep01"]
 disabled = true
 shape = SubResource("RootStepShape")
@@ -126,7 +126,7 @@ mesh = SubResource("RootStepMesh")
 material_override = SubResource("RootBranchMaterial")
 
 [node name="RootReturnStep02" type="StaticBody3D" parent="RootOverlookBranch"]
-position = Vector3(-10.2, 0.14, -13.0)
+position = Vector3(-10.2, 0.14, -13.95)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RootOverlookBranch/RootReturnStep02"]
 disabled = true
 shape = SubResource("RootStepShape")
@@ -136,7 +136,7 @@ mesh = SubResource("RootStepMesh")
 material_override = SubResource("RootBranchMaterial")
 
 [node name="RootReturnLanding" type="StaticBody3D" parent="RootOverlookBranch"]
-position = Vector3(-9.0, 0.14, -13.85)
+position = Vector3(-9.0, 0.14, -14.85)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RootOverlookBranch/RootReturnLanding"]
 disabled = true
 shape = SubResource("RootLookoutShape")
@@ -165,7 +165,7 @@ collision_mask = 1
 shape = SubResource("RootEchoSeedAreaShape")
 
 [node name="RootReturnEchoDiscovery" type="Node3D" parent="."]
-position = Vector3(-11.3, 0.42, -12.0)
+position = Vector3(-11.3, 0.42, -12.95)
 script = ExtResource("3_return_echo")
 player_path = NodePath("../../../Player")
 expression_system_path = NodePath("../../../ExpressionSystem")
@@ -175,7 +175,7 @@ bridge_path = NodePath("../RootOverlookBranch/RootReturnEchoBridge")
 shelf_path = NodePath("../RootOverlookBranch/RootReturnEchoShelf")
 pickup_area_path = NodePath("PickupArea")
 [node name="RootReturnEchoBridge" type="StaticBody3D" parent="RootOverlookBranch"]
-position = Vector3(-12.45, 0.42, -12.55)
+position = Vector3(-12.45, 0.42, -13.5)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RootOverlookBranch/RootReturnEchoBridge"]
 disabled = true
 shape = SubResource("RootStepShape")
@@ -184,7 +184,7 @@ visible = false
 mesh = SubResource("RootStepMesh")
 material_override = SubResource("RootBranchMaterial")
 [node name="RootReturnEchoShelf" type="StaticBody3D" parent="RootOverlookBranch"]
-position = Vector3(-13.65, 0.42, -12.9)
+position = Vector3(-13.65, 0.42, -13.85)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RootOverlookBranch/RootReturnEchoShelf"]
 disabled = true
 shape = SubResource("RootStepShape")

@@ -117,9 +117,10 @@ func _run() -> void:
 			_expect(not echo_return.is_revealed(),
 				"a laugh from the overlook cannot activate a return-side shelf on another root")
 			var anchor := branch.get_node("RootReturnStep01") as StaticBody3D
-			# This test manually drives move_and_slide; pause the live player motor so
-			# a second physics integration cannot overwrite its grounded collision.
-			player.set_physics_process(false)
+			# CharacterMotor owns the live move_and_slide call; pause that child while
+			# this test manually drives the CharacterBody3D through real physics.
+			var player_motor := player.get_node("CharacterMotor") as CharacterMotor
+			player_motor.set_physics_process(false)
 			player.global_position = anchor.global_position + Vector3.UP * 1.1
 			player.velocity = Vector3.ZERO
 			await physics_frame
@@ -135,13 +136,9 @@ func _run() -> void:
 				if grounded_on_anchor:
 					break
 				await physics_frame
-			print("RETURN ROOT DIAGNOSTIC: player_pos=", player.global_position, " velocity=", player.velocity, " on_floor=", player.is_on_floor(), " floor_normal=", player.get_floor_normal(), " mask=", player.collision_mask, " anchor_pos=", anchor.global_position, " anchor_disabled=", (anchor.get_node("CollisionShape3D") as CollisionShape3D).disabled, " slide_count=", player.get_slide_collision_count())
-			for diagnostic_index in player.get_slide_collision_count():
-				var diagnostic_collision := player.get_slide_collision(diagnostic_index)
-				print("RETURN ROOT COLLISION: collider=", diagnostic_collision.get_collider(), " normal=", diagnostic_collision.get_normal())
 			_expect(grounded_on_anchor, "the player must physically land on the first return root before using its echo")
 			expression_system.pulse_released.emit(&"test:grounded-return-laugh", &"laugh", 9003)
-			player.set_physics_process(true)
+			player_motor.set_physics_process(true)
 			await process_frame
 			await physics_frame
 			_expect(echo_return.is_revealed() and not bridge_shape.disabled and not shelf_shape.disabled,
