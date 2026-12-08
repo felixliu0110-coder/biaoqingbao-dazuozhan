@@ -47,11 +47,18 @@ var _has_last_player_position := false
 var _player_changed_pod_route := false
 var _push_controller: SeedPodPushController
 var _pod_start_transform: Transform3D
+var _canopy_pause_learned := false
+var _pod_pause_hold := 0.0
+const POD_PAUSE_LINEAR_SPEED := 0.16
+const POD_PAUSE_ANGULAR_SPEED := 0.22
+const POD_PAUSE_CONFIRM_TIME := 0.55
 
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as CharacterBody3D
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
+	if is_instance_valid(_level_flow):
+		_canopy_pause_learned = _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
 	if is_instance_valid(_player):
 		_last_player_position = _player.global_position
 		_has_last_player_position = true
@@ -118,6 +125,10 @@ func _process(delta: float) -> void:
 		reset_seed_pod()
 	if phase == Phase.WAITING and _elapsed >= response_check_delay:
 		phase = Phase.RESPONSE_PLAYED
+	if _canopy_pause_learned:
+		_update_pause_aware_response(delta)
+		_update_axiao_gesture()
+		return
 	if phase == Phase.RESPONSE_PLAYED and is_instance_valid(_resident):
 		if _resident.state == PrematureResponseResident.State.OBSERVING:
 			_confirm_or_retry_observation()
@@ -174,9 +185,15 @@ func _begin_responses() -> void:
 	_player_changed_pod_route = false
 	_elapsed = 0.0
 	phase = Phase.WAITING
-	_resident.begin_response()
-	if is_instance_valid(_second_resident):
-		_second_resident.begin_response()
+	_canopy_pause_learned = (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
+	)
+	_pod_pause_hold = 0.0
+	if not _canopy_pause_learned:
+		_resident.begin_response()
+		if is_instance_valid(_second_resident):
+			_second_resident.begin_response()
 
 
 func _on_seed_pod_pushed(pod: RigidBody3D, _impulse: Vector3) -> void:
@@ -211,6 +228,33 @@ func _update_axiao_gesture() -> void:
 		_axiao_left_arm.rotation = _axiao_left_arm.rotation.lerp(left_target, 0.18)
 	if is_instance_valid(_axiao_right_arm):
 		_axiao_right_arm.rotation = _axiao_right_arm.rotation.lerp(right_target, 0.18)
+
+
+func _update_pause_aware_response(delta: float) -> void:
+	# The canopy lesson changes the residents' actual decision rule: they no
+	# longer act on the old clock. They wait for the player's diverted seed pod
+	# to become physically still, then inspect where it really came to rest.
+	if phase == Phase.MISMATCH_CONFIRMED or not _player_changed_pod_route:
+		return
+	if not is_instance_valid(_pod) or not is_instance_valid(_second_resident) or not is_instance_valid(_resident):
+		return
+	if (
+		_pod.linear_velocity.length() <= POD_PAUSE_LINEAR_SPEED
+		and _pod.angular_velocity.length() <= POD_PAUSE_ANGULAR_SPEED
+	):
+		_pod_pause_hold += delta
+	else:
+		_pod_pause_hold = 0.0
+	if _pod_pause_hold < POD_PAUSE_CONFIRM_TIME:
+		return
+	phase = Phase.MISMATCH_CONFIRMED
+	_second_resident.notice_actual_pod(_pod.global_position)
+	_resident.notice_colleague_inspecting(_second_resident.global_position, _pod.global_position)
+	if is_instance_valid(_level_flow):
+		_level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	if is_instance_valid(_axiao):
+		_axiao.set_meta("has_observed_mismatch", true)
+	mismatch_observed.emit()
 
 
 func _confirm_or_retry_observation() -> void:
@@ -251,6 +295,7 @@ func reset_seed_pod() -> void:
 	_response_started = false
 	_approach_armed = false
 	_player_changed_pod_route = false
+	_pod_pause_hold = 0.0
 	phase = Phase.WAITING
 	_elapsed = 0.0
 

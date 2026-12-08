@@ -270,7 +270,27 @@ func _run() -> void:
 	_expect(not worker._inspection_active,
 		"restoring learned behavior does not make residents walk or shove the seed on scene load")
 
+	# Once the canopy pause lesson is learned, the same village no longer
+	# runs its stale timed reach. A real player push plus a sustained physical
+	# stop is required before the residents inspect the actual landing.
+	level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
 	coordinator.reset_seed_pod()
+	coordinator._begin_responses()
+	pod.freeze = true
+	pod.global_position = catch_point.global_position + Vector3(0.0, 0.0, 2.0)
+	coordinator._on_seed_pod_pushed(pod, Vector3.RIGHT)
+	coordinator._update_pause_aware_response(0.3)
+	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.WAITING,
+		"canopy-aware villagers do not react before the pod has stayed still long enough")
+	coordinator._update_pause_aware_response(0.3)
+	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.MISMATCH_CONFIRMED,
+		"canopy-aware villagers wait for the real pod pause before inspecting its landing")
+	_expect(worker.has_noticed_actual_pod() and resident._noticed_colleague,
+		"the pause-aware response divides attention between the real pod and the colleague who checked it")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION),
+		"the pause-aware response records the same durable shared-correction fact")
+	coordinator.reset_seed_pod()
+	pod.freeze = true
 	_expect(worker.global_position.is_equal_approx(worker_position_before_mismatch),
 		"reset restores the second resident to the exact original work position")
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.WAITING,
