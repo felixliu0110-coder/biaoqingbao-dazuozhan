@@ -164,6 +164,7 @@ func _run() -> void:
 	_expect((bridge_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
 		"the canopy echo bridge does not appear immediately with the laugh")
 	await create_timer(1.0).timeout
+	await physics_frame
 	_expect(not (bridge_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
 		"the delayed canopy echo reveals the next real stepping stone")
 	_expect(not (bridge_lookout.get_node("CollisionShape3D") as CollisionShape3D).disabled,
