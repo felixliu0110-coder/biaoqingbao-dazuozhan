@@ -212,7 +212,7 @@ mesh = SubResource("BoxMesh_counter_bridge")
 surface_material_override/0 = SubResource("Material_root_pad")
 
 [node name="RootHeartExitPath" type="StaticBody3D" parent="."]
-position = Vector3(2.75, 0.22, -0.35)
+position = Vector3(5.5, 0.22, -0.35)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RootHeartExitPath"]
 disabled = true
 shape = SubResource("BoxShape3D_root_exit")

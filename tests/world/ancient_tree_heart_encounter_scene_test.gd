@@ -198,7 +198,8 @@ func _run() -> void:
 	route_capsule.shape = route_capsule_shape
 	route_tester.add_child(route_capsule)
 	counter_world.add_child(route_tester)
-	route_tester.global_position = counter_route_body.global_position + Vector3.UP * 1.5
+	var counter_route_target := counter_pad.global_position.lerp(counter_exit.global_position, 0.6)
+	route_tester.global_position = counter_route_target + Vector3.UP * 1.5
 	await physics_frame
 	var route_landed := false
 	var route_landed_on_bridge := false
@@ -223,7 +224,48 @@ func _run() -> void:
 		" tester_position=", route_tester.global_position, " bridge_position=", counter_route_body.global_position,
 		" bridge_basis=", counter_route_body.global_transform.basis,
 		" contacts=", landing_contacts)
-	_expect(route_landed and route_landed_on_bridge, "the unlocked sloped bridge carries a real CharacterBody3D landing rather than only displaying a mesh")
+	_expect(route_landed and route_landed_on_bridge, "the unlocked sloped bridge carries a real CharacterBody3D landing in the clear span between both endpoint platforms")
+
+	# Walk the whole counter-route with the game's real CharacterMotor. This
+	# catches platform overlap and gaps that a vertical drop at bridge center
+	# cannot reveal.
+	var route_walker := CharacterBody3D.new()
+	var walker_capsule := CollisionShape3D.new()
+	var walker_shape := CapsuleShape3D.new()
+	walker_shape.radius = 0.3
+	walker_shape.height = 1.5
+	walker_capsule.shape = walker_shape
+	route_walker.add_child(walker_capsule)
+	var route_motor := CharacterMotor.new()
+	route_motor.body_path = NodePath("..")
+	route_motor.move_speed = 3.5
+	route_motor.gravity = 20.0
+	route_walker.add_child(route_motor)
+	counter_world.add_child(route_walker)
+	var pad_shape := (counter_pad.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	route_walker.global_position = counter_pad.global_position + Vector3.UP * (walker_shape.height * 0.5 + pad_shape.size.y * 0.5)
+	await physics_frame
+	await physics_frame
+	var walker_started_on_pad := route_motor.get_snapshot().grounded and route_motor.get_snapshot().floor_collider_id == counter_pad.get_instance_id()
+	var walked_bridge := false
+	var walked_exit := false
+	var route_direction := (counter_exit.global_position - counter_pad.global_position)
+	route_direction.y = 0.0
+	route_motor.set_move_direction(route_direction.normalized())
+	for _tick in 180:
+		await physics_frame
+		var walker_snapshot := route_motor.get_snapshot()
+		if walker_snapshot.grounded and walker_snapshot.floor_collider_id == counter_route_body.get_instance_id():
+			walked_bridge = true
+		if walker_snapshot.grounded and walker_snapshot.floor_collider_id == counter_exit.get_instance_id():
+			walked_exit = true
+			break
+	route_motor.stop_horizontal_motion()
+	_expect(walker_started_on_pad, "the real CharacterMotor begins the counter-route on the shifted root landing pad")
+	_expect(walked_bridge, "the real CharacterMotor walks onto the exposed counter-route bridge collider")
+	_expect(walked_exit, "the real CharacterMotor continuously walks from the root pad across the bridge onto the exit platform")
+	route_walker.queue_free()
+	await process_frame
 	var saved_counter_progress := counter_flow.get_progress_snapshot()
 	counter_shape.disabled = true
 	counter_visual.visible = false
