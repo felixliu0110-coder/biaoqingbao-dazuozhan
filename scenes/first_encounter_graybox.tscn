@@ -299,7 +299,7 @@ expression_system_path = NodePath("../../../ExpressionSystem")
 [node name="VillageExitThreshold" parent="World" instance=ExtResource("42_village_exit_threshold")]
 
 [node name="Chapter01RootOverlook" parent="World" instance=ExtResource("45_root_overlook")]
-position = Vector3(-11, 0, -6)
+position = Vector3(-10, 0, -4.5)
 
 [node name="ScareCampApproach" parent="World" instance=ExtResource("32_scare_camp_approach")]
 
