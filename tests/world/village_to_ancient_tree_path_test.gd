@@ -248,7 +248,9 @@ func _run() -> void:
 			_expect(landed_on_exit, "a real character lands on the opened exit before walking onto the trail")
 			var reached_ground := false
 			for _tick in 150:
-				route_tester.velocity = Vector3(2.0, -9.8 * (1.0 / 60.0), 0.0)
+				route_tester.velocity.x = 2.0
+				route_tester.velocity.z = 0.0
+				route_tester.velocity.y -= 9.8 * (1.0 / 60.0)
 				route_tester.move_and_slide()
 				if route_tester.is_on_floor():
 					for collision_index in route_tester.get_slide_collision_count():
