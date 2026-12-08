@@ -127,6 +127,12 @@ func _run() -> void:
 		player.move_and_slide()
 		await create_timer(0.02).timeout
 	_expect(player.is_on_floor(), "the player remains physically supported while crossing the connected platforms")
+	var final_ray_from := player.global_position + Vector3.DOWN * 0.68
+	var final_query := PhysicsRayQueryParameters3D.create(final_ray_from, final_ray_from + Vector3.DOWN * 0.4)
+	final_query.exclude = [player.get_rid()]
+	final_query.collision_mask = player.collision_mask
+	var final_hit := player.get_world_3d().direct_space_state.intersect_ray(final_query)
+	print("QUIET_RETURN_DEBUG: player=%s shelf=%s floor=%s hit=%s" % [player.global_position, shelf.global_position, player.is_on_floor(), final_hit.get("collider").name if not final_hit.is_empty() else "none"])
 	_expect(route.is_found(), "walking from the bridge onto the destination shelf confirms the new return-path discovery")
 	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_RETURN_PATH), "the physically reached shelf is persisted separately from route revelation")
 
