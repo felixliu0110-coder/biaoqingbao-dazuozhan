@@ -56,7 +56,7 @@ func _run() -> void:
 			var first_step_visual := first_step.get_node("MeshInstance3D") as MeshInstance3D
 			_expect(first_step_shape.disabled and not first_step_visual.visible,
 				"the optional root overlook is physically and visually sealed before the heart is answered")
-			_expect(not integrated.get_script() != null, "the post-heart branch controller is attached to the trail")
+			_expect(integrated.get_script() != null, "the post-heart branch controller is attached to the trail")
 			level_flow.confirm_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
 			await physics_frame
 			_expect(not first_step_shape.disabled and first_step_visual.visible,
