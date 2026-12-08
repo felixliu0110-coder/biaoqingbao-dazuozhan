@@ -117,6 +117,9 @@ func _run() -> void:
 			_expect(not echo_return.is_revealed(),
 				"a laugh from the overlook cannot activate a return-side shelf on another root")
 			var anchor := branch.get_node("RootReturnStep01") as StaticBody3D
+			# This test manually drives move_and_slide; pause the live player motor so
+			# a second physics integration cannot overwrite its grounded collision.
+			player.set_physics_process(false)
 			player.global_position = anchor.global_position + Vector3.UP * 1.1
 			player.velocity = Vector3.ZERO
 			await physics_frame
@@ -134,6 +137,7 @@ func _run() -> void:
 				await physics_frame
 			_expect(grounded_on_anchor, "the player must physically land on the first return root before using its echo")
 			expression_system.pulse_released.emit(&"test:grounded-return-laugh", &"laugh", 9003)
+			player.set_physics_process(true)
 			await process_frame
 			await physics_frame
 			_expect(echo_return.is_revealed() and not bridge_shape.disabled and not shelf_shape.disabled,
