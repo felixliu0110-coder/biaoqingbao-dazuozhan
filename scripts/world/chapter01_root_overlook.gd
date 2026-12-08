@@ -66,7 +66,7 @@ func _sync(snapshot: ProgressSnapshot) -> void:
 	)
 	for platform in _branch.get_children():
 		var platform_name := String(platform.name)
-		var is_ascent_platform := platform_name in ["RootStep01", "RootStep02", "RootStep03", "RootLookout"]
+		var is_ascent_platform := platform_name in ["RootStep01", "RootStep02", "RootStep03", "RootLookout", "Lookout"]
 		var is_return_platform := platform_name in ["RootReturnStep01", "RootReturnStep02", "RootReturnLanding"]
 		if not is_ascent_platform and not is_return_platform:
 			continue
