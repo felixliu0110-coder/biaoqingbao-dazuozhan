@@ -393,12 +393,13 @@ func _apply_counterplay_aftermath() -> void:
 	if is_instance_valid(_mimic_body):
 		_mimic_body.scale = _mimic_base_scale
 		if is_instance_valid(_counter_route_bridge):
+			var route_direction := _counter_route_bridge.global_position - _mimic_body.global_position
 			_mimic_body.look_at(Vector3(_counter_route_bridge.global_position.x, _mimic_body.global_position.y, _counter_route_bridge.global_position.z), Vector3.UP)
 	_reset_copy_gesture()
 	if is_instance_valid(_left_arm):
-		_left_arm.rotation = _left_arm_base_rotation + Vector3(0.0, 0.0, 0.22)
+		_left_arm.rotation.z += 0.22
 	if is_instance_valid(_right_arm):
-		_right_arm.rotation = _right_arm_base_rotation + Vector3(0.0, 0.0, -0.22)
+		_right_arm.rotation.z -= 0.22
 
 
 func _update_copy_gesture() -> void:

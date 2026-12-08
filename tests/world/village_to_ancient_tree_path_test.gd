@@ -31,7 +31,7 @@ func _run() -> void:
 					"segment %02d is broad enough to read as a walking trail rather than a narrow jump target" % (index + 1))
 				_expect(segment.position.y < 0.02 and segment.get_child_count() == 0,
 					"segment %02d is ground-level and visual-only" % (index + 1))
-				_expect(absf(segment.position.z + 6.15) < 0.4,
+				_expect((index == 0 and absf(segment.position.z + 6.72) < 0.05) or (index > 0 and absf(segment.position.z + 6.15) < 0.4),
 					"segment %02d follows the open corridor between the village edge and grove" % (index + 1))
 	route.queue_free()
 	await process_frame
@@ -49,6 +49,57 @@ func _run() -> void:
 		if is_instance_valid(integrated) and is_instance_valid(grove):
 			_expect(integrated.global_position.is_zero_approx(), "the trail uses shared chapter-ground coordinates")
 			_expect(grove.position.is_equal_approx(Vector3(-9.0, 0.0, -7.0)), "the trail leads toward the authored ancient grove footprint")
+			var level_flow := chapter.get_node("LevelFlow") as LevelFlow
+			var root_exit := grove.get_node("RootHeartExitPath") as StaticBody3D
+			var root_exit_shape := root_exit.get_node("CollisionShape3D") as CollisionShape3D
+			level_flow.confirm_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
+			await physics_frame
+			_expect(not root_exit_shape.disabled, "answering the heart physically opens the grove's outgoing step")
+			var first_segment := integrated.get_node("TrailRibbon/Segment01") as MeshInstance3D
+			var trail_mesh := first_segment.mesh as BoxMesh
+			var exit_shape := root_exit_shape.shape as BoxShape3D
+			var exit_center := root_exit.global_position
+			var trail_center := first_segment.global_position
+			var overlap_x := (exit_shape.size.x + trail_mesh.size.x) * 0.5 - absf(exit_center.x - trail_center.x)
+			var overlap_z := (exit_shape.size.z + trail_mesh.size.z) * 0.5 - absf(exit_center.z - trail_center.z)
+			_expect(overlap_x > 0.0 and overlap_z > 0.0, "the exit platform overlaps the first trail segment instead of leaving a diagonal gap")
+			var route_tester := CharacterBody3D.new()
+			var route_capsule := CollisionShape3D.new()
+			var capsule_shape := CapsuleShape3D.new()
+			capsule_shape.radius = 0.3
+			capsule_shape.height = 1.5
+			route_capsule.shape = capsule_shape
+			route_tester.add_child(route_capsule)
+			chapter.add_child(route_tester)
+			route_tester.global_position = root_exit.global_position + Vector3.UP * 1.5
+			await physics_frame
+			var landed_on_exit := false
+			for _tick in 90:
+				route_tester.velocity = Vector3(0.0, -4.0, 0.0)
+				route_tester.move_and_slide()
+				if route_tester.is_on_floor():
+					for collision_index in route_tester.get_slide_collision_count():
+						if route_tester.get_slide_collision(collision_index).get_collider() == root_exit:
+							landed_on_exit = true
+							break
+					if landed_on_exit:
+						break
+				await physics_frame
+			_expect(landed_on_exit, "a real character lands on the opened exit before walking onto the trail")
+			var reached_ground := false
+			for _tick in 150:
+				route_tester.velocity = Vector3(2.0, -9.8 * (1.0 / 60.0), 0.0)
+				route_tester.move_and_slide()
+				if route_tester.is_on_floor():
+					for collision_index in route_tester.get_slide_collision_count():
+						if route_tester.get_slide_collision(collision_index).get_collider() == chapter.get_node("World/Ground"):
+							reached_ground = true
+							break
+				if reached_ground:
+					break
+				await physics_frame
+			_expect(reached_ground and route_tester.global_position.x > exit_center.x + 1.0, "the player can walk off the exit onto the continuous chapter ground beyond the first trail segment")
+			route_tester.queue_free()
 		chapter.queue_free()
 		await process_frame
 	_finish()

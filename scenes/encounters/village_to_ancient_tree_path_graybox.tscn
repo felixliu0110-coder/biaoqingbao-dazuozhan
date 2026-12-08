@@ -12,7 +12,7 @@ roughness = 0.98
 [node name="TrailRibbon" type="Node3D" parent="."]
 
 [node name="Segment01" type="MeshInstance3D" parent="TrailRibbon"]
-position = Vector3(-5.35, 0.014, -6.15)
+position = Vector3(-5.35, 0.014, -6.72)
 rotation = Vector3(0, 0.08, 0)
 mesh = SubResource("TrailMesh")
 material_override = SubResource("TrailMaterial")
