@@ -82,13 +82,20 @@ func _run() -> void:
 	await create_timer(0.02).timeout
 	_expect(route.is_revealed(), "the shared seed and connected misread insight reveal the route only during the false rhythm pause")
 	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_REVEALED_QUIET_ECHO_RETURN_PATH), "revealing the route is saved as a distinct confirmed discovery")
-	var bridge := route.get_node("QuietReturnBridge") as StaticBody3D
-	var shelf := route.get_node("QuietReturnShelf") as StaticBody3D
+	var bridge := route.get_node_or_null("QuietReturnBridge") as StaticBody3D
+	var shelf := route.get_node_or_null("QuietReturnShelf") as StaticBody3D
+	_expect(is_instance_valid(bridge) and is_instance_valid(shelf), "the route creates both physical platform bodies")
+	if not is_instance_valid(bridge) or not is_instance_valid(shelf):
+		host.queue_free()
+		await process_frame
+		quit(1)
+		return
 	_expect(bridge.visible and shelf.visible, "the revealed bridge and destination shelf become visible together")
-	var bridge_collision := bridge.get_node("CollisionShape3D") as CollisionShape3D
-	var shelf_collision := shelf.get_node("CollisionShape3D") as CollisionShape3D
+	var bridge_collision := bridge.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	var shelf_collision := shelf.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	_expect(is_instance_valid(bridge_collision) and is_instance_valid(shelf_collision), "both route platforms expose stable collision nodes")
 	await create_timer(0.02).timeout
-	_expect(not bridge_collision.disabled and not shelf_collision.disabled, "both revealed platforms gain real collision, not visuals alone")
+	_expect(is_instance_valid(bridge_collision) and is_instance_valid(shelf_collision) and not bridge_collision.disabled and not shelf_collision.disabled, "both revealed platforms gain real collision, not visuals alone")
 
 	print("QUIET_RETURN_STAGE: restore route")
 	var saved := flow.get_progress_snapshot()
