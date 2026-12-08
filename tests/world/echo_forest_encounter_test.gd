@@ -65,14 +65,26 @@ func _run() -> void:
 	_expect(second_pad.global_position.distance_to((route_stones[3] as Node3D).global_position) < 1.5,
 		"the stepping route ends beside the delayed-echo observation pad")
 	var ground_marker := encounter.get_node("GroundMarker") as StaticBody3D
-	var ground_collision := ground_marker.get_node("CollisionShape3D") as CollisionShape3D
-	var ground_shape := ground_collision.shape as BoxShape3D
-	var ground_mesh := ground_marker.get_node("MeshInstance3D") as MeshInstance3D
-	var ground_size := (ground_mesh.mesh as BoxMesh).size
-	_expect(ground_size.x >= 11.0 and ground_size.z >= 10.0,
-		"the encounter's graybox ground marker contains both observation pads and the connecting route")
-	_expect(ground_shape.size == ground_size and absf(ground_marker.position.y + ground_shape.size.y * 0.5) < 0.001,
-		"the echo forest has matching visible and physical ground, flush with the chapter ground plane")
+	var ground_patch_names := ["West", "East", "North", "South"]
+	var ground_patches_match := true
+	for patch_name in ground_patch_names:
+		var collision := ground_marker.get_node("%sGroundCollision" % patch_name) as CollisionShape3D
+		var mesh_instance := ground_marker.get_node("%sGroundMesh" % patch_name) as MeshInstance3D
+		if not is_instance_valid(collision) or not is_instance_valid(mesh_instance):
+			ground_patches_match = false
+			continue
+		var shape := collision.shape as BoxShape3D
+		var mesh := mesh_instance.mesh as BoxMesh
+		if shape.size != mesh.size or collision.position != mesh_instance.position:
+			ground_patches_match = false
+	_expect(ground_patches_match and ground_marker.get_child_count() >= 9,
+		"the echo forest's split ground keeps all four visible patches aligned with their collision")
+	_expect(absf(ground_marker.position.y - 0.0) < 0.001,
+		"the split ground remains flush with the chapter ground plane")
+	var fissure_query := PhysicsRayQueryParameters3D.create(Vector3(-2.5, 1.0, -5.15), Vector3(-2.5, -0.2, -5.15))
+	var fissure_hit := encounter.get_world_3d().direct_space_state.intersect_ray(fissure_query)
+	_expect(fissure_hit.is_empty(),
+		"the quiet return route crosses a real uncollided fissure while it remains hidden")
 	await create_timer(0.35).timeout
 	_expect(absf(false_leaf.rotation.z - false_leaf_start) > 0.03,
 		"the abnormal leaves keep repeating a fixed rhythm even without a new event")
