@@ -307,7 +307,7 @@ expression_system_path = NodePath("../../../ExpressionSystem")
 
 [node name="SpawnToGorgePath" parent="World" instance=ExtResource("35_spawn_gorge_path")]
 [node name="WayfindingMarker" parent="World" instance=ExtResource("36_wayfinding_marker")]
-position = Vector3(5.2, 0, 4.5)
+position = Vector3(7.5, 0, 4.5)
 
 [node name="ShyShellPod" parent="World" instance=ExtResource("37_shy_shell_pod")]
 position = Vector3(-6, 0, 4.5)
