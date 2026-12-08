@@ -199,7 +199,8 @@ surface_material_override/0 = SubResource("Material_mimic")
 mesh = SubResource("CylinderMesh_marker")
 surface_material_override/0 = SubResource("Material_root_pad")
 
-[node name="CounterRouteBridge" type="StaticBody3D" parent="."]
+[node name="CounterRouteBridge" type="AnimatableBody3D" parent="."]
+sync_to_physics = true
 position = Vector3(1.15, 0.28, -0.65)
 rotation = Vector3(0.3, 0, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CounterRouteBridge"]

@@ -175,6 +175,10 @@ func _run() -> void:
 	counter_expression.pulse_released.emit(&"route_unlock_test", &"laugh", 1)
 	await process_frame
 	await physics_frame
+	# The root pad is still completing its authored slide tween. Wait for the
+	# endpoint to settle before measuring the bridge span or testing traversal.
+	await create_timer(counter_encounter.condition_shift_duration + 0.1).timeout
+	await physics_frame
 	_expect(counter_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY), "learned laughter records the successful interruption separately from ordinary observation")
 	_expect(not counter_shape.disabled and counter_visual.visible, "the learned interruption opens both the bridge model and its real collision shape")
 	var counter_pad := counter_encounter.get_node("RootLandingPad") as Node3D
@@ -215,6 +219,7 @@ func _run() -> void:
 	counter_visual.visible = false
 	counter_route_body.global_position += Vector3(3.0, 0.0, 2.0)
 	counter_flow.restore_from_snapshot(saved_counter_progress)
+	await physics_frame
 	_expect(not counter_shape.disabled and counter_visual.visible, "restoring progress reconstructs the physical counter-route without replaying the interruption")
 	_expect(counter_route_body.global_position.distance_to(counter_pad.global_position.lerp(counter_exit.global_position, 0.5)) < 0.01,
 		"restoring progress realigns the route to the persisted shifted root and exit positions")
