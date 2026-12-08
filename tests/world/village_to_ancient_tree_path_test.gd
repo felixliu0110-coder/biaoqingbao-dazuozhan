@@ -50,10 +50,48 @@ func _run() -> void:
 			_expect(integrated.global_position.is_zero_approx(), "the trail uses shared chapter-ground coordinates")
 			_expect(grove.position.is_equal_approx(Vector3(-9.0, 0.0, -7.0)), "the trail leads toward the authored ancient grove footprint")
 			var level_flow := chapter.get_node("LevelFlow") as LevelFlow
-			var root_exit := grove.get_node("RootHeartExitPath") as StaticBody3D
-			var root_exit_shape := root_exit.get_node("CollisionShape3D") as CollisionShape3D
+			var branch := integrated.get_node("RootOverlookBranch") as Node3D
+			var first_step := branch.get_node("RootStep01") as StaticBody3D
+			var first_step_shape := first_step.get_node("CollisionShape3D") as CollisionShape3D
+			var first_step_visual := first_step.get_node("MeshInstance3D") as MeshInstance3D
+			_expect(first_step_shape.disabled and not first_step_visual.visible,
+				"the optional root overlook is physically and visually sealed before the heart is answered")
+			_expect(not integrated.get_script() != null, "the post-heart branch controller is attached to the trail")
 			level_flow.confirm_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
 			await physics_frame
+			_expect(not first_step_shape.disabled and first_step_visual.visible,
+				"answering the heart reveals and enables the first real root step")
+			var lookout := branch.get_node("RootLookout") as StaticBody3D
+			var lookout_shape := lookout.get_node("CollisionShape3D") as CollisionShape3D
+			var lookout_visual := lookout.get_node("MeshInstance3D") as MeshInstance3D
+			_expect(not lookout_shape.disabled and lookout_visual.visible,
+				"the final overlook platform unlocks with the same confirmed milestone")
+			var branch_tester := CharacterBody3D.new()
+			var branch_capsule := CollisionShape3D.new()
+			var capsule_shape := CapsuleShape3D.new()
+			capsule_shape.radius = 0.3
+			capsule_shape.height = 1.5
+			branch_capsule.shape = capsule_shape
+			branch_tester.add_child(branch_capsule)
+			chapter.add_child(branch_tester)
+			branch_tester.global_position = first_step.global_position + Vector3.UP * 1.6
+			await physics_frame
+			var landed_on_root := false
+			for _tick in 90:
+				branch_tester.velocity = Vector3(0.0, -4.0, 0.0)
+				branch_tester.move_and_slide()
+				if branch_tester.is_on_floor():
+					for collision_index in branch_tester.get_slide_collision_count():
+						if branch_tester.get_slide_collision(collision_index).get_collider() == first_step:
+							landed_on_root = true
+							break
+					if landed_on_root:
+						break
+				await physics_frame
+			_expect(landed_on_root, "a real CharacterBody3D can land on the unlocked root step")
+			branch_tester.queue_free()
+			var root_exit := grove.get_node("RootHeartExitPath") as StaticBody3D
+			var root_exit_shape := root_exit.get_node("CollisionShape3D") as CollisionShape3D
 			_expect(not root_exit_shape.disabled, "answering the heart physically opens the grove's outgoing step")
 			var first_segment := integrated.get_node("TrailRibbon/Segment01") as MeshInstance3D
 			var trail_mesh := first_segment.mesh as BoxMesh
@@ -65,10 +103,10 @@ func _run() -> void:
 			_expect(overlap_x > 0.0 and overlap_z > 0.0, "the exit platform overlaps the first trail segment instead of leaving a diagonal gap")
 			var route_tester := CharacterBody3D.new()
 			var route_capsule := CollisionShape3D.new()
-			var capsule_shape := CapsuleShape3D.new()
-			capsule_shape.radius = 0.3
-			capsule_shape.height = 1.5
-			route_capsule.shape = capsule_shape
+			var route_capsule_shape := CapsuleShape3D.new()
+			route_capsule_shape.radius = 0.3
+			route_capsule_shape.height = 1.5
+			route_capsule.shape = route_capsule_shape
 			route_tester.add_child(route_capsule)
 			chapter.add_child(route_tester)
 			route_tester.global_position = root_exit.global_position + Vector3.UP * 1.5
