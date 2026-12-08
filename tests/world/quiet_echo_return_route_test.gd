@@ -15,10 +15,10 @@ func _run() -> void:
 	var ground := StaticBody3D.new()
 	ground.name = "GroundMarker"
 	ground.position = Vector3(0.0, -0.04, 0.0)
-	_add_ground_patch(ground, "West", Vector3(-4.9, 0.0, 0.0), Vector3(2.2, 0.08, 16.0))
-	_add_ground_patch(ground, "East", Vector3(3.6, 0.0, 0.0), Vector3(4.8, 0.08, 16.0))
-	_add_ground_patch(ground, "North", Vector3(-1.3, 0.0, 1.9), Vector3(5.0, 0.08, 12.2))
-	_add_ground_patch(ground, "South", Vector3(-1.3, 0.0, -7.05), Vector3(5.0, 0.08, 1.9))
+	_add_ground_patch(ground, "West", Vector3(-3.6, 0.0, 0.0), Vector3(4.8, 0.08, 16.0))
+	_add_ground_patch(ground, "East", Vector3(3.75, 0.0, 0.0), Vector3(4.5, 0.08, 16.0))
+	_add_ground_patch(ground, "North", Vector3(0.15, 0.0, 1.9), Vector3(2.7, 0.08, 12.2))
+	_add_ground_patch(ground, "South", Vector3(0.15, 0.0, -7.05), Vector3(2.7, 0.08, 1.9))
 	host.add_child(ground)
 
 	var pod := Node3D.new()
@@ -75,7 +75,7 @@ func _run() -> void:
 	echo._ambient_elapsed = 0.0
 	expressions.pulse_released.emit(&"laugh:wrong-beat", &"laugh", 1)
 	_expect(not route.is_revealed(), "the route stays hidden when the laugh lands during the false rhythm's active swing")
-	var gap_query := PhysicsRayQueryParameters3D.create(Vector3(-2.4, 1.0, -5.15), Vector3(-2.4, -0.2, -5.15))
+	var gap_query := PhysicsRayQueryParameters3D.create(Vector3(0.0, 1.0, -5.15), Vector3(-2.4, -0.2, -5.15))
 	gap_query.exclude = [player.get_rid()]
 	gap_query.collision_mask = player.collision_mask
 	_expect(player.get_world_3d().direct_space_state.intersect_ray(gap_query).is_empty(), "the remembered route spans a real gap with no hidden ground collider")
