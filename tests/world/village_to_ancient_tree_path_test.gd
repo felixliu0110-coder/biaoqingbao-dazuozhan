@@ -66,6 +66,35 @@ func _run() -> void:
 			var lookout_visual := lookout.get_node("MeshInstance3D") as MeshInstance3D
 			_expect(not lookout_shape.disabled and lookout_visual.visible,
 				"the final overlook platform unlocks with the same confirmed milestone")
+			var return_landing := branch.get_node("RootReturnLanding") as StaticBody3D
+			var return_shape := return_landing.get_node("CollisionShape3D") as CollisionShape3D
+			var return_visual := return_landing.get_node("MeshInstance3D") as MeshInstance3D
+			_expect(not return_shape.disabled and return_visual.visible,
+				"the overlook also reveals a lower return route instead of becoming a dead end")
+			var return_tester := CharacterBody3D.new()
+			var return_capsule := CollisionShape3D.new()
+			var return_capsule_shape := CapsuleShape3D.new()
+			return_capsule_shape.radius = 0.3
+			return_capsule_shape.height = 1.5
+			return_capsule.shape = return_capsule_shape
+			return_tester.add_child(return_capsule)
+			chapter.add_child(return_tester)
+			return_tester.global_position = return_landing.global_position + Vector3.UP * 1.6
+			await physics_frame
+			var landed_on_return := false
+			for _tick in 90:
+				return_tester.velocity = Vector3(0.0, -4.0, 0.0)
+				return_tester.move_and_slide()
+				if return_tester.is_on_floor():
+					for collision_index in return_tester.get_slide_collision_count():
+						if return_tester.get_slide_collision(collision_index).get_collider() == return_landing:
+							landed_on_return = true
+							break
+					if landed_on_return:
+						break
+				await physics_frame
+			_expect(landed_on_return, "a real CharacterBody3D can land on the lower return platform")
+			return_tester.queue_free()
 			var branch_tester := CharacterBody3D.new()
 			var branch_capsule := CollisionShape3D.new()
 			var capsule_shape := CapsuleShape3D.new()
