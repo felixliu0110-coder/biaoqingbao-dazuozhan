@@ -13,8 +13,11 @@ var _branch: Node3D
 func _ready() -> void:
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_branch = get_node_or_null(branch_path) as Node3D
-	if not is_instance_valid(_level_flow) or not is_instance_valid(_branch):
-		push_error("Chapter01RootOverlook: progress or branch path is missing.")
+	if not is_instance_valid(_branch):
+		push_error("Chapter01RootOverlook: branch path is missing.")
+		return
+	if not is_instance_valid(_level_flow):
+		_sync(null)
 		return
 	if not _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
 		_level_flow.milestone_confirmed.connect(_on_milestone_confirmed)
@@ -46,6 +49,8 @@ func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
 
 
 func _sync(snapshot: ProgressSnapshot) -> void:
+	if not is_instance_valid(_branch):
+		return
 	var unlocked := is_instance_valid(snapshot) and snapshot.has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
 	for platform in _branch.get_children():
 		var collision := platform.get_node_or_null("CollisionShape3D") as CollisionShape3D
