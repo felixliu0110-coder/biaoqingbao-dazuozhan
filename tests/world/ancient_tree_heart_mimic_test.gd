@@ -178,6 +178,12 @@ func _run() -> void:
 	var fact_body := Node3D.new()
 	fact_body.name = "MimicBody"
 	fact_body.position = Vector3(4.0, 0.0, 0.0)
+	var fact_left_arm_node := Node3D.new()
+	fact_left_arm_node.name = "LeftArm"
+	fact_body.add_child(fact_left_arm_node)
+	var fact_right_arm_node := Node3D.new()
+	fact_right_arm_node.name = "RightArm"
+	fact_body.add_child(fact_right_arm_node)
 	fact_world.add_child(fact_body)
 	var fact_pad := Node3D.new()
 	fact_pad.name = "RootLandingPad"
@@ -195,6 +201,8 @@ func _run() -> void:
 	var fact_mimic := AncientTreeHeartMimic.new()
 	fact_mimic.player_path = NodePath("../Player")
 	fact_mimic.mimic_body_path = NodePath("../MimicBody")
+	fact_mimic.left_arm_path = NodePath("../MimicBody/LeftArm")
+	fact_mimic.right_arm_path = NodePath("../MimicBody/RightArm")
 	fact_mimic.safe_landing_reference_path = NodePath("../RootLandingPad")
 	fact_mimic.level_flow_path = NodePath("../LevelFlow")
 	fact_mimic.expression_system_path = NodePath("../ExpressionSystem")
