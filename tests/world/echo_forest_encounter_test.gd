@@ -178,6 +178,11 @@ func _run() -> void:
 		"the wrong hollow remembers the direction of the first real event")
 	var first_remembered_yaw := encounter.get_remembered_hollow_yaw()
 	var hollow_viewpoint := encounter.get_node("ObservationPoints/HollowViewpoint") as Node3D
+	var hollow_approach_end := encounter.get_node("HollowApproachPath/Stone05") as Node3D
+	_expect(hollow_viewpoint.position.x > 1.2,
+		"the hollow's opposite-side observation point remains on the accessible east bank before the optional bridge is found")
+	_expect(hollow_approach_end.global_position.distance_to(hollow_viewpoint.global_position) < 1.5,
+		"the visible hollow approach still leads to its reachable observation point")
 	var hollow_pivot := encounter.get_node("WrongHollow/HollowPivot") as Node3D
 	var root_gate_pivot := encounter.get_node("RootGate/GatePivot") as Node3D
 	var root_gate_collision := encounter.get_node("RootGate/GatePivot/GateBody/CollisionShape3D") as CollisionShape3D
