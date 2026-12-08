@@ -213,6 +213,16 @@ func _run() -> void:
 					break
 			break
 		await physics_frame
+	var landing_contacts: Array[String] = []
+	for collision_index in route_tester.get_slide_collision_count():
+		var contact := route_tester.get_slide_collision(collision_index)
+		var collider := contact.get_collider()
+		landing_contacts.append("%s normal=%s" % [collider.name if collider is Node else str(collider), contact.get_normal()])
+	print("COUNTER_ROUTE_LANDING_DIAGNOSTIC grounded=", route_tester.is_on_floor(),
+		" landed=", route_landed, " on_bridge=", route_landed_on_bridge,
+		" tester_position=", route_tester.global_position, " bridge_position=", counter_route_body.global_position,
+		" bridge_basis=", counter_route_body.global_transform.basis,
+		" contacts=", landing_contacts)
 	_expect(route_landed and route_landed_on_bridge, "the unlocked sloped bridge carries a real CharacterBody3D landing rather than only displaying a mesh")
 	var saved_counter_progress := counter_flow.get_progress_snapshot()
 	counter_shape.disabled = true
