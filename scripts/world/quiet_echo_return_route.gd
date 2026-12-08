@@ -12,7 +12,7 @@ class_name QuietEchoReturnRoute
 @export var rhythm_source_path: NodePath
 
 const ANCHOR_RADIUS := 1.55
-const SHELF_CENTER := Vector3(-0.1, -0.14, -5.15)
+const SHELF_CENTER := Vector3(0.0, -0.14, -5.15)
 const BRIDGE_CENTER := Vector3(-2.4, -0.14, -5.15)
 
 var _player: CharacterBody3D
@@ -51,7 +51,7 @@ func _exit_tree() -> void:
 
 func _create_route_geometry() -> void:
 	_bridge = _make_platform("QuietReturnBridge", BRIDGE_CENTER, Vector3(2.8, 0.28, 1.9))
-	_shelf = _make_platform("QuietReturnShelf", SHELF_CENTER, Vector3(2.2, 0.28, 2.0))
+	_shelf = _make_platform("QuietReturnShelf", SHELF_CENTER, Vector3(2.4, 0.28, 2.0))
 
 
 func _make_platform(platform_name: String, center: Vector3, dimensions: Vector3) -> StaticBody3D:
