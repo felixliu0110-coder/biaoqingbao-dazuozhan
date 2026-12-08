@@ -31,6 +31,8 @@ const MILESTONE_SEED_ACTIVATED: StringName = &"seed_activated"
 const MILESTONE_SEED_LANDED_VALID: StringName = &"seed_landed_valid"
 const MILESTONE_PLAYER_REACHED_HIGH_PLATFORM: StringName = &"player_reached_high_platform"
 const MILESTONE_FOUND_ROOT_ECHO_SEED: StringName = &"found_root_echo_seed"
+const MILESTONE_SHARED_ROOT_ECHO_SEED: StringName = &"shared_root_echo_seed"
+const MILESTONE_AXIAO_REFLECTED_ROOT_ECHO_SEED: StringName = &"a_xiao_reflected_root_echo_seed"
 
 @export var seed_path: NodePath
 @export var completion_zone_path: NodePath

@@ -354,6 +354,18 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 			LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED
 		)
 	)
+	var has_shared_root_echo_seed := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_SHARED_ROOT_ECHO_SEED
+		)
+	)
+	var has_reflected_root_echo_seed := (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(
+			LevelFlow.MILESTONE_AXIAO_REFLECTED_ROOT_ECHO_SEED
+		)
+	)
 
 	var has_observed_shared_correction := (
 		is_instance_valid(_level_flow)
@@ -388,6 +400,11 @@ func request_interaction(actor: Node3D, _sequence: int) -> bool:
 		_interaction_count += 1
 		_level_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_RECIPROCAL_ECHO)
 		_show_speech("森林里的远枝没有再照着近枝的方向重复。\n它像是在回应，却没有照搬。你在村里见过这样的事：先看清对方正在做什么，再决定自己怎么回应。")
+		return true
+	if has_shared_root_echo_seed and not has_reflected_root_echo_seed:
+		_interaction_count += 1
+		_level_flow.confirm_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_ROOT_ECHO_SEED)
+		_show_speech("你在高处等到它显现，又亲自走过去把它带了回来。\n远处的枝条只会重复声音，这颗种子却像是在等一个真正来到这里的人。")
 		return true
 	var has_reflected_quiet_echo_seed := (
 		is_instance_valid(_level_flow)
@@ -447,6 +464,16 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 	if _has_learned_not_to_assume():
 		_listening_reaction_time_left = 0.72
 	reacted_to_expression.emit(expression_id)
+	if (
+		is_instance_valid(_level_flow)
+		and _is_player_within_social_range()
+		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED)
+		and not _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SHARED_ROOT_ECHO_SEED)
+	):
+		_level_flow.confirm_milestone(LevelFlow.MILESTONE_SHARED_ROOT_ECHO_SEED)
+		_sharing_reaction_time_left = 0.9
+		_show_speech("你真的走到树根高处，把那颗种子带回来了。\n它没有因为远处的笑声就出现，是你先找到地方，再让它回应。")
+		return
 	if (
 		is_instance_valid(_level_flow)
 		and _is_player_within_social_range()

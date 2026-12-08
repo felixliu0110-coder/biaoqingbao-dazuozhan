@@ -88,6 +88,25 @@ func _run() -> void:
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED), "the follow-up reflection is recorded as a one-time persistent companion memory")
 	_expect(companion.request_interaction(player, 5), "A-Xiao remains interactable after the one-time follow-up")
 	_expect(not companion._speech_label.text.contains("愿意把它带回来告诉我"), "the follow-up reflection does not repeat after its memory is recorded")
+	# The root echo seed is a distinct shared discovery, gated by its actual pickup milestone.
+	level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED)
+	player.global_position = companion.global_position + Vector3(0.0, 0.95, 5.0)
+	companion._on_player_expression(&"share_root_seed_from_afar", &"laugh", 7)
+	_expect(not level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SHARED_ROOT_ECHO_SEED), "a distant laugh cannot count as sharing the root echo seed")
+	player.global_position = companion.global_position + Vector3(0.0, 0.95, 1.0)
+	companion._on_player_expression(&"share_root_seed_up_close", &"laugh", 8)
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SHARED_ROOT_ECHO_SEED), "sharing the root echo seed nearby records a durable companion memory")
+	_expect(companion._speech_label.text.contains("树根高处"), "A-Xiao acknowledges the actual overlook journey")
+	_expect(companion.request_interaction(player, 9), "A-Xiao can reflect on the root echo seed in a later conversation")
+	_expect(companion._speech_label.text.contains("真正来到这里的人"), "the reflection connects physical exploration with understanding")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_ROOT_ECHO_SEED), "the root-seed reflection is recorded as a one-time milestone")
+	var root_seed_saved := level_flow.get_progress_snapshot()
+	level_flow.restore_from_snapshot(root_seed_saved)
+	companion._interaction_count = 0
+	var root_revision_before_revisit := level_flow.get_progress_snapshot().revision
+	_expect(companion.request_interaction(player, 10), "A-Xiao remains interactable after restoring the root-seed memory")
+	_expect(not companion._speech_label.text.contains("真正来到这里的人"), "the one-time root-seed reflection does not replay after restoration")
+	_expect(level_flow.get_progress_snapshot().revision == root_revision_before_revisit, "revisiting the root-seed memory does not create another progress revision")
 	var saved_companion_progress := level_flow.get_progress_snapshot()
 	level_flow.restore_from_snapshot(saved_companion_progress)
 	companion._interaction_count = 0
