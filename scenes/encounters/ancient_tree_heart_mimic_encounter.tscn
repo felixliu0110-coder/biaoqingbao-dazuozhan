@@ -104,7 +104,7 @@ scale = Vector3(0.48, 0.24, 0.48)
 surface_material_override/0 = SubResource("Material_trunk")
 
 [node name="RootLandingPad" type="AnimatableBody3D" parent="."]
-sync_to_physics = false
+sync_to_physics = true
 position = Vector3(1.15, 0.42, -1.25)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RootLandingPad"]
 shape = SubResource("BoxShape3D_root_pad")
@@ -200,7 +200,7 @@ mesh = SubResource("CylinderMesh_marker")
 surface_material_override/0 = SubResource("Material_root_pad")
 
 [node name="CounterRouteBridge" type="AnimatableBody3D" parent="."]
-sync_to_physics = true
+sync_to_physics = false
 position = Vector3(1.15, 0.28, -0.65)
 rotation = Vector3(0.3, 0, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CounterRouteBridge"]
