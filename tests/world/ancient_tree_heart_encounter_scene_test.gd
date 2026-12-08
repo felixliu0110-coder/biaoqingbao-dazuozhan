@@ -246,7 +246,16 @@ func _run() -> void:
 	route_walker.global_position = counter_pad.global_position + Vector3.UP * (walker_shape.height * 0.5 + pad_shape.size.y * 0.5)
 	await physics_frame
 	await physics_frame
-	var walker_started_on_pad := route_motor.get_snapshot().grounded and route_motor.get_snapshot().floor_collider_id == counter_pad.get_instance_id()
+	var initial_walker_snapshot := route_motor.get_snapshot()
+	print("COUNTER_ROUTE_WALKER_START_DIAGNOSTIC snapshot=", initial_walker_snapshot,
+		" walker_position=", route_walker.global_position,
+		" pad_position=", counter_pad.global_position,
+		" pad_top=", counter_pad.global_position.y + pad_shape.size.y * 0.5,
+		" walker_bottom=", route_walker.global_position.y - walker_shape.height * 0.5,
+		" pad_id=", counter_pad.get_instance_id(),
+		" bridge_position=", counter_route_body.global_position,
+		" exit_position=", counter_exit.global_position)
+	var walker_started_on_pad := initial_walker_snapshot.grounded and initial_walker_snapshot.floor_collider_id == counter_pad.get_instance_id()
 	var walked_bridge := false
 	var walked_exit := false
 	var route_direction := (counter_exit.global_position - counter_pad.global_position)
@@ -261,6 +270,12 @@ func _run() -> void:
 			walked_exit = true
 			break
 	route_motor.stop_horizontal_motion()
+	var final_walker_snapshot := route_motor.get_snapshot()
+	print("COUNTER_ROUTE_WALKER_END_DIAGNOSTIC snapshot=", final_walker_snapshot,
+		" walker_position=", route_walker.global_position,
+		" pad_id=", counter_pad.get_instance_id(),
+		" bridge_id=", counter_route_body.get_instance_id(),
+		" exit_id=", counter_exit.get_instance_id())
 	_expect(walker_started_on_pad, "the real CharacterMotor begins the counter-route on the shifted root landing pad")
 	_expect(walked_bridge, "the real CharacterMotor walks onto the exposed counter-route bridge collider")
 	_expect(walked_exit, "the real CharacterMotor continuously walks from the root pad across the bridge onto the exit platform")
