@@ -177,6 +177,7 @@ func _process(delta: float) -> void:
 			_state_elapsed += delta
 			_mimic_body.scale = _mimic_base_scale * (1.0 + 0.055 * absf(sin(_state_elapsed * 10.0)))
 			_mimic_body.look_at(Vector3(_pending_target_position.x, _mimic_body.global_position.y, _pending_target_position.z), Vector3.UP)
+			_update_preparation_gesture()
 			if _state_time <= 0.0:
 				_mimic_body.scale = _mimic_base_scale
 				if is_instance_valid(_telegraph_marker):
@@ -438,6 +439,36 @@ func _apply_counterplay_aftermath() -> void:
 		_left_arm.rotation = _left_arm_base_rotation + Vector3(0.0, 0.0, 0.22)
 	if is_instance_valid(_right_arm):
 		_right_arm.rotation = _right_arm_base_rotation + Vector3(0.0, 0.0, -0.22)
+
+
+func _update_preparation_gesture() -> void:
+	if preparation_duration <= 0.0:
+		return
+	var progress := clampf(_state_elapsed / preparation_duration, 0.0, 1.0)
+	var reach_progress := clampf(progress / COUNTERPLAY_PAUSE_START_RATIO, 0.0, 1.0)
+	var settle_progress := smoothstep(0.0, 1.0, reach_progress)
+	var pause_start := COUNTERPLAY_PAUSE_START_RATIO
+	var pause_end := COUNTERPLAY_PAUSE_END_RATIO
+	var is_hesitating := progress >= pause_start and progress <= pause_end
+	# The mimic first reaches toward its remembered destination, then visibly
+	# holds both hands still. That held pose is the same real hesitation window
+	# in which a player who learned to wait can interrupt the stale cue.
+	var left_target := _left_arm_base_rotation + Vector3(-0.42, 0.0, -0.18)
+	var right_target := _right_arm_base_rotation + Vector3(0.42, 0.0, 0.18)
+	if is_hesitating:
+		left_target = _left_arm_base_rotation + Vector3(-0.16, 0.0, -0.38)
+		right_target = _right_arm_base_rotation + Vector3(0.16, 0.0, 0.38)
+	elif progress > pause_end:
+		var commit_progress := smoothstep(pause_end, 1.0, progress)
+		left_target = left_target.lerp(_left_arm_base_rotation + Vector3(-0.62, 0.0, -0.12), commit_progress)
+		right_target = right_target.lerp(_right_arm_base_rotation + Vector3(0.62, 0.0, 0.12), commit_progress)
+	elif progress < pause_start:
+		left_target = _left_arm_base_rotation.lerp(left_target, settle_progress)
+		right_target = _right_arm_base_rotation.lerp(right_target, settle_progress)
+	if is_instance_valid(_left_arm):
+		_left_arm.rotation = _left_arm.rotation.lerp(left_target, 1.0 - exp(-14.0 * get_process_delta_time()))
+	if is_instance_valid(_right_arm):
+		_right_arm.rotation = _right_arm.rotation.lerp(right_target, 1.0 - exp(-14.0 * get_process_delta_time()))
 
 
 func _update_copy_gesture() -> void:

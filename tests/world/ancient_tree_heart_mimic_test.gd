@@ -206,11 +206,20 @@ func _run() -> void:
 	_expect(fact_mimic.state == AncientTreeHeartMimic.State.PREPARING,
 		"the fact-check route also requires the mimic to expose a real stale-copy telegraph")
 	fact_pad.global_position = Vector3(0.0, 0.0, 2.0)
+	await create_timer(0.18).timeout
+	var fact_left_arm := fact_mimic.get_node("../MimicBody/LeftArm") as Node3D
+	var fact_right_arm := fact_mimic.get_node("../MimicBody/RightArm") as Node3D
+	_expect(not fact_mimic._is_counterplay_pause_window(),
+		"the mimic's first reaching motion is visibly distinct from its later hesitation window")
+	_expect(fact_left_arm.rotation.distance_to(fact_mimic._left_arm_base_rotation) > 0.05 and fact_right_arm.rotation.distance_to(fact_mimic._right_arm_base_rotation) > 0.05,
+		"both attached hands move into the mimic's preparatory reaching gesture")
 	fact_expression.pulse_released.emit(&"too_early_skeptic", &"skeptic", 2)
 	await process_frame
 	_expect(fact_mimic.state == AncientTreeHeartMimic.State.PREPARING,
 		"knowing both lessons is not enough: skepticism before the mimic's hesitation window is ineffective")
-	await create_timer(0.62).timeout
+	await create_timer(0.43).timeout
+	_expect(fact_mimic._is_counterplay_pause_window(),
+		"the mimic visibly settles into the learned pause before committing to the copied movement")
 	fact_expression.pulse_released.emit(&"learned_skeptic", &"skeptic", 3)
 	await process_frame
 	_expect(fact_mimic.state == AncientTreeHeartMimic.State.DISARMED,
