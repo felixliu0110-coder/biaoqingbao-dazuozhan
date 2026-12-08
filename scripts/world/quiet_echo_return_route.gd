@@ -12,7 +12,7 @@ class_name QuietEchoReturnRoute
 @export var rhythm_source_path: NodePath
 
 const ANCHOR_RADIUS := 1.55
-const SHELF_CENTER := Vector3(-1.15, 0.14, -5.15)
+const SHELF_CENTER := Vector3(-1.8, 0.14, -5.15)
 const BRIDGE_CENTER := Vector3(-3.1, 0.14, -5.15)
 
 var _player: CharacterBody3D
