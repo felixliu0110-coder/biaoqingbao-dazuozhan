@@ -270,6 +270,7 @@ func _run() -> void:
 	_expect(not worker._inspection_active,
 		"restoring learned behavior does not make residents walk or shove the seed on scene load")
 
+	coordinator.reset_seed_pod()
 	_expect(worker.global_position.is_equal_approx(worker_position_before_mismatch),
 		"reset restores the second resident to the exact original work position")
 	_expect(coordinator.phase == ForestVillagePrematureResponse.Phase.WAITING,
