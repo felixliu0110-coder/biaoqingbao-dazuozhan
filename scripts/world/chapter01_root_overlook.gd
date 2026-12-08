@@ -5,20 +5,32 @@ class_name Chapter01RootOverlook
 
 @export var level_flow_path: NodePath
 @export var branch_path: NodePath
+@export var player_path: NodePath
+@export var expression_system_path: NodePath
 
 var _level_flow: LevelFlow
 var _branch: Node3D
+var _player: CharacterBody3D
+var _expression_system: ExpressionSystem
+var _canopy_echo_timer: Timer
 
 
 func _ready() -> void:
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_branch = get_node_or_null(branch_path) as Node3D
+	_player = get_node_or_null(player_path) as CharacterBody3D
+	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
+	_canopy_echo_timer = get_node_or_null("CanopyEchoDelayTimer") as Timer
 	if not is_instance_valid(_branch):
 		push_error("Chapter01RootOverlook: branch path is missing.")
 		return
 	if not is_instance_valid(_level_flow):
 		_sync(null)
 		return
+	if is_instance_valid(_expression_system) and not _expression_system.pulse_released.is_connected(_on_pulse_released):
+		_expression_system.pulse_released.connect(_on_pulse_released)
+	if is_instance_valid(_canopy_echo_timer) and not _canopy_echo_timer.timeout.is_connected(_on_canopy_echo_delay_timeout):
+		_canopy_echo_timer.timeout.connect(_on_canopy_echo_delay_timeout)
 	if not _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
 		_level_flow.milestone_confirmed.connect(_on_milestone_confirmed)
 	if not _level_flow.progress_restored.is_connected(_on_progress_restored):
@@ -27,6 +39,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(_expression_system) and _expression_system.pulse_released.is_connected(_on_pulse_released):
+		_expression_system.pulse_released.disconnect(_on_pulse_released)
+	if is_instance_valid(_canopy_echo_timer) and _canopy_echo_timer.timeout.is_connected(_on_canopy_echo_delay_timeout):
+		_canopy_echo_timer.timeout.disconnect(_on_canopy_echo_delay_timeout)
 	if is_instance_valid(_level_flow):
 		if _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
 			_level_flow.milestone_confirmed.disconnect(_on_milestone_confirmed)
@@ -45,7 +61,8 @@ func _on_milestone_confirmed(milestone_id: StringName, snapshot: ProgressSnapsho
 		LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY,
 		LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED,
 		LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED,
-		LevelFlow.MILESTONE_AXIAO_REFLECTED_ROOT_ECHO_SEED
+		LevelFlow.MILESTONE_AXIAO_REFLECTED_ROOT_ECHO_SEED,
+		LevelFlow.MILESTONE_FOUND_CANOPY_ECHO_BRIDGE
 	]:
 		_sync(snapshot)
 
@@ -71,18 +88,22 @@ func _sync(snapshot: ProgressSnapshot) -> void:
 		and snapshot.has_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_QUIET_ECHO_SEED)
 		and snapshot.has_milestone(LevelFlow.MILESTONE_AXIAO_REFLECTED_ROOT_ECHO_SEED)
 	)
+	var bridge_unlocked := canopy_unlocked and snapshot.has_milestone(LevelFlow.MILESTONE_FOUND_CANOPY_ECHO_BRIDGE)
 	for platform in _branch.get_children():
 		var platform_name := String(platform.name)
 		var is_ascent_platform := platform_name in ["RootStep01", "RootStep02", "RootStep03", "RootLookout", "Lookout"]
 		var is_return_platform := platform_name in ["RootReturnStep01", "RootReturnStep02", "RootReturnLanding"]
 		var is_canopy_platform := platform_name in ["EchoCanopyStep01", "EchoCanopyLookout"]
-		if not is_ascent_platform and not is_return_platform and not is_canopy_platform:
+		var is_bridge_platform := platform_name in ["EchoCanopyStep02", "CanopyEchoLookout"]
+		if not is_ascent_platform and not is_return_platform and not is_canopy_platform and not is_bridge_platform:
 			continue
 		var platform_unlocked := ascent_unlocked
 		if is_return_platform:
 			platform_unlocked = return_unlocked
 		elif is_canopy_platform:
 			platform_unlocked = canopy_unlocked
+		elif is_bridge_platform:
+			platform_unlocked = bridge_unlocked
 		var collision := platform.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		var visual := platform.get_node_or_null("MeshInstance3D") as MeshInstance3D
 		if is_instance_valid(collision):
@@ -99,3 +120,30 @@ func is_unlocked() -> bool:
 		snapshot.has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
 		and snapshot.has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)
 	)
+
+
+func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int) -> void:
+	if expression_id != &"laugh" or not is_instance_valid(_canopy_echo_timer):
+		return
+	if not _is_player_at_canopy_lookout():
+		return
+	if is_instance_valid(_level_flow) and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_CANOPY_ECHO_BRIDGE):
+		return
+	_canopy_echo_timer.start()
+
+
+func _on_canopy_echo_delay_timeout() -> void:
+	if not _is_player_at_canopy_lookout() or not is_instance_valid(_level_flow):
+		return
+	if _level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_CANOPY_ECHO_BRIDGE):
+		_sync(_level_flow.get_progress_snapshot())
+
+
+func _is_player_at_canopy_lookout() -> bool:
+	if not is_instance_valid(_player) or not is_instance_valid(_branch):
+		return false
+	var lookout := _branch.get_node_or_null("EchoCanopyLookout") as Node3D
+	if not is_instance_valid(lookout):
+		return false
+	var offset := _player.global_position - lookout.global_position
+	return Vector2(offset.x, offset.z).length() <= 1.65 and absf(offset.y) <= 2.0
