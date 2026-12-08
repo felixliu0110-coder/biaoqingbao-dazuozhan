@@ -15,11 +15,10 @@ func _run() -> void:
 	var ground := StaticBody3D.new()
 	ground.name = "GroundMarker"
 	ground.position = Vector3(0.0, -0.04, 0.0)
-	var ground_collision := CollisionShape3D.new()
-	var ground_shape := BoxShape3D.new()
-	ground_shape.size = Vector3(12.0, 0.08, 16.0)
-	ground_collision.shape = ground_shape
-	ground.add_child(ground_collision)
+	_add_ground_patch(ground, "West", Vector3(-4.9, 0.0, 0.0), Vector3(2.2, 0.08, 16.0))
+	_add_ground_patch(ground, "East", Vector3(2.4, 0.0, 0.0), Vector3(4.8, 0.08, 16.0))
+	_add_ground_patch(ground, "North", Vector3(-2.5, 0.0, 1.9), Vector3(2.6, 0.08, 9.8))
+	_add_ground_patch(ground, "South", Vector3(-2.5, 0.0, -7.05), Vector3(2.6, 0.08, 1.9))
 	host.add_child(ground)
 
 	var pod := Node3D.new()
@@ -76,6 +75,10 @@ func _run() -> void:
 	echo._ambient_elapsed = 0.0
 	expressions.pulse_released.emit(&"laugh:wrong-beat", &"laugh", 1)
 	_expect(not route.is_revealed(), "the route stays hidden when the laugh lands during the false rhythm's active swing")
+	var gap_query := PhysicsRayQueryParameters3D.create(Vector3(-2.4, 1.0, -5.15), Vector3(-2.4, -0.2, -5.15))
+	gap_query.exclude = [player.get_rid()]
+	gap_query.collision_mask = player.collision_mask
+	_expect(player.get_world_3d().direct_space_state.intersect_ray(gap_query).is_empty(), "the remembered route spans a real gap with no hidden ground collider")
 	print("QUIET_RETURN_STAGE: reveal on pause")
 	echo._ambient_elapsed = PI / (2.0 * 2.3)
 	expressions.pulse_released.emit(&"laugh:remembered-pause", &"laugh", 2)
@@ -91,6 +94,11 @@ func _run() -> void:
 		quit(1)
 		return
 	_expect(bridge.visible and shelf.visible, "the revealed bridge and destination shelf become visible together")
+	var revealed_gap_query := PhysicsRayQueryParameters3D.create(Vector3(-2.4, 1.0, -5.15), Vector3(-2.4, -0.2, -5.15))
+	revealed_gap_query.exclude = [player.get_rid()]
+	revealed_gap_query.collision_mask = player.collision_mask
+	var revealed_gap_hit := player.get_world_3d().direct_space_state.intersect_ray(revealed_gap_query)
+	_expect(not revealed_gap_hit.is_empty() and revealed_gap_hit.get("collider") == bridge, "revealing the route fills the gap with the actual bridge collider")
 	var bridge_collision := bridge.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	var shelf_collision := shelf.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	_expect(is_instance_valid(bridge_collision) and is_instance_valid(shelf_collision), "both route platforms expose stable collision nodes")
@@ -104,36 +112,21 @@ func _run() -> void:
 	_expect(route.is_revealed() and bridge.visible and shelf.visible, "the physical return route is reconstructed after progress restoration")
 	_expect(not route.is_found(), "revealing the route does not pretend the player has reached its destination")
 
-	print("QUIET_RETURN_STAGE: physical bridge landing")
-	player.global_position = bridge.global_position + Vector3(0.0, 1.25, 0.0)
+	print("QUIET_RETURN_STAGE: walk across the revealed root bridge")
 	player.velocity = Vector3.ZERO
-	for _i in range(24):
+	for _i in range(90):
+		player.velocity.x = 2.8
 		player.velocity.y -= 9.8 * 0.016
 		player.move_and_slide()
 		await create_timer(0.02).timeout
-	_expect(player.is_on_floor(), "the player lands on the newly revealed bridge through CharacterBody3D physics")
-	_expect(not route.is_found(), "standing on the bridge does not count as reaching its destination")
-	var ray_from := player.global_position + Vector3.DOWN * 0.68
-	var bridge_query := PhysicsRayQueryParameters3D.create(ray_from, ray_from + Vector3.DOWN * 0.4)
-	bridge_query.exclude = [player.get_rid()]
-	bridge_query.collision_mask = player.collision_mask
-	var bridge_hit := player.get_world_3d().direct_space_state.intersect_ray(bridge_query)
-	_expect(not bridge_hit.is_empty() and bridge_hit.get("collider") == bridge, "the bridge landing is supported by the bridge's real collision body")
-
-	print("QUIET_RETURN_STAGE: walk the connected root bridge")
-	player.velocity = Vector3(2.8, 0.0, 0.0)
-	for _i in range(45):
-		player.velocity.y -= 9.8 * 0.016
-		player.move_and_slide()
-		await create_timer(0.02).timeout
-	_expect(player.is_on_floor(), "the player remains physically supported while crossing the connected platforms")
+	_expect(player.is_on_floor(), "the player remains physically supported while crossing the fissure")
 	var final_ray_from := player.global_position + Vector3.DOWN * 0.68
 	var final_query := PhysicsRayQueryParameters3D.create(final_ray_from, final_ray_from + Vector3.DOWN * 0.4)
 	final_query.exclude = [player.get_rid()]
 	final_query.collision_mask = player.collision_mask
 	var final_hit := player.get_world_3d().direct_space_state.intersect_ray(final_query)
-	print("QUIET_RETURN_DEBUG: player=%s shelf=%s floor=%s hit=%s" % [player.global_position, shelf.global_position, player.is_on_floor(), final_hit.get("collider").name if not final_hit.is_empty() else "none"])
-	_expect(route.is_found(), "walking from the bridge onto the destination shelf confirms the new return-path discovery")
+	_expect(not final_hit.is_empty() and final_hit.get("collider") == shelf, "the player reaches the far shelf through its real collision surface")
+	_expect(route.is_found(), "walking from the west bank across the bridge to the destination shelf confirms the discovery")
 	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_RETURN_PATH), "the physically reached shelf is persisted separately from route revelation")
 
 	print("QUIET_RETURN_STAGE: cleanup")
@@ -141,6 +134,16 @@ func _run() -> void:
 	await process_frame
 	print("Quiet echo return route tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
+
+
+func _add_ground_patch(parent: StaticBody3D, patch_name: String, offset: Vector3, dimensions: Vector3) -> void:
+	var collision := CollisionShape3D.new()
+	collision.name = "%sCollision" % patch_name
+	collision.position = offset
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	collision.shape = shape
+	parent.add_child(collision)
 
 
 func _expect(condition: bool, description: String) -> void:
