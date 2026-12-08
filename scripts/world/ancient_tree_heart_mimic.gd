@@ -390,7 +390,10 @@ func get_condition_mismatch_count() -> int:
 func _restore_mimic_progress() -> void:
 	if not is_instance_valid(_level_flow):
 		return
-	_misread_pattern_learned = _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
+	var snapshot := _level_flow.get_progress_snapshot()
+	_misread_pattern_learned = snapshot.has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
+	_shared_correction_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	_canopy_pause_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
 	if not is_instance_valid(_safe_landing_reference):
 		return
 	if _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY):
