@@ -37,8 +37,8 @@ func _run() -> void:
 
 	var overlook := packed.instantiate() as Chapter01RootOverlook
 	overlook.level_flow_path = NodePath("../LevelFlow")
-overlook.player_path = NodePath("../Player")
-overlook.expression_system_path = NodePath("../ExpressionSystem")
+	overlook.player_path = NodePath("../Player")
+	overlook.expression_system_path = NodePath("../ExpressionSystem")
 	var seed := overlook.get_node("RootEchoSeed") as RootOverlookEchoSeed
 	seed.player_path = NodePath("../../Player")
 	seed.expression_system_path = NodePath("../../ExpressionSystem")
