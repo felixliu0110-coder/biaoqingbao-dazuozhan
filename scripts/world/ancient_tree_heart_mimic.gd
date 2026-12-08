@@ -144,6 +144,13 @@ func _exit_tree() -> void:
 
 func _physics_process(_delta: float) -> void:
 	_try_confirm_true_root_landing()
+	# The landing pad can continue its authored slide after the counterplay
+	# pulse. Keep the unlocked bridge attached to the live physical endpoints,
+	# not just to the positions sampled at the instant it was unlocked.
+	if is_instance_valid(_level_flow):
+		var snapshot := _level_flow.get_progress_snapshot()
+		if snapshot.has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY):
+			_align_counter_route_bridge()
 
 
 func _try_confirm_true_root_landing() -> void:

@@ -174,6 +174,7 @@ func _run() -> void:
 	var counter_visual := counter_route_body.get_node("MeshInstance3D") as MeshInstance3D
 	counter_expression.pulse_released.emit(&"route_unlock_test", &"laugh", 1)
 	await process_frame
+	await physics_frame
 	_expect(counter_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY), "learned laughter records the successful interruption separately from ordinary observation")
 	_expect(not counter_shape.disabled and counter_visual.visible, "the learned interruption opens both the bridge model and its real collision shape")
 	var counter_pad := counter_encounter.get_node("RootLandingPad") as Node3D
