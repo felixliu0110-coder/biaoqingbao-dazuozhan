@@ -93,10 +93,12 @@ func _build_journal_ui() -> void:
 	_canvas.add_child(_panel)
 
 	var column := VBoxContainer.new()
+	column.name = "JournalColumn"
 	column.add_theme_constant_override("separation", 10)
 	_panel.add_child(column)
 
 	var header := HBoxContainer.new()
+	header.name = "JournalHeader"
 	column.add_child(header)
 	var title := Label.new()
 	title.text = "表情簿 · 旅途留下的记录"
