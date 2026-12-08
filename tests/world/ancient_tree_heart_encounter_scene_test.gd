@@ -113,6 +113,30 @@ func _run() -> void:
 	_expect(encounter.receive_expression(&"root_heart_answer_test", &"laugh"), "a valid laugh answers the revealed root heart")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART), "answering the heart records a separate durable milestone")
 	_expect(not root_exit_shape.disabled and root_exit_visual.visible, "answering the heart opens a visible route with real collision")
+	var exit_tester := CharacterBody3D.new()
+	var exit_capsule := CollisionShape3D.new()
+	var exit_capsule_shape := CapsuleShape3D.new()
+	exit_capsule_shape.radius = 0.3
+	exit_capsule_shape.height = 1.5
+	exit_capsule.shape = exit_capsule_shape
+	exit_tester.add_child(exit_capsule)
+	world.add_child(exit_tester)
+	exit_tester.global_position = root_exit.global_position + Vector3.UP * 1.5
+	await physics_frame
+	var exit_landed := false
+	var exit_landed_on_route := false
+	for _tick in 90:
+		exit_tester.velocity = Vector3(0.0, -4.0, 0.0)
+		exit_tester.move_and_slide()
+		if exit_tester.is_on_floor():
+			exit_landed = true
+			for collision_index in exit_tester.get_slide_collision_count():
+				if exit_tester.get_slide_collision(collision_index).get_collider() == root_exit:
+					exit_landed_on_route = true
+					break
+			break
+		await physics_frame
+	_expect(exit_landed and exit_landed_on_route, "the answered heart's exit route carries a real CharacterBody3D landing")
 	_expect(not encounter.receive_expression(&"duplicate_root_heart_test", &"laugh"), "the root heart cannot be farmed for repeated activations")
 	var saved_root_progress := level_flow.get_progress_snapshot()
 	root_exit_shape.disabled = true
