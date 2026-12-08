@@ -125,6 +125,7 @@ func _run() -> void:
 	final_query.exclude = [player.get_rid()]
 	final_query.collision_mask = player.collision_mask
 	var final_hit := player.get_world_3d().direct_space_state.intersect_ray(final_query)
+	print("QUIET_RETURN_DEBUG: position=%s velocity=%s floor=%s hit=%s shelf=%s" % [player.global_position, player.velocity, player.is_on_floor(), final_hit.get("collider").name if not final_hit.is_empty() else "none", shelf.global_position])
 	_expect(not final_hit.is_empty() and final_hit.get("collider") == shelf, "the player reaches the far shelf through its real collision surface")
 	_expect(route.is_found(), "walking from the west bank across the bridge to the destination shelf confirms the discovery")
 	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_RETURN_PATH), "the physically reached shelf is persisted separately from route revelation")
