@@ -59,8 +59,12 @@ func _run() -> void:
 			_expect(integrated.get_script() != null, "the post-heart branch controller is attached to the trail")
 			level_flow.confirm_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
 			await physics_frame
+			_expect(first_step_shape.disabled and not first_step_visual.visible,
+				"answering the heart alone does not reveal the overlook before the learned interruption")
+			level_flow.confirm_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)
+			await physics_frame
 			_expect(not first_step_shape.disabled and first_step_visual.visible,
-				"answering the heart reveals and enables the first real root step")
+				"answering the heart after learning to interrupt the stale copy reveals the first real root step")
 			var lookout := branch.get_node("RootLookout") as StaticBody3D
 			var lookout_shape := lookout.get_node("CollisionShape3D") as CollisionShape3D
 			var lookout_visual := lookout.get_node("MeshInstance3D") as MeshInstance3D

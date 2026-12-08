@@ -1,4 +1,4 @@
-[gd_scene load_steps=82 format=3]
+[gd_scene load_steps=78 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -43,7 +43,6 @@
 [ext_resource type="PackedScene" path="res://scenes/encounters/ancient_tree_heart_mimic_encounter.tscn" id="40_ancient_tree_heart"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/village_to_ancient_tree_path_graybox.tscn" id="41_village_ancient_tree"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/village_exit_threshold_graybox.tscn" id="42_village_exit_threshold"]
-[ext_resource type="Script" path="res://scripts/world/root_overlook_echo_seed.gd" id="44_root_echo_seed"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -171,21 +170,6 @@ height = 0.24
 albedo_color = Color(0.12, 0.075, 0.055, 1)
 roughness = 0.72
 
-[sub_resource type="SphereMesh" id="RootEchoSeedMesh"]
-radius = 0.19
-height = 0.38
-radial_segments = 12
-rings = 8
-
-[sub_resource type="SphereShape3D" id="RootEchoSeedAreaShape"]
-radius = 0.72
-
-[sub_resource type="StandardMaterial3D" id="RootEchoSeedMaterial"]
-albedo_color = Color(0.96, 0.72, 0.28, 1)
-emission_enabled = true
-emission = Color(0.48, 0.25, 0.06, 1)
-roughness = 0.72
-
 [node name="FirstEncounterGraybox" type="Node3D"]
 
 [node name="World" type="Node3D" parent="."]
@@ -309,26 +293,6 @@ player_path = NodePath("../../../Player")
 expression_system_path = NodePath("../../../ExpressionSystem")
 
 [node name="VillageToAncientTreePath" parent="World" instance=ExtResource("41_village_ancient_tree")]
-
-[node name="RootOverlookEchoSeed" type="Node3D" parent="World"]
-position = Vector3(-12.1, 1.22, -11.55)
-script = ExtResource("44_root_echo_seed")
-player_path = NodePath("../../Player")
-expression_system_path = NodePath("../../ExpressionSystem")
-level_flow_path = NodePath("../../LevelFlow")
-lookout_path = NodePath("../VillageToAncientTreePath/RootOverlookBranch/RootLookout")
-pickup_area_path = NodePath("PickupArea")
-
-[node name="SeedVisual" type="MeshInstance3D" parent="World/RootOverlookEchoSeed"]
-mesh = SubResource("RootEchoSeedMesh")
-material_override = SubResource("RootEchoSeedMaterial")
-
-[node name="PickupArea" type="Area3D" parent="World/RootOverlookEchoSeed"]
-collision_layer = 0
-collision_mask = 1
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="World/RootOverlookEchoSeed/PickupArea"]
-shape = SubResource("RootEchoSeedAreaShape")
 
 [node name="VillageExitThreshold" parent="World" instance=ExtResource("42_village_exit_threshold")]
 
