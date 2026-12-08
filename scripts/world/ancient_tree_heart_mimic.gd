@@ -313,9 +313,11 @@ func _align_counter_route_bridge() -> void:
 		or not is_instance_valid(_safe_landing_reference)
 		or not is_instance_valid(_root_heart_exit)
 	):
+		print("COUNTER_ROUTE_ALIGN_SKIPPED bridge_valid=", is_instance_valid(_counter_route_bridge), " landing_valid=", is_instance_valid(_safe_landing_reference), " exit_valid=", is_instance_valid(_root_heart_exit))
 		return
 	var landing_position := _safe_landing_reference.global_position
 	var exit_position := _root_heart_exit.global_position
+	print("COUNTER_ROUTE_ALIGN_CALL landing=", landing_position, " exit=", exit_position, " bridge_before=", _counter_route_bridge.global_position)
 	var horizontal_span := Vector2(
 		exit_position.x - landing_position.x,
 		exit_position.z - landing_position.z
