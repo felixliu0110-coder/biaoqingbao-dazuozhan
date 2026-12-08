@@ -39,7 +39,7 @@ func _ready() -> void:
 			_flow.progress_restored.connect(_on_progress_restored)
 		if not _pickup_area.body_entered.is_connected(_on_pickup_body_entered):
 			_pickup_area.body_entered.connect(_on_pickup_body_entered)
-	_sync(_flow.get_progress_snapshot() if is_instance_valid(_flow) else null)
+	call_deferred("_sync_current_progress")
 
 func _exit_tree() -> void:
 	if is_instance_valid(_expressions) and _expressions.pulse_released.is_connected(_on_pulse_released):
@@ -49,6 +49,10 @@ func _exit_tree() -> void:
 			_flow.progress_restored.disconnect(_on_progress_restored)
 		if is_instance_valid(_pickup_area) and _pickup_area.body_entered.is_connected(_on_pickup_body_entered):
 			_pickup_area.body_entered.disconnect(_on_pickup_body_entered)
+
+func _sync_current_progress() -> void:
+	if is_instance_valid(_flow):
+		_sync(_flow.get_progress_snapshot())
 
 func _on_pulse_released(_token: StringName, expression_id: StringName, _sequence: int) -> void:
 	if _revealed or _found or expression_id != &"laugh":
