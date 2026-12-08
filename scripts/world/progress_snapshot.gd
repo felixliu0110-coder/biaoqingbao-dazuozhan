@@ -25,6 +25,7 @@ const KNOWN_MILESTONES := [
 	&"seed_activated",
 	&"seed_landed_valid",
 	&"player_reached_high_platform",
+	&"found_root_echo_seed",
 ]
 
 @export var schema_version: int = CURRENT_VERSION

@@ -1,6 +1,7 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/chapter01_root_overlook.gd" id="1_overlook"]
+[ext_resource type="Script" path="res://scripts/world/root_overlook_echo_seed.gd" id="2_echo_seed"]
 
 [sub_resource type="BoxMesh" id="TrailMesh"]
 size = Vector3(1.55, 0.025, 1.35)
@@ -24,6 +25,21 @@ size = Vector3(2.8, 0.3, 2.3)
 [sub_resource type="StandardMaterial3D" id="RootBranchMaterial"]
 albedo_color = Color(0.42, 0.31, 0.20, 1)
 roughness = 0.96
+
+[sub_resource type="SphereMesh" id="RootEchoSeedMesh"]
+radius = 0.19
+height = 0.38
+radial_segments = 12
+rings = 8
+
+[sub_resource type="SphereShape3D" id="RootEchoSeedAreaShape"]
+radius = 0.72
+
+[sub_resource type="StandardMaterial3D" id="RootEchoSeedMaterial"]
+albedo_color = Color(0.96, 0.72, 0.28, 1)
+emission_enabled = true
+emission = Color(0.48, 0.25, 0.06, 1)
+roughness = 0.72
 
 [node name="VillageToAncientTreePath" type="Node3D"]
 script = ExtResource("1_overlook")
@@ -127,3 +143,22 @@ shape = SubResource("RootLookoutShape")
 visible = false
 mesh = SubResource("RootLookoutMesh")
 material_override = SubResource("RootBranchMaterial")
+
+[node name="RootOverlookEchoSeed" type="Node3D" parent="."]
+position = Vector3(-12.1, 1.22, -11.55)
+script = ExtResource("2_echo_seed")
+player_path = NodePath("../../Player")
+expression_system_path = NodePath("../../ExpressionSystem")
+level_flow_path = NodePath("../../LevelFlow")
+lookout_path = NodePath("RootOverlookBranch/RootLookout")
+pickup_area_path = NodePath("PickupArea")
+
+[node name="SeedVisual" type="MeshInstance3D" parent="RootOverlookEchoSeed"]
+mesh = SubResource("RootEchoSeedMesh")
+material_override = SubResource("RootEchoSeedMaterial")
+
+[node name="PickupArea" type="Area3D" parent="RootOverlookEchoSeed"]
+collision_layer = 0
+collision_mask = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RootOverlookEchoSeed/PickupArea"]
+shape = SubResource("RootEchoSeedAreaShape")
