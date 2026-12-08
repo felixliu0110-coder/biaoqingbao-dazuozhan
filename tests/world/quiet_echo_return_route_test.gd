@@ -104,15 +104,30 @@ func _run() -> void:
 	_expect(route.is_revealed() and bridge.visible and shelf.visible, "the physical return route is reconstructed after progress restoration")
 	_expect(not route.is_found(), "revealing the route does not pretend the player has reached its destination")
 
-	print("QUIET_RETURN_STAGE: physical landing")
-	player.global_position = shelf.global_position + Vector3(0.0, 1.25, 0.0)
+	print("QUIET_RETURN_STAGE: physical bridge landing")
+	player.global_position = bridge.global_position + Vector3(0.0, 1.25, 0.0)
 	player.velocity = Vector3.ZERO
 	for _i in range(24):
 		player.velocity.y -= 9.8 * 0.016
 		player.move_and_slide()
 		await create_timer(0.02).timeout
-	_expect(player.is_on_floor(), "the player lands on the destination shelf through CharacterBody3D physics")
-	_expect(route.is_found(), "only a grounded landing on the shelf confirms the new return-path discovery")
+	_expect(player.is_on_floor(), "the player lands on the newly revealed bridge through CharacterBody3D physics")
+	_expect(not route.is_found(), "standing on the bridge does not count as reaching its destination")
+	var ray_from := player.global_position + Vector3.DOWN * 0.68
+	var bridge_query := PhysicsRayQueryParameters3D.create(ray_from, ray_from + Vector3.DOWN * 0.4)
+	bridge_query.exclude = [player.get_rid()]
+	bridge_query.collision_mask = player.collision_mask
+	var bridge_hit := player.get_world_3d().direct_space_state.intersect_ray(bridge_query)
+	_expect(not bridge_hit.is_empty() and bridge_hit.get("collider") == bridge, "the bridge landing is supported by the bridge's real collision body")
+
+	print("QUIET_RETURN_STAGE: walk the connected root bridge")
+	player.velocity = Vector3(2.8, 0.0, 0.0)
+	for _i in range(45):
+		player.velocity.y -= 9.8 * 0.016
+		player.move_and_slide()
+		await create_timer(0.02).timeout
+	_expect(player.is_on_floor(), "the player remains physically supported while crossing the connected platforms")
+	_expect(route.is_found(), "walking from the bridge onto the destination shelf confirms the new return-path discovery")
 	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_RETURN_PATH), "the physically reached shelf is persisted separately from route revelation")
 
 	print("QUIET_RETURN_STAGE: cleanup")
