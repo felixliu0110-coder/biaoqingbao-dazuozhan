@@ -227,7 +227,7 @@ mesh = SubResource("BoxMesh_observation_pad")
 material_override = SubResource("Material_observation_pad")
 
 [node name="HollowViewpoint" type="Node3D" parent="ObservationPoints"]
-position = Vector3(0, 0, -5.4)
+position = Vector3(2.0, 0, -5.4)
 
 [node name="Pad" type="MeshInstance3D" parent="ObservationPoints/HollowViewpoint"]
 position = Vector3(0, 0.08, 0)
@@ -322,7 +322,7 @@ mesh = SubResource("BoxMesh_route_stone")
 material_override = SubResource("Material_observation_pad")
 
 [node name="Stone05" type="MeshInstance3D" parent="HollowApproachPath"]
-position = Vector3(0.55, 0.1, -4.75)
+position = Vector3(1.35, 0.1, -4.75)
 rotation_degrees = Vector3(0, 12, 0)
 mesh = SubResource("BoxMesh_route_stone")
 material_override = SubResource("Material_observation_pad")
