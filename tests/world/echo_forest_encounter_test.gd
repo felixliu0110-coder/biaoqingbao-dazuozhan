@@ -75,6 +75,7 @@ func _run() -> void:
 			continue
 		var shape := collision.shape as BoxShape3D
 		var mesh := mesh_instance.mesh as BoxMesh
+		print("GROUND_PATCH_DEBUG: %s collision=%s/%s mesh=%s/%s" % [patch_name, collision.position, shape.size, mesh_instance.position, mesh.size])
 		if shape.size != mesh.size or collision.position != mesh_instance.position:
 			ground_patches_match = false
 	_expect(ground_patches_match and ground_marker.get_child_count() >= 8,
