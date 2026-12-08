@@ -14,6 +14,8 @@ const JOURNAL_ENTRIES: Array[Dictionary] = [
 	{"id": "observed_stale_echo", "group": "经历", "title": "迟到的回声", "body": "远处的枝条重复了旧节奏，却没有再次改变真实受力。"},
 	{"id": "found_quiet_echo_seed", "group": "收藏", "title": "静息回声种", "body": "你等到了假节奏停顿，发现了藏在其中的种子。"},
 	{"id": "shared_quiet_echo_seed", "group": "共同经历", "title": "把发现带给阿笑", "body": "你回到阿笑身边，亲自分享了静息回声种。"},
+	{"id": "revealed_quiet_echo_return_path", "group": "路线", "title": "回声留下的路", "body": "你把分享过的发现与两处误读联系起来，在旧种荚旁等到节奏停顿，再次欢笑让隐藏根桥显现。"},
+	{"id": "found_quiet_echo_return_path", "group": "地点", "title": "根桥尽头", "body": "你亲自跳过新显现的根桥，并在尽头的平台上站稳。"},
 	{"id": "observed_shared_correction", "group": "经历", "title": "一起修正", "body": "村民开始检查彼此看到的事实，而不是继续猜测。"},
 	{"id": "observed_reciprocal_echo", "group": "经历", "title": "相互回应", "body": "回声森林的远枝回应，让你看见回应不只是复制动作。"},
 	{"id": "observed_applause_misread", "group": "经历", "title": "被误读的喝彩", "body": "吓人团把你的笑声当成了喝彩。"},
