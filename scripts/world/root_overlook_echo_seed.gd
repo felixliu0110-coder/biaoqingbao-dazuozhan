@@ -36,7 +36,7 @@ func _ready() -> void:
 			_level_flow.progress_restored.connect(_on_progress_restored)
 		if not _pickup_area.body_entered.is_connected(_on_pickup_body_entered):
 			_pickup_area.body_entered.connect(_on_pickup_body_entered)
-		_sync_collected(_level_flow.get_progress_snapshot())
+		call_deferred("_sync_collected_from_flow")
 	else:
 		push_warning("RootOverlookEchoSeed: LevelFlow is not bound.")
 
@@ -71,6 +71,11 @@ func _on_pickup_body_entered(body: Node3D) -> void:
 	if _level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED):
 		_collected = true
 		_set_revealed(false)
+
+
+func _sync_collected_from_flow() -> void:
+	if is_instance_valid(_level_flow):
+		_sync_collected(_level_flow.get_progress_snapshot())
 
 
 func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
