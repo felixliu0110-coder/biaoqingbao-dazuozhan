@@ -43,13 +43,16 @@ func _run() -> void:
 
 	var open_button := presenter.get_node("ExperienceJournalLayer/OpenJournalButton") as Button
 	print("JOURNAL_STAGE: open journal")
-	open_button.pressed.emit()
+	_expect(is_instance_valid(open_button), "the HUD exposes the journal entry button")
+	if is_instance_valid(open_button):
+		open_button.pressed.emit()
 	print("JOURNAL_STAGE: journal opened")
 	_expect(presenter.is_journal_open(), "the journal opens from its in-world HUD button")
-	var close_button := presenter.get_node("ExperienceJournalLayer/ExperienceJournalPanel/VBoxContainer/HBoxContainer/CloseButton") as Button
+	var close_button := presenter.get_node_or_null("ExperienceJournalLayer/ExperienceJournalPanel/JournalColumn/JournalHeader/CloseButton") as Button
 	_expect(is_instance_valid(close_button), "the journal exposes a direct close control")
 	print("JOURNAL_STAGE: close journal")
-	close_button.pressed.emit()
+	if is_instance_valid(close_button):
+		close_button.pressed.emit()
 	_expect(not presenter.is_journal_open(), "the close control returns to exploration without changing progress")
 
 	var restored := ProgressSnapshot.new()
