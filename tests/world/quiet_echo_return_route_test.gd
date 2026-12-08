@@ -68,7 +68,7 @@ func _run() -> void:
 	for _i in range(12):
 		player.velocity.y -= 9.8 * 0.016
 		player.move_and_slide()
-		await physics_frame
+		await create_timer(0.02).timeout
 	print("QUIET_RETURN_STAGE: grounded at seed pod")
 	_expect(player.is_on_floor(), "the player is physically grounded beside the remembered seed pod")
 
@@ -79,7 +79,7 @@ func _run() -> void:
 	print("QUIET_RETURN_STAGE: reveal on pause")
 	echo._ambient_elapsed = PI / (2.0 * 2.3)
 	expressions.pulse_released.emit(&"laugh:remembered-pause", &"laugh", 2)
-	await physics_frame
+	await create_timer(0.02).timeout
 	_expect(route.is_revealed(), "the shared seed and connected misread insight reveal the route only during the false rhythm pause")
 	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_REVEALED_QUIET_ECHO_RETURN_PATH), "revealing the route is saved as a distinct confirmed discovery")
 	var bridge := route.get_node("QuietReturnBridge") as StaticBody3D
@@ -87,13 +87,13 @@ func _run() -> void:
 	_expect(bridge.visible and shelf.visible, "the revealed bridge and destination shelf become visible together")
 	var bridge_collision := bridge.get_node("CollisionShape3D") as CollisionShape3D
 	var shelf_collision := shelf.get_node("CollisionShape3D") as CollisionShape3D
-	await physics_frame
+	await create_timer(0.02).timeout
 	_expect(not bridge_collision.disabled and not shelf_collision.disabled, "both revealed platforms gain real collision, not visuals alone")
 
 	print("QUIET_RETURN_STAGE: restore route")
 	var saved := flow.get_progress_snapshot()
 	flow.restore_from_snapshot(saved)
-	await physics_frame
+	await create_timer(0.02).timeout
 	_expect(route.is_revealed() and bridge.visible and shelf.visible, "the physical return route is reconstructed after progress restoration")
 	_expect(not route.is_found(), "revealing the route does not pretend the player has reached its destination")
 
@@ -103,7 +103,7 @@ func _run() -> void:
 	for _i in range(24):
 		player.velocity.y -= 9.8 * 0.016
 		player.move_and_slide()
-		await physics_frame
+		await create_timer(0.02).timeout
 	_expect(player.is_on_floor(), "the player lands on the destination shelf through CharacterBody3D physics")
 	_expect(route.is_found(), "only a grounded landing on the shelf confirms the new return-path discovery")
 	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_RETURN_PATH), "the physically reached shelf is persisted separately from route revelation")
