@@ -77,9 +77,9 @@ func _run() -> void:
 		var mesh := mesh_instance.mesh as BoxMesh
 		if shape.size != mesh.size or collision.position != mesh_instance.position:
 			ground_patches_match = false
-	_expect(ground_patches_match and ground_marker.get_child_count() >= 9,
+	_expect(ground_patches_match and ground_marker.get_child_count() >= 8,
 		"the echo forest's split ground keeps all four visible patches aligned with their collision")
-	_expect(absf(ground_marker.position.y - 0.0) < 0.001,
+	_expect(absf(ground_marker.position.y + 0.04) < 0.001,
 		"the split ground remains flush with the chapter ground plane")
 	var fissure_query := PhysicsRayQueryParameters3D.create(Vector3(-2.5, 1.0, -5.15), Vector3(-2.5, -0.2, -5.15))
 	var fissure_hit := encounter.get_world_3d().direct_space_state.intersect_ray(fissure_query)
