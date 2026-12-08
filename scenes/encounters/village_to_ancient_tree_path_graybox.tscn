@@ -43,7 +43,7 @@ roughness = 0.72
 
 [node name="VillageToAncientTreePath" type="Node3D"]
 script = ExtResource("1_overlook")
-level_flow_path = NodePath("../../LevelFlow")
+level_flow_path = NodePath("../../../LevelFlow")
 branch_path = NodePath("RootOverlookBranch")
 
 [node name="TrailRibbon" type="Node3D" parent="."]
@@ -147,8 +147,8 @@ material_override = SubResource("RootBranchMaterial")
 [node name="RootOverlookEchoSeed" type="Node3D" parent="."]
 position = Vector3(-12.1, 1.22, -11.55)
 script = ExtResource("2_echo_seed")
-player_path = NodePath("../../Player")
-expression_system_path = NodePath("../../ExpressionSystem")
+player_path = NodePath("../../../Player")
+expression_system_path = NodePath("../../../ExpressionSystem")
 level_flow_path = NodePath("../../LevelFlow")
 lookout_path = NodePath("RootOverlookBranch/RootLookout")
 pickup_area_path = NodePath("PickupArea")
