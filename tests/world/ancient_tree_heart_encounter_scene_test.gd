@@ -31,7 +31,7 @@ func _run() -> void:
 	var encounter := packed.instantiate() as AncientTreeHeartMimic
 	encounter.player_path = NodePath("../Player")
 	encounter.level_flow_path = NodePath("../LevelFlow")
-	(encounter.get_node("ExpressionTargetRegistration") as ExpressionTargetRegistration).resolver_path = NodePath("../TargetResolver")
+	(encounter.get_node("ExpressionTargetRegistration") as ExpressionTargetRegistration).resolver_path = NodePath("../../TargetResolver")
 	world.add_child(encounter)
 	await process_frame
 	var body := encounter.get_node("MimicBody") as Node3D

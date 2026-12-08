@@ -81,7 +81,7 @@ copy_speed = 2.8
 
 [node name="ExpressionTargetRegistration" type="Node" parent="."]
 script = ExtResource("2_expression_registration")
-resolver_path = NodePath("../../../TargetResolver")
+resolver_path = NodePath("../../../../TargetResolver")
 target_path = NodePath("..")
 stable_instance_id = &"ancient_tree_root_heart"
 
