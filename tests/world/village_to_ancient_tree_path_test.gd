@@ -163,6 +163,7 @@ func _run() -> void:
 			_expect(echo_seed.is_collected() and not echo_seed.is_revealed(),
 				"restoring progress keeps the collected root echo seed from reappearing")
 			player.global_position = Vector3(100.0, 100.0, 100.0)
+			player.set_physics_process(true)
 			var return_tester := CharacterBody3D.new()
 			var return_capsule := CollisionShape3D.new()
 			var return_capsule_shape := CapsuleShape3D.new()
