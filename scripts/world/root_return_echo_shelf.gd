@@ -65,10 +65,14 @@ func _on_pulse_released(_token: StringName, expression_id: StringName, _sequence
 	if not _player.is_on_floor():
 		return
 	var grounded_on_anchor := false
-	for index in _player.get_slide_collision_count():
-		if _player.get_slide_collision(index).get_collider() == _anchor:
-			grounded_on_anchor = true
-			break
+	if _player.is_on_floor():
+		var ray_from := _player.global_position + Vector3.UP * 0.15
+		var ray_to := _player.global_position + Vector3.DOWN * 1.8
+		var query := PhysicsRayQueryParameters3D.create(ray_from, ray_to)
+		query.exclude = [_player.get_rid()]
+		query.collision_mask = _player.collision_mask
+		var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
+		grounded_on_anchor = not hit.is_empty() and hit.get("collider") == _anchor
 	if not grounded_on_anchor:
 		return
 	var offset := _player.global_position - _anchor.global_position
