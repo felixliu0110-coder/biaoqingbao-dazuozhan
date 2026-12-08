@@ -71,6 +71,9 @@ func _run() -> void:
 	_expect(left_hand.global_position.distance_to(left_hand_before) > 0.04, "A-Xiao's left hand visibly follows the laugh gesture in world space")
 	_expect(right_hand.global_position.distance_to(right_hand_before) > 0.04, "A-Xiao's right hand visibly follows the laugh gesture in world space")
 	var level_flow := scene.get_node("LevelFlow") as LevelFlow
+	# This test may run after another process has written chapter progress to user://.
+	# Start from a clean snapshot so the dialogue assertions test only facts authored below.
+	level_flow.restore_from_snapshot(ProgressSnapshot.new())
 	level_flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED)
 	player.global_position = companion.global_position + Vector3(0.0, 0.95, 5.0)
 	companion._on_player_expression(&"share_quiet_seed_from_afar", &"laugh", 2)
