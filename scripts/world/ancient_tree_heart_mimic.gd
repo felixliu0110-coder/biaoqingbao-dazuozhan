@@ -243,6 +243,8 @@ func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapsh
 		_misread_pattern_learned = true
 	elif milestone_id == LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY:
 		_apply_counterplay_aftermath()
+	elif milestone_id == LevelFlow.MILESTONE_ANSWERED_ROOT_HEART:
+		_sync_root_heart_exit_path(_level_flow.get_progress_snapshot())
 
 
 func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
