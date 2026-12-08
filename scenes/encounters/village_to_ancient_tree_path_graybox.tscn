@@ -1,7 +1,8 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/chapter01_root_overlook.gd" id="1_overlook"]
 [ext_resource type="Script" path="res://scripts/world/root_overlook_echo_seed.gd" id="2_echo_seed"]
+[ext_resource type="Script" path="res://scripts/world/root_return_echo_shelf.gd" id="3_return_echo"]
 
 [sub_resource type="BoxMesh" id="TrailMesh"]
 size = Vector3(1.55, 0.025, 1.35)
@@ -161,4 +162,45 @@ material_override = SubResource("RootEchoSeedMaterial")
 collision_layer = 0
 collision_mask = 1
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RootOverlookEchoSeed/PickupArea"]
+shape = SubResource("RootEchoSeedAreaShape")
+
+[node name="RootReturnEchoDiscovery" type="Node3D" parent="."]
+position = Vector3(-11.3, 0.42, -12.0)
+script = ExtResource("3_return_echo")
+player_path = NodePath("../../Player")
+expression_system_path = NodePath("../../ExpressionSystem")
+level_flow_path = NodePath("../../LevelFlow")
+anchor_path = NodePath("../RootOverlookBranch/RootReturnStep01")
+bridge_path = NodePath("../RootOverlookBranch/EchoReturnBridge")
+shelf_path = NodePath("../RootOverlookBranch/EchoReturnShelf")
+pickup_area_path = NodePath("PickupArea")
+[node name="EchoReturnBridge" type="StaticBody3D" parent="RootOverlookBranch"]
+position = Vector3(-12.45, 0.42, -12.55)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RootOverlookBranch/EchoReturnBridge"]
+disabled = true
+shape = SubResource("RootStepShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RootOverlookBranch/EchoReturnBridge"]
+visible = false
+mesh = SubResource("RootStepMesh")
+material_override = SubResource("RootBranchMaterial")
+[node name="EchoReturnShelf" type="StaticBody3D" parent="RootOverlookBranch"]
+position = Vector3(-13.65, 0.42, -12.9)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RootOverlookBranch/EchoReturnShelf"]
+disabled = true
+shape = SubResource("RootStepShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RootOverlookBranch/EchoReturnShelf"]
+visible = false
+mesh = SubResource("RootStepMesh")
+material_override = SubResource("RootBranchMaterial")
+[node name="SeedVisual" type="MeshInstance3D" parent="RootReturnEchoDiscovery"]
+position = Vector3(-2.35, 0.38, -0.9)
+mesh = SubResource("RootEchoSeedMesh")
+material_override = SubResource("RootEchoSeedMaterial")
+[node name="PickupArea" type="Area3D" parent="RootReturnEchoDiscovery"]
+position = Vector3(-2.35, 0.38, -0.9)
+collision_layer = 0
+collision_mask = 1
+monitoring = false
+monitorable = false
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RootReturnEchoDiscovery/PickupArea"]
 shape = SubResource("RootEchoSeedAreaShape")

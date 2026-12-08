@@ -103,6 +103,55 @@ func _run() -> void:
 			await physics_frame
 			_expect(not return_shape.disabled and return_visual.visible,
 				"collecting the root echo seed reveals the alternate descent route")
+			var echo_return := integrated.get_node("RootReturnEchoDiscovery") as RootReturnEchoShelf
+			var echo_bridge := branch.get_node("EchoReturnBridge") as StaticBody3D
+			var echo_shelf := branch.get_node("EchoReturnShelf") as StaticBody3D
+			var bridge_shape := echo_bridge.get_node("CollisionShape3D") as CollisionShape3D
+			var shelf_shape := echo_shelf.get_node("CollisionShape3D") as CollisionShape3D
+			_expect(not echo_return.is_revealed() and bridge_shape.disabled and shelf_shape.disabled,
+				"the optional return-side root shelf remains hidden after the main descent unlocks")
+			player.global_position = lookout.global_position + Vector3.UP
+			await physics_frame
+			expression_system.pulse_released.emit(&"test:wrong-place-return-laugh", &"laugh", 9002)
+			await process_frame
+			_expect(not echo_return.is_revealed(),
+				"a laugh from the overlook cannot activate a return-side shelf on another root")
+			var anchor := branch.get_node("RootReturnStep01") as StaticBody3D
+			player.global_position = anchor.global_position + Vector3.UP * 1.1
+			player.velocity = Vector3.ZERO
+			await physics_frame
+			var grounded_on_anchor := false
+			for _tick in 90:
+				player.velocity = Vector3(0.0, -4.0, 0.0)
+				player.move_and_slide()
+				if player.is_on_floor():
+					for collision_index in player.get_slide_collision_count():
+						if player.get_slide_collision(collision_index).get_collider() == anchor:
+							grounded_on_anchor = true
+							break
+				if grounded_on_anchor:
+					break
+				await physics_frame
+			_expect(grounded_on_anchor, "the player must physically land on the first return root before using its echo")
+			expression_system.pulse_released.emit(&"test:grounded-return-laugh", &"laugh", 9003)
+			await process_frame
+			await physics_frame
+			_expect(echo_return.is_revealed() and not bridge_shape.disabled and not shelf_shape.disabled,
+				"a grounded laugh on the correct return root grows a real two-platform side path")
+			player.global_position = echo_return.global_position + Vector3(-2.35, 0.38, -0.9)
+			player.velocity = Vector3.ZERO
+			await physics_frame
+			await physics_frame
+			_expect(echo_return.is_found() and level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_RETURN_ECHO),
+				"walking onto the revealed side shelf confirms a distinct persistent return discovery")
+			var echo_revision := level_flow.get_progress_snapshot().revision
+			level_flow.restore_from_snapshot(level_flow.get_progress_snapshot())
+			await process_frame
+			await physics_frame
+			_expect(echo_return.is_found() and echo_bridge.visible and echo_shelf.visible,
+				"restoring progress preserves the discovered side route without replaying its reveal")
+			_expect(level_flow.get_progress_snapshot().revision == echo_revision,
+				"restoring the return discovery does not create a duplicate milestone or revision")
 			_expect(
 				not (return_step_one.get_node("CollisionShape3D") as CollisionShape3D).disabled
 				and not (return_step_two.get_node("CollisionShape3D") as CollisionShape3D).disabled,

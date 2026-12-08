@@ -28,6 +28,7 @@ const KNOWN_MILESTONES := [
 	&"found_root_echo_seed",
 	&"shared_root_echo_seed",
 	&"a_xiao_reflected_root_echo_seed",
+	&"found_root_return_echo",
 ]
 
 @export var schema_version: int = CURRENT_VERSION
