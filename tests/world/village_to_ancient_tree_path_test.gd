@@ -104,8 +104,8 @@ func _run() -> void:
 			_expect(not return_shape.disabled and return_visual.visible,
 				"collecting the root echo seed reveals the alternate descent route")
 			var echo_return := integrated.get_node("RootReturnEchoDiscovery") as RootReturnEchoShelf
-			var echo_bridge := branch.get_node("EchoReturnBridge") as StaticBody3D
-			var echo_shelf := branch.get_node("EchoReturnShelf") as StaticBody3D
+			var echo_bridge := branch.get_node("RootReturnEchoBridge") as StaticBody3D
+			var echo_shelf := branch.get_node("RootReturnEchoShelf") as StaticBody3D
 			var bridge_shape := echo_bridge.get_node("CollisionShape3D") as CollisionShape3D
 			var shelf_shape := echo_shelf.get_node("CollisionShape3D") as CollisionShape3D
 			_expect(not echo_return.is_revealed() and bridge_shape.disabled and shelf_shape.disabled,
@@ -162,6 +162,7 @@ func _run() -> void:
 			await physics_frame
 			_expect(echo_seed.is_collected() and not echo_seed.is_revealed(),
 				"restoring progress keeps the collected root echo seed from reappearing")
+			player.global_position = Vector3(100.0, 100.0, 100.0)
 			player.set_physics_process(true)
 			var return_tester := CharacterBody3D.new()
 			var return_capsule := CollisionShape3D.new()
