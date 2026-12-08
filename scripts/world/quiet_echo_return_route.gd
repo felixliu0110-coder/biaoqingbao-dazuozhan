@@ -61,12 +61,14 @@ func _make_platform(platform_name: String, center: Vector3, dimensions: Vector3)
 	body.collision_layer = 1
 	body.collision_mask = 1
 	var collision := CollisionShape3D.new()
+	collision.name = "CollisionShape3D"
 	var shape := BoxShape3D.new()
 	shape.size = dimensions
 	collision.shape = shape
 	collision.disabled = true
 	body.add_child(collision)
 	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = "MeshInstance3D"
 	var mesh := BoxMesh.new()
 	mesh.size = dimensions
 	mesh_instance.mesh = mesh
