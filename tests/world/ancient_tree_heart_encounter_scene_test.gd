@@ -38,7 +38,7 @@ func _run() -> void:
 	var pad := encounter.get_node("RootLandingPad") as AnimatableBody3D
 	var marker := encounter.get_node("TargetMarker") as Node3D
 	var heart_core := pad.get_node("RootHeartCore") as MeshInstance3D
-	var counter_bridge := encounter.get_node("CounterRouteBridge") as StaticBody3D
+	var counter_bridge := encounter.get_node("CounterRouteBridge") as AnimatableBody3D
 	var counter_bridge_shape := counter_bridge.get_node("CollisionShape3D") as CollisionShape3D
 	var counter_bridge_visual := counter_bridge.get_node("MeshInstance3D") as MeshInstance3D
 	var root_exit := encounter.get_node("RootHeartExitPath") as StaticBody3D

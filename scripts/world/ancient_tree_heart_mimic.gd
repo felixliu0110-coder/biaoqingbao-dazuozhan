@@ -54,7 +54,7 @@ var _misread_pattern_learned := false
 var _shared_correction_learned := false
 var _canopy_pause_learned := false
 var _root_heart_core: Node3D
-var _counter_route_bridge: StaticBody3D
+var _counter_route_bridge: AnimatableBody3D
 var _counter_route_bridge_shape: CollisionShape3D
 var _counter_route_bridge_visual: MeshInstance3D
 var _root_condition_resolved := false
@@ -90,7 +90,7 @@ func _ready() -> void:
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_root_heart_core = get_node_or_null(root_heart_core_path) as Node3D
-	_counter_route_bridge = get_node_or_null(counter_route_bridge_path) as StaticBody3D
+	_counter_route_bridge = get_node_or_null(counter_route_bridge_path) as AnimatableBody3D
 	var root_heart_exit := get_node_or_null(root_heart_exit_path) as StaticBody3D
 	_root_heart_exit = root_heart_exit
 	if is_instance_valid(root_heart_exit):
