@@ -269,6 +269,9 @@ func restore_from_snapshot(snapshot: ProgressSnapshot) -> void:
 			_completion_zone.reset_completion()
 
 	progress_restored.emit(_snapshot.duplicate_snapshot())
+	# Repair derived cross-encounter facts when loading a save that already contains
+	# both source experiences but predates (or missed) their synthesis milestone.
+	_evaluate_cross_encounter_patterns()
 
 
 func _on_seed_state_changed(previous_state: int, current_state: int, _activation_token: StringName) -> void:
