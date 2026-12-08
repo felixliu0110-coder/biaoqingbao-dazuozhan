@@ -206,10 +206,15 @@ func _run() -> void:
 	_expect(fact_mimic.state == AncientTreeHeartMimic.State.PREPARING,
 		"the fact-check route also requires the mimic to expose a real stale-copy telegraph")
 	fact_pad.global_position = Vector3(0.0, 0.0, 2.0)
-	fact_expression.pulse_released.emit(&"learned_skeptic", &"skeptic", 2)
+	fact_expression.pulse_released.emit(&"too_early_skeptic", &"skeptic", 2)
+	await process_frame
+	_expect(fact_mimic.state == AncientTreeHeartMimic.State.PREPARING,
+		"knowing both lessons is not enough: skepticism before the mimic's hesitation window is ineffective")
+	await create_timer(0.62).timeout
+	fact_expression.pulse_released.emit(&"learned_skeptic", &"skeptic", 3)
 	await process_frame
 	_expect(fact_mimic.state == AncientTreeHeartMimic.State.DISARMED,
-		"shared correction plus the canopy pause let skepticism interrupt the changed stale cue")
+		"shared correction plus the canopy pause let skepticism interrupt the changed stale cue only during its real hesitation window")
 	_expect(fact_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY),
 		"the new route records the same durable interruption fact without duplicating progress schema")
 	_expect(fact_body.global_position.is_equal_approx(Vector3(4.0, 0.0, 0.0)),

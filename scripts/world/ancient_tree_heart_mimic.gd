@@ -71,6 +71,9 @@ var _pending_target_position := Vector3.ZERO
 var _state_time := 0.0
 var _observed_action_count := 0
 
+const COUNTERPLAY_PAUSE_START_RATIO := 0.55
+const COUNTERPLAY_PAUSE_END_RATIO := 0.88
+
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as Node3D
@@ -299,6 +302,7 @@ func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _in
 		expression_id == &"skeptic"
 		and _shared_correction_learned
 		and _canopy_pause_learned
+		and _is_counterplay_pause_window()
 	)
 	if not misread_counterplay and not present_fact_counterplay:
 		return
@@ -311,6 +315,14 @@ func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _in
 	# lessons are known and the landing condition has actually changed.
 	# The mimic itself still never understands the reason for the interruption.
 	_interrupt_stale_copy(current_condition)
+
+
+func _is_counterplay_pause_window() -> bool:
+	if preparation_duration <= 0.0:
+		return false
+	var pause_start := preparation_duration * COUNTERPLAY_PAUSE_START_RATIO
+	var pause_end := preparation_duration * COUNTERPLAY_PAUSE_END_RATIO
+	return _state_elapsed >= pause_start and _state_elapsed <= pause_end
 
 
 func _interrupt_stale_copy(current_condition: Vector3) -> void:
