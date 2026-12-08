@@ -37,6 +37,9 @@ func _run() -> void:
 	var counter_bridge := encounter.get_node("CounterRouteBridge") as StaticBody3D
 	var counter_bridge_shape := counter_bridge.get_node("CollisionShape3D") as CollisionShape3D
 	var counter_bridge_visual := counter_bridge.get_node("MeshInstance3D") as MeshInstance3D
+	var root_exit := encounter.get_node("RootHeartExitPath") as StaticBody3D
+	var root_exit_shape := root_exit.get_node("CollisionShape3D") as CollisionShape3D
+	var root_exit_visual := root_exit.get_node("MeshInstance3D") as MeshInstance3D
 	var grove_ground := encounter.get_node("GroveGround") as Node3D
 	var grove_mesh_instance := grove_ground.get_node("MeshInstance3D") as MeshInstance3D
 	var grove_mesh := grove_mesh_instance.mesh as BoxMesh
@@ -50,6 +53,7 @@ func _run() -> void:
 	_expect(pad is AnimatableBody3D and pad.sync_to_physics, "the moving root pad is physics-synced so CharacterBody3D can inherit its platform motion")
 	_expect(heart_core != null and not heart_core.visible, "the root heart remains hidden until the player confirms the real landing condition")
 	_expect(counter_bridge_shape != null and counter_bridge_shape.disabled and not counter_bridge_visual.visible, "the learned counter-route begins physically closed and visually absent")
+	_expect(root_exit_shape.disabled and not root_exit_visual.visible, "the root-heart exit route starts physically closed and visually absent")
 	for arm_name in ["LeftArm", "RightArm"]:
 		var arm := body.get_node(arm_name) as Node3D
 		var hand := arm.get_node("Hand") as Node3D
@@ -96,6 +100,11 @@ func _run() -> void:
 	_expect(player.is_on_floor(), "the player can physically land on the shifted root pad")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING), "standing on the actual shifted collision surface resolves the mimic encounter")
 	_expect(heart_core.visible, "the true root heart appears only after the real landing condition is confirmed")
+	_expect(encounter.can_receive_expression(&"laugh"), "the root heart accepts a laugh only after the player physically lands on the real root")
+	_expect(encounter.receive_expression(&"root_heart_answer_test", &"laugh"), "a valid laugh answers the revealed root heart")
+	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART), "answering the heart records a separate durable milestone")
+	_expect(not root_exit_shape.disabled and root_exit_visual.visible, "answering the heart opens a visible route with real collision")
+	_expect(not encounter.receive_expression(&"duplicate_root_heart_test", &"laugh"), "the root heart cannot be farmed for repeated activations")
 	_expect(body.global_position.distance_to(player.global_position) > 0.4, "the mimic finishes at the stale position instead of following the player")
 
 	# A separate run proves the learned counterplay opens a real collision route

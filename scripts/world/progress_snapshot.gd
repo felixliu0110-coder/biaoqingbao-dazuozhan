@@ -11,6 +11,7 @@ const KNOWN_MILESTONES := [
 	&"observed_mimic_stale_copy",
 	&"interrupted_mimic_copy",
 	&"found_true_root_landing",
+	&"answered_root_heart",
 	&"connected_mimic_pattern",
 	&"connected_misread_pattern",
 	&"revealed_quiet_echo_seed",

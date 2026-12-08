@@ -8,6 +8,7 @@ signal copy_prepared(target_position: Vector3)
 signal copy_completed(target_position: Vector3)
 signal copy_missed_condition(target_position: Vector3, remembered_condition: Vector3, current_condition: Vector3)
 signal copy_interrupted(target_position: Vector3, current_condition: Vector3)
+signal root_heart_answered
 
 enum State {
 	OBSERVING,
@@ -26,6 +27,7 @@ enum State {
 @export var expression_system_path: NodePath
 @export var root_heart_core_path: NodePath
 @export var counter_route_bridge_path: NodePath
+@export var root_heart_exit_path: NodePath
 @export var shift_condition_on_first_observation: bool = false
 @export var condition_shift_offset := Vector3(1.2, 0.0, 0.0)
 @export_range(0.1, 1.5, 0.05) var condition_shift_duration: float = 0.55
@@ -53,6 +55,8 @@ var _counter_route_bridge: StaticBody3D
 var _counter_route_bridge_shape: CollisionShape3D
 var _counter_route_bridge_visual: MeshInstance3D
 var _root_condition_resolved := false
+var _root_heart_exit_shape: CollisionShape3D
+var _root_heart_exit_visual: MeshInstance3D
 var _safe_landing_initial_position := Vector3.ZERO
 var _mimic_base_scale := Vector3.ONE
 var _condition_shifted := false
@@ -80,6 +84,14 @@ func _ready() -> void:
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_root_heart_core = get_node_or_null(root_heart_core_path) as Node3D
 	_counter_route_bridge = get_node_or_null(counter_route_bridge_path) as StaticBody3D
+	var root_heart_exit := get_node_or_null(root_heart_exit_path) as StaticBody3D
+	if is_instance_valid(root_heart_exit):
+		_root_heart_exit_shape = root_heart_exit.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		_root_heart_exit_visual = root_heart_exit.get_node_or_null("MeshInstance3D") as MeshInstance3D
+		if is_instance_valid(_root_heart_exit_shape):
+			_root_heart_exit_shape.disabled = true
+		if is_instance_valid(_root_heart_exit_visual):
+			_root_heart_exit_visual.visible = false
 	if is_instance_valid(_counter_route_bridge):
 		_counter_route_bridge_shape = _counter_route_bridge.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		_counter_route_bridge_visual = _counter_route_bridge.get_node_or_null("MeshInstance3D") as MeshInstance3D
@@ -234,6 +246,15 @@ func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
 		and snapshot.has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
 	)
 	_sync_counter_route_bridge(snapshot)
+	_sync_root_heart_exit_path(snapshot)
+
+
+func _sync_root_heart_exit_path(snapshot: ProgressSnapshot) -> void:
+	var path_unlocked := is_instance_valid(snapshot) and snapshot.has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
+	if is_instance_valid(_root_heart_exit_shape):
+		_root_heart_exit_shape.disabled = not path_unlocked
+	if is_instance_valid(_root_heart_exit_visual):
+		_root_heart_exit_visual.visible = path_unlocked
 
 
 func _sync_counter_route_bridge(snapshot: ProgressSnapshot) -> void:
@@ -282,6 +303,44 @@ func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _in
 	copy_interrupted.emit(stale_target, current_condition)
 
 
+
+## The heart is a registered expression target, but only after a physical landing.
+func supports_expression(expression_id: StringName) -> bool:
+	return expression_id == &"laugh"
+
+
+func get_expression_point() -> Vector3:
+	if is_instance_valid(_root_heart_core):
+		return _root_heart_core.global_position
+	return global_position + Vector3.UP
+
+
+func can_receive_expression(expression_id: StringName) -> bool:
+	return (
+		expression_id == &"laugh"
+		and _root_condition_resolved
+		and is_instance_valid(_level_flow)
+		and not _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
+	)
+
+
+func is_expression_target_busy() -> bool:
+	return not _root_condition_resolved or (
+		is_instance_valid(_level_flow)
+		and _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
+	)
+
+
+func receive_expression(_pulse_token: StringName, expression_id: StringName) -> bool:
+	if not can_receive_expression(expression_id):
+		return false
+	if not _level_flow.confirm_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART):
+		return false
+	_sync_root_heart_exit_path(_level_flow.get_progress_snapshot())
+	root_heart_answered.emit()
+	return true
+
+
 func get_state_name() -> String:
 	return State.keys()[state].to_lower()
 
@@ -312,6 +371,7 @@ func _restore_mimic_progress() -> void:
 		_root_condition_resolved = true
 		if is_instance_valid(_root_heart_core):
 			_root_heart_core.visible = true
+	_sync_root_heart_exit_path(_level_flow.get_progress_snapshot())
 
 
 func _update_copy_gesture() -> void:

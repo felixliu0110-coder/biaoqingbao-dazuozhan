@@ -1,6 +1,7 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/ancient_tree_heart_mimic.gd" id="1_mimic"]
+[ext_resource type="Script" path="res://scripts/world/expression_target_registration.gd" id="2_expression_registration"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_grove"]
 size = Vector3(8, 0.25, 8)
@@ -54,6 +55,10 @@ radial_segments = 16
 size = Vector3(0.95, 0.18, 2.15)
 [sub_resource type="BoxMesh" id="BoxMesh_counter_bridge"]
 size = Vector3(0.95, 0.18, 2.15)
+[sub_resource type="BoxShape3D" id="BoxShape3D_root_exit"]
+size = Vector3(1.25, 0.2, 1.05)
+[sub_resource type="BoxMesh" id="BoxMesh_root_exit"]
+size = Vector3(1.25, 0.2, 1.05)
 
 [node name="AncientTreeHeartMimicEncounter" type="Node3D"]
 script = ExtResource("1_mimic")
@@ -67,11 +72,18 @@ level_flow_path = NodePath("../../../LevelFlow")
 expression_system_path = NodePath("../../../ExpressionSystem")
 root_heart_core_path = NodePath("RootLandingPad/RootHeartCore")
 counter_route_bridge_path = NodePath("CounterRouteBridge")
+root_heart_exit_path = NodePath("RootHeartExitPath")
 shift_condition_on_first_observation = true
 condition_shift_offset = Vector3(1.25, 0, 0)
 preparation_duration = 0.85
 observation_distance = 0.9
 copy_speed = 2.8
+
+[node name="ExpressionTargetRegistration" type="Node" parent="."]
+script = ExtResource("2_expression_registration")
+resolver_path = NodePath("../../../TargetResolver")
+target_path = NodePath("..")
+stable_instance_id = &"ancient_tree_root_heart"
 
 [node name="GroveGround" type="Node3D" parent="."]
 [node name="MeshInstance3D" type="MeshInstance3D" parent="GroveGround"]
@@ -196,4 +208,14 @@ shape = SubResource("BoxShape3D_counter_bridge")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="CounterRouteBridge"]
 visible = false
 mesh = SubResource("BoxMesh_counter_bridge")
+surface_material_override/0 = SubResource("Material_root_pad")
+
+[node name="RootHeartExitPath" type="StaticBody3D" parent="."]
+position = Vector3(2.75, 0.22, -0.35)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RootHeartExitPath"]
+disabled = true
+shape = SubResource("BoxShape3D_root_exit")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RootHeartExitPath"]
+visible = false
+mesh = SubResource("BoxMesh_root_exit")
 surface_material_override/0 = SubResource("Material_root_pad")
