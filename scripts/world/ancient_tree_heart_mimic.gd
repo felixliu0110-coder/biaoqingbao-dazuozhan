@@ -324,8 +324,10 @@ func _align_counter_route_bridge() -> void:
 	)
 	if horizontal_span.length() < 0.05:
 		return
-	_counter_route_bridge.global_position = landing_position.lerp(exit_position, 0.5)
+	var bridge_midpoint := landing_position.lerp(exit_position, 0.5)
+	_counter_route_bridge.global_position = bridge_midpoint
 	_counter_route_bridge.look_at(exit_position, Vector3.UP)
+	print("COUNTER_ROUTE_ALIGN_RESULT expected=", bridge_midpoint, " actual=", _counter_route_bridge.global_position, " transform=", _counter_route_bridge.global_transform)
 
 
 func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int) -> void:
