@@ -57,12 +57,7 @@ const POD_PAUSE_CONFIRM_TIME := 0.55
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as CharacterBody3D
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
-	if is_instance_valid(_level_flow):
-		var initial_snapshot := _level_flow.get_progress_snapshot()
-		_canopy_pause_learned = (
-			is_instance_valid(initial_snapshot)
-			and initial_snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
-		)
+	# LevelFlow may not have initialized its snapshot yet; read progress when the encounter begins.
 	if is_instance_valid(_player):
 		_last_player_position = _player.global_position
 		_has_last_player_position = true
