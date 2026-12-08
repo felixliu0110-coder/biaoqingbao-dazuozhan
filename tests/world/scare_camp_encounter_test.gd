@@ -262,6 +262,77 @@ func _run() -> void:
 		"the camp leader answers the follower's check with a distinct acknowledgement")
 	village_world.queue_free()
 	await process_frame
+
+	# Connecting the stale forest echo to the camp's false applause creates
+	# a real alternate exit: the troupe stops after the first proven misread.
+	var pattern_world := Node3D.new()
+	root.add_child(pattern_world)
+	var pattern_player := Node3D.new()
+	pattern_player.name = "Player"
+	pattern_world.add_child(pattern_player)
+	var pattern_expression := ExpressionSystem.new()
+	pattern_expression.name = "ExpressionSystem"
+	pattern_world.add_child(pattern_expression)
+	var pattern_flow := LevelFlow.new()
+	pattern_flow.name = "LevelFlow"
+	pattern_world.add_child(pattern_flow)
+	await process_frame
+	pattern_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
+	var pattern_camp := packed.instantiate() as ScareCampEncounter
+	pattern_camp.player_path = NodePath("../Player")
+	pattern_camp.expression_system_path = NodePath("../ExpressionSystem")
+	pattern_camp.level_flow_path = NodePath("../LevelFlow")
+	pattern_world.add_child(pattern_camp)
+	var pattern_bows: Array[int] = []
+	pattern_camp.performer_bowed.connect(func(index: int): pattern_bows.append(index))
+	await process_frame
+	pattern_expression.pulse_released.emit(&"pattern_laugh_once", &"laugh", 1)
+	await create_timer(pattern_camp.bow_duration + pattern_camp.curtain_duration + 0.25).timeout
+	_expect(pattern_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN),
+		"the camp's first real misread connects with the previously observed stale forest echo")
+	_expect(pattern_camp._misread_pattern_connected,
+		"the encounter consumes the derived cross-area milestone")
+	_expect(pattern_bows == [0] and pattern_camp.get_bowed_performer_count() == 1,
+		"the learned route requires one witnessed bow rather than replaying all three bows")
+	_expect(pattern_camp.is_curtain_fully_open(),
+		"the physical exit opens after the connected pattern is proven, creating an alternate encounter solution")
+	pattern_world.queue_free()
+	await process_frame
+
+	# The player may connect the two experiences only after leaving the camp.
+	# The still-present encounter must react to the newly derived milestone.
+	var late_world := Node3D.new()
+	root.add_child(late_world)
+	var late_player := Node3D.new()
+	late_player.name = "Player"
+	late_world.add_child(late_player)
+	var late_expression := ExpressionSystem.new()
+	late_expression.name = "ExpressionSystem"
+	late_world.add_child(late_expression)
+	var late_flow := LevelFlow.new()
+	late_flow.name = "LevelFlow"
+	late_world.add_child(late_flow)
+	await process_frame
+	var late_camp := packed.instantiate() as ScareCampEncounter
+	late_camp.player_path = NodePath("../Player")
+	late_camp.expression_system_path = NodePath("../ExpressionSystem")
+	late_camp.level_flow_path = NodePath("../LevelFlow")
+	late_world.add_child(late_camp)
+	await process_frame
+	late_expression.pulse_released.emit(&"late_pattern_laugh", &"laugh", 1)
+	await create_timer(late_camp.bow_duration + 0.1).timeout
+	_expect(not late_camp.is_curtain_open(),
+		"without the connected pattern the camp keeps its normal three-bow exit requirement")
+	late_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
+	await create_timer(late_camp.curtain_duration + 0.2).timeout
+	_expect(late_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN),
+		"learning the stale echo after the first bow derives the same cross-area pattern")
+	_expect(late_camp.is_curtain_fully_open(),
+		"the active camp encounter opens its exit when the player connects the pattern later")
+	_expect(late_camp.get_bowed_performer_count() == 1,
+		"late pattern recognition does not force the remaining performers through redundant bows")
+	late_world.queue_free()
+	await process_frame
 	_finish()
 
 

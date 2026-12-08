@@ -40,6 +40,7 @@ var _hesitation_seen_since_laugh := false
 var _hesitation_performer := 1
 var _hesitation_base_yaw := 0.0
 var _shared_response_learned := false
+var _misread_pattern_connected := false
 var _reciprocal_confirmation_waiting := false
 var _reciprocal_confirmation_elapsed := 0.0
 var _reciprocal_confirmation_complete := false
@@ -59,6 +60,8 @@ func _ready() -> void:
 	if is_instance_valid(_level_flow):
 		if not _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
 			_level_flow.milestone_confirmed.connect(_on_milestone_confirmed)
+		if not _level_flow.progress_restored.is_connected(_on_progress_restored):
+			_level_flow.progress_restored.connect(_on_progress_restored)
 		call_deferred("_restore_shared_response_memory")
 	for performer_name in [&"ScareLeader", &"MimicOne", &"MimicTwo"]:
 		var performer := get_node_or_null(NodePath("Performers/%s" % performer_name)) as Node3D
@@ -82,16 +85,30 @@ func _restore_shared_response_memory() -> void:
 	if not is_instance_valid(_level_flow):
 		return
 	var snapshot := _level_flow.get_progress_snapshot()
-	if is_instance_valid(snapshot):
-		_shared_response_learned = (
-			snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
-			or snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
-		)
+	_apply_progress_snapshot(snapshot)
+
+
+func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
+	_apply_progress_snapshot(snapshot)
+
+
+func _apply_progress_snapshot(snapshot: ProgressSnapshot) -> void:
+	if not is_instance_valid(snapshot):
+		return
+	_shared_response_learned = (
+		snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
+		or snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	)
+	_misread_pattern_connected = snapshot.has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
+	_try_open_pattern_exit()
 
 
 func _exit_tree() -> void:
-	if is_instance_valid(_level_flow) and _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
-		_level_flow.milestone_confirmed.disconnect(_on_milestone_confirmed)
+	if is_instance_valid(_level_flow):
+		if _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
+			_level_flow.milestone_confirmed.disconnect(_on_milestone_confirmed)
+		if _level_flow.progress_restored.is_connected(_on_progress_restored):
+			_level_flow.progress_restored.disconnect(_on_progress_restored)
 	if (
 		is_instance_valid(_expression_system)
 		and _expression_system.pulse_released.is_connected(_on_pulse_released)
@@ -134,6 +151,8 @@ func _process(delta: float) -> void:
 			_start_next_bow()
 			if _bows_started >= _performers.size() and _bow_queue <= 0:
 				_begin_curtain_opening()
+			else:
+				_try_open_pattern_exit()
 	if _curtain_opening:
 		_curtain_elapsed += delta
 		var progress := clampf(_curtain_elapsed / maxf(curtain_duration, 0.01), 0.0, 1.0)
@@ -293,6 +312,21 @@ func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapsh
 		or milestone_id == LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION
 	):
 		_shared_response_learned = true
+	elif milestone_id == LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN:
+		_misread_pattern_connected = true
+		_try_open_pattern_exit()
+
+
+func _try_open_pattern_exit() -> void:
+	if (
+		_misread_pattern_connected
+		and _bows_started >= 1
+		and _active_performer < 0
+		and _bow_queue <= 0
+	):
+		# One completed, witnessed misread is enough once the player has
+		# connected it to the forest's stale echo. No location-only shortcut.
+		_begin_curtain_opening()
 
 
 func _begin_curtain_opening() -> void:
