@@ -26,6 +26,9 @@ func _run() -> void:
 
 	flow.milestone_confirmed.emit(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO, ProgressSnapshot.new())
 	_expect(not label.visible, "ordinary observation milestones do not produce a collectible toast")
+	flow.milestone_confirmed.emit(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED, ProgressSnapshot.new())
+	_expect(label.visible and label.text.contains("根回声种"), "the overlook collectible produces its own immediate discovery toast")
+	_expect(label.text.contains("亲自来到这里"), "the root discovery acknowledges the player\u7684 own exploration rather than a repeated echo")
 	flow.milestone_confirmed.emit(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_SEED, ProgressSnapshot.new())
 	_expect(label.visible, "a newly found optional collectible produces immediate visible feedback")
 	_expect(label.text.contains("静息回声种"), "the toast identifies the discovery without revealing undiscovered content")
