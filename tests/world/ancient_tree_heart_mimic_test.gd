@@ -168,6 +168,62 @@ func _run() -> void:
 	learned_world.queue_free()
 	await process_frame
 
+	# Neither learned fact is sufficient on its own. Both negative probes
+	# release skepticism during the real pause window against a changed root.
+	for fact_case in [
+		{"name": "shared correction alone", "milestone": LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION},
+		{"name": "canopy pause alone", "milestone": LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL},
+	]:
+		var single_fact_world := Node3D.new()
+		root.add_child(single_fact_world)
+		var single_fact_player := Node3D.new()
+		single_fact_player.name = "Player"
+		single_fact_world.add_child(single_fact_player)
+		var single_fact_body := Node3D.new()
+		single_fact_body.name = "MimicBody"
+		single_fact_body.position = Vector3(4.0, 0.0, 0.0)
+		var single_left_arm := Node3D.new()
+		single_left_arm.name = "LeftArm"
+		single_fact_body.add_child(single_left_arm)
+		var single_right_arm := Node3D.new()
+		single_right_arm.name = "RightArm"
+		single_fact_body.add_child(single_right_arm)
+		single_fact_world.add_child(single_fact_body)
+		var single_fact_pad := Node3D.new()
+		single_fact_pad.name = "RootLandingPad"
+		single_fact_pad.position = Vector3(1.0, 0.0, 0.0)
+		single_fact_world.add_child(single_fact_pad)
+		var single_fact_flow := LevelFlow.new()
+		single_fact_flow.name = "LevelFlow"
+		single_fact_world.add_child(single_fact_flow)
+		var single_fact_expression := ExpressionSystem.new()
+		single_fact_expression.name = "ExpressionSystem"
+		single_fact_world.add_child(single_fact_expression)
+		await process_frame
+		single_fact_flow.confirm_milestone(fact_case["milestone"])
+		var single_fact_mimic := AncientTreeHeartMimic.new()
+		single_fact_mimic.player_path = NodePath("../Player")
+		single_fact_mimic.mimic_body_path = NodePath("../MimicBody")
+		single_fact_mimic.left_arm_path = NodePath("../MimicBody/LeftArm")
+		single_fact_mimic.right_arm_path = NodePath("../MimicBody/RightArm")
+		single_fact_mimic.safe_landing_reference_path = NodePath("../RootLandingPad")
+		single_fact_mimic.level_flow_path = NodePath("../LevelFlow")
+		single_fact_mimic.expression_system_path = NodePath("../ExpressionSystem")
+		single_fact_mimic.preparation_duration = 1.0
+		single_fact_world.add_child(single_fact_mimic)
+		await process_frame
+		single_fact_player.global_position = Vector3(1.2, 0.0, 0.0)
+		await process_frame
+		single_fact_pad.global_position = Vector3(0.0, 0.0, 2.0)
+		await create_timer(0.62).timeout
+		_expect(single_fact_mimic._is_counterplay_pause_window(), "the single-fact negative probe reaches the actual hesitation window")
+		single_fact_expression.pulse_released.emit(&"single_fact_skeptic", &"skeptic", 10)
+		await process_frame
+		_expect(single_fact_mimic.state == AncientTreeHeartMimic.State.PREPARING, "" + fact_case["name"] + " cannot interrupt the mimic even during its real pause")
+		_expect(not single_fact_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY), "" + fact_case["name"] + " does not award the interruption milestone")
+		single_fact_world.queue_free()
+		await process_frame
+
 	# A second route uses the village's shared correction and the canopy's
 	# observed pause: skepticism is only effective against a real changed cue.
 	var fact_world := Node3D.new()
