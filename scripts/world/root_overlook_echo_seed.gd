@@ -54,7 +54,7 @@ func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _in
 		return
 	if not is_instance_valid(_player) or not is_instance_valid(_lookout) or not is_instance_valid(_level_flow):
 		return
-	if not _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART):
+	var snapshot := _level_flow.get_progress_snapshot()\n\tif (\n\t\tnot snapshot.has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)\n\t\tor not snapshot.has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)\n\t):
 		return
 	var offset := _player.global_position - _lookout.global_position
 	var horizontal_offset := Vector2(offset.x, offset.z)

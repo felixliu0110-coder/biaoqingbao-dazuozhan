@@ -40,7 +40,7 @@ func _sync_current_progress() -> void:
 
 
 func _on_milestone_confirmed(milestone_id: StringName, snapshot: ProgressSnapshot) -> void:
-	if milestone_id == LevelFlow.MILESTONE_ANSWERED_ROOT_HEART:
+	if milestone_id in [LevelFlow.MILESTONE_ANSWERED_ROOT_HEART, LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY]:
 		_sync(snapshot)
 
 
@@ -51,7 +51,7 @@ func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
 func _sync(snapshot: ProgressSnapshot) -> void:
 	if not is_instance_valid(_branch):
 		return
-	var unlocked := is_instance_valid(snapshot) and snapshot.has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
+	var unlocked := (\n\t\tis_instance_valid(snapshot)\n\t\tand snapshot.has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)\n\t\tand snapshot.has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)\n\t)
 	for platform in _branch.get_children():
 		var collision := platform.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		var visual := platform.get_node_or_null("MeshInstance3D") as MeshInstance3D
@@ -64,4 +64,4 @@ func _sync(snapshot: ProgressSnapshot) -> void:
 func is_unlocked() -> bool:
 	if not is_instance_valid(_level_flow):
 		return false
-	return _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
+	var snapshot := _level_flow.get_progress_snapshot()\n\treturn (\n\t\tsnapshot.has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)\n\t\tand snapshot.has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)\n\t)

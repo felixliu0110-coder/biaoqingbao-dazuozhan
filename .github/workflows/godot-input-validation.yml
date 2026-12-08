@@ -151,7 +151,7 @@ jobs:
       - name: Run village to ancient tree transition route tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/village_to_ancient_tree_path_test.gd
 
-      - name: Run optional shy shell feedback tests
+      - name: Run post-heart root overlook discovery tests\n        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/chapter01_root_overlook_test.gd\n\n      - name: Run optional shy shell feedback tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/shy_shell_pod_test.gd
 
       - name: Run optional hollow bell fruit feedback tests

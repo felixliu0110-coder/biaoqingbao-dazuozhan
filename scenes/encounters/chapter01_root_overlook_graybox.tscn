@@ -1,0 +1,72 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chapter01_root_overlook.gd" id="1_branch"]
+[ext_resource type="Script" path="res://scripts/world/root_overlook_echo_seed.gd" id="2_seed"]
+
+[sub_resource type="BoxShape3D" id="PlatformShape"]
+size = Vector3(1.55, 0.24, 1.55)
+[sub_resource type="BoxMesh" id="PlatformMesh"]
+size = Vector3(1.55, 0.24, 1.55)
+[sub_resource type="StandardMaterial3D" id="PlatformMaterial"]
+albedo_color = Color(0.42, 0.34, 0.23, 1)
+[sub_resource type="SphereMesh" id="EchoSeedMesh"]
+radius = 0.2
+height = 0.4
+[sub_resource type="SphereShape3D" id="EchoSeedShape"]
+radius = 0.42
+
+[node name="Chapter01RootOverlook" type="Node3D"]
+script = ExtResource("1_branch")
+level_flow_path = NodePath("../../LevelFlow")
+branch_path = NodePath("Branch")
+
+[node name="Branch" type="Node3D" parent="."]
+
+[node name="RootStep01" type="StaticBody3D" parent="Branch"]
+position = Vector3(1.55, 0.48, -2.65)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Branch/RootStep01"]
+disabled = true
+shape = SubResource("PlatformShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Branch/RootStep01"]
+visible = false
+mesh = SubResource("PlatformMesh")
+material_override = SubResource("PlatformMaterial")
+
+[node name="RootStep02" type="StaticBody3D" parent="Branch"]
+position = Vector3(2.15, 0.88, -4.05)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Branch/RootStep02"]
+disabled = true
+shape = SubResource("PlatformShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Branch/RootStep02"]
+visible = false
+mesh = SubResource("PlatformMesh")
+material_override = SubResource("PlatformMaterial")
+
+[node name="Lookout" type="StaticBody3D" parent="Branch"]
+position = Vector3(2.85, 1.28, -5.45)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Branch/Lookout"]
+disabled = true
+shape = SubResource("PlatformShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Branch/Lookout"]
+visible = false
+mesh = SubResource("PlatformMesh")
+material_override = SubResource("PlatformMaterial")
+
+[node name="RootEchoSeed" type="Node3D" parent="."]
+position = Vector3(3.25, 1.75, -5.45)
+script = ExtResource("2_seed")
+player_path = NodePath("../../../Player")
+expression_system_path = NodePath("../../../ExpressionSystem")
+level_flow_path = NodePath("../../../LevelFlow")
+lookout_path = NodePath("../Branch/Lookout")
+pickup_area_path = NodePath("PickupArea")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RootEchoSeed"]
+mesh = SubResource("EchoSeedMesh")
+material_override = SubResource("PlatformMaterial")
+[node name="PickupArea" type="Area3D" parent="RootEchoSeed"]
+monitoring = false
+monitorable = false
+collision_layer = 0
+collision_mask = 1
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RootEchoSeed/PickupArea"]
+shape = SubResource("EchoSeedShape")
