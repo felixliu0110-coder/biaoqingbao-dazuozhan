@@ -1,14 +1,32 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/echo_forest_encounter.gd" id="1_echo"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/echo_forest_entry_landmark_graybox.tscn" id="2_entry_landmark"]
 [ext_resource type="Script" path="res://scripts/world/quiet_echo_return_route.gd" id="3_quiet_return"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_plinth"]
-size = Vector3(12, 0.08, 16)
+size = Vector3(2.2, 0.08, 16)
 
 [sub_resource type="BoxMesh" id="BoxMesh_plinth"]
-size = Vector3(12, 0.08, 16)
+size = Vector3(2.2, 0.08, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ground_east"]
+size = Vector3(4.8, 0.08, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground_east"]
+size = Vector3(4.8, 0.08, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ground_north"]
+size = Vector3(2.6, 0.08, 9.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground_north"]
+size = Vector3(2.6, 0.08, 9.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ground_south"]
+size = Vector3(2.6, 0.08, 1.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground_south"]
+size = Vector3(2.6, 0.08, 1.9)
 
 [sub_resource type="StandardMaterial3D" id="Material_plinth"]
 albedo_color = Color(0.27, 0.34, 0.27, 1)
@@ -87,10 +105,39 @@ echo_delay = 0.85
 position = Vector3(0, -0.04, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundMarker"]
+position = Vector3(-4.9, 0, 0)
 shape = SubResource("BoxShape_plinth")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="GroundMarker"]
+position = Vector3(-4.9, 0, 0)
 mesh = SubResource("BoxMesh_plinth")
+material_override = SubResource("Material_plinth")
+
+[node name="EastGroundCollision" type="CollisionShape3D" parent="GroundMarker"]
+position = Vector3(2.4, 0, 0)
+shape = SubResource("BoxShape_ground_east")
+
+[node name="EastGroundMesh" type="MeshInstance3D" parent="GroundMarker"]
+position = Vector3(2.4, 0, 0)
+mesh = SubResource("BoxMesh_ground_east")
+material_override = SubResource("Material_plinth")
+
+[node name="NorthGroundCollision" type="CollisionShape3D" parent="GroundMarker"]
+position = Vector3(-2.5, 0, 1.9)
+shape = SubResource("BoxShape_ground_north")
+
+[node name="NorthGroundMesh" type="MeshInstance3D" parent="GroundMarker"]
+position = Vector3(-2.5, 0, 1.9)
+mesh = SubResource("BoxMesh_ground_north")
+material_override = SubResource("Material_plinth")
+
+[node name="SouthGroundCollision" type="CollisionShape3D" parent="GroundMarker"]
+position = Vector3(-2.5, 0, -7.05)
+shape = SubResource("BoxShape_ground_south")
+
+[node name="SouthGroundMesh" type="MeshInstance3D" parent="GroundMarker"]
+position = Vector3(-2.5, 0, -7.05)
+mesh = SubResource("BoxMesh_ground_south")
 material_override = SubResource("Material_plinth")
 
 [node name="RealEvent" type="Node3D" parent="."]
