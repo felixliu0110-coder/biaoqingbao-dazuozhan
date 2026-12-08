@@ -114,7 +114,7 @@ func _run() -> void:
 
 	print("QUIET_RETURN_STAGE: walk across the revealed root bridge")
 	player.velocity = Vector3.ZERO
-	for _i in range(90):
+	for _i in range(260):
 		player.velocity.x = 2.8
 		player.velocity.y -= 9.8 * 0.016
 		player.move_and_slide()
