@@ -73,8 +73,12 @@ func _run() -> void:
 			var return_landing := branch.get_node("RootReturnLanding") as StaticBody3D
 			var return_shape := return_landing.get_node("CollisionShape3D") as CollisionShape3D
 			var return_visual := return_landing.get_node("MeshInstance3D") as MeshInstance3D
-			_expect(not return_shape.disabled and return_visual.visible,
-				"the overlook also reveals a lower return route instead of becoming a dead end")
+			_expect(return_shape.disabled and not return_visual.visible,
+				"the lower return route remains sealed until the player physically discovers the root echo seed")
+			var return_step_one := branch.get_node("RootReturnStep01") as StaticBody3D
+			var return_step_two := branch.get_node("RootReturnStep02") as StaticBody3D
+			_expect((return_step_one.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+				"the first return step stays physically sealed before the seed is collected")
 			var echo_seed := integrated.get_node("RootOverlookEchoSeed") as RootOverlookEchoSeed
 			var echo_seed_area := echo_seed.get_node("PickupArea") as Area3D
 			var echo_seed_visual := echo_seed.get_node("SeedVisual") as MeshInstance3D
@@ -96,6 +100,14 @@ func _run() -> void:
 				"walking into the revealed seed pickup confirms the discovery")
 			_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED),
 				"the root echo seed discovery is stored as a confirmed milestone")
+			await physics_frame
+			_expect(not return_shape.disabled and return_visual.visible,
+				"collecting the root echo seed reveals the alternate descent route")
+			_expect(
+				not (return_step_one.get_node("CollisionShape3D") as CollisionShape3D).disabled
+				and not (return_step_two.get_node("CollisionShape3D") as CollisionShape3D).disabled,
+				"both return steps gain real collision only after the seed is collected"
+			)
 			level_flow.restore_from_snapshot(level_flow.get_progress_snapshot())
 			await process_frame
 			_expect(echo_seed.is_collected() and not echo_seed.is_revealed(),

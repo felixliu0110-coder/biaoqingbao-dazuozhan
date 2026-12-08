@@ -40,7 +40,11 @@ func _sync_current_progress() -> void:
 
 
 func _on_milestone_confirmed(milestone_id: StringName, snapshot: ProgressSnapshot) -> void:
-	if milestone_id in [LevelFlow.MILESTONE_ANSWERED_ROOT_HEART, LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY]:
+	if milestone_id in [
+		LevelFlow.MILESTONE_ANSWERED_ROOT_HEART,
+		LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY,
+		LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED
+	]:
 		_sync(snapshot)
 
 
@@ -51,18 +55,24 @@ func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
 func _sync(snapshot: ProgressSnapshot) -> void:
 	if not is_instance_valid(_branch):
 		return
-	var unlocked := (
+	var ascent_unlocked := (
 		is_instance_valid(snapshot)
 		and snapshot.has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
 		and snapshot.has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)
 	)
+	var return_unlocked := (
+		ascent_unlocked
+		and snapshot.has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED)
+	)
 	for platform in _branch.get_children():
+		var is_return_platform := String(platform.name).begins_with("RootReturn")
+		var platform_unlocked := return_unlocked if is_return_platform else ascent_unlocked
 		var collision := platform.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		var visual := platform.get_node_or_null("MeshInstance3D") as MeshInstance3D
 		if is_instance_valid(collision):
-			collision.disabled = not unlocked
+			collision.disabled = not platform_unlocked
 		if is_instance_valid(visual):
-			visual.visible = unlocked
+			visual.visible = platform_unlocked
 
 
 func is_unlocked() -> bool:
