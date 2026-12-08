@@ -104,6 +104,7 @@ func _build_journal_ui() -> void:
 	title.add_theme_font_size_override("font_size", 22)
 	header.add_child(title)
 	var close_button := Button.new()
+	close_button.name = "CloseButton"
 	close_button.text = "收起"
 	close_button.pressed.connect(_close_journal)
 	header.add_child(close_button)
