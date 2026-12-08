@@ -224,7 +224,44 @@ func _run() -> void:
 	_expect(learned_camp._bows_started == 3 and learned_camp._active_performer == 2,
 		"the final performer begins its exaggerated bow only after receiving the previous performer's acknowledgement")
 	learned_world.queue_free()
-	_finish()
+	await process_frame
+
+	# The village's shared correction is a separate route into the same lesson:
+	# the troupe should check one another rather than mechanically repeat the lead.
+	var village_world := Node3D.new()
+	root.add_child(village_world)
+	var village_player := Node3D.new()
+	village_player.name = "Player"
+	village_world.add_child(village_player)
+	var village_expression := ExpressionSystem.new()
+	village_expression.name = "ExpressionSystem"
+	village_world.add_child(village_expression)
+	var village_flow := LevelFlow.new()
+	village_flow.name = "LevelFlow"
+	village_world.add_child(village_flow)
+	await process_frame
+	village_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+	var village_camp := packed.instantiate() as ScareCampEncounter
+	village_camp.player_path = NodePath("../Player")
+	village_camp.expression_system_path = NodePath("../ExpressionSystem")
+	village_camp.level_flow_path = NodePath("../LevelFlow")
+	village_world.add_child(village_camp)
+	await process_frame
+	var village_follower := village_camp.get_node("Performers/MimicOne") as Node3D
+	var village_leader_body := village_camp.get_node("Performers/ScareLeader/BodyPivot") as Node3D
+	var village_yaw_before := village_follower.rotation.y
+	village_expression.pulse_released.emit(&"village_laugh_one", &"laugh", 1)
+	await create_timer(village_camp.bow_duration + 0.18).timeout
+	village_expression.pulse_released.emit(&"village_laugh_two", &"laugh", 2)
+	await create_timer(0.18).timeout
+	_expect(village_camp._reciprocal_confirmation_waiting,
+		"the village's observed shared correction teaches the camp troupe to check a partner before repeating")
+	_expect(absf(wrapf(village_follower.rotation.y - village_yaw_before, -PI, PI)) > 0.08,
+		"the camp follower looks to the leader after learning from the villagers' mutual correction")
+	_expect(absf(village_leader_body.rotation.z) > 0.04,
+		"the camp leader answers the follower's check with a distinct acknowledgement")
+	village_world.queue_free()
+	await process_frame
 	_finish()
 
 

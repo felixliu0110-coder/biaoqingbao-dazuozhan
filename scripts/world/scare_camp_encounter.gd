@@ -83,7 +83,10 @@ func _restore_shared_response_memory() -> void:
 		return
 	var snapshot := _level_flow.get_progress_snapshot()
 	if is_instance_valid(snapshot):
-		_shared_response_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
+		_shared_response_learned = (
+			snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO)
+			or snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
+		)
 
 
 func _exit_tree() -> void:
@@ -285,7 +288,10 @@ func _update_final_confirmation(delta: float) -> void:
 
 
 func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapshot) -> void:
-	if milestone_id == LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO:
+	if (
+		milestone_id == LevelFlow.MILESTONE_OBSERVED_RECIPROCAL_ECHO
+		or milestone_id == LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION
+	):
 		_shared_response_learned = true
 
 
