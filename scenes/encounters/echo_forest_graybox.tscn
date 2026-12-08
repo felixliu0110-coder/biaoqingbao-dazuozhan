@@ -109,7 +109,7 @@ position = Vector3(-3.6, 0, 0)
 shape = SubResource("BoxShape_plinth")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="GroundMarker"]
-position = Vector3(-4.9, 0, 0)
+position = Vector3(-3.6, 0, 0)
 mesh = SubResource("BoxMesh_plinth")
 material_override = SubResource("Material_plinth")
 
@@ -118,7 +118,7 @@ position = Vector3(3.75, 0, 0)
 shape = SubResource("BoxShape_ground_east")
 
 [node name="EastGroundMesh" type="MeshInstance3D" parent="GroundMarker"]
-position = Vector3(3.6, 0, 0)
+position = Vector3(3.75, 0, 0)
 mesh = SubResource("BoxMesh_ground_east")
 material_override = SubResource("Material_plinth")
 
