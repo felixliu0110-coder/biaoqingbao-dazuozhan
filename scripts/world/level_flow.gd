@@ -34,6 +34,8 @@ const MILESTONE_FOUND_ROOT_ECHO_SEED: StringName = &"found_root_echo_seed"
 const MILESTONE_SHARED_ROOT_ECHO_SEED: StringName = &"shared_root_echo_seed"
 const MILESTONE_AXIAO_REFLECTED_ROOT_ECHO_SEED: StringName = &"a_xiao_reflected_root_echo_seed"
 const MILESTONE_FOUND_ROOT_RETURN_ECHO: StringName = &"found_root_return_echo"
+const MILESTONE_REVEALED_QUIET_ECHO_RETURN_PATH: StringName = &"revealed_quiet_echo_return_path"
+const MILESTONE_FOUND_QUIET_ECHO_RETURN_PATH: StringName = &"found_quiet_echo_return_path"
 
 @export var seed_path: NodePath
 @export var completion_zone_path: NodePath
