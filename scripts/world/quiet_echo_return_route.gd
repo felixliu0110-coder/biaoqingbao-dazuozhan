@@ -60,7 +60,7 @@ func _create_route_geometry() -> void:
 	_shelf = _make_platform("QuietReturnShelf", SHELF_CENTER, Vector3(2.15, 0.32, 2.0))
 	_shelf_area = Area3D.new()
 	_shelf_area.name = "QuietReturnLandingArea"
-	_shelf_area.position = SHELF_CENTER + Vector3(0.0, 0.65, 0.0)
+	_shelf_area.position = SHELF_CENTER + Vector3(0.0, 0.3, 0.0)
 	_shelf_area.monitoring = false
 	_shelf_area.monitorable = false
 	var area_shape := CollisionShape3D.new()
