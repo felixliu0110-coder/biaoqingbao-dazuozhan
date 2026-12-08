@@ -184,6 +184,7 @@ func _run() -> void:
 	var counter_pad := counter_encounter.get_node("RootLandingPad") as Node3D
 	var counter_exit := counter_encounter.get_node("RootHeartExitPath") as Node3D
 	var expected_route_midpoint := counter_pad.global_position.lerp(counter_exit.global_position, 0.5)
+	print("COUNTER_ROUTE_DIAGNOSTIC pad=", counter_pad.global_position, " exit=", counter_exit.global_position, " bridge=", counter_route_body.global_position, " midpoint=", counter_pad.global_position.lerp(counter_exit.global_position, 0.5), " bridge_basis_z=", counter_route_body.global_transform.basis.z, " shape_disabled=", counter_shape.disabled)
 	_expect(counter_route_body.global_position.distance_to(expected_route_midpoint) < 0.01,
 		"the counter-route bridge relocates to span the shifted landing pad and the exit")
 	var route_axis := (counter_exit.global_position - counter_pad.global_position).normalized()
