@@ -52,6 +52,26 @@ visible = false
 mesh = SubResource("PlatformMesh")
 material_override = SubResource("PlatformMaterial")
 
+[node name="EchoCanopyStep01" type="StaticBody3D" parent="Branch"]
+position = Vector3(4.15, 1.58, -6.55)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Branch/EchoCanopyStep01"]
+disabled = true
+shape = SubResource("PlatformShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Branch/EchoCanopyStep01"]
+visible = false
+mesh = SubResource("PlatformMesh")
+material_override = SubResource("PlatformMaterial")
+
+[node name="EchoCanopyLookout" type="StaticBody3D" parent="Branch"]
+position = Vector3(5.35, 1.9, -7.65)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Branch/EchoCanopyLookout"]
+disabled = true
+shape = SubResource("PlatformShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Branch/EchoCanopyLookout"]
+visible = false
+mesh = SubResource("PlatformMesh")
+material_override = SubResource("PlatformMaterial")
+
 [node name="RootEchoSeed" type="Node3D" parent="."]
 position = Vector3(3.25, 1.75, -5.45)
 script = ExtResource("2_seed")
