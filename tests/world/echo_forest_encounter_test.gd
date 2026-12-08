@@ -84,7 +84,7 @@ func _run() -> void:
 		"the echo forest's split ground keeps all four visible patches aligned with their collision")
 	_expect(absf(ground_marker.position.y + 0.04) < 0.001,
 		"the split ground remains flush with the chapter ground plane")
-	var fissure_query := PhysicsRayQueryParameters3D.create(Vector3(-2.5, 1.0, -5.15), Vector3(-2.5, -0.2, -5.15))
+	var fissure_query := PhysicsRayQueryParameters3D.create(Vector3(0.0, 1.0, -5.15), Vector3(0.0, -0.2, -5.15))
 	var fissure_hit := encounter.get_world_3d().direct_space_state.intersect_ray(fissure_query)
 	_expect(fissure_hit.is_empty(),
 		"the quiet return route crosses a real uncollided fissure while it remains hidden")
