@@ -94,6 +94,18 @@ func _run_tests() -> void:
 		and echo_forest.expression_system_path == NodePath("../../../ExpressionSystem"),
 		"echo forest binds to the shared chapter player and expression runtime")
 
+	var root_overlook := scene.get_node_or_null("World/Chapter01RootOverlook") as Chapter01RootOverlook
+	_expect(is_instance_valid(root_overlook), "chapter main scene integrates the post-heart root overlook")
+	if is_instance_valid(root_overlook):
+		_expect(root_overlook.level_flow_path == NodePath("../../LevelFlow")
+			and root_overlook.player_path == NodePath("../../Player")
+			and root_overlook.expression_system_path == NodePath("../../ExpressionSystem"),
+			"root overlook binds to the shared chapter progression, player, and expression runtime")
+		var canopy_bridge := root_overlook.get_node_or_null("Branch/CanopyEchoLookout") as StaticBody3D
+		var canopy_bridge_collision := canopy_bridge.get_node_or_null("CollisionShape3D") as CollisionShape3D if is_instance_valid(canopy_bridge) else null
+		_expect(is_instance_valid(canopy_bridge_collision) and canopy_bridge_collision.disabled,
+			"the integrated canopy bridge exists in the real chapter scene but stays locked before its experiences")
+
 	_expect(is_instance_valid(player) and is_instance_valid(motor), "graybox contains the authoritative player motor")
 	_expect(is_instance_valid(camera), "graybox contains the independent third-person camera")
 	_expect(is_instance_valid(controls), "graybox contains the unified touch HUD")
