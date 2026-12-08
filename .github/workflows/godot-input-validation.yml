@@ -133,6 +133,9 @@ jobs:
       - name: Run echo forest real-event and delayed-replay tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/echo_forest_encounter_test.gd
 
+      - name: Run remembered quiet echo return route physics tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/quiet_echo_return_route_test.gd
+
       - name: Run echo forest entrance landmark tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/echo_forest_entry_landmark_test.gd
 
