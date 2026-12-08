@@ -68,8 +68,10 @@ func _run() -> void:
 	var ground_patch_names := ["West", "East", "North", "South"]
 	var ground_patches_match := true
 	for patch_name in ground_patch_names:
-		var collision := ground_marker.get_node("%sGroundCollision" % patch_name) as CollisionShape3D
-		var mesh_instance := ground_marker.get_node("%sGroundMesh" % patch_name) as MeshInstance3D
+		var collision_name := "CollisionShape3D" if patch_name == "West" else "%sGroundCollision" % patch_name
+		var mesh_name := "MeshInstance3D" if patch_name == "West" else "%sGroundMesh" % patch_name
+		var collision := ground_marker.get_node(collision_name) as CollisionShape3D
+		var mesh_instance := ground_marker.get_node(mesh_name) as MeshInstance3D
 		if not is_instance_valid(collision) or not is_instance_valid(mesh_instance):
 			ground_patches_match = false
 			continue
