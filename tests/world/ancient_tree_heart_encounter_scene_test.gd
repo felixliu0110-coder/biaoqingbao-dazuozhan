@@ -243,19 +243,28 @@ func _run() -> void:
 	route_walker.add_child(route_motor)
 	counter_world.add_child(route_walker)
 	var pad_shape := (counter_pad.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
-	route_walker.global_position = counter_pad.global_position + Vector3.UP * (walker_shape.height * 0.5 + pad_shape.size.y * 0.5)
-	await physics_frame
-	await physics_frame
+	route_walker.global_position = counter_pad.global_position + Vector3.UP * 2.5
+	# Let the spawned body settle onto the real platform before requesting motion.
+	# The previous two-tick assumption began the traversal while the capsule was
+	# still airborne, so the test was measuring a fall rather than a walk.
+	var walker_started_on_pad := false
+	for _settle_tick in 120:
+		await physics_frame
+		var settle_snapshot := route_motor.get_snapshot()
+		if settle_snapshot.grounded and settle_snapshot.floor_collider_id == counter_pad.get_instance_id():
+			walker_started_on_pad = true
+			break
 	var initial_walker_snapshot := route_motor.get_snapshot()
-	print("COUNTER_ROUTE_WALKER_START_DIAGNOSTIC snapshot=", initial_walker_snapshot,
+	print("COUNTER_ROUTE_WALKER_START_DIAGNOSTIC grounded=", initial_walker_snapshot.grounded,
+		" floor_id=", initial_walker_snapshot.floor_collider_id,
+		" velocity=", initial_walker_snapshot.velocity_snapshot,
 		" walker_position=", route_walker.global_position,
 		" pad_position=", counter_pad.global_position,
 		" pad_top=", counter_pad.global_position.y + pad_shape.size.y * 0.5,
-		" walker_bottom=", route_walker.global_position.y - walker_shape.height * 0.5,
+		" walker_id=", route_walker.get_instance_id(),
 		" pad_id=", counter_pad.get_instance_id(),
 		" bridge_position=", counter_route_body.global_position,
 		" exit_position=", counter_exit.global_position)
-	var walker_started_on_pad := initial_walker_snapshot.grounded and initial_walker_snapshot.floor_collider_id == counter_pad.get_instance_id()
 	var walked_bridge := false
 	var walked_exit := false
 	var route_direction := (counter_exit.global_position - counter_pad.global_position)
@@ -271,7 +280,9 @@ func _run() -> void:
 			break
 	route_motor.stop_horizontal_motion()
 	var final_walker_snapshot := route_motor.get_snapshot()
-	print("COUNTER_ROUTE_WALKER_END_DIAGNOSTIC snapshot=", final_walker_snapshot,
+	print("COUNTER_ROUTE_WALKER_END_DIAGNOSTIC grounded=", final_walker_snapshot.grounded,
+		" floor_id=", final_walker_snapshot.floor_collider_id,
+		" velocity=", final_walker_snapshot.velocity_snapshot,
 		" walker_position=", route_walker.global_position,
 		" pad_id=", counter_pad.get_instance_id(),
 		" bridge_id=", counter_route_body.get_instance_id(),
