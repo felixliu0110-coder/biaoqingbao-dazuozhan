@@ -60,6 +60,7 @@ right_arm_path = NodePath("MimicBody/RightArm")
 safe_landing_reference_path = NodePath("RootLandingPad")
 telegraph_marker_path = NodePath("TargetMarker")
 level_flow_path = NodePath("../../../LevelFlow")
+expression_system_path = NodePath("../../../ExpressionSystem")
 root_heart_core_path = NodePath("RootLandingPad/RootHeartCore")
 shift_condition_on_first_observation = true
 condition_shift_offset = Vector3(1.25, 0, 0)

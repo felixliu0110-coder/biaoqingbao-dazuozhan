@@ -92,6 +92,69 @@ func _run() -> void:
 		"the mimic can observe a new action after recovery without replaying an old queue")
 	_expect(mimic.get_observed_action_count() == 2,
 		"each observed movement is recorded once and the controller remains bounded")
+	world.queue_free()
+	await process_frame
+
+	# Earlier understanding from the forest + camp can now be applied as a
+	# player action: laugh during the false-copy telegraph to interrupt it.
+	var learned_world := Node3D.new()
+	root.add_child(learned_world)
+	var learned_player := Node3D.new()
+	learned_player.name = "Player"
+	learned_world.add_child(learned_player)
+	var learned_body := Node3D.new()
+	learned_body.name = "MimicBody"
+	learned_body.position = Vector3(4.0, 0.0, 0.0)
+	learned_world.add_child(learned_body)
+	var learned_pad := Node3D.new()
+	learned_pad.name = "RootLandingPad"
+	learned_pad.position = Vector3(1.0, 0.0, 0.0)
+	learned_world.add_child(learned_pad)
+	var learned_flow := LevelFlow.new()
+	learned_flow.name = "LevelFlow"
+	learned_world.add_child(learned_flow)
+	var learned_expression := ExpressionSystem.new()
+	learned_expression.name = "ExpressionSystem"
+	learned_world.add_child(learned_expression)
+	await process_frame
+	learned_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
+	learned_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD)
+	_expect(learned_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN),
+		"the two earlier observations establish the learned misread pattern before the mimic encounter")
+	var learned_mimic := AncientTreeHeartMimic.new()
+	learned_mimic.player_path = NodePath("../Player")
+	learned_mimic.mimic_body_path = NodePath("../MimicBody")
+	learned_mimic.safe_landing_reference_path = NodePath("../RootLandingPad")
+	learned_mimic.level_flow_path = NodePath("../LevelFlow")
+	learned_mimic.expression_system_path = NodePath("../ExpressionSystem")
+	learned_mimic.preparation_duration = 1.0
+	learned_mimic.recovery_duration = 0.2
+	learned_world.add_child(learned_mimic)
+	var interrupted_targets: Array[Vector3] = []
+	learned_mimic.copy_interrupted.connect(func(target: Vector3, _condition: Vector3): interrupted_targets.append(target))
+	await process_frame
+	learned_player.global_position = Vector3(1.2, 0.0, 0.0)
+	await process_frame
+	_expect(learned_mimic.state == AncientTreeHeartMimic.State.PREPARING,
+		"the mimic still telegraphs a real observed movement before the player can counter it")
+	var learned_stale_target := learned_mimic.get_pending_target_position()
+	learned_pad.global_position = Vector3(0.0, 0.0, 2.0)
+	learned_expression.pulse_released.emit(&"learned_counter_laugh", &"laugh", 1)
+	await process_frame
+	_expect(learned_mimic.state == AncientTreeHeartMimic.State.RECOVERING,
+		"the learned laugh interrupts the stale replay during its preparation window")
+	_expect(interrupted_targets.size() == 1 and interrupted_targets[0].is_equal_approx(learned_stale_target),
+		"the interruption reports the exact stale destination the mimic was about to copy")
+	_expect(learned_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY),
+		"the player still earns stale-copy observation only after the real landing condition has changed")
+	_expect(learned_mimic.get_condition_mismatch_count() == 1,
+		"the counterplay records one witnessed mismatch and cannot double-count the same cue")
+	_expect(learned_body.global_position.is_equal_approx(Vector3(4.0, 0.0, 0.0)),
+		"interrupting the replay prevents the mimic from executing or teleporting to its stale target")
+	_expect(learned_pad.global_position.is_equal_approx(Vector3(0.0, 0.0, 2.0)),
+		"the counterplay does not move the physical root or grant a false landing")
+	learned_world.queue_free()
+	await process_frame
 	_finish()
 
 

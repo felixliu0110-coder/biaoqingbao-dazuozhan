@@ -7,6 +7,7 @@ signal action_observed(target_position: Vector3)
 signal copy_prepared(target_position: Vector3)
 signal copy_completed(target_position: Vector3)
 signal copy_missed_condition(target_position: Vector3, remembered_condition: Vector3, current_condition: Vector3)
+signal copy_interrupted(target_position: Vector3, current_condition: Vector3)
 
 enum State {
 	OBSERVING,
@@ -22,6 +23,7 @@ enum State {
 @export var safe_landing_reference_path: NodePath
 @export var telegraph_marker_path: NodePath
 @export var level_flow_path: NodePath
+@export var expression_system_path: NodePath
 @export var root_heart_core_path: NodePath
 @export var shift_condition_on_first_observation: bool = false
 @export var condition_shift_offset := Vector3(1.2, 0.0, 0.0)
@@ -43,6 +45,8 @@ var _right_arm_base_rotation := Vector3.ZERO
 var _safe_landing_reference: Node3D
 var _telegraph_marker: Node3D
 var _level_flow: LevelFlow
+var _expression_system: ExpressionSystem
+var _misread_pattern_learned := false
 var _root_heart_core: Node3D
 var _root_condition_resolved := false
 var _safe_landing_initial_position := Vector3.ZERO
@@ -69,9 +73,18 @@ func _ready() -> void:
 	_safe_landing_reference = get_node_or_null(safe_landing_reference_path) as Node3D
 	_telegraph_marker = get_node_or_null(telegraph_marker_path) as Node3D
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
+	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_root_heart_core = get_node_or_null(root_heart_core_path) as Node3D
 	if is_instance_valid(_root_heart_core):
 		_root_heart_core.visible = false
+	if is_instance_valid(_level_flow):
+		if not _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
+			_level_flow.milestone_confirmed.connect(_on_milestone_confirmed)
+		if not _level_flow.progress_restored.is_connected(_on_progress_restored):
+			_level_flow.progress_restored.connect(_on_progress_restored)
+	if is_instance_valid(_expression_system):
+		if not _expression_system.pulse_released.is_connected(_on_pulse_released):
+			_expression_system.pulse_released.connect(_on_pulse_released)
 	if is_instance_valid(_safe_landing_reference):
 		_safe_landing_initial_position = _safe_landing_reference.global_position
 	call_deferred("_restore_mimic_progress")
@@ -85,6 +98,16 @@ func _ready() -> void:
 		push_warning("AncientTreeHeartMimic: player_path is not bound.")
 	if not is_instance_valid(_mimic_body):
 		push_warning("AncientTreeHeartMimic: mimic_body_path is not bound.")
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_level_flow):
+		if _level_flow.milestone_confirmed.is_connected(_on_milestone_confirmed):
+			_level_flow.milestone_confirmed.disconnect(_on_milestone_confirmed)
+		if _level_flow.progress_restored.is_connected(_on_progress_restored):
+			_level_flow.progress_restored.disconnect(_on_progress_restored)
+	if is_instance_valid(_expression_system) and _expression_system.pulse_released.is_connected(_on_pulse_released):
+		_expression_system.pulse_released.disconnect(_on_pulse_released)
 
 
 func _physics_process(_delta: float) -> void:
@@ -188,6 +211,51 @@ func _observe_player_motion() -> void:
 	action_observed.emit(_pending_target_position)
 
 
+func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapshot) -> void:
+	if milestone_id == LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN:
+		_misread_pattern_learned = true
+
+
+func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
+	_misread_pattern_learned = (
+		is_instance_valid(snapshot)
+		and snapshot.has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
+	)
+
+
+func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int) -> void:
+	if (
+		expression_id != &"laugh"
+		or not _misread_pattern_learned
+		or state != State.PREPARING
+		or not is_instance_valid(_safe_landing_reference)
+		or not is_instance_valid(_level_flow)
+	):
+		return
+	var current_condition := _safe_landing_reference.global_position
+	if current_condition.distance_to(_remembered_safe_landing_position) <= condition_change_threshold:
+		return
+	# The player has learned to question a copied cue. Laughing during the
+	# telegraph interrupts the stale replay, but never moves or validates the
+	# real root: the player must still land on its actual collision surface.
+	var stale_target := _pending_target_position
+	_condition_mismatch_count += 1
+	_level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY)
+	copy_missed_condition.emit(
+		stale_target,
+		_remembered_safe_landing_position,
+		current_condition
+	)
+	if is_instance_valid(_telegraph_marker):
+		_telegraph_marker.visible = false
+	_mimic_body.scale = _mimic_base_scale
+	_reset_copy_gesture()
+	_state_elapsed = 0.0
+	state = State.RECOVERING
+	_state_time = recovery_duration
+	copy_interrupted.emit(stale_target, current_condition)
+
+
 func get_state_name() -> String:
 	return State.keys()[state].to_lower()
 
@@ -205,7 +273,10 @@ func get_condition_mismatch_count() -> int:
 
 
 func _restore_mimic_progress() -> void:
-	if not is_instance_valid(_level_flow) or not is_instance_valid(_safe_landing_reference):
+	if not is_instance_valid(_level_flow):
+		return
+	_misread_pattern_learned = _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
+	if not is_instance_valid(_safe_landing_reference):
 		return
 	if _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY):
 		_condition_shifted = true
