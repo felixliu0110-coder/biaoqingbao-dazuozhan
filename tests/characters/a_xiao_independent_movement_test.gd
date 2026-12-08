@@ -209,14 +209,16 @@ func _run() -> void:
 	companion._bell_curiosity_time_left = 0.0
 	companion._shell_resonance_time_left = 0.0
 	companion._on_hollow_bell_chimed(&"a_xiao_spatial_bell_test")
-	companion._process(0.18)
+	for _index in range(4):
+		companion._process(0.12)
 	var bell_direction := bell.global_position - companion.global_position
 	bell_direction.y = 0.0
 	var expected_bell_yaw := atan2(-bell_direction.x, -bell_direction.z)
 	_expect(absf(wrapf(companion.global_rotation.y - expected_bell_yaw, -PI, PI)) < 0.25,
 		"A-Xiao turns toward the actual bell source when ambient sound is the relevant event")
 	companion._on_shy_shell_bell_resonated(bell.global_position)
-	companion._process(0.18)
+	for _index in range(4):
+		companion._process(0.12)
 	var reply_direction := shy_pod.global_position - companion.global_position
 	reply_direction.y = 0.0
 	var expected_reply_yaw := atan2(-reply_direction.x, -reply_direction.z)
@@ -224,7 +226,8 @@ func _run() -> void:
 		"A-Xiao shifts his attention from the bell to the shell's real resonant reply")
 	player.global_position = companion.global_position + Vector3(0.0, 0.95, 1.0)
 	companion._on_hollow_bell_chimed(&"a_xiao_social_priority_test")
-	companion._process(0.12)
+	for _index in range(4):
+		companion._process(0.12)
 	var player_direction := player.global_position - companion.global_position
 	player_direction.y = 0.0
 	var expected_player_yaw := atan2(-player_direction.x, -player_direction.z)
