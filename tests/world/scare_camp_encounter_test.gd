@@ -299,6 +299,53 @@ func _run() -> void:
 	pattern_world.queue_free()
 	await process_frame
 
+	# Learning the canopy pause gives the player a new, timing-sensitive
+	# intervention: challenge the false-applause assumption during the troupe's
+	# actual hesitation, after the first bow but before the next performer acts.
+	var pause_world := Node3D.new()
+	root.add_child(pause_world)
+	var pause_player := Node3D.new()
+	pause_player.name = "Player"
+	pause_world.add_child(pause_player)
+	var pause_expression := ExpressionSystem.new()
+	pause_expression.name = "ExpressionSystem"
+	pause_world.add_child(pause_expression)
+	var pause_flow := LevelFlow.new()
+	pause_flow.name = "LevelFlow"
+	pause_world.add_child(pause_flow)
+	await process_frame
+	pause_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
+	var pause_camp := packed.instantiate() as ScareCampEncounter
+	pause_camp.player_path = NodePath("../Player")
+	pause_camp.expression_system_path = NodePath("../ExpressionSystem")
+	pause_camp.level_flow_path = NodePath("../LevelFlow")
+	pause_world.add_child(pause_camp)
+	await process_frame
+	pause_expression.pulse_released.emit(&"early_skeptic", &"skeptic", 1)
+	_expect(not pause_camp._pause_misread_corrected,
+		"the learned pause route cannot be triggered before the troupe has entered its real hesitation")
+	pause_expression.pulse_released.emit(&"pause_route_laugh", &"laugh", 2)
+	await create_timer(pause_camp.bow_duration + 1.55).timeout
+	_expect(pause_camp._hesitation_active and pause_camp._bows_started == 1,
+		"the troupe reaches a genuine post-bow pause before the second performer acts")
+	pause_expression.pulse_released.emit(&"pause_route_skeptic", &"skeptic", 3)
+	_expect(pause_camp._pause_misread_corrected,
+		"skepticism during the real pause corrects the troupe's false-applause assumption")
+	await create_timer(0.85).timeout
+	var pause_leader_body := pause_camp.get_node("Performers/ScareLeader/BodyPivot") as Node3D
+	var pause_follower := pause_camp.get_node("Performers/MimicOne") as Node3D
+	_expect(pause_leader_body.rotation.x < 0.0,
+		"the leader visibly rises out of the mistaken bow after the assumption is challenged")
+	_expect(absf(pause_follower.rotation.y) > 0.08,
+		"the follower turns toward the player instead of blindly continuing the stage routine")
+	await create_timer(pause_camp.curtain_duration + 0.2).timeout
+	_expect(pause_camp.is_curtain_fully_open() and pause_camp.get_bowed_performer_count() == 1,
+		"the corrected pause opens the exit after one witnessed bow without forcing the remaining bows")
+	_expect(pause_camp.get_applause_count() == 1,
+		"correcting the misread does not fabricate extra applause or consume another laugh")
+	pause_world.queue_free()
+	await process_frame
+
 	# The player may connect the two experiences only after leaving the camp.
 	# The still-present encounter must react to the newly derived milestone.
 	var late_world := Node3D.new()

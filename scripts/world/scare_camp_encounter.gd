@@ -7,6 +7,7 @@ signal applause_misread(laugh_count: int)
 signal performer_bowed(performer_index: int)
 signal curtain_opened
 signal troupe_hesitated
+signal applause_misread_corrected
 
 @export var player_path: NodePath = NodePath("../../../Player")
 @export var expression_system_path: NodePath = NodePath("../../../ExpressionSystem")
@@ -41,6 +42,9 @@ var _hesitation_performer := 1
 var _hesitation_base_yaw := 0.0
 var _shared_response_learned := false
 var _misread_pattern_connected := false
+var _canopy_pause_learned := false
+var _pause_misread_corrected := false
+var _pause_correction_elapsed := 0.0
 var _reciprocal_confirmation_waiting := false
 var _reciprocal_confirmation_elapsed := 0.0
 var _reciprocal_confirmation_complete := false
@@ -100,6 +104,7 @@ func _apply_progress_snapshot(snapshot: ProgressSnapshot) -> void:
 		or snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_SHARED_CORRECTION)
 	)
 	_misread_pattern_connected = snapshot.has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
+	_canopy_pause_learned = snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
 	_try_open_pattern_exit()
 
 
@@ -120,6 +125,7 @@ func _process(delta: float) -> void:
 	_update_audience_pause(delta)
 	_update_reciprocal_confirmation(delta)
 	_update_final_confirmation(delta)
+	_update_pause_correction(delta)
 	if _active_performer >= 0:
 		_bow_elapsed += delta
 		var progress := clampf(_bow_elapsed / maxf(bow_duration, 0.01), 0.0, 1.0)
@@ -174,13 +180,33 @@ func _on_pulse_released(
 	expression_id: StringName,
 	_input_sequence: int
 ) -> void:
-	if expression_id != &"laugh" or pulse_token.is_empty():
+	if pulse_token.is_empty():
 		return
 	if not is_instance_valid(_player):
 		return
 	if global_position.distance_to(_player.global_position) > activation_radius:
 		return
-	if _laugh_count >= _performers.size():
+	# After learning the canopy's pause signal, the player can challenge the
+	# troupe's assumption during its genuine hesitation window. A skeptic pulse
+	# outside that window is deliberately ignored.
+	if (
+		expression_id == &"skeptic"
+		and _canopy_pause_learned
+		and _hesitation_active
+		and _bows_started == 1
+		and _active_performer < 0
+		and _bow_queue == 0
+		and not _pause_misread_corrected
+	):
+		_pause_misread_corrected = true
+		_pause_correction_elapsed = 0.0
+		_hesitation_active = false
+		_hesitation_elapsed = 0.0
+		applause_misread_corrected.emit()
+		return
+	if expression_id != &"laugh":
+		return
+	if _pause_misread_corrected or _laugh_count >= _performers.size():
 		return
 	_laugh_count += 1
 	_bow_queue += 1
@@ -232,6 +258,28 @@ func _update_audience_pause(delta: float) -> void:
 	if _hesitation_elapsed > 2.2:
 		_hesitation_active = false
 		_pause_elapsed = 0.0
+
+
+func _update_pause_correction(delta: float) -> void:
+	if not _pause_misread_corrected or _performers.size() < 2:
+		return
+	_pause_correction_elapsed += delta
+	# The leader physically comes out of the bow while the follower stops
+	# treating the leader's pose as proof of applause and faces the player.
+	var leader_body := _body_pivots[0]
+	leader_body.rotation.x = lerpf(leader_body.rotation.x, -0.12, 1.0 - exp(-delta * 5.5))
+	_left_arms[0].rotation.z = lerpf(_left_arms[0].rotation.z, -0.92, 1.0 - exp(-delta * 5.5))
+	_right_arms[0].rotation.z = lerpf(_right_arms[0].rotation.z, 0.92, 1.0 - exp(-delta * 5.5))
+	var follower := _performers[1]
+	var to_player := _player.global_position - follower.global_position
+	to_player.y = 0.0
+	if to_player.length_squared() > 0.001:
+		var player_yaw := atan2(-to_player.x, -to_player.z)
+		follower.rotation.y = lerp_angle(follower.rotation.y, player_yaw, 1.0 - exp(-delta * 5.0))
+	_left_arms[1].rotation.z = lerpf(_left_arms[1].rotation.z, -0.24, 1.0 - exp(-delta * 4.0))
+	_right_arms[1].rotation.z = lerpf(_right_arms[1].rotation.z, 0.24, 1.0 - exp(-delta * 4.0))
+	if _pause_correction_elapsed >= 0.72:
+		_begin_curtain_opening()
 
 
 func _start_next_bow() -> void:
