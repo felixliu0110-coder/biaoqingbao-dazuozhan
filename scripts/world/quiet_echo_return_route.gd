@@ -23,8 +23,6 @@ var _pod: Node3D
 var _rhythm_source: EchoForestEncounter
 var _bridge: StaticBody3D
 var _shelf: StaticBody3D
-var _shelf_area: Area3D
-var _player_inside_shelf := false
 var _revealed := false
 var _found := false
 
@@ -41,8 +39,6 @@ func _ready() -> void:
 		_expressions.pulse_released.connect(_on_pulse_released)
 	if is_instance_valid(_flow) and not _flow.progress_restored.is_connected(_on_progress_restored):
 		_flow.progress_restored.connect(_on_progress_restored)
-	if is_instance_valid(_shelf_area) and not _shelf_area.body_entered.is_connected(_on_shelf_body_entered):
-		_shelf_area.body_entered.connect(_on_shelf_body_entered)
 	call_deferred("_sync_progress")
 
 
@@ -51,24 +47,11 @@ func _exit_tree() -> void:
 		_expressions.pulse_released.disconnect(_on_pulse_released)
 	if is_instance_valid(_flow) and _flow.progress_restored.is_connected(_on_progress_restored):
 		_flow.progress_restored.disconnect(_on_progress_restored)
-	if is_instance_valid(_shelf_area) and _shelf_area.body_entered.is_connected(_on_shelf_body_entered):
-		_shelf_area.body_entered.disconnect(_on_shelf_body_entered)
 
 
 func _create_route_geometry() -> void:
 	_bridge = _make_platform("QuietReturnBridge", BRIDGE_CENTER, Vector3(2.0, 0.28, 1.55))
 	_shelf = _make_platform("QuietReturnShelf", SHELF_CENTER, Vector3(2.15, 0.32, 2.0))
-	_shelf_area = Area3D.new()
-	_shelf_area.name = "QuietReturnLandingArea"
-	_shelf_area.position = SHELF_CENTER + Vector3(0.0, 0.3, 0.0)
-	_shelf_area.monitoring = false
-	_shelf_area.monitorable = false
-	var area_shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(1.85, 1.0, 1.7)
-	area_shape.shape = box
-	_shelf_area.add_child(area_shape)
-	add_child(_shelf_area)
 
 
 func _make_platform(platform_name: String, center: Vector3, dimensions: Vector3) -> StaticBody3D:
@@ -139,13 +122,8 @@ func _is_grounded_on_anchor() -> bool:
 	return not hit.is_empty() and hit.get("collider") == _anchor
 
 
-func _on_shelf_body_entered(body: Node3D) -> void:
-	if body == _player:
-		_player_inside_shelf = true
-
-
 func _process(_delta: float) -> void:
-	if not _revealed or _found or not _player_inside_shelf or not is_instance_valid(_player):
+	if not _revealed or _found or not is_instance_valid(_player):
 		return
 	if not _player.is_on_floor():
 		return
@@ -162,9 +140,6 @@ func _process(_delta: float) -> void:
 		return
 	if is_instance_valid(_flow) and _flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_RETURN_PATH):
 		_found = true
-		_player_inside_shelf = false
-		_shelf_area.set_deferred("monitoring", false)
-		_shelf_area.set_deferred("monitorable", false)
 
 
 func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
@@ -183,9 +158,6 @@ func _sync(snapshot: ProgressSnapshot) -> void:
 		and snapshot.has_milestone(LevelFlow.MILESTONE_REVEALED_QUIET_ECHO_RETURN_PATH)
 	)
 	_set_route_enabled(_revealed)
-	if is_instance_valid(_shelf_area):
-		_shelf_area.set_deferred("monitoring", _revealed and not _found)
-		_shelf_area.set_deferred("monitorable", _revealed and not _found)
 
 
 func _set_route_enabled(enabled: bool) -> void:
@@ -199,9 +171,6 @@ func _set_route_enabled(enabled: bool) -> void:
 			collision.set_deferred("disabled", not enabled)
 		if is_instance_valid(mesh):
 			mesh.visible = enabled
-	if is_instance_valid(_shelf_area):
-		_shelf_area.set_deferred("monitoring", enabled and not _found)
-		_shelf_area.set_deferred("monitorable", enabled and not _found)
 
 
 func is_revealed() -> bool:
