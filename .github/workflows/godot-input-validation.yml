@@ -206,6 +206,9 @@ jobs:
       - name: Run discovery feedback presenter tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/ui/discovery_feedback_presenter_test.gd
 
+      - name: Run experience journal persistence and visibility tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/ui/experience_journal_presenter_test.gd
+
       - name: Run progress repository tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/progress_repository_test.gd
 
