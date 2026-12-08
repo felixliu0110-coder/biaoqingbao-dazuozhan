@@ -34,6 +34,9 @@ func _run() -> void:
 	var pad := encounter.get_node("RootLandingPad") as AnimatableBody3D
 	var marker := encounter.get_node("TargetMarker") as Node3D
 	var heart_core := pad.get_node("RootHeartCore") as MeshInstance3D
+	var counter_bridge := encounter.get_node("CounterRouteBridge") as StaticBody3D
+	var counter_bridge_shape := counter_bridge.get_node("CollisionShape3D") as CollisionShape3D
+	var counter_bridge_visual := counter_bridge.get_node("MeshInstance3D") as MeshInstance3D
 	var grove_ground := encounter.get_node("GroveGround") as Node3D
 	var grove_mesh_instance := grove_ground.get_node("MeshInstance3D") as MeshInstance3D
 	var grove_mesh := grove_mesh_instance.mesh as BoxMesh
@@ -46,6 +49,7 @@ func _run() -> void:
 	_expect(grove_ground.find_children("*", "CollisionShape3D", true, false).is_empty(), "the grove visual does not add a duplicate coplanar collider over the continuous world floor")
 	_expect(pad is AnimatableBody3D and pad.sync_to_physics, "the moving root pad is physics-synced so CharacterBody3D can inherit its platform motion")
 	_expect(heart_core != null and not heart_core.visible, "the root heart remains hidden until the player confirms the real landing condition")
+	_expect(counter_bridge_shape != null and counter_bridge_shape.disabled and not counter_bridge_visual.visible, "the learned counter-route begins physically closed and visually absent")
 	for arm_name in ["LeftArm", "RightArm"]:
 		var arm := body.get_node(arm_name) as Node3D
 		var hand := arm.get_node("Hand") as Node3D
@@ -78,6 +82,7 @@ func _run() -> void:
 	await create_timer(0.95).timeout
 	_expect(encounter.get_condition_mismatch_count() == 1, "the mimic records that its copied landing condition has moved")
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY), "the witnessed stale copy is saved as a chapter milestone")
+	_expect(counter_bridge_shape.disabled and not counter_bridge_visual.visible, "ordinary stale-copy observation alone does not unlock the counter-route")
 	pad.global_position = initial_pad_position
 	encounter._restore_mimic_progress()
 	_expect(pad.global_position.distance_to(initial_pad_position + encounter.condition_shift_offset) < 0.01, "the moved root condition is reconstructed from the durable chapter milestone")
@@ -92,6 +97,46 @@ func _run() -> void:
 	_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING), "standing on the actual shifted collision surface resolves the mimic encounter")
 	_expect(heart_core.visible, "the true root heart appears only after the real landing condition is confirmed")
 	_expect(body.global_position.distance_to(player.global_position) > 0.4, "the mimic finishes at the stale position instead of following the player")
+
+	# A separate run proves the learned counterplay opens a real collision route
+	# and that the route is reconstructed from the durable interruption milestone.
+	var counter_world := Node3D.new()
+	root.add_child(counter_world)
+	var counter_player := Node3D.new()
+	counter_player.name = "Player"
+	counter_world.add_child(counter_player)
+	var counter_flow := LevelFlow.new()
+	counter_flow.name = "LevelFlow"
+	counter_world.add_child(counter_flow)
+	var counter_expression := ExpressionSystem.new()
+	counter_expression.name = "ExpressionSystem"
+	counter_world.add_child(counter_expression)
+	var counter_encounter := packed.instantiate() as AncientTreeHeartMimic
+	counter_encounter.player_path = NodePath("../Player")
+	counter_encounter.level_flow_path = NodePath("../LevelFlow")
+	counter_encounter.expression_system_path = NodePath("../ExpressionSystem")
+	counter_world.add_child(counter_encounter)
+	await process_frame
+	counter_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_STALE_ECHO)
+	counter_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD)
+	counter_player.global_position = Vector3(1.2, 0.0, 0.8)
+	await process_frame
+	await create_timer(0.32).timeout
+	var counter_bridge := counter_encounter.get_node("CounterRouteBridge") as StaticBody3D
+	var counter_shape := counter_bridge.get_node("CollisionShape3D") as CollisionShape3D
+	var counter_visual := counter_bridge.get_node("MeshInstance3D") as MeshInstance3D
+	counter_expression.pulse_released.emit(&"route_unlock_test", &"laugh", 1)
+	await process_frame
+	_expect(counter_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY), "learned laughter records the successful interruption separately from ordinary observation")
+	_expect(not counter_shape.disabled and counter_visual.visible, "the learned interruption opens both the bridge model and its real collision shape")
+	var saved_counter_progress := counter_flow.get_progress_snapshot()
+	counter_shape.disabled = true
+	counter_visual.visible = false
+	counter_flow.restore_from_snapshot(saved_counter_progress)
+	_expect(not counter_shape.disabled and counter_visual.visible, "restoring progress reconstructs the physical counter-route without replaying the interruption")
+	counter_world.queue_free()
+	await process_frame
+
 	var main_scene := (load("res://scenes/first_encounter_graybox.tscn") as PackedScene).instantiate()
 	root.add_child(main_scene)
 	await process_frame

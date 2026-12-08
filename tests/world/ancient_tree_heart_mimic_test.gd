@@ -147,6 +147,8 @@ func _run() -> void:
 		"the interruption reports the exact stale destination the mimic was about to copy")
 	_expect(learned_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY),
 		"the player still earns stale-copy observation only after the real landing condition has changed")
+	_expect(learned_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY),
+		"successful learned counterplay is recorded as its own durable encounter fact")
 	_expect(learned_mimic.get_condition_mismatch_count() == 1,
 		"the counterplay records one witnessed mismatch and cannot double-count the same cue")
 	_expect(learned_body.global_position.is_equal_approx(Vector3(4.0, 0.0, 0.0)),

@@ -25,6 +25,7 @@ enum State {
 @export var level_flow_path: NodePath
 @export var expression_system_path: NodePath
 @export var root_heart_core_path: NodePath
+@export var counter_route_bridge_path: NodePath
 @export var shift_condition_on_first_observation: bool = false
 @export var condition_shift_offset := Vector3(1.2, 0.0, 0.0)
 @export_range(0.1, 1.5, 0.05) var condition_shift_duration: float = 0.55
@@ -48,6 +49,9 @@ var _level_flow: LevelFlow
 var _expression_system: ExpressionSystem
 var _misread_pattern_learned := false
 var _root_heart_core: Node3D
+var _counter_route_bridge: StaticBody3D
+var _counter_route_bridge_shape: CollisionShape3D
+var _counter_route_bridge_visual: MeshInstance3D
 var _root_condition_resolved := false
 var _safe_landing_initial_position := Vector3.ZERO
 var _mimic_base_scale := Vector3.ONE
@@ -75,6 +79,14 @@ func _ready() -> void:
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_root_heart_core = get_node_or_null(root_heart_core_path) as Node3D
+	_counter_route_bridge = get_node_or_null(counter_route_bridge_path) as StaticBody3D
+	if is_instance_valid(_counter_route_bridge):
+		_counter_route_bridge_shape = _counter_route_bridge.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		_counter_route_bridge_visual = _counter_route_bridge.get_node_or_null("MeshInstance3D") as MeshInstance3D
+		if is_instance_valid(_counter_route_bridge_shape):
+			_counter_route_bridge_shape.disabled = true
+		if is_instance_valid(_counter_route_bridge_visual):
+			_counter_route_bridge_visual.visible = false
 	if is_instance_valid(_root_heart_core):
 		_root_heart_core.visible = false
 	if is_instance_valid(_level_flow):
@@ -221,6 +233,18 @@ func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
 		is_instance_valid(snapshot)
 		and snapshot.has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
 	)
+	_sync_counter_route_bridge(snapshot)
+
+
+func _sync_counter_route_bridge(snapshot: ProgressSnapshot) -> void:
+	var route_unlocked := (
+		is_instance_valid(snapshot)
+		and snapshot.has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)
+	)
+	if is_instance_valid(_counter_route_bridge_shape):
+		_counter_route_bridge_shape.disabled = not route_unlocked
+	if is_instance_valid(_counter_route_bridge_visual):
+		_counter_route_bridge_visual.visible = route_unlocked
 
 
 func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int) -> void:
@@ -241,6 +265,8 @@ func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _in
 	var stale_target := _pending_target_position
 	_condition_mismatch_count += 1
 	_level_flow.confirm_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY)
+	_level_flow.confirm_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)
+	_sync_counter_route_bridge(_level_flow.get_progress_snapshot())
 	copy_missed_condition.emit(
 		stale_target,
 		_remembered_safe_landing_position,
@@ -281,6 +307,7 @@ func _restore_mimic_progress() -> void:
 	if _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY):
 		_condition_shifted = true
 		_safe_landing_reference.global_position = _safe_landing_initial_position + condition_shift_offset
+	_sync_counter_route_bridge(_level_flow.get_progress_snapshot())
 	if _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING):
 		_root_condition_resolved = true
 		if is_instance_valid(_root_heart_core):
