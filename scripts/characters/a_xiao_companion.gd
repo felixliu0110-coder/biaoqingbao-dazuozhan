@@ -211,6 +211,14 @@ func _process(delta: float) -> void:
 	if _should_wait_with_shy_shell():
 		facing_direction = _shy_shell_pod.global_position - global_position
 		facing_direction.y = 0.0
+	elif _shell_resonance_time_left > 0.0 and is_instance_valid(_shy_shell_pod) and not _is_player_within_reaction_range():
+		# When nobody nearby needs a social response, A-Xiao follows the living
+		# reply rather than continuing to face his patrol direction.
+		facing_direction = _shy_shell_pod.global_position - global_position
+		facing_direction.y = 0.0
+	elif _bell_curiosity_time_left > 0.0 and is_instance_valid(_hollow_bell_fruit) and not _is_player_within_reaction_range():
+		facing_direction = _hollow_bell_fruit.global_position - global_position
+		facing_direction.y = 0.0
 	elif not _wander_moving and is_instance_valid(_player):
 		facing_direction = _player.global_position - global_position
 		facing_direction.y = 0.0
@@ -610,6 +618,13 @@ func _is_player_within_social_range() -> bool:
 	var player_offset := _player.global_position - global_position
 	player_offset.y = 0.0
 	return player_offset.length() <= interaction_range
+
+
+func _is_player_within_reaction_range() -> bool:
+	return (
+		is_instance_valid(_player)
+		and _player.global_position.distance_to(global_position) <= reaction_range
+	)
 
 
 func _should_hold_listening_pose() -> bool:
