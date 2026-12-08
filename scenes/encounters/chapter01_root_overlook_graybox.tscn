@@ -19,6 +19,8 @@ radius = 0.42
 script = ExtResource("1_branch")
 level_flow_path = NodePath("../../LevelFlow")
 branch_path = NodePath("Branch")
+player_path = NodePath("../../Player")
+expression_system_path = NodePath("../../ExpressionSystem")
 
 [node name="Branch" type="Node3D" parent="."]
 
@@ -71,6 +73,30 @@ shape = SubResource("PlatformShape")
 visible = false
 mesh = SubResource("PlatformMesh")
 material_override = SubResource("PlatformMaterial")
+
+[node name="EchoCanopyStep02" type="StaticBody3D" parent="Branch"]
+position = Vector3(6.55, 2.12, -8.75)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Branch/EchoCanopyStep02"]
+disabled = true
+shape = SubResource("PlatformShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Branch/EchoCanopyStep02"]
+visible = false
+mesh = SubResource("PlatformMesh")
+material_override = SubResource("PlatformMaterial")
+
+[node name="CanopyEchoLookout" type="StaticBody3D" parent="Branch"]
+position = Vector3(7.7, 2.38, -9.8)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Branch/CanopyEchoLookout"]
+disabled = true
+shape = SubResource("PlatformShape")
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Branch/CanopyEchoLookout"]
+visible = false
+mesh = SubResource("PlatformMesh")
+material_override = SubResource("PlatformMaterial")
+
+[node name="CanopyEchoDelayTimer" type="Timer" parent="."]
+wait_time = 0.9
+one_shot = true
 
 [node name="RootEchoSeed" type="Node3D" parent="."]
 position = Vector3(3.25, 1.75, -5.45)
