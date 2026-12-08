@@ -65,7 +65,8 @@ func _sync(snapshot: ProgressSnapshot) -> void:
 		and snapshot.has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED)
 	)
 	for platform in _branch.get_children():
-		var is_return_platform := String(platform.name).begins_with("RootReturn")
+		var platform_name := String(platform.name)
+		var is_return_platform := platform_name.begins_with("RootReturnStep") or platform_name == "RootReturnLanding"
 		var platform_unlocked := return_unlocked if is_return_platform else ascent_unlocked
 		var collision := platform.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		var visual := platform.get_node_or_null("MeshInstance3D") as MeshInstance3D

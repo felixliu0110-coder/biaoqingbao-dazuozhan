@@ -44,7 +44,7 @@ roughness = 0.72
 
 [node name="VillageToAncientTreePath" type="Node3D"]
 script = ExtResource("1_overlook")
-level_flow_path = NodePath("../../LevelFlow")
+level_flow_path = NodePath("../../../LevelFlow")
 branch_path = NodePath("RootOverlookBranch")
 
 [node name="TrailRibbon" type="Node3D" parent="."]
@@ -167,8 +167,8 @@ shape = SubResource("RootEchoSeedAreaShape")
 [node name="RootReturnEchoDiscovery" type="Node3D" parent="."]
 position = Vector3(-11.3, 0.42, -12.0)
 script = ExtResource("3_return_echo")
-player_path = NodePath("../../Player")
-expression_system_path = NodePath("../../ExpressionSystem")
+player_path = NodePath("../../../Player")
+expression_system_path = NodePath("../../../ExpressionSystem")
 level_flow_path = NodePath("../../LevelFlow")
 anchor_path = NodePath("../RootOverlookBranch/RootReturnStep01")
 bridge_path = NodePath("../RootOverlookBranch/RootReturnEchoBridge")
