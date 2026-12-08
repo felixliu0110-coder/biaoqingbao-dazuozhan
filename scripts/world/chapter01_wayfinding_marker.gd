@@ -58,7 +58,9 @@ func _refresh_direction() -> void:
 		_set_destination(&"echo_forest", echo_forest_target)
 	elif not snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_APPLAUSE_MISREAD):
 		_set_destination(&"scare_camp", scare_camp_target)
-	elif not snapshot.has_milestone(LevelFlow.MILESTONE_OBSERVED_MIMIC_STALE_COPY):
+	elif not snapshot.has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART):
+		# Seeing the mimic's stale copy is not the end of this encounter:
+		# keep the trail guidance until the player reaches and answers the real heart.
 		_set_destination(&"ancient_tree", ancient_tree_target)
 	else:
 		_guided_destination_id = &""

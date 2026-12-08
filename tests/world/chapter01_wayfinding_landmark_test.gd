@@ -80,8 +80,14 @@ func _run() -> void:
 		flow.restore_from_snapshot(saved_progress)
 		_expect(marker.get_memory_token_count() == 3,
 			"the three memory tokens restore from saved chapter progress")
+		_expect(marker.get_guided_destination_id() == &"ancient_tree" and indicator.visible,
+			"the marker keeps guiding toward the true root after the mimic's stale copy is observed")
+		flow.confirm_milestone(LevelFlow.MILESTONE_FOUND_TRUE_ROOT_LANDING)
+		_expect(marker.get_guided_destination_id() == &"ancient_tree" and indicator.visible,
+			"the marker remains active until the revealed root heart is actually answered")
+		flow.confirm_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
 		_expect(marker.get_guided_destination_id().is_empty() and not indicator.visible,
-			"the marker rests after all three major encounters have been observed")
+			"the marker rests only after the player completes the real root-heart interaction")
 	var high_platform := scene.get_node("World/HighPlatform") as Node3D
 	_expect(marker.global_position.distance_to(high_platform.global_position) >= 7.0,
 		"the landmark stays clear of the central jump tutorial")
