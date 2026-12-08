@@ -208,7 +208,7 @@ func _process(delta: float) -> void:
 		_right_arm.rotation.x = lerp_angle(_right_arm.rotation.x, target_x, arm_follow)
 
 	var facing_direction := _wander_direction
-	if _should_wait_with_shy_shell():
+	if _should_wait_with_shy_shell() and not _is_player_within_reaction_range():
 		facing_direction = _shy_shell_pod.global_position - global_position
 		facing_direction.y = 0.0
 	elif _shell_resonance_time_left > 0.0 and is_instance_valid(_shy_shell_pod) and not _is_player_within_reaction_range():
