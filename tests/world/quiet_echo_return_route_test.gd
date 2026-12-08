@@ -9,6 +9,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	print("QUIET_RETURN_STAGE: create host")
 	var host := Node3D.new()
 	root.add_child(host)
 	var ground := StaticBody3D.new()
@@ -61,17 +62,21 @@ func _run() -> void:
 	host.add_child(route)
 	await process_frame
 
+	print("QUIET_RETURN_STAGE: prepare prerequisites")
 	flow.confirm_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
 	flow.confirm_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
 	for _i in range(12):
 		player.velocity.y -= 9.8 * 0.016
 		player.move_and_slide()
 		await physics_frame
+	print("QUIET_RETURN_STAGE: grounded at seed pod")
 	_expect(player.is_on_floor(), "the player is physically grounded beside the remembered seed pod")
 
+	print("QUIET_RETURN_STAGE: reject wrong beat")
 	echo._ambient_elapsed = 0.0
 	expressions.pulse_released.emit(&"laugh:wrong-beat", &"laugh", 1)
 	_expect(not route.is_revealed(), "the route stays hidden when the laugh lands during the false rhythm's active swing")
+	print("QUIET_RETURN_STAGE: reveal on pause")
 	echo._ambient_elapsed = PI / (2.0 * 2.3)
 	expressions.pulse_released.emit(&"laugh:remembered-pause", &"laugh", 2)
 	await physics_frame
@@ -85,12 +90,14 @@ func _run() -> void:
 	await physics_frame
 	_expect(not bridge_collision.disabled and not shelf_collision.disabled, "both revealed platforms gain real collision, not visuals alone")
 
+	print("QUIET_RETURN_STAGE: restore route")
 	var saved := flow.get_progress_snapshot()
 	flow.restore_from_snapshot(saved)
 	await physics_frame
 	_expect(route.is_revealed() and bridge.visible and shelf.visible, "the physical return route is reconstructed after progress restoration")
 	_expect(not route.is_found(), "revealing the route does not pretend the player has reached its destination")
 
+	print("QUIET_RETURN_STAGE: physical landing")
 	player.global_position = shelf.global_position + Vector3(0.0, 1.25, 0.0)
 	player.velocity = Vector3.ZERO
 	for _i in range(24):
@@ -101,6 +108,7 @@ func _run() -> void:
 	_expect(route.is_found(), "only a grounded landing on the shelf confirms the new return-path discovery")
 	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_QUIET_ECHO_RETURN_PATH), "the physically reached shelf is persisted separately from route revelation")
 
+	print("QUIET_RETURN_STAGE: cleanup")
 	host.queue_free()
 	await process_frame
 	print("Quiet echo return route tests: %d passed, %d failed" % [_passed, _failed])
