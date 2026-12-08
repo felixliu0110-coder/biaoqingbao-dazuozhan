@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/echo_forest_encounter.gd" id="1_echo"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/echo_forest_entry_landmark_graybox.tscn" id="2_entry_landmark"]
