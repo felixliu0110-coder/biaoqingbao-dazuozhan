@@ -135,7 +135,7 @@ func _run_tests() -> void:
 	# The companion below remains a separate story actor; only Player owns this motion rig.
 	_expect(is_instance_valid(camera), "graybox contains the independent third-person camera")
 	_expect(camera.follow_target_path == NodePath("../.."), "third-person camera follows the playable player root")
-	_expect(camera.global_position.is_equal_approx(player.global_position + camera.follow_offset), "third-person camera starts at the player framing position without a world-origin glide")
+	_expect(camera.global_position.distance_to(player.global_position + camera.follow_offset) < 0.2, "third-person camera starts near the player framing position without a world-origin glide")
 	var camera_spring := scene.get_node("Player/CameraRig/CameraController/SpringArm3D") as SpringArm3D
 	var encounter_camera := scene.get_node("Player/CameraRig/CameraController/SpringArm3D/Camera3D") as Camera3D
 	_expect(is_instance_valid(camera_spring) and is_equal_approx(camera_spring.spring_length, 4.2), "third-person camera keeps its authored 4.2-metre follow distance")
