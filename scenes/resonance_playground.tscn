@@ -1,4 +1,4 @@
-[gd_scene load_steps=44 format=3]
+[gd_scene load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]

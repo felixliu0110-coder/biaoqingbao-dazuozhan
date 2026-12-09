@@ -52,11 +52,11 @@ func _apply_safe_rect(safe_rect: Rect2) -> void:
 	if usable.size.x <= 0.0 or usable.size.y <= 0.0:
 		usable = bounds
 
-	_apply_relative_anchors(_status, usable, Rect4(0.12, 0.04, 0.88, 0.18))
-	_apply_relative_anchors(_replay, usable, Rect4(0.37, 0.20, 0.63, 0.29))
+	_apply_relative_anchors(_status, usable, Vector4(0.12, 0.04, 0.88, 0.18))
+	_apply_relative_anchors(_replay, usable, Vector4(0.37, 0.20, 0.63, 0.29))
 
 
-func _apply_relative_anchors(control: Control, safe_rect: Rect2, relative: Rect4) -> void:
+func _apply_relative_anchors(control: Control, safe_rect: Rect2, relative: Vector4) -> void:
 	var viewport_size := _viewport.get_visible_rect().size
 	control.anchor_left = (safe_rect.position.x + safe_rect.size.x * relative.x) / viewport_size.x
 	control.anchor_top = (safe_rect.position.y + safe_rect.size.y * relative.y) / viewport_size.y
