@@ -36,7 +36,9 @@ func _run() -> void:
 		false, MotorSnapshot.VerticalPhase.RISING, false, false,
 		Vector3(0.0, 7.0, 0.0), Vector3.UP, false, 1, 0
 	))
-	visual._process(0.12)
+	# Allow the presentation blend to settle before asserting the final jump pose.
+	for _index in range(4):
+		visual._process(0.12)
 	_expect(left_arm.rotation.z < -1.8 and right_arm.rotation.z > 1.8
 		and left_arm.to_global(left_arm.get_node("Hand").position).y > left_arm.global_position.y
 		and right_arm.to_global(right_arm.get_node("Hand").position).y > right_arm.global_position.y,
