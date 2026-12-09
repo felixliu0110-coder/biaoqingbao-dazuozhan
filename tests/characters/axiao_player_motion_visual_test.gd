@@ -23,6 +23,16 @@ func _run() -> void:
 	var model := scene.get_node("Player/VisualRoot/AxiaoModel") as Node3D
 	var left_arm := model.get_node("LeftArm") as Node3D
 	var right_arm := model.get_node("RightArm") as Node3D
+	var step_02 := scene.get_node("World/AlternateRoute/Step02") as StaticBody3D
+	var step_03 := scene.get_node("World/AlternateRoute/Step03") as StaticBody3D
+	var step_02_shape := step_02.get_node("CollisionShape3D") as CollisionShape3D
+	var step_03_shape := step_03.get_node("CollisionShape3D") as CollisionShape3D
+	var step_02_box := step_02_shape.shape as BoxShape3D
+	var step_03_box := step_03_shape.shape as BoxShape3D
+	var overlap_x := maxf(0.0, minf(step_02.global_position.x + step_02_box.size.x * 0.5, step_03.global_position.x + step_03_box.size.x * 0.5) - maxf(step_02.global_position.x - step_02_box.size.x * 0.5, step_03.global_position.x - step_03_box.size.x * 0.5))
+	var overlap_z := maxf(0.0, minf(step_02.global_position.z + step_02_box.size.z * 0.5, step_03.global_position.z + step_03_box.size.z * 0.5) - maxf(step_02.global_position.z - step_02_box.size.z * 0.5, step_03.global_position.z - step_03_box.size.z * 0.5))
+	_expect(overlap_x * overlap_z >= 0.6,
+		"the upper two ordinary steps have a broad landing overlap instead of corner-to-corner contact")
 	_expect(is_instance_valid(visual), "A-Xiao motion presentation is attached to the existing playable character")
 	if not is_instance_valid(visual):
 		scene.queue_free()
