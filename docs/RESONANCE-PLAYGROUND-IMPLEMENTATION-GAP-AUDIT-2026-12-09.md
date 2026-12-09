@@ -566,3 +566,12 @@
 - 场景几何提交：ec0c5adb557a511c7673a2fec2b6ebfabd0d6839。
 - 专项测试提交：eda79e0c4d599e5a93ccd84976eedc95cf5aec0b。
 - `main` 与默认主场景未修改。
+
+
+## 30. Android 安装包构建改为显式触发（2026-12-09）
+
+- 用户明确要求当前继续开发但暂不生成安装包。
+- 将 `.github/workflows/android-debug-build.yml` 的触发方式从开发分支 push 自动执行改为仅保留 `workflow_dispatch`；需要用户明确提出真机安装/交付需求时，再手动触发 Android ARM64 Debug 导出。
+- Godot Runtime Validation 仍按原配置在代码 push 时自动执行，不影响脚本解析、场景物理、交互与回归测试。
+- 本次修改不删除既有构建配置、不改变默认主场景、不改 `main`；仅停止后续普通代码提交自动生成 APK/Artifact。
+- CI 修改提交：d4662bdb2616285c493c4ad2c8aa9e4841c037c8。
