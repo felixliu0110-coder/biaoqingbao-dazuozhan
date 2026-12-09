@@ -98,10 +98,120 @@ func _run() -> void:
 		_expect(completion_zone.valid_floor_body_path == NodePath("../HighPlatform"),
 			"both routes converge on the same authoritative completion platform")
 
+		if targets.size() == 3:
+			await _run_physical_traversal(scene, motor, targets, high_platform, seed, level_flow)
+
 	scene.queue_free()
 	await process_frame
 	_finish()
 
+
+
+func _run_physical_traversal(
+	scene: Node3D,
+	motor: CharacterMotor,
+	steps: Array[StaticBody3D],
+	high_platform: StaticBody3D,
+	seed: ResonanceSeed,
+	level_flow: LevelFlow
+) -> void:
+	var player := scene.get_node("Player") as CharacterBody3D
+	var ground := scene.get_node("World/Ground") as StaticBody3D
+	var route_targets: Array[StaticBody3D] = [steps[0], steps[1], steps[2], high_platform]
+	var route_sources: Array[StaticBody3D] = [ground, steps[0], steps[1], steps[2]]
+	# Test setup places the character at the open approach. Every subsequent
+	# platform transition is performed by CharacterMotor and move_and_slide().
+	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(4.0, 0.95, 3.5)))
+	await _wait_physics_frames(8)
+	var initial_snapshot := motor.get_snapshot()
+	_expect(initial_snapshot.grounded and initial_snapshot.floor_collider_id == ground.get_instance_id(),
+		"physical route traversal begins with confirmed ground support")
+
+	var sequence := 100
+	for index in range(route_targets.size()):
+		var source := route_sources[index]
+		var target := route_targets[index]
+		var source_top := _platform_top(source)
+		var target_top := _platform_top(target)
+		var source_center := source.global_position
+		var target_center := target.global_position
+		var direction_origin := player.global_position if index == 0 else source_center
+		var direction := Vector3(target_center.x - direction_origin.x, 0.0, target_center.z - direction_origin.z).normalized()
+		var launch_position := Vector3(source_center.x, source_top + 0.95, source_center.z)
+		if index > 0:
+			launch_position += direction * 0.42
+			await _drive_to_support_point(motor, player, launch_position)
+			var launch_snapshot := motor.get_snapshot()
+			_expect(launch_snapshot.grounded and launch_snapshot.floor_collider_id == source.get_instance_id(),
+				"physical route segment %d reaches its takeoff point on the expected platform" % (index + 1))
+		else:
+			launch_position = player.global_position
+
+		sequence += 1
+		_expect(motor.request_jump(sequence), "physical route segment %d accepts a real jump request" % (index + 1))
+		var left_ground := false
+		var landed_on_target := false
+		var target_point := Vector2(target_center.x, target_center.z)
+		for tick in range(90):
+			var remaining := Vector2(player.global_position.x, player.global_position.z).distance_to(target_point)
+			if remaining > 0.48:
+				motor.set_move_direction(direction)
+			else:
+				motor.stop_horizontal_motion()
+			await physics_frame
+			var current := motor.get_snapshot()
+			if not current.grounded:
+				left_ground = true
+			elif left_ground:
+				landed_on_target = current.floor_collider_id == target.get_instance_id()
+				break
+		_expect(left_ground, "physical route segment %d leaves its source through the jump impulse" % (index + 1))
+		_expect(landed_on_target,
+			"physical route segment %d lands on the intended collider (rise %.2fm)" % [index + 1, target_top - source_top])
+		motor.stop_horizontal_motion()
+		await _wait_physics_frames(8)
+		var settled := motor.get_snapshot()
+		_expect(settled.grounded and settled.floor_collider_id == target.get_instance_id(),
+			"physical route segment %d settles with the target as confirmed floor support" % (index + 1))
+		if not landed_on_target:
+			break
+
+	await _wait_physics_frames(24)
+	_expect(level_flow.is_level_completed(),
+		"physically traversing the stone route reaches the shared level completion state")
+	_expect(seed.get_state() == ResonanceSeed.State.DORMANT,
+		"physical alternate-route traversal leaves the resonance seed dormant")
+	_expect(not level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED),
+		"physical alternate-route traversal does not grant the seed activation milestone")
+
+
+func _drive_to_support_point(
+	motor: CharacterMotor,
+	player: CharacterBody3D,
+	target: Vector3
+) -> void:
+	for tick in range(90):
+		var offset := Vector3(target.x - player.global_position.x, 0.0, target.z - player.global_position.z)
+		if offset.length() > 0.22:
+			motor.set_move_direction(offset.normalized())
+		else:
+			motor.stop_horizontal_motion()
+		await physics_frame
+		if offset.length() <= 0.22 and motor.get_snapshot().grounded:
+			break
+	motor.stop_horizontal_motion()
+	await _wait_physics_frames(8)
+
+
+func _platform_top(platform: StaticBody3D) -> float:
+	var collision := platform.get_node("CollisionShape3D") as CollisionShape3D
+	var shape := collision.shape as BoxShape3D
+	return platform.global_position.y + shape.size.y * 0.5
+
+
+func _wait_physics_frames(count: int) -> void:
+	for _index in range(count):
+		await physics_frame
 
 func _expect(condition: bool, message: String) -> void:
 	if condition:
