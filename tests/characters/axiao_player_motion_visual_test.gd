@@ -37,8 +37,10 @@ func _run() -> void:
 		Vector3(0.0, 7.0, 0.0), Vector3.UP, false, 1, 0
 	))
 	visual._process(0.12)
-	_expect(left_arm.rotation.z < -0.5 and right_arm.rotation.z > 0.5,
-		"both hands visibly lift outward together during the jump")
+	_expect(left_arm.rotation.z < -1.8 and right_arm.rotation.z > 1.8
+		and left_arm.to_global(left_arm.get_node("Hand").position).y > left_arm.global_position.y
+		and right_arm.to_global(right_arm.get_node("Hand").position).y > right_arm.global_position.y,
+		"both hands rise above their shoulder pivots and lift outward together during the jump")
 	_expect(left_arm.rotation.x < 0.0 and right_arm.rotation.x < 0.0,
 		"jump pose adds a small forward pitch without replacing the hand-lift motion")
 
