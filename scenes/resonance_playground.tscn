@@ -286,7 +286,7 @@ material_override = SubResource("PlayerMaterial")
 [node name="CameraRig" type="Node3D" parent="Player"]
 top_level = true
 [node name="CameraController" type="Node3D" parent="Player/CameraRig"]
-rotation_degrees = Vector3(0, -15, 0)
+rotation_degrees = Vector3(0, -35, 0)
 script = ExtResource("5_camera")
 follow_target_path = NodePath("../..")
 [node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraRig/CameraController"]
