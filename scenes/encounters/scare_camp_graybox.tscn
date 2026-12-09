@@ -1,0 +1,353 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/scare_camp_encounter.gd" id="1_script"]
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(8, 0.5, 10)
+
+[sub_resource type="BoxMesh" id="GroundMesh"]
+size = Vector3(8, 0.5, 10)
+
+[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
+albedo_color = Color(0.22, 0.25, 0.22, 1)
+
+[sub_resource type="BoxShape3D" id="StageShape"]
+size = Vector3(6.4, 0.3, 2.2)
+
+[sub_resource type="BoxMesh" id="StageMesh"]
+size = Vector3(6.4, 0.3, 2.2)
+
+[sub_resource type="StandardMaterial3D" id="StageMaterial"]
+albedo_color = Color(0.38, 0.29, 0.22, 1)
+
+[sub_resource type="CapsuleMesh" id="PerformerBody"]
+radius = 0.34
+height = 1.18
+
+[sub_resource type="SphereMesh" id="PerformerHead"]
+radius = 0.34
+height = 0.68
+
+[sub_resource type="CapsuleMesh" id="PerformerArm"]
+radius = 0.095
+height = 0.62
+
+[sub_resource type="SphereMesh" id="PerformerHand"]
+radius = 0.13
+height = 0.24
+
+[sub_resource type="CapsuleMesh" id="PerformerFinger"]
+radius = 0.028
+height = 0.19
+
+[sub_resource type="BoxShape3D" id="CurtainShape"]
+size = Vector3(6.8, 2.4, 0.28)
+
+[sub_resource type="BoxMesh" id="CurtainMesh"]
+size = Vector3(6.8, 2.4, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="CurtainMaterial"]
+albedo_color = Color(0.42, 0.18, 0.17, 1)
+roughness = 0.9
+
+[node name="ScareCampEncounter" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.25, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("GroundMesh")
+material_override = SubResource("GroundMaterial")
+
+[node name="Stage" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.16, -1.1)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stage"]
+shape = SubResource("StageShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stage"]
+mesh = SubResource("StageMesh")
+material_override = SubResource("StageMaterial")
+
+[node name="Performers" type="Node3D" parent="."]
+
+[node name="ScareLeader" type="Node3D" parent="Performers"]
+position = Vector3(-2.1, 0.3, -1.0)
+
+[node name="BodyPivot" type="Node3D" parent="Performers/ScareLeader"]
+
+[node name="Body" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot"]
+position = Vector3(0, 0.62, 0)
+mesh = SubResource("PerformerBody")
+
+[node name="Head" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot"]
+position = Vector3(0, 1.34, 0.04)
+mesh = SubResource("PerformerHead")
+
+[node name="LeftArm" type="Node3D" parent="Performers/ScareLeader/BodyPivot"]
+position = Vector3(-0.34, 1.02, 0.02)
+rotation = Vector3(0, 0, -0.92)
+
+[node name="ArmMesh" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/LeftArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("PerformerArm")
+
+[node name="Hand" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/LeftArm"]
+position = Vector3(0, -0.53, 0.02)
+mesh = SubResource("PerformerHand")
+
+[node name="Finger01" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/LeftArm/Hand"]
+position = Vector3(-0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger02" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/LeftArm/Hand"]
+position = Vector3(-0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger03" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/LeftArm/Hand"]
+position = Vector3(0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger04" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/LeftArm/Hand"]
+position = Vector3(0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Thumb" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/LeftArm/Hand"]
+position = Vector3(0.14, -0.05, -0.055)
+rotation = Vector3(0, 0, -0.62)
+mesh = SubResource("PerformerFinger")
+
+[node name="RightArm" type="Node3D" parent="Performers/ScareLeader/BodyPivot"]
+position = Vector3(0.34, 1.02, 0.02)
+rotation = Vector3(0, 0, 0.92)
+
+[node name="ArmMesh" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/RightArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("PerformerArm")
+
+[node name="Hand" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/RightArm"]
+position = Vector3(0, -0.53, 0.02)
+mesh = SubResource("PerformerHand")
+
+[node name="Finger01" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/RightArm/Hand"]
+position = Vector3(-0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger02" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/RightArm/Hand"]
+position = Vector3(-0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger03" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/RightArm/Hand"]
+position = Vector3(0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger04" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/RightArm/Hand"]
+position = Vector3(0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Thumb" type="MeshInstance3D" parent="Performers/ScareLeader/BodyPivot/RightArm/Hand"]
+position = Vector3(0.14, -0.05, -0.055)
+rotation = Vector3(0, 0, -0.62)
+mesh = SubResource("PerformerFinger")
+
+[node name="MimicOne" type="Node3D" parent="Performers"]
+position = Vector3(0, 0.3, -1.0)
+
+[node name="BodyPivot" type="Node3D" parent="Performers/MimicOne"]
+
+[node name="Body" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot"]
+position = Vector3(0, 0.62, 0)
+mesh = SubResource("PerformerBody")
+
+[node name="Head" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot"]
+position = Vector3(0, 1.34, 0.04)
+mesh = SubResource("PerformerHead")
+
+[node name="LeftArm" type="Node3D" parent="Performers/MimicOne/BodyPivot"]
+position = Vector3(-0.34, 1.02, 0.02)
+rotation = Vector3(0, 0, -0.92)
+
+[node name="ArmMesh" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/LeftArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("PerformerArm")
+
+[node name="Hand" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/LeftArm"]
+position = Vector3(0, -0.53, 0.02)
+mesh = SubResource("PerformerHand")
+
+[node name="Finger01" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/LeftArm/Hand"]
+position = Vector3(-0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger02" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/LeftArm/Hand"]
+position = Vector3(-0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger03" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/LeftArm/Hand"]
+position = Vector3(0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger04" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/LeftArm/Hand"]
+position = Vector3(0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Thumb" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/LeftArm/Hand"]
+position = Vector3(0.14, -0.05, -0.055)
+rotation = Vector3(0, 0, -0.62)
+mesh = SubResource("PerformerFinger")
+
+[node name="RightArm" type="Node3D" parent="Performers/MimicOne/BodyPivot"]
+position = Vector3(0.34, 1.02, 0.02)
+rotation = Vector3(0, 0, 0.92)
+
+[node name="ArmMesh" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/RightArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("PerformerArm")
+
+[node name="Hand" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/RightArm"]
+position = Vector3(0, -0.53, 0.02)
+mesh = SubResource("PerformerHand")
+
+[node name="Finger01" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/RightArm/Hand"]
+position = Vector3(-0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger02" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/RightArm/Hand"]
+position = Vector3(-0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger03" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/RightArm/Hand"]
+position = Vector3(0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger04" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/RightArm/Hand"]
+position = Vector3(0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Thumb" type="MeshInstance3D" parent="Performers/MimicOne/BodyPivot/RightArm/Hand"]
+position = Vector3(0.14, -0.05, -0.055)
+rotation = Vector3(0, 0, -0.62)
+mesh = SubResource("PerformerFinger")
+
+[node name="MimicTwo" type="Node3D" parent="Performers"]
+position = Vector3(2.1, 0.3, -1.0)
+
+[node name="BodyPivot" type="Node3D" parent="Performers/MimicTwo"]
+
+[node name="Body" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot"]
+position = Vector3(0, 0.62, 0)
+mesh = SubResource("PerformerBody")
+
+[node name="Head" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot"]
+position = Vector3(0, 1.34, 0.04)
+mesh = SubResource("PerformerHead")
+
+[node name="LeftArm" type="Node3D" parent="Performers/MimicTwo/BodyPivot"]
+position = Vector3(-0.34, 1.02, 0.02)
+rotation = Vector3(0, 0, -0.92)
+
+[node name="ArmMesh" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/LeftArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("PerformerArm")
+
+[node name="Hand" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/LeftArm"]
+position = Vector3(0, -0.53, 0.02)
+mesh = SubResource("PerformerHand")
+
+[node name="Finger01" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/LeftArm/Hand"]
+position = Vector3(-0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger02" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/LeftArm/Hand"]
+position = Vector3(-0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger03" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/LeftArm/Hand"]
+position = Vector3(0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger04" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/LeftArm/Hand"]
+position = Vector3(0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Thumb" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/LeftArm/Hand"]
+position = Vector3(0.14, -0.05, -0.055)
+rotation = Vector3(0, 0, -0.62)
+mesh = SubResource("PerformerFinger")
+
+[node name="RightArm" type="Node3D" parent="Performers/MimicTwo/BodyPivot"]
+position = Vector3(0.34, 1.02, 0.02)
+rotation = Vector3(0, 0, 0.92)
+
+[node name="ArmMesh" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/RightArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("PerformerArm")
+
+[node name="Hand" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/RightArm"]
+position = Vector3(0, -0.53, 0.02)
+mesh = SubResource("PerformerHand")
+
+[node name="Finger01" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/RightArm/Hand"]
+position = Vector3(-0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger02" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/RightArm/Hand"]
+position = Vector3(-0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger03" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/RightArm/Hand"]
+position = Vector3(0.03, -0.14, -0.065)
+mesh = SubResource("PerformerFinger")
+
+[node name="Finger04" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/RightArm/Hand"]
+position = Vector3(0.09, -0.13, -0.055)
+mesh = SubResource("PerformerFinger")
+
+[node name="Thumb" type="MeshInstance3D" parent="Performers/MimicTwo/BodyPivot/RightArm/Hand"]
+position = Vector3(0.14, -0.05, -0.055)
+rotation = Vector3(0, 0, -0.62)
+mesh = SubResource("PerformerFinger")
+
+[node name="ExitCurtain" type="Node3D" parent="."]
+position = Vector3(0, 0, -4.4)
+
+[node name="CurtainPivot" type="Node3D" parent="ExitCurtain"]
+position = Vector3(0, 2.4, 0)
+
+[node name="GateBody" type="StaticBody3D" parent="ExitCurtain/CurtainPivot"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExitCurtain/CurtainPivot/GateBody"]
+position = Vector3(0, -1.2, 0)
+shape = SubResource("CurtainShape")
+
+[node name="CurtainMesh" type="MeshInstance3D" parent="ExitCurtain/CurtainPivot"]
+position = Vector3(0, -1.2, 0)
+mesh = SubResource("CurtainMesh")
+material_override = SubResource("CurtainMaterial")
+
+[node name="Pulley" type="MeshInstance3D" parent="ExitCurtain"]
+position = Vector3(0, 2.55, 0)
+mesh = SubResource("PerformerHead")
+material_override = SubResource("CurtainMaterial")
+
+[node name="EntranceStone01" type="MeshInstance3D" parent="."]
+position = Vector3(-1.6, 0.08, 4.0)
+mesh = SubResource("StageMesh")
+scale = Vector3(0.3, 0.4, 0.4)
+material_override = SubResource("StageMaterial")
+
+[node name="EntranceStone02" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 0.08, 3.0)
+mesh = SubResource("StageMesh")
+scale = Vector3(0.3, 0.4, 0.4)
+material_override = SubResource("StageMaterial")
+
+[node name="EntranceStone03" type="MeshInstance3D" parent="."]
+position = Vector3(1.6, 0.08, 2.0)
+mesh = SubResource("StageMesh")
+scale = Vector3(0.3, 0.4, 0.4)
+material_override = SubResource("StageMaterial")

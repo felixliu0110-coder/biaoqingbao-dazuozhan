@@ -1,0 +1,638 @@
+[gd_scene load_steps=40 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/forest_village_premature_response.gd" id="1_encounter"]
+[ext_resource type="Script" path="res://scripts/world/premature_response_resident.gd" id="2_resident"]
+
+[sub_resource type="BoxShape3D" id="GroundShape"]
+size = Vector3(18, 0.5, 12)
+
+[sub_resource type="BoxMesh" id="GroundMesh"]
+size = Vector3(18, 0.5, 12)
+
+[sub_resource type="StandardMaterial3D" id="GroundMat"]
+albedo_color = Color(0.32, 0.39, 0.29, 1)
+
+[sub_resource type="BoxShape3D" id="RampShape"]
+size = Vector3(5.2, 0.35, 2.4)
+
+[sub_resource type="BoxMesh" id="RampMesh"]
+size = Vector3(5.2, 0.35, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="RampMat"]
+albedo_color = Color(0.48, 0.39, 0.27, 1)
+
+[sub_resource type="BoxShape3D" id="TableShape"]
+size = Vector3(2.0, 0.55, 2.0)
+
+[sub_resource type="BoxMesh" id="TableMesh"]
+size = Vector3(2.0, 0.55, 2.0)
+
+[sub_resource type="StandardMaterial3D" id="TableMat"]
+albedo_color = Color(0.56, 0.43, 0.28, 1)
+
+[sub_resource type="SphereShape3D" id="PodShape"]
+radius = 0.26
+
+[sub_resource type="SphereMesh" id="PodMesh"]
+radius = 0.26
+height = 0.52
+
+[sub_resource type="StandardMaterial3D" id="PodMat"]
+albedo_color = Color(0.92, 0.68, 0.23, 1)
+
+[sub_resource type="CapsuleMesh" id="ResidentBody"]
+radius = 0.34
+height = 1.05
+
+[sub_resource type="SphereMesh" id="ResidentHead"]
+radius = 0.29
+height = 0.58
+
+[sub_resource type="CapsuleMesh" id="ResidentArm"]
+radius = 0.10
+height = 0.64
+
+[sub_resource type="SphereMesh" id="ResidentHand"]
+radius = 0.15
+height = 0.26
+
+[sub_resource type="CapsuleMesh" id="ResidentFinger"]
+radius = 0.03
+height = 0.20
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="ResidentMat"]
+albedo_color = Color(0.65, 0.48, 0.36, 1)
+
+[sub_resource type="StandardMaterial3D" id="ResidentHandMat"]
+albedo_color = Color(0.82, 0.66, 0.49, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="AxiaoMat"]
+albedo_color = Color(0.91, 0.58, 0.25, 1)
+
+[sub_resource type="CapsuleMesh" id="AxiaoArm"]
+radius = 0.12
+height = 0.62
+
+[sub_resource type="SphereMesh" id="AxiaoHand"]
+radius = 0.19
+height = 0.32
+
+[sub_resource type="StandardMaterial3D" id="AxiaoHandMat"]
+albedo_color = Color(1.0, 0.82, 0.38, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="BellTreeTrunk"]
+top_radius = 0.18
+bottom_radius = 0.28
+height = 2.0
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="BellTreeCrown"]
+radius = 1.15
+height = 1.6
+
+[sub_resource type="BoxMesh" id="RouteRailMesh"]
+size = Vector3(5.2, 0.045, 0.065)
+
+[sub_resource type="StandardMaterial3D" id="RouteRailMat"]
+albedo_color = Color(0.28, 0.22, 0.14, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="TableTopMesh"]
+size = Vector3(1.82, 0.045, 1.82)
+
+[sub_resource type="StandardMaterial3D" id="TableTopMat"]
+albedo_color = Color(0.72, 0.59, 0.39, 1)
+roughness = 0.9
+
+[sub_resource type="TorusMesh" id="CatchRingMesh"]
+inner_radius = 0.31
+outer_radius = 0.39
+rings = 24
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="CatchRingMat"]
+albedo_color = Color(0.91, 0.72, 0.35, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="PathStoneMesh"]
+top_radius = 0.32
+bottom_radius = 0.35
+height = 0.07
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="VillageExitPostMesh"]
+size = Vector3(0.18, 1.8, 0.18)
+
+[sub_resource type="BoxMesh" id="VillageExitBeamMesh"]
+size = Vector3(1.55, 0.18, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="VillageExitFrameMat"]
+albedo_color = Color(0.34, 0.25, 0.16, 1)
+roughness = 0.95
+
+[sub_resource type="SphereMesh" id="BoundaryRockMesh"]
+radius = 0.62
+height = 0.82
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="BoundaryRockMat"]
+albedo_color = Color(0.36, 0.32, 0.25, 1)
+roughness = 1.0
+
+[node name="ForestVillagePrematureResponse" type="Node3D"]
+script = ExtResource("1_encounter")
+player_path = NodePath("../../../Player")
+pod_path = NodePath("SeedPod")
+resident_path = NodePath("ResidentReceiver")
+second_resident_path = NodePath("ResidentWorker")
+axiao_path = NodePath("AxiaoObserver")
+catch_point_path = NodePath("CatchPoint")
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.25, 0)
+collision_layer = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("GroundShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("GroundMesh")
+material_override = SubResource("GroundMat")
+
+[node name="Slope" type="StaticBody3D" parent="."]
+position = Vector3(-2.6, 0.42, 0.4)
+rotation = Vector3(0, 0, -0.12)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Slope"]
+shape = SubResource("RampShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Slope"]
+mesh = SubResource("RampMesh")
+material_override = SubResource("RampMat")
+
+[node name="SeedRouteRails" type="Node3D" parent="."]
+position = Vector3(-2.6, 0.62, 0.4)
+rotation = Vector3(0, 0, -0.12)
+
+[node name="LeftRail" type="MeshInstance3D" parent="SeedRouteRails"]
+position = Vector3(0, 0, -0.52)
+mesh = SubResource("RouteRailMesh")
+material_override = SubResource("RouteRailMat")
+
+[node name="RightRail" type="MeshInstance3D" parent="SeedRouteRails"]
+position = Vector3(0, 0, 0.52)
+mesh = SubResource("RouteRailMesh")
+material_override = SubResource("RouteRailMat")
+
+[node name="SortingTable" type="StaticBody3D" parent="."]
+position = Vector3(0.6, 0.28, 0.4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SortingTable"]
+shape = SubResource("TableShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SortingTable"]
+mesh = SubResource("TableMesh")
+material_override = SubResource("TableMat")
+
+[node name="WovenTop" type="MeshInstance3D" parent="SortingTable"]
+position = Vector3(0, 0.3, 0)
+mesh = SubResource("TableTopMesh")
+material_override = SubResource("TableTopMat")
+
+[node name="CatchPointVisual" type="MeshInstance3D" parent="."]
+position = Vector3(0.7, 0.59, 0.4)
+mesh = SubResource("CatchRingMesh")
+material_override = SubResource("CatchRingMat")
+
+[node name="VillagePathStone01" type="MeshInstance3D" parent="."]
+position = Vector3(1.45, 0.04, 0.4)
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("GroundMat")
+
+[node name="VillagePathStone02" type="MeshInstance3D" parent="."]
+position = Vector3(2.35, 0.04, 0.4)
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("GroundMat")
+
+[node name="VillagePathStone03" type="MeshInstance3D" parent="."]
+position = Vector3(3.8, 0.04, 0.4)
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("GroundMat")
+
+[node name="VillagePathStone04" type="MeshInstance3D" parent="."]
+position = Vector3(4.9, 0.04, 0.4)
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("GroundMat")
+
+[node name="VillageExit" type="Node3D" parent="."]
+position = Vector3(7.2, 0.0, 0.4)
+
+[node name="LeftPost" type="MeshInstance3D" parent="VillageExit"]
+position = Vector3(-0.68, 0.9, 0)
+mesh = SubResource("VillageExitPostMesh")
+material_override = SubResource("VillageExitFrameMat")
+
+[node name="RightPost" type="MeshInstance3D" parent="VillageExit"]
+position = Vector3(0.68, 0.9, 0)
+mesh = SubResource("VillageExitPostMesh")
+material_override = SubResource("VillageExitFrameMat")
+
+[node name="TopBeam" type="MeshInstance3D" parent="VillageExit"]
+position = Vector3(0, 1.8, 0)
+mesh = SubResource("VillageExitBeamMesh")
+material_override = SubResource("VillageExitFrameMat")
+
+[node name="Marker" type="Marker3D" parent="VillageExit"]
+position = Vector3(0, 0, 0)
+
+[node name="SeedPod" type="RigidBody3D" parent="."]
+position = Vector3(-4.6, 0.75, 0.4)
+mass = 0.8
+linear_damp = 1.5
+angular_damp = 2.0
+continuous_cd = true
+collision_layer = 1
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SeedPod"]
+shape = SubResource("PodShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SeedPod"]
+mesh = SubResource("PodMesh")
+material_override = SubResource("PodMat")
+
+[node name="CatchPoint" type="Marker3D" parent="."]
+position = Vector3(0.7, 0.55, 0.4)
+
+[node name="ResidentReceiver" type="Node3D" parent="."]
+position = Vector3(-1.2, 0.0, -0.65)
+rotation = Vector3(0, -2.079, 0)
+script = ExtResource("2_resident")
+anticipation_delay = 1.2
+
+[node name="VisualRoot" type="Node3D" parent="ResidentReceiver"]
+
+[node name="Body" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("ResidentBody")
+material_override = SubResource("ResidentMat")
+
+[node name="Head" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot"]
+position = Vector3(0, 1.18, 0)
+mesh = SubResource("ResidentHead")
+material_override = SubResource("ResidentMat")
+
+[node name="LeftArm" type="Node3D" parent="ResidentReceiver/VisualRoot"]
+position = Vector3(-0.43, 0.82, -0.06)
+
+[node name="Mesh" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/LeftArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("ResidentArm")
+material_override = SubResource("ResidentMat")
+
+[node name="Hand" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/LeftArm"]
+position = Vector3(0, -0.58, -0.08)
+mesh = SubResource("ResidentHand")
+material_override = SubResource("ResidentHandMat")
+[node name="Finger01" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.105, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger02" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.035, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger03" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.035, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger04" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.105, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Thumb" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.150, -0.035, -0.08)
+rotation = Vector3(0, 0, 0.70)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+
+[node name="RightArm" type="Node3D" parent="ResidentReceiver/VisualRoot"]
+position = Vector3(0.43, 0.82, -0.06)
+
+[node name="Mesh" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/RightArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("ResidentArm")
+material_override = SubResource("ResidentMat")
+
+[node name="Hand" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/RightArm"]
+position = Vector3(0, -0.58, -0.08)
+mesh = SubResource("ResidentHand")
+material_override = SubResource("ResidentHandMat")
+[node name="Finger01" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.105, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger02" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.035, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger03" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/RightArm/Hand"]
+position = Vector3(0.035, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger04" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/RightArm/Hand"]
+position = Vector3(0.105, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Thumb" type="MeshInstance3D" parent="ResidentReceiver/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.150, -0.035, -0.08)
+rotation = Vector3(0, 0, -0.70)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+
+[node name="ResidentWorker" type="Node3D" parent="."]
+position = Vector3(0.8, 0.0, -3.5)
+rotation = Vector3(0, 3.09, 0)
+script = ExtResource("2_resident")
+anticipation_delay = 2.3
+
+[node name="VisualRoot" type="Node3D" parent="ResidentWorker"]
+
+[node name="Body" type="MeshInstance3D" parent="ResidentWorker/VisualRoot"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("ResidentBody")
+material_override = SubResource("ResidentMat")
+
+[node name="Head" type="MeshInstance3D" parent="ResidentWorker/VisualRoot"]
+position = Vector3(0, 1.18, 0)
+mesh = SubResource("ResidentHead")
+material_override = SubResource("ResidentMat")
+
+[node name="LeftArm" type="Node3D" parent="ResidentWorker/VisualRoot"]
+position = Vector3(-0.43, 0.82, -0.06)
+
+[node name="Mesh" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/LeftArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("ResidentArm")
+material_override = SubResource("ResidentMat")
+
+[node name="Hand" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/LeftArm"]
+position = Vector3(0, -0.58, -0.08)
+mesh = SubResource("ResidentHand")
+material_override = SubResource("ResidentHandMat")
+[node name="Finger01" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.105, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger02" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.035, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger03" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.035, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger04" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.105, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Thumb" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.150, -0.035, -0.08)
+rotation = Vector3(0, 0, 0.70)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+
+[node name="RightArm" type="Node3D" parent="ResidentWorker/VisualRoot"]
+position = Vector3(0.43, 0.82, -0.06)
+
+[node name="Mesh" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/RightArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("ResidentArm")
+material_override = SubResource("ResidentMat")
+
+[node name="Hand" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/RightArm"]
+position = Vector3(0, -0.58, -0.08)
+mesh = SubResource("ResidentHand")
+material_override = SubResource("ResidentHandMat")
+[node name="Finger01" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.105, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger02" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.035, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger03" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/RightArm/Hand"]
+position = Vector3(0.035, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Finger04" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/RightArm/Hand"]
+position = Vector3(0.105, -0.13, -0.09)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+[node name="Thumb" type="MeshInstance3D" parent="ResidentWorker/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.150, -0.035, -0.08)
+rotation = Vector3(0, 0, -0.70)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("ResidentHandMat")
+
+
+[node name="AxiaoObserver" type="Node3D" parent="."]
+position = Vector3(-2.5, 0.0, -2.2)
+rotation = Vector3(0, -2.13, 0)
+
+[node name="Body" type="MeshInstance3D" parent="AxiaoObserver"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("ResidentBody")
+material_override = SubResource("AxiaoMat")
+
+[node name="Head" type="MeshInstance3D" parent="AxiaoObserver"]
+position = Vector3(0, 1.18, 0)
+mesh = SubResource("ResidentHead")
+material_override = SubResource("AxiaoMat")
+
+[node name="LeftArm" type="Node3D" parent="AxiaoObserver"]
+position = Vector3(-0.43, 0.82, -0.06)
+
+[node name="Mesh" type="MeshInstance3D" parent="AxiaoObserver/LeftArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("AxiaoArm")
+material_override = SubResource("AxiaoMat")
+
+[node name="Hand" type="MeshInstance3D" parent="AxiaoObserver/LeftArm"]
+position = Vector3(0, -0.62, -0.10)
+mesh = SubResource("AxiaoHand")
+material_override = SubResource("AxiaoHandMat")
+[node name="Finger01" type="MeshInstance3D" parent="AxiaoObserver/LeftArm/Hand"]
+position = Vector3(0.100, -0.14, -0.08)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("AxiaoHandMat")
+
+[node name="Finger02" type="MeshInstance3D" parent="AxiaoObserver/LeftArm/Hand"]
+position = Vector3(0.033, -0.14, -0.08)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("AxiaoHandMat")
+
+[node name="Finger03" type="MeshInstance3D" parent="AxiaoObserver/LeftArm/Hand"]
+position = Vector3(-0.034, -0.14, -0.08)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("AxiaoHandMat")
+
+[node name="Finger04" type="MeshInstance3D" parent="AxiaoObserver/LeftArm/Hand"]
+position = Vector3(-0.101, -0.14, -0.08)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("AxiaoHandMat")
+
+[node name="Thumb" type="MeshInstance3D" parent="AxiaoObserver/LeftArm/Hand"]
+position = Vector3(0.150, -0.035, -0.08)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("AxiaoHandMat")
+
+
+[node name="RightArm" type="Node3D" parent="AxiaoObserver"]
+position = Vector3(0.43, 0.82, -0.06)
+
+[node name="Mesh" type="MeshInstance3D" parent="AxiaoObserver/RightArm"]
+position = Vector3(0, -0.25, 0)
+mesh = SubResource("AxiaoArm")
+material_override = SubResource("AxiaoMat")
+
+[node name="Hand" type="MeshInstance3D" parent="AxiaoObserver/RightArm"]
+position = Vector3(0, -0.62, -0.10)
+mesh = SubResource("AxiaoHand")
+material_override = SubResource("AxiaoHandMat")
+[node name="Finger01" type="MeshInstance3D" parent="AxiaoObserver/RightArm/Hand"]
+position = Vector3(-0.100, -0.14, -0.08)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("AxiaoHandMat")
+
+[node name="Finger02" type="MeshInstance3D" parent="AxiaoObserver/RightArm/Hand"]
+position = Vector3(-0.033, -0.14, -0.08)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("AxiaoHandMat")
+
+[node name="Finger03" type="MeshInstance3D" parent="AxiaoObserver/RightArm/Hand"]
+position = Vector3(0.034, -0.14, -0.08)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("AxiaoHandMat")
+
+[node name="Finger04" type="MeshInstance3D" parent="AxiaoObserver/RightArm/Hand"]
+position = Vector3(0.101, -0.14, -0.08)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("AxiaoHandMat")
+
+[node name="Thumb" type="MeshInstance3D" parent="AxiaoObserver/RightArm/Hand"]
+position = Vector3(-0.150, -0.035, -0.08)
+mesh = SubResource("ResidentFinger")
+material_override = SubResource("AxiaoHandMat")
+
+
+[node name="BellTree" type="StaticBody3D" parent="."]
+position = Vector3(6.0, 1.0, 0.3)
+
+[node name="Trunk" type="MeshInstance3D" parent="BellTree"]
+mesh = SubResource("BellTreeTrunk")
+
+[node name="Crown" type="MeshInstance3D" parent="BellTree"]
+position = Vector3(0, 1.45, 0)
+mesh = SubResource("BellTreeCrown")
+material_override = SubResource("GroundMat")
+
+
+[node name="VillageNaturalEdge" type="Node3D" parent="."]
+
+[node name="BoundaryRock01" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-9.45, 0.32, -4.7)
+scale = Vector3(1.15, 0.72, 0.92)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock02" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-9.55, 0.28, -1.5)
+scale = Vector3(0.82, 0.65, 1.08)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock03" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-9.42, 0.34, 2.2)
+scale = Vector3(1.28, 0.78, 0.9)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock04" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-6.3, 0.3, -6.45)
+scale = Vector3(0.92, 0.68, 1.12)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock05" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-2.8, 0.34, -6.55)
+scale = Vector3(1.22, 0.76, 0.88)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock06" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(1.0, 0.29, -6.48)
+scale = Vector3(0.86, 0.62, 1.14)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock07" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(5.3, 0.32, -6.5)
+scale = Vector3(1.1, 0.72, 0.95)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock08" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-6.0, 0.31, 6.45)
+scale = Vector3(1.18, 0.72, 0.92)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock09" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(-1.8, 0.28, 6.52)
+scale = Vector3(0.9, 0.64, 1.12)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock10" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(3.1, 0.33, 6.48)
+scale = Vector3(1.24, 0.76, 0.9)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock11" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(9.55, 0.3, -4.55)
+scale = Vector3(1.08, 0.7, 0.92)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")
+
+[node name="BoundaryRock12" type="MeshInstance3D" parent="VillageNaturalEdge"]
+position = Vector3(9.6, 0.32, 4.65)
+scale = Vector3(1.2, 0.74, 0.9)
+mesh = SubResource("BoundaryRockMesh")
+material_override = SubResource("BoundaryRockMat")

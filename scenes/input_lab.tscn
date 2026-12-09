@@ -1,0 +1,100 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/input/input_lab_root.gd" id="1_root"]
+[ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="2_adapter"]
+[ext_resource type="Script" path="res://scripts/input/input_router.gd" id="3_router"]
+[ext_resource type="Script" path="res://scripts/input/input_lab_player.gd" id="4_player"]
+[ext_resource type="Script" path="res://scripts/input/touch_controls.gd" id="5_touch_controls"]
+
+[sub_resource type="Environment" id="Environment_lab"]
+background_mode = 1
+background_color = Color(0.13, 0.17, 0.21, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.78, 0.78, 0.78, 1)
+ambient_light_energy = 0.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.38
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+radius = 0.38
+height = 1.8
+
+[node name="InputLab" type="Node3D"]
+script = ExtResource("1_root")
+
+[node name="InputSystem" type="Node" parent="."]
+
+[node name="InputAdapter" type="Node" parent="InputSystem"]
+script = ExtResource("2_adapter")
+
+[node name="InputRouter" type="Node" parent="InputSystem"]
+script = ExtResource("3_router")
+adapter_path = NodePath("../InputAdapter")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_lab")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.8, -0.5, 0.0)
+shadow_enabled = false
+
+[node name="Ground" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("BoxShape3D_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("BoxMesh_ground")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0.1, 0)
+script = ExtResource("4_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Visual" type="MeshInstance3D" parent="Player"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_player")
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+position = Vector3(0, 1.45, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraPivot"]
+spring_length = 4.5
+margin = 0.15
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/SpringArm3D"]
+current = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TouchControls" type="Control" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("5_touch_controls")
+adapter_path = NodePath("../../InputSystem/InputAdapter")
+router_path = NodePath("../../InputSystem/InputRouter")
+
+[node name="DebugLabel" type="Label" parent="HUD"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 620.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "输入测试"
+mouse_filter = 2

@@ -1,0 +1,57 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/shy_shell_pod.gd" id="1_shy_pod"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_shell"]
+radius = 0.18
+height = 0.68
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_inner"]
+radius = 0.22
+height = 0.44
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="Material_shell"]
+albedo_color = Color(0.56, 0.37, 0.22, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Material_inner"]
+albedo_color = Color(0.91, 0.72, 0.34, 1)
+roughness = 0.82
+
+[node name="ShyShellPod" type="Node3D"]
+position = Vector3(-6.0, 0.0, 4.5)
+script = ExtResource("1_shy_pod")
+player_path = NodePath("../../Player")
+expression_system_path = NodePath("../../ExpressionSystem")
+companion_path = NodePath("../../AXiao")
+activation_radius = 6.0
+startle_radius = 1.35
+open_duration = 2.8
+
+[node name="LeftShellPivot" type="Node3D" parent="."]
+position = Vector3(-0.2, 0.34, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="LeftShellPivot"]
+position = Vector3(-0.16, 0.0, 0.0)
+rotation_degrees = Vector3(0, 0, -8)
+mesh = SubResource("CapsuleMesh_shell")
+material_override = SubResource("Material_shell")
+
+[node name="RightShellPivot" type="Node3D" parent="."]
+position = Vector3(0.2, 0.34, 0.0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RightShellPivot"]
+position = Vector3(0.16, 0.0, 0.0)
+rotation_degrees = Vector3(0, 0, 8)
+mesh = SubResource("CapsuleMesh_shell")
+material_override = SubResource("Material_shell")
+
+[node name="InnerPod" type="MeshInstance3D" parent="."]
+position = Vector3(0.0, 0.12, -0.04)
+scale = Vector3(0.04, 0.04, 0.04)
+mesh = SubResource("SphereMesh_inner")
+material_override = SubResource("Material_inner")

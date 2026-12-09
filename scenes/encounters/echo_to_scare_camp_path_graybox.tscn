@@ -1,0 +1,114 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="BoxShape3D" id="RouteStoneShape"]
+size = Vector3(1.45, 0.08, 1.12)
+
+[sub_resource type="BoxMesh" id="RouteStoneMesh"]
+size = Vector3(1.45, 0.08, 1.12)
+
+[sub_resource type="StandardMaterial3D" id="RouteStoneMaterial"]
+albedo_color = Color(0.39, 0.34, 0.26, 1)
+roughness = 0.98
+
+[sub_resource type="BoxMesh" id="TrailMesh"]
+size = Vector3(1.0, 0.025, 2.1)
+
+[node name="EchoToScareCampPath" type="Node3D"]
+
+[node name="TrailRibbon" type="Node3D" parent="."]
+
+[node name="Segment01" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(2.25, 0.013, 11.7)
+rotation = Vector3(0, -2.32, 0)
+mesh = SubResource("TrailMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Segment02" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(0.75, 0.013, 10.3)
+rotation = Vector3(0, -2.362, 0)
+mesh = SubResource("TrailMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Segment03" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(-0.75, 0.013, 8.85)
+rotation = Vector3(0, -2.36, 0)
+mesh = SubResource("TrailMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Segment04" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(-2.15, 0.013, 7.35)
+rotation = Vector3(0, -2.43, 0)
+mesh = SubResource("TrailMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Segment05" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(-3.25, 0.013, 5.85)
+rotation = Vector3(0, -2.60, 0)
+mesh = SubResource("TrailMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Stone01" type="StaticBody3D" parent="."]
+position = Vector3(3.0, 0.04, 12.4)
+rotation = Vector3(0, 0.22, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone01"]
+shape = SubResource("RouteStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone01"]
+mesh = SubResource("RouteStoneMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Stone02" type="StaticBody3D" parent="."]
+position = Vector3(1.5, 0.04, 11.0)
+rotation = Vector3(0, 0.35, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone02"]
+shape = SubResource("RouteStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone02"]
+mesh = SubResource("RouteStoneMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Stone03" type="StaticBody3D" parent="."]
+position = Vector3(0.0, 0.04, 9.6)
+rotation = Vector3(0, 0.42, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone03"]
+shape = SubResource("RouteStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone03"]
+mesh = SubResource("RouteStoneMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Stone04" type="StaticBody3D" parent="."]
+position = Vector3(-1.5, 0.04, 8.1)
+rotation = Vector3(0, 0.42, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone04"]
+shape = SubResource("RouteStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone04"]
+mesh = SubResource("RouteStoneMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Stone05" type="StaticBody3D" parent="."]
+position = Vector3(-2.8, 0.04, 6.6)
+rotation = Vector3(0, 0.52, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone05"]
+shape = SubResource("RouteStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone05"]
+mesh = SubResource("RouteStoneMesh")
+material_override = SubResource("RouteStoneMaterial")
+
+[node name="Stone06" type="StaticBody3D" parent="."]
+position = Vector3(-3.7, 0.04, 5.1)
+rotation = Vector3(0, 0.58, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone06"]
+shape = SubResource("RouteStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone06"]
+mesh = SubResource("RouteStoneMesh")
+material_override = SubResource("RouteStoneMaterial")

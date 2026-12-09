@@ -1,0 +1,393 @@
+extends Node
+class_name Chapter01EncounterHost
+## Composes the Little Timid encounter with the chapter's single shared runtime.
+## This host owns only encounter entry/exit and player-facing status presentation.
+
+@export var player_path: NodePath
+@export var motor_path: NodePath
+@export var tether_resolver_path: NodePath
+@export var tether_controller_path: NodePath
+@export var encounter_controller_path: NodePath
+@export var encounter_bounds_path: NodePath
+@export var touch_controls_path: NodePath
+@export var instructions_label_path: NodePath
+@export var level_flow_path: NodePath
+@export var recovery_trigger_path: NodePath
+@export var exit_trigger_path: NodePath
+@export var root_bridge_path: NodePath
+@export var companion_path: NodePath
+@export var tether_presenter_path: NodePath
+
+var _player: CharacterBody3D
+var _motor: CharacterMotor
+var _resolver: TetherTargetResolver
+var _tether: TetherSessionController
+var _encounter: LittleTimidEncounterController
+var _bounds: Area3D
+var _touch_controls: TouchControls
+var _instructions: Label
+var _level_flow: LevelFlow
+var _recovery_trigger: Area3D
+var _exit_trigger: Area3D
+var _root_bridge: RootBridgeController
+var _companion: LittleTimidCompanion
+var _tether_presenter: TetherConnectionPresenter
+var _completed_this_session: bool = false
+var _initialized: bool = false
+var _suppress_restore_reconcile_once: bool = false
+var _entry_poll_suspended_frames: int = 0
+
+
+func _physics_process(_delta: float) -> void:
+	if not _initialized or not is_instance_valid(_player):
+		return
+	if _entry_poll_suspended_frames > 0:
+		_entry_poll_suspended_frames -= 1
+		return
+	if _encounter.is_run_active():
+		# The player may enter the exit volume while still airborne. Keep checking
+		# until the motor confirms stable contact with EastLanding.
+		var run_id := _encounter.get_run_id()
+		if (
+			_encounter.is_stable_passage_exit_pending(run_id)
+			and is_instance_valid(_exit_trigger)
+			and _exit_trigger.overlaps_body(_player)
+			and _motor.get_snapshot().grounded
+		):
+			_encounter.confirm_east_exit_from_zone(run_id)
+		return
+	# Area3D body_entered can be missed after a teleport/reset. Poll the
+	# authoritative overlap so re-entering the gorge always restores its controls.
+	if not _completed_this_session and is_instance_valid(_bounds) and _bounds.overlaps_body(_player):
+		_start_encounter_run_if_needed()
+
+
+func _ready() -> void:
+	_resolve_runtime_nodes()
+	if not _has_valid_runtime():
+		push_error("Chapter01EncounterHost: required shared chapter runtime is missing.")
+		return
+
+	# TETHER is unavailable outside the encounter's explicit run context.
+	_tether.set_context(&"", false)
+	_touch_controls.set_tether_mode(false)
+
+	_tether_presenter.bind_controller(_tether)
+
+	if not _encounter.bind_runtime(_tether, _resolver, _player, _motor):
+		push_error("Chapter01EncounterHost: encounter rejected shared runtime binding.")
+		return
+
+	_connect_runtime_hooks()
+
+	_initialized = true
+
+
+func _enter_tree() -> void:
+	# _ready() is not called again when this host/scene is detached and re-added.
+	# Rebind services and restore encounter presentation on every re-entry.
+	if _initialized:
+		call_deferred("_rebind_after_enter_tree")
+
+
+func _rebind_after_enter_tree() -> void:
+	if not is_inside_tree():
+		return
+	_resolve_runtime_nodes()
+	if not _has_valid_runtime():
+		push_error("Chapter01EncounterHost: runtime unavailable after scene re-entry.")
+		return
+	_tether.set_context(&"", false)
+	_touch_controls.set_tether_mode(false)
+	_touch_controls.set_tether_active(false)
+	_tether_presenter.bind_controller(_tether)
+	if not _encounter.bind_runtime(_tether, _resolver, _player, _motor):
+		push_error("Chapter01EncounterHost: encounter runtime rebind failed.")
+		return
+	_connect_runtime_hooks()
+	_set_instruction("阿笑正在看着你，种子似乎也在听。")
+	# Area body_entered is not guaranteed to fire when an already-overlapping
+	# player returns with a detached scene. Reconcile the overlap after physics.
+	await get_tree().physics_frame
+	if is_inside_tree() and is_instance_valid(_bounds) and _bounds.overlaps_body(_player):
+		_on_encounter_bounds_body_entered(_player)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_tether_presenter):
+		_tether_presenter.end_run()
+	if is_instance_valid(_touch_controls):
+		_touch_controls.set_tether_mode(false)
+		_touch_controls.set_tether_active(false)
+	if _initialized and is_instance_valid(_encounter) and _encounter.is_run_active():
+		_encounter.abort_run(&"chapter_scene_unloaded")
+
+
+func _connect_runtime_hooks() -> void:
+	if not _bounds.body_entered.is_connected(_on_encounter_bounds_body_entered):
+		_bounds.body_entered.connect(_on_encounter_bounds_body_entered)
+	if not _bounds.body_exited.is_connected(_on_encounter_bounds_body_exited):
+		_bounds.body_exited.connect(_on_encounter_bounds_body_exited)
+	if not _recovery_trigger.body_entered.is_connected(_on_moss_recovery_trigger_body_entered):
+		_recovery_trigger.body_entered.connect(_on_moss_recovery_trigger_body_entered)
+	if not _exit_trigger.body_entered.is_connected(_on_east_exit_trigger_body_entered):
+		_exit_trigger.body_entered.connect(_on_east_exit_trigger_body_entered)
+	if not _level_flow.respawn_started.is_connected(_on_respawn_started):
+		_level_flow.respawn_started.connect(_on_respawn_started)
+	if not _encounter.challenge_completed.is_connected(_on_challenge_completed):
+		_encounter.challenge_completed.connect(_on_challenge_completed)
+	if not _encounter.run_aborted.is_connected(_on_run_aborted):
+		_encounter.run_aborted.connect(_on_run_aborted)
+	if not _tether.session_rejected.is_connected(_on_tether_session_rejected):
+		_tether.session_rejected.connect(_on_tether_session_rejected)
+	if not _tether.session_state_changed.is_connected(_on_tether_session_state_changed):
+		_tether.session_state_changed.connect(_on_tether_session_state_changed)
+	if not _companion.state_changed.is_connected(_on_companion_state_changed):
+		_companion.state_changed.connect(_on_companion_state_changed)
+	if not _root_bridge.bridge_state_changed.is_connected(_on_bridge_state_changed):
+		_root_bridge.bridge_state_changed.connect(_on_bridge_state_changed)
+	if not _encounter.stable_passage_committed.is_connected(_on_stable_passage_committed):
+		_encounter.stable_passage_committed.connect(_on_stable_passage_committed)
+	if not _level_flow.progress_restored.is_connected(_on_progress_restored):
+		_level_flow.progress_restored.connect(_on_progress_restored)
+
+
+func get_completed_this_session() -> bool:
+	return _completed_this_session
+
+
+func _resolve_runtime_nodes() -> void:
+	_player = get_node_or_null(player_path) as CharacterBody3D
+	_motor = get_node_or_null(motor_path) as CharacterMotor
+	_resolver = get_node_or_null(tether_resolver_path) as TetherTargetResolver
+	_tether = get_node_or_null(tether_controller_path) as TetherSessionController
+	_encounter = get_node_or_null(encounter_controller_path) as LittleTimidEncounterController
+	_bounds = get_node_or_null(encounter_bounds_path) as Area3D
+	_touch_controls = get_node_or_null(touch_controls_path) as TouchControls
+	_instructions = get_node_or_null(instructions_label_path) as Label
+	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
+	_recovery_trigger = get_node_or_null(recovery_trigger_path) as Area3D
+	_exit_trigger = get_node_or_null(exit_trigger_path) as Area3D
+	_root_bridge = get_node_or_null(root_bridge_path) as RootBridgeController
+	_companion = get_node_or_null(companion_path) as LittleTimidCompanion
+	_tether_presenter = get_node_or_null(tether_presenter_path) as TetherConnectionPresenter
+
+
+func _has_valid_runtime() -> bool:
+	return (
+		is_instance_valid(_player)
+		and is_instance_valid(_motor)
+		and is_instance_valid(_resolver)
+		and is_instance_valid(_tether)
+		and is_instance_valid(_encounter)
+		and is_instance_valid(_bounds)
+		and is_instance_valid(_touch_controls)
+		and is_instance_valid(_instructions)
+		and is_instance_valid(_level_flow)
+		and is_instance_valid(_recovery_trigger)
+		and is_instance_valid(_exit_trigger)
+		and is_instance_valid(_root_bridge)
+		and is_instance_valid(_companion)
+		and is_instance_valid(_tether_presenter)
+	)
+
+
+func _on_encounter_bounds_body_entered(body: Node3D) -> void:
+	if body != _player:
+		return
+	_start_encounter_run_if_needed()
+
+
+func _start_encounter_run_if_needed() -> void:
+	if _completed_this_session or _encounter.is_run_active():
+		return
+	var run_id := _encounter.begin_run()
+	if run_id.is_empty():
+		push_error("Chapter01EncounterHost: encounter run could not start.")
+		return
+	_touch_controls.set_tether_mode(true)
+	_tether_presenter.begin_run(run_id)
+	_set_instruction("前方的根桥断开了。观察风和藤蔓，点按「牵念」建立连接；连接后可以自由移动和跳跃。再点一次可主动断开。")
+
+
+func _on_encounter_bounds_body_exited(body: Node3D) -> void:
+	if body != _player or not _encounter.is_run_active():
+		return
+	_encounter.abort_run(&"player_left_encounter_bounds")
+
+
+func _on_respawn_started() -> void:
+	# Out-of-bounds respawns bypass the moss trigger. Normalize both paths before
+	# LevelFlow teleports the player and emits progress_restored.
+	if _encounter.is_run_active():
+		_encounter.abort_run(&"player_out_of_bounds")
+	_tether_presenter.end_run()
+	_tether.cancel_input(InputIntent.CancelReason.INPUT_DISABLED)
+	_touch_controls.set_tether_active(false)
+	_touch_controls.set_tether_mode(false)
+	_suppress_restore_reconcile_once = true
+
+
+func _on_east_exit_trigger_body_entered(body: Node3D) -> void:
+	if body != _player or not _encounter.is_run_active():
+		return
+	_encounter.confirm_east_exit_from_zone(_encounter.get_run_id())
+
+
+func _on_moss_recovery_trigger_body_entered(body: Node3D) -> void:
+	if body != _player:
+		return
+	# The moss shelf is a safe failure surface, not a second route. Close the
+	# encounter explicitly before asking LevelFlow to move the player: respawn is
+	# not itself a reliable encounter-lifecycle event in every recovery path.
+	if _encounter.is_run_active():
+		_encounter.abort_run(&"player_motion_reset")
+	_tether_presenter.end_run()
+	_tether.cancel_input(InputIntent.CancelReason.INPUT_DISABLED)
+	_touch_controls.set_tether_active(false)
+	_touch_controls.set_tether_mode(false)
+	# This restore has a known destination: the chapter checkpoint, which is
+	# outside EncounterBounds. Do not run the generic overlap reconciliation
+	# against a potentially stale physics overlap cache immediately after teleport.
+	_suppress_restore_reconcile_once = true
+	_level_flow.respawn()
+	_set_instruction("你落在柔软的苔垫上，已安全返回起点。")
+
+
+func _on_challenge_completed(
+	route_id: StringName,
+	run_id: StringName,
+	contribution_ids: Array[StringName]
+) -> void:
+	if not _encounter.is_run_active() or _encounter.get_run_id() != run_id:
+		return
+	if contribution_ids.is_empty():
+		push_warning("Chapter01EncounterHost: completed route has no companion contribution.")
+	_completed_this_session = true
+	var route_label := "观察绕行" if route_id == &"observation_detour" else "直接跨越"
+	_set_instruction("小怂主动帮你固定了藤桥。\n你们一起通过了断根风道（%s）。" % route_label)
+	_tether_presenter.end_run(run_id)
+	_encounter.finish_run()
+	_touch_controls.set_tether_mode(false)
+
+
+
+func _on_progress_restored(_snapshot: ProgressSnapshot) -> void:
+	# PhysicsServer overlap lists can still describe the pre-teleport position
+	# during the first ticks after reset. Let them settle before polling entry.
+	_entry_poll_suspended_frames = 2
+	if _suppress_restore_reconcile_once:
+		_suppress_restore_reconcile_once = false
+		return
+	call_deferred("_reconcile_encounter_after_restore")
+
+
+func _reconcile_encounter_after_restore() -> void:
+	if not is_inside_tree() or not is_instance_valid(_bounds) or not is_instance_valid(_player):
+		return
+	await get_tree().physics_frame
+	if not is_inside_tree() or not is_instance_valid(_bounds) or not is_instance_valid(_player):
+		return
+	if _bounds.overlaps_body(_player):
+		_start_encounter_run_if_needed()
+	else:
+		_touch_controls.set_tether_active(false)
+		_touch_controls.set_tether_mode(false)
+
+
+func _on_stable_passage_committed(run_id: StringName) -> void:
+	if _is_current_run(run_id):
+		_set_instruction("你已经安全通过藤桥！继续前往东侧出口，完成这段路程。")
+
+
+func _on_tether_session_rejected(reason: StringName, _input_sequence: int) -> void:
+	if not is_instance_valid(_encounter) or not _encounter.is_run_active():
+		return
+	match reason:
+		&"no_target":
+			_set_instruction("先把镜头对准藤蔓锚点，再点按牵念建立连接。")
+		&"out_of_range":
+			_set_instruction("离藤蔓太远或角度偏了。靠近一些，再把镜头对准锚点并重新点按。")
+		&"occluded":
+			_set_instruction("藤蔓被遮住了。换个位置或角度，让它出现在视线里。")
+		&"target_busy":
+			_set_instruction("这段藤蔓暂时无法连接，试试另一处锚点。")
+		&"unsupported":
+			_set_instruction("这里还不能建立牵念。寻找带有藤蔓的连接点。")
+		_:
+			_set_instruction("牵念没有接上。重新对准藤蔓，再点按一次。")
+
+
+func _on_tether_session_state_changed(state: int, _session_id: StringName) -> void:
+	if is_instance_valid(_touch_controls):
+		_touch_controls.set_tether_active(state == TetherSessionController.State.ACTIVE)
+
+
+func _on_companion_state_changed(state: int, run_id: StringName) -> void:
+	if not _is_current_run(run_id):
+		return
+	if _encounter.is_stable_passage_exit_pending(run_id):
+		_set_instruction("你已经安全通过藤桥！继续前往东侧出口，完成这段路程。")
+		return
+	match state:
+		LittleTimidCompanion.State.ALERTED:
+			_set_instruction("小怂注意到了你的牵念。")
+		LittleTimidCompanion.State.SIGNALING:
+			_set_instruction("小怂正在回应牵念。连接已建立，你可以调整站位。")
+		LittleTimidCompanion.State.APPROACHING_ANCHOR:
+			_set_instruction("小怂正沿着根枝，去固定另一端。")
+		LittleTimidCompanion.State.ANCHORING:
+			_set_instruction("小怂正在固定藤蔓……")
+		LittleTimidCompanion.State.FIXED_ANCHOR_ACTIVE:
+			_set_instruction("小怂已经固定住另一端！留意风势，准备选择跨越时机。")
+		LittleTimidCompanion.State.RECOVERING:
+			_set_instruction("牵念中断了，小怂暂时停下。重新连接后，它会接着刚才的路线前进。")
+
+
+func _on_bridge_state_changed(state: int, run_id: StringName) -> void:
+	if not _is_current_run(run_id):
+		return
+	if _encounter.is_stable_passage_exit_pending(run_id):
+		_set_instruction("你已经安全通过藤桥！继续前往东侧出口，完成这段路程。")
+		return
+	match state:
+		RootBridgeController.State.UNSTABLE:
+			_set_instruction("藤桥还没稳住。镜头对准藤端，点按牵念建立连接。")
+		RootBridgeController.State.PLAYER_TENSIONED:
+			_set_instruction("牵念已连接。让小怂靠近另一端；你可以移动、观察和跳跃。")
+		RootBridgeController.State.COMPANION_ANCHORED:
+			_set_instruction("小怂已经固定另一端，但你的牵念没有连接。重新点按牵念，桥才会稳定。")
+		RootBridgeController.State.PASSAGE_STABLE:
+			_set_instruction("风势减弱，藤桥稳定了！沿桥通过。牵念会保持连接，再点按可断开。")
+		RootBridgeController.State.RECOVERING:
+			_set_instruction("风势太强，藤桥暂时不稳定。观察风向，等待安全窗口或选择观察路线。")
+
+
+func _is_current_run(run_id: StringName) -> bool:
+	return (
+		not run_id.is_empty()
+		and is_instance_valid(_encounter)
+		and _encounter.is_run_active()
+		and _encounter.get_run_id() == run_id
+	)
+
+
+func _on_run_aborted(run_id: StringName, reason: StringName) -> void:
+	if is_instance_valid(_tether_presenter):
+		_tether_presenter.end_run(run_id)
+	if is_instance_valid(_touch_controls):
+		_touch_controls.set_tether_active(false)
+		_touch_controls.set_tether_mode(false)
+	if reason == &"player_left_encounter_bounds":
+		_set_instruction("你离开了断根风道。准备好后，可以重新走近尝试。")
+	elif reason in [&"player_motion_reset", &"player_out_of_bounds"]:
+		_set_instruction("刚才的尝试中断了。回到风道后，可以重新开始。")
+	elif reason != &"chapter_scene_unloaded":
+		_set_instruction("这次尝试没有完成。观察风的节奏，再试一次。")
+
+
+func _set_instruction(message: String) -> void:
+	if not is_instance_valid(_instructions):
+		return
+	_instructions.text = message
+	_instructions.visible = true

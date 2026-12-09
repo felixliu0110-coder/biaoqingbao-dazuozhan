@@ -1,0 +1,133 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
+[ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
+[ext_resource type="Script" path="res://scripts/player/character_motor.gd" id="3_motor"]
+[ext_resource type="Script" path="res://scripts/player/player_state.gd" id="4_state"]
+[ext_resource type="Script" path="res://scripts/player/camera_controller.gd" id="5_camera"]
+[ext_resource type="Script" path="res://scripts/player/player_input_bridge.gd" id="6_bridge"]
+[ext_resource type="Script" path="res://scripts/player/expression_system.gd" id="7_expression"]
+[ext_resource type="Script" path="res://scripts/player/interaction_system.gd" id="8_interaction"]
+[ext_resource type="Script" path="res://scripts/world/target_resolver.gd" id="9_resolver"]
+[ext_resource type="Script" path="res://scripts/world/world_interaction.gd" id="10_world_interaction"]
+[ext_resource type="Script" path="res://scripts/world/tether_target_resolver.gd" id="11_tether_resolver"]
+[ext_resource type="Script" path="res://scripts/world/tether_session_controller.gd" id="12_tether_controller"]
+[ext_resource type="Script" path="res://scripts/world/tetherable_anchor.gd" id="13_tether_anchor"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_floor"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
+radius = 0.35
+height = 1.2
+
+[sub_resource type="SphereShape3D" id="SphereShape_tether_anchor"]
+radius = 0.28
+
+[sub_resource type="SphereMesh" id="SphereMesh_tether_anchor"]
+radius = 0.28
+height = 0.56
+
+[node name="PlayerRuntimeLab" type="Node3D"]
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Floor" type="StaticBody3D" parent="World"]
+position = Vector3(0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Floor"]
+shape = SubResource("BoxShape_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Floor"]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="TetherAnchor" type="StaticBody3D" parent="World"]
+position = Vector3(0, 1.35, -4)
+script = ExtResource("13_tether_anchor")
+resolver_path = NodePath("../../TetherTargetResolver")
+stable_target_id = &"runtime_lab_anchor"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/TetherAnchor"]
+shape = SubResource("SphereShape_tether_anchor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/TetherAnchor"]
+mesh = SubResource("SphereMesh_tether_anchor")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 1.2, 0)
+floor_snap_length = 0.2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape_player")
+
+[node name="CharacterMotor" type="Node" parent="Player"]
+script = ExtResource("3_motor")
+
+[node name="PlayerState" type="Node" parent="Player"]
+script = ExtResource("4_state")
+
+[node name="VisualRoot" type="Node3D" parent="Player"]
+
+[node name="CameraRig" type="Node3D" parent="Player"]
+top_level = true
+
+[node name="CameraController" type="Node3D" parent="Player/CameraRig"]
+script = ExtResource("5_camera")
+follow_target_path = NodePath("../..")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraRig/CameraController"]
+spring_length = 4.0
+collision_mask = 1
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraRig/CameraController/SpringArm3D"]
+current = true
+
+[node name="InputSystem" type="Node" parent="."]
+
+[node name="InputAdapter" type="Node" parent="InputSystem"]
+script = ExtResource("1_adapter")
+
+[node name="InputRouter" type="Node" parent="InputSystem"]
+script = ExtResource("2_router")
+adapter_path = NodePath("../InputAdapter")
+
+[node name="ExpressionSystem" type="Node" parent="."]
+script = ExtResource("7_expression")
+
+[node name="InteractionSystem" type="Node" parent="."]
+script = ExtResource("8_interaction")
+actor_path = NodePath("../Player")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+
+[node name="TargetResolver" type="Node" parent="."]
+script = ExtResource("9_resolver")
+
+[node name="TetherTargetResolver" type="Node" parent="."]
+script = ExtResource("11_tether_resolver")
+
+[node name="TetherSessionController" type="Node" parent="."]
+script = ExtResource("12_tether_controller")
+actor_path = NodePath("../Player")
+motor_path = NodePath("../Player/CharacterMotor")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+target_resolver_path = NodePath("../TetherTargetResolver")
+
+[node name="WorldInteraction" type="Node" parent="."]
+script = ExtResource("10_world_interaction")
+target_resolver_path = NodePath("../TargetResolver")
+expression_system_path = NodePath("../ExpressionSystem")
+actor_path = NodePath("../Player")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+
+[node name="PlayerInputBridge" type="Node" parent="."]
+script = ExtResource("6_bridge")
+router_path = NodePath("../InputSystem/InputRouter")
+player_state_path = NodePath("../Player/PlayerState")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+motor_path = NodePath("../Player/CharacterMotor")
+expression_system_path = NodePath("../ExpressionSystem")
+interaction_system_path = NodePath("../InteractionSystem")
+tether_session_controller_path = NodePath("../TetherSessionController")

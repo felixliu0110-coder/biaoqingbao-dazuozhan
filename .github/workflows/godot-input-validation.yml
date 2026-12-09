@@ -1,0 +1,228 @@
+name: Godot Runtime Validation
+
+on:
+  push:
+    branches:
+      - reconstructed/prototype-4.1-r-phase7-k
+    paths:
+      - "project.godot"
+      - "scripts/input/**"
+      - "scripts/ci/**"
+      - "scripts/player/**"
+      - "scripts/characters/**"
+      - "scripts/world/**"
+      - "scripts/ui/**"
+      - "scenes/**"
+      - "tests/input/**"
+      - "tests/player/**"
+      - "tests/characters/**"
+      - "tests/ui/**"
+      - "tests/world/**"
+      - "docs/FOREST-VILLAGE-PREMATURE-RESPONSE-GRAYBOX-SPEC-v0.1.md"
+      - "docs/INPUT-ADAPTER-ROUTER-CONTRACT-v0.1.md"
+      - "docs/FIRST-ENCOUNTER-GRAYBOX-SPEC-v0.1.md"
+      - ".github/workflows/godot-input-validation.yml"
+  pull_request:
+    branches:
+      - reconstructed/prototype-4.1-r-phase7-k
+    paths:
+      - "project.godot"
+      - "scripts/input/**"
+      - "scripts/ci/**"
+      - "scripts/player/**"
+      - "scripts/characters/**"
+      - "scripts/world/**"
+      - "scripts/ui/**"
+      - "scenes/**"
+      - "tests/input/**"
+      - "tests/player/**"
+      - "tests/characters/**"
+      - "tests/ui/**"
+      - "tests/world/**"
+      - "docs/INPUT-ADAPTER-ROUTER-CONTRACT-v0.1.md"
+      - ".github/workflows/godot-input-validation.yml"
+  workflow_dispatch:
+
+jobs:
+  input-validation:
+    name: Parse and test player runtime
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot 4.7.2 Stable
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: false
+          include-templates: false
+
+      - name: Verify engine version
+        run: godot --version
+
+      - name: Import project and scan global classes
+        run: bash scripts/ci/run-godot-checked.sh --editor --quit
+
+      - name: Instantiate first encounter main scene
+        run: bash scripts/ci/run-godot-checked.sh --quit-after 5
+
+      - name: Instantiate input lab validation scene
+        run: bash scripts/ci/run-godot-checked.sh res://scenes/input_lab.tscn --quit-after 5
+
+      - name: Run input regression tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/input/input_router_test.gd
+
+      - name: Run landscape touch layout tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/input/touch_controls_layout_test.gd
+
+      - name: Run player runtime physics tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/player_runtime_test.gd
+
+      - name: Run concurrent movement and camera look tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/concurrent_move_camera_look_test.gd
+
+      - name: Run pulse idempotency lifetime tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/pulse_idempotency_lifetime_test.gd
+
+      - name: Run seed and bounce integration tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/seed_bounce_integration_test.gd
+
+      - name: Verify bounded contact impulses can push a physical seed pod
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/character_pushes_seed_pod_test.gd
+
+      - name: Run tether target resolver tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tether_target_resolver_test.gd
+
+      - name: Run tether session controller tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tether_session_controller_test.gd
+
+      - name: Run tether anchor lifecycle tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tetherable_anchor_test.gd
+
+      - name: Run tether runtime lab integration tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tether_runtime_lab_test.gd
+
+      - name: Run little timid encounter runtime tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/little_timid_encounter_runtime_test.gd
+
+      - name: Run encounter route sampling tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/encounter_route_sampling_test.gd
+
+      - name: Run encounter route physical tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/encounter_route_physical_test.gd
+
+      - name: Run root bridge physical motion integration tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/root_bridge_motion_controller_test.gd
+
+      - name: Run moving bridge player carry tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/moving_bridge_player_carry_test.gd
+
+      - name: Run little timid companion behavior tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/little_timid_companion_behavior_test.gd
+
+      - name: Run directed route gate geometry tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/directed_route_gate_test.gd
+
+      - name: Run encounter route sequence tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/encounter_route_sequence_test.gd
+
+      - name: Run forest village premature response encounter tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/forest_village_premature_response_test.gd
+
+      - name: Run echo forest real-event and delayed-replay tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/echo_forest_encounter_test.gd
+
+      - name: Run remembered quiet echo return route physics tests
+        run: timeout 180s bash scripts/ci/run-godot-checked.sh --script res://tests/world/quiet_echo_return_route_test.gd
+
+      - name: Run echo forest entrance landmark tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/echo_forest_entry_landmark_test.gd
+
+      - name: Run echo forest exploration route tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/echo_forest_exploration_route_test.gd
+
+      - name: Run scare camp applause misread encounter tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/scare_camp_encounter_test.gd
+
+      - name: Run ancient tree heart mimic behavior tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/ancient_tree_heart_mimic_test.gd
+
+      - name: Run ancient tree heart encounter scene tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/ancient_tree_heart_encounter_scene_test.gd
+
+      - name: Run village to ancient tree transition route tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/village_to_ancient_tree_path_test.gd
+
+      - name: Run post-heart root overlook discovery tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/chapter01_root_overlook_test.gd
+
+      - name: Run optional shy shell feedback tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/shy_shell_pod_test.gd
+
+      - name: Run optional hollow bell fruit feedback tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/hollow_bell_fruit_test.gd
+
+      - name: Run hollow bell to shy shell sound propagation tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/bell_shell_resonance_test.gd
+
+      - name: Run echo forest to scare camp transition route tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/echo_to_scare_camp_path_test.gd
+
+      - name: Run scare camp approach route tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/scare_camp_approach_test.gd
+
+      - name: Run village to echo forest physical route tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/village_to_echo_path_test.gd
+
+      - name: Run village exit threshold tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/village_exit_threshold_test.gd
+
+      - name: Run spawn to village physical route tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/spawn_to_village_path_test.gd
+
+      - name: Run spawn to gorge physical route tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/spawn_to_gorge_path_test.gd
+
+      - name: Run chapter one wayfinding landmark tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/chapter01_wayfinding_landmark_test.gd
+
+
+      - name: Run first encounter scene smoke test
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_scene_test.gd
+
+      - name: Run first encounter alternate route reachability tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_alternate_route_test.gd
+
+      - name: Run A-Xiao independent movement tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/characters/a_xiao_independent_movement_test.gd
+
+      - name: Run Little Timid encounter playground composition test
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/little_timid_encounter_playground_test.gd
+
+      - name: Run chapter one shared-runtime encounter integration test
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/chapter01_encounter_integration_test.gd
+
+      - name: Run tether connection presentation lifecycle tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tether_connection_presentation_test.gd
+
+      - name: Run completion zone physics boundary tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/completion_zone_physics_test.gd
+
+      - name: Run discovery feedback presenter tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/ui/discovery_feedback_presenter_test.gd
+
+      - name: Run experience journal persistence and visibility tests
+        run: timeout 180s bash scripts/ci/run-godot-checked.sh --script res://tests/ui/experience_journal_presenter_test.gd
+
+      - name: Run progress repository tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/progress_repository_test.gd
+
+      - name: Run LevelFlow save transaction tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/level_flow_save_test.gd
+
+      - name: Write progress in first Godot process
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/save_process_writer_test.gd
+
+      - name: Read progress in fresh Godot process
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/save_process_reader_test.gd

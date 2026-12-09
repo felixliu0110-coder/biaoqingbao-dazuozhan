@@ -1,0 +1,678 @@
+[gd_scene load_steps=85 format=3]
+
+[ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
+[ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
+[ext_resource type="Script" path="res://scripts/player/character_motor.gd" id="3_motor"]
+[ext_resource type="Script" path="res://scripts/player/player_state.gd" id="4_state"]
+[ext_resource type="Script" path="res://scripts/player/camera_controller.gd" id="5_camera"]
+[ext_resource type="Script" path="res://scripts/player/player_input_bridge.gd" id="6_bridge"]
+[ext_resource type="Script" path="res://scripts/player/expression_system.gd" id="7_expression"]
+[ext_resource type="Script" path="res://scripts/player/interaction_system.gd" id="8_interaction"]
+[ext_resource type="Script" path="res://scripts/world/target_resolver.gd" id="9_resolver"]
+[ext_resource type="Script" path="res://scripts/world/world_interaction.gd" id="10_world_interaction"]
+[ext_resource type="Script" path="res://scripts/world/resonance_seed.gd" id="11_seed"]
+[ext_resource type="Script" path="res://scripts/world/seed_landing_zone.gd" id="12_landing_zone"]
+[ext_resource type="Script" path="res://scripts/world/bounce_surface.gd" id="13_bounce_surface"]
+[ext_resource type="Script" path="res://scripts/world/contact_gate.gd" id="14_contact_gate"]
+[ext_resource type="Script" path="res://scripts/world/expression_target_registration.gd" id="15_registration"]
+[ext_resource type="Script" path="res://scripts/input/touch_controls.gd" id="16_touch_controls"]
+[ext_resource type="Script" path="res://scripts/ui/interaction_hud_presenter.gd" id="17_interaction_hud"]
+[ext_resource type="Script" path="res://scripts/world/level_flow.gd" id="18_level_flow"]
+[ext_resource type="Script" path="res://scripts/world/checkpoint.gd" id="19_checkpoint"]
+[ext_resource type="Script" path="res://scripts/world/completion_zone.gd" id="20_completion_zone"]
+[ext_resource type="Script" path="res://scripts/world/save_repository.gd" id="21_save_repository"]
+[ext_resource type="Script" path="res://scripts/characters/a_xiao_companion.gd" id="22_a_xiao"]
+[ext_resource type="Script" path="res://scripts/ui/level_completion_presenter.gd" id="23_completion_presenter"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area_hud_label.gd" id="24_safe_area_label"]
+[ext_resource type="Script" path="res://scripts/world/tether_target_resolver.gd" id="25_tether_resolver"]
+[ext_resource type="Script" path="res://scripts/world/tether_session_controller.gd" id="26_tether_controller"]
+[ext_resource type="Script" path="res://scripts/ui/discovery_feedback_presenter.gd" id="39_discovery_feedback"]
+[ext_resource type="Script" path="res://scripts/ui/experience_journal_presenter.gd" id="44_experience_journal"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/little_timid_root_gorge.tscn" id="27_little_timid_gorge"]
+[ext_resource type="Script" path="res://scripts/world/chapter01_encounter_host.gd" id="28_encounter_host"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/forest_village_premature_response.tscn" id="29_forest_village"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/echo_forest_graybox.tscn" id="30_echo_forest"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/scare_camp_graybox.tscn" id="31_scare_camp"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/scare_camp_approach_graybox.tscn" id="32_scare_camp_approach"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/village_to_echo_path_graybox.tscn" id="33_village_echo_path"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/spawn_to_village_path_graybox.tscn" id="34_spawn_village_path"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/spawn_to_gorge_path_graybox.tscn" id="35_spawn_gorge_path"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/chapter01_wayfinding_marker_graybox.tscn" id="36_wayfinding_marker"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/shy_shell_pod_graybox.tscn" id="37_shy_shell_pod"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/hollow_bell_fruit_graybox.tscn" id="43_hollow_bell_fruit"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/echo_to_scare_camp_path_graybox.tscn" id="38_echo_scare_path"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/ancient_tree_heart_mimic_encounter.tscn" id="40_ancient_tree_heart"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/village_to_ancient_tree_path_graybox.tscn" id="41_village_ancient_tree"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/village_exit_threshold_graybox.tscn" id="42_village_exit_threshold"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/chapter01_root_overlook_graybox.tscn" id="45_root_overlook"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_ground"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="StandardMaterial3D" id="Material_ground"]
+albedo_color = Color(0.23, 0.29, 0.24, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape_pedestal"]
+size = Vector3(1.8, 0.8, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pedestal"]
+size = Vector3(1.8, 0.8, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="Material_pedestal"]
+albedo_color = Color(0.48, 0.42, 0.32, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape_high_platform"]
+size = Vector3(2.8, 0.6, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_high_platform"]
+size = Vector3(2.8, 0.6, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Material_high_platform"]
+albedo_color = Color(0.69, 0.62, 0.48, 1)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
+radius = 0.35
+height = 1.2
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+radius = 0.35
+height = 1.2
+
+[sub_resource type="StandardMaterial3D" id="Material_player"]
+albedo_color = Color(0.25, 0.43, 0.42, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape_seed"]
+radius = 0.22
+
+[sub_resource type="SphereMesh" id="SphereMesh_seed"]
+radius = 0.22
+height = 0.44
+
+[sub_resource type="StandardMaterial3D" id="Material_seed"]
+albedo_color = Color(0.94, 0.69, 0.2, 1)
+roughness = 0.42
+
+[sub_resource type="BoxShape3D" id="BoxShape_landing_zone"]
+size = Vector3(1.8, 1.5, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape_contact_gate"]
+size = Vector3(2.0, 1.5, 2.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_completion_zone"]
+size = Vector3(3.4, 0.8, 2.4)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_a_xiao_body"]
+radius = 0.38
+height = 1.3
+
+[sub_resource type="StandardMaterial3D" id="Material_a_xiao_body"]
+albedo_color = Color(0.91, 0.57, 0.23, 1)
+roughness = 0.8
+
+[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_head"]
+radius = 0.42
+height = 0.84
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_a_xiao_arm"]
+radius = 0.13
+height = 0.66
+
+[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_hand"]
+radius = 0.28
+height = 0.52
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_a_xiao_finger"]
+radius = 0.035
+height = 0.24
+
+[sub_resource type="StandardMaterial3D" id="Material_a_xiao_hand"]
+albedo_color = Color(1.0, 0.84, 0.52, 1)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Material_a_xiao_head"]
+albedo_color = Color(0.98, 0.76, 0.48, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_mushroom_stem"]
+radius = 0.38
+height = 0.76
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mushroom_stem"]
+top_radius = 0.38
+bottom_radius = 0.38
+height = 0.76
+radial_segments = 20
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_mushroom_cap"]
+radius = 1.05
+height = 0.35
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mushroom_cap"]
+top_radius = 0.92
+bottom_radius = 1.05
+height = 0.35
+radial_segments = 28
+
+[sub_resource type="StandardMaterial3D" id="Material_mushroom_cap"]
+albedo_color = Color(0.72, 0.25, 0.22, 1)
+roughness = 0.82
+
+[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_eye"]
+radius = 0.055
+height = 0.11
+
+[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_mouth"]
+radius = 0.12
+height = 0.24
+
+[sub_resource type="StandardMaterial3D" id="Material_a_xiao_face"]
+albedo_color = Color(0.12, 0.075, 0.055, 1)
+roughness = 0.72
+
+[sub_resource type="BoxShape3D" id="BoxShape_alternate_route_step"]
+size = Vector3(1.8, 0.7, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_alternate_route_step"]
+size = Vector3(1.8, 0.7, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="Material_alternate_step_01"]
+albedo_color = Color(0.56, 0.52, 0.42, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Material_alternate_step_02"]
+albedo_color = Color(0.49, 0.52, 0.44, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Material_alternate_step_03"]
+albedo_color = Color(0.43, 0.48, 0.42, 1)
+roughness = 0.92
+
+[node name="FirstEncounterGraybox" type="Node3D"]
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="World"]
+position = Vector3(0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/Ground"]
+shape = SubResource("BoxShape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/Ground"]
+mesh = SubResource("BoxMesh_ground")
+material_override = SubResource("Material_ground")
+
+[node name="MushroomStem" type="StaticBody3D" parent="World"]
+position = Vector3(0, 0.38, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/MushroomStem"]
+shape = SubResource("CylinderShape_mushroom_stem")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/MushroomStem"]
+mesh = SubResource("CylinderMesh_mushroom_stem")
+material_override = SubResource("Material_pedestal")
+
+[node name="MushroomCap" type="StaticBody3D" parent="World"]
+position = Vector3(0, 0.82, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/MushroomCap"]
+shape = SubResource("CylinderShape_mushroom_cap")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/MushroomCap"]
+mesh = SubResource("CylinderMesh_mushroom_cap")
+material_override = SubResource("Material_mushroom_cap")
+
+[node name="HighPlatform" type="StaticBody3D" parent="World" groups=["completion_platform"]]
+position = Vector3(0, 2.4, -3.8)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/HighPlatform"]
+shape = SubResource("BoxShape_high_platform")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/HighPlatform"]
+mesh = SubResource("BoxMesh_high_platform")
+material_override = SubResource("Material_high_platform")
+
+[node name="AlternateRoute" type="Node3D" parent="World"]
+
+[node name="Step01" type="StaticBody3D" parent="World/AlternateRoute"]
+position = Vector3(4, 0.35, 2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step01"]
+shape = SubResource("BoxShape_alternate_route_step")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/AlternateRoute/Step01"]
+mesh = SubResource("BoxMesh_alternate_route_step")
+material_override = SubResource("Material_alternate_step_01")
+
+[node name="Step02" type="StaticBody3D" parent="World/AlternateRoute"]
+position = Vector3(4, 1.05, -0.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step02"]
+shape = SubResource("BoxShape_alternate_route_step")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/AlternateRoute/Step02"]
+mesh = SubResource("BoxMesh_alternate_route_step")
+material_override = SubResource("Material_alternate_step_02")
+
+[node name="Step03" type="StaticBody3D" parent="World/AlternateRoute"]
+position = Vector3(2.2, 1.75, -2.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step03"]
+shape = SubResource("BoxShape_alternate_route_step")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/AlternateRoute/Step03"]
+mesh = SubResource("BoxMesh_alternate_route_step")
+material_override = SubResource("Material_alternate_step_03")
+
+[node name="CompletionZone" type="Area3D" parent="World"]
+position = Vector3(0, 3.0, -3.8)
+collision_mask = 1
+script = ExtResource("20_completion_zone")
+motor_path = NodePath("../../Player/CharacterMotor")
+valid_floor_body_path = NodePath("../HighPlatform")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/CompletionZone"]
+shape = SubResource("BoxShape_completion_zone")
+
+[node name="SeedLandingZone" type="Area3D" parent="World"]
+position = Vector3(0, 1.745, 0)
+collision_mask = 2
+script = ExtResource("12_landing_zone")
+valid_floor_body_path = NodePath("../MushroomCap")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/SeedLandingZone"]
+shape = SubResource("BoxShape_landing_zone")
+
+[node name="ResonanceSeed" type="CharacterBody3D" parent="World"]
+position = Vector3(-2, 0.22, 0)
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("11_seed")
+landing_zone_path = NodePath("../SeedLandingZone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/ResonanceSeed"]
+shape = SubResource("SphereShape_seed")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/ResonanceSeed"]
+mesh = SubResource("SphereMesh_seed")
+material_override = SubResource("Material_seed")
+
+[node name="ExpressionTargetRegistration" type="Node" parent="World/ResonanceSeed"]
+script = ExtResource("15_registration")
+resolver_path = NodePath("../../../TargetResolver")
+target_path = NodePath("..")
+stable_instance_id = &"resonance_seed_01"
+
+[node name="BounceSurface" type="Node3D" parent="World"]
+position = Vector3(0, 0.995, 0)
+script = ExtResource("13_bounce_surface")
+seed_path = NodePath("../ResonanceSeed")
+motor_path = NodePath("../../Player/CharacterMotor")
+valid_floor_body_path = NodePath("../MushroomCap")
+bounce_impulse = Vector3(0, 13, 0)
+
+[node name="ContactGate" type="Area3D" parent="World/BounceSurface"]
+position = Vector3(0, 0.75, 0)
+collision_mask = 1
+script = ExtResource("14_contact_gate")
+bounce_surface_path = NodePath("..")
+gate_id = &"resonance_seed_top"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/BounceSurface/ContactGate"]
+shape = SubResource("BoxShape_contact_gate")
+
+[node name="Encounters" type="Node3D" parent="World"]
+
+[node name="LittleTimidRootGorge" parent="World/Encounters" instance=ExtResource("27_little_timid_gorge")]
+position = Vector3(0, 0, -17.5)
+
+[node name="ForestVillagePrematureResponse" parent="World/Encounters" instance=ExtResource("29_forest_village")]
+position = Vector3(4, 0, -3)
+
+[node name="EchoForest" parent="World/Encounters" instance=ExtResource("30_echo_forest")]
+position = Vector3(10, 0, 10)
+level_flow_path = NodePath("../../../LevelFlow")
+
+[node name="ScareCamp" parent="World/Encounters" instance=ExtResource("31_scare_camp")]
+level_flow_path = NodePath("../../../LevelFlow")
+position = Vector3(-11, 0, 6)
+
+[node name="AncientTreeHeartMimicEncounter" parent="World/Encounters" instance=ExtResource("40_ancient_tree_heart")]
+position = Vector3(-9, 0, -7)
+player_path = NodePath("../../../Player")
+expression_system_path = NodePath("../../../ExpressionSystem")
+
+[node name="VillageToAncientTreePath" parent="World" instance=ExtResource("41_village_ancient_tree")]
+
+[node name="VillageExitThreshold" parent="World" instance=ExtResource("42_village_exit_threshold")]
+
+[node name="Chapter01RootOverlook" parent="World" instance=ExtResource("45_root_overlook")]
+position = Vector3(-10, 0, -4.5)
+
+[node name="ScareCampApproach" parent="World" instance=ExtResource("32_scare_camp_approach")]
+
+[node name="EchoToScareCampPath" parent="World" instance=ExtResource("38_echo_scare_path")]
+
+[node name="VillageToEchoPath" parent="World" instance=ExtResource("33_village_echo_path")]
+
+[node name="SpawnToVillagePath" parent="World" instance=ExtResource("34_spawn_village_path")]
+
+[node name="SpawnToGorgePath" parent="World" instance=ExtResource("35_spawn_gorge_path")]
+[node name="WayfindingMarker" parent="World" instance=ExtResource("36_wayfinding_marker")]
+position = Vector3(7.5, 0, 4.5)
+
+[node name="ShyShellPod" parent="World" instance=ExtResource("37_shy_shell_pod")]
+position = Vector3(-6, 0, 4.5)
+hollow_bell_fruit_path = NodePath("../HollowBellFruit")
+bell_resonance_radius = 9.0
+
+[node name="HollowBellFruit" parent="World" instance=ExtResource("43_hollow_bell_fruit")]
+position = Vector3(1.5, 0, 7.0)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(-2, 0.95, 4)
+floor_snap_length = 0.2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("CapsuleShape_player")
+
+[node name="CharacterMotor" type="Node" parent="Player"]
+script = ExtResource("3_motor")
+
+[node name="PlayerState" type="Node" parent="Player"]
+script = ExtResource("4_state")
+
+[node name="VisualRoot" type="Node3D" parent="Player"]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Player/VisualRoot"]
+mesh = SubResource("CapsuleMesh_player")
+material_override = SubResource("Material_player")
+
+[node name="CameraRig" type="Node3D" parent="Player"]
+top_level = true
+
+[node name="CameraController" type="Node3D" parent="Player/CameraRig"]
+script = ExtResource("5_camera")
+follow_target_path = NodePath("../..")
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Player/CameraRig/CameraController"]
+spring_length = 4.2
+collision_mask = 1
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraRig/CameraController/SpringArm3D"]
+current = true
+
+[node name="InputSystem" type="Node" parent="."]
+
+[node name="InputAdapter" type="Node" parent="InputSystem"]
+script = ExtResource("1_adapter")
+
+[node name="InputRouter" type="Node" parent="InputSystem"]
+script = ExtResource("2_router")
+adapter_path = NodePath("../InputAdapter")
+
+[node name="ExpressionSystem" type="Node" parent="."]
+script = ExtResource("7_expression")
+
+[node name="InteractionSystem" type="Node" parent="."]
+script = ExtResource("8_interaction")
+actor_path = NodePath("../Player")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+
+[node name="TargetResolver" type="Node" parent="."]
+script = ExtResource("9_resolver")
+
+[node name="WorldInteraction" type="Node" parent="."]
+script = ExtResource("10_world_interaction")
+target_resolver_path = NodePath("../TargetResolver")
+expression_system_path = NodePath("../ExpressionSystem")
+actor_path = NodePath("../Player")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+
+[node name="TetherTargetResolver" type="Node" parent="."]
+script = ExtResource("25_tether_resolver")
+
+[node name="TetherSessionController" type="Node" parent="."]
+script = ExtResource("26_tether_controller")
+actor_path = NodePath("../Player")
+motor_path = NodePath("../Player/CharacterMotor")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+target_resolver_path = NodePath("../TetherTargetResolver")
+# The direct crossing must keep its initial vine link valid through bridge_commit.
+max_tether_distance = 20.0
+
+[node name="Checkpoint" type="Node3D" parent="."]
+position = Vector3(-2, 0.95, 4)
+script = ExtResource("19_checkpoint")
+checkpoint_id = &"start"
+
+[node name="SaveRepository" type="Node" parent="."]
+script = ExtResource("21_save_repository")
+
+[node name="LevelFlow" type="Node" parent="."]
+script = ExtResource("18_level_flow")
+seed_path = NodePath("../World/ResonanceSeed")
+completion_zone_path = NodePath("../World/CompletionZone")
+character_motor_path = NodePath("../Player/CharacterMotor")
+contact_gate_path = NodePath("../World/BounceSurface/ContactGate")
+input_adapter_path = NodePath("../InputSystem/InputAdapter")
+checkpoint_path = NodePath("../Checkpoint")
+save_repository_path = NodePath("../SaveRepository")
+
+[node name="AXiao" type="Node3D" parent="."]
+position = Vector3(-3.5, 0, 2.5)
+script = ExtResource("22_a_xiao")
+player_path = NodePath("../Player")
+interaction_system_path = NodePath("../InteractionSystem")
+expression_system_path = NodePath("../ExpressionSystem")
+level_flow_path = NodePath("../LevelFlow")
+shy_shell_path = NodePath("../World/ShyShellPod")
+hollow_bell_fruit_path = NodePath("../World/HollowBellFruit")
+
+[node name="VisualRoot" type="Node3D" parent="AXiao"]
+
+[node name="Body" type="MeshInstance3D" parent="AXiao/VisualRoot"]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("CapsuleMesh_a_xiao_body")
+material_override = SubResource("Material_a_xiao_body")
+
+[node name="Head" type="MeshInstance3D" parent="AXiao/VisualRoot"]
+position = Vector3(0, 1.45, 0)
+mesh = SubResource("SphereMesh_a_xiao_head")
+material_override = SubResource("Material_a_xiao_head")
+
+[node name="LeftArm" type="Node3D" parent="AXiao/VisualRoot"]
+position = Vector3(-0.39, 0.91, -0.30)
+
+[node name="Mesh" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm"]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("CapsuleMesh_a_xiao_arm")
+material_override = SubResource("Material_a_xiao_body")
+
+[node name="Hand" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm"]
+position = Vector3(-0.015, -0.62, -0.38)
+mesh = SubResource("SphereMesh_a_xiao_hand")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger01" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.15, -0.20, -0.17)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger02" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.05, -0.22, -0.18)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger03" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.05, -0.22, -0.18)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger04" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm/Hand"]
+position = Vector3(0.15, -0.20, -0.17)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Thumb" type="MeshInstance3D" parent="AXiao/VisualRoot/LeftArm/Hand"]
+position = Vector3(-0.23, -0.075, -0.16)
+rotation = Vector3(0, 0, -1.05)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="RightArm" type="Node3D" parent="AXiao/VisualRoot"]
+position = Vector3(0.39, 0.91, -0.30)
+
+[node name="Mesh" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm"]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("CapsuleMesh_a_xiao_arm")
+material_override = SubResource("Material_a_xiao_body")
+
+[node name="Hand" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm"]
+position = Vector3(0.015, -0.62, -0.38)
+mesh = SubResource("SphereMesh_a_xiao_hand")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger01" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.15, -0.20, -0.17)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger02" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm/Hand"]
+position = Vector3(-0.05, -0.22, -0.18)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger03" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm/Hand"]
+position = Vector3(0.05, -0.22, -0.18)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Finger04" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm/Hand"]
+position = Vector3(0.15, -0.20, -0.17)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="Thumb" type="MeshInstance3D" parent="AXiao/VisualRoot/RightArm/Hand"]
+position = Vector3(0.23, -0.075, -0.16)
+rotation = Vector3(0, 0, 1.05)
+mesh = SubResource("CapsuleMesh_a_xiao_finger")
+material_override = SubResource("Material_a_xiao_hand")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="AXiao/VisualRoot"]
+position = Vector3(-0.14, 1.52, -0.36)
+mesh = SubResource("SphereMesh_a_xiao_eye")
+material_override = SubResource("Material_a_xiao_face")
+
+[node name="EyeRight" type="MeshInstance3D" parent="AXiao/VisualRoot"]
+position = Vector3(0.14, 1.52, -0.36)
+mesh = SubResource("SphereMesh_a_xiao_eye")
+material_override = SubResource("Material_a_xiao_face")
+
+[node name="Mouth" type="MeshInstance3D" parent="AXiao/VisualRoot"]
+position = Vector3(0, 1.34, -0.405)
+scale = Vector3(0.75, 0.22, 0.2)
+mesh = SubResource("SphereMesh_a_xiao_mouth")
+material_override = SubResource("Material_a_xiao_face")
+
+[node name="NameLabel" type="Label3D" parent="AXiao"]
+position = Vector3(0, 2.05, 0)
+billboard = 1
+font_size = 42
+outline_size = 8
+text = "阿笑"
+
+[node name="SpeechBubble" type="Label3D" parent="AXiao"]
+position = Vector3(0, 2.65, 0)
+billboard = 1
+font_size = 30
+outline_size = 6
+modulate = Color(1, 0.96, 0.82, 1)
+visible = false
+
+[node name="PlayerInputBridge" type="Node" parent="."]
+script = ExtResource("6_bridge")
+router_path = NodePath("../InputSystem/InputRouter")
+player_state_path = NodePath("../Player/PlayerState")
+camera_controller_path = NodePath("../Player/CameraRig/CameraController")
+motor_path = NodePath("../Player/CharacterMotor")
+interaction_system_path = NodePath("../InteractionSystem")
+expression_system_path = NodePath("../ExpressionSystem")
+tether_session_controller_path = NodePath("../TetherSessionController")
+
+[node name="InteractionHudPresenter" type="Node" parent="."]
+script = ExtResource("17_interaction_hud")
+interaction_system_path = NodePath("../InteractionSystem")
+touch_controls_path = NodePath("../HUD/TouchControls")
+
+[node name="LevelCompletionPresenter" type="Node" parent="."]
+script = ExtResource("23_completion_presenter")
+level_flow_path = NodePath("../LevelFlow")
+completion_label_path = NodePath("../HUD/Instructions")
+
+[node name="DiscoveryFeedbackPresenter" type="Node" parent="."]
+script = ExtResource("39_discovery_feedback")
+level_flow_path = NodePath("../LevelFlow")
+discovery_label_path = NodePath("../HUD/DiscoveryToast")
+
+[node name="ExperienceJournalPresenter" type="Node" parent="."]
+script = ExtResource("44_experience_journal")
+level_flow_path = NodePath("../LevelFlow")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="TouchControls" type="Control" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("16_touch_controls")
+adapter_path = NodePath("../../InputSystem/InputAdapter")
+router_path = NodePath("../../InputSystem/InputRouter")
+
+[node name="DiscoveryToast" type="Label" parent="HUD"]
+anchors_preset = 10
+anchor_left = 0.18
+anchor_top = 0.075
+anchor_right = 0.82
+anchor_bottom = 0.19
+mouse_filter = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+visible = false
+text = ""
+
+[node name="Instructions" type="Label" parent="HUD"]
+offset_left = 22.0
+offset_top = 18.0
+offset_right = 560.0
+offset_bottom = 58.0
+mouse_filter = 2
+script = ExtResource("24_safe_area_label")
+text = "阿笑正在看着你，种子似乎也在听。"
+
+[node name="Chapter01EncounterHost" type="Node" parent="."]
+script = ExtResource("28_encounter_host")
+player_path = NodePath("../Player")
+motor_path = NodePath("../Player/CharacterMotor")
+tether_resolver_path = NodePath("../TetherTargetResolver")
+tether_controller_path = NodePath("../TetherSessionController")
+encounter_controller_path = NodePath("../World/Encounters/LittleTimidRootGorge/RouteEvidence/EncounterController")
+encounter_bounds_path = NodePath("../World/Encounters/LittleTimidRootGorge/RouteEvidence/EncounterBounds")
+touch_controls_path = NodePath("../HUD/TouchControls")
+instructions_label_path = NodePath("../HUD/Instructions")
+level_flow_path = NodePath("../LevelFlow")
+recovery_trigger_path = NodePath("../World/Encounters/LittleTimidRootGorge/RouteEvidence/MossRecoveryTrigger")
+exit_trigger_path = NodePath("../World/Encounters/LittleTimidRootGorge/RouteEvidence/EastExitTrigger")
+root_bridge_path = NodePath("../World/Encounters/LittleTimidRootGorge/Mechanisms/RootBridge")
+companion_path = NodePath("../World/Encounters/LittleTimidRootGorge/Characters/LittleTimid")
+tether_presenter_path = NodePath("../World/Encounters/LittleTimidRootGorge/Presentation")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, 28, 0)
+shadow_enabled = true

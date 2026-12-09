@@ -1,0 +1,138 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="BoxShape3D" id="PathStoneShape"]
+size = Vector3(1.5, 0.08, 1.25)
+
+[sub_resource type="BoxMesh" id="PathStoneMesh"]
+size = Vector3(1.5, 0.08, 1.25)
+
+[sub_resource type="StandardMaterial3D" id="PathStoneMaterial"]
+albedo_color = Color(0.43, 0.39, 0.3, 1)
+roughness = 0.94
+
+[sub_resource type="BoxMesh" id="TrailRibbonMesh"]
+size = Vector3(1.35, 0.035, 2.9)
+
+[sub_resource type="StandardMaterial3D" id="TrailRibbonMaterial"]
+albedo_color = Color(0.31, 0.27, 0.2, 1)
+roughness = 1.0
+
+[node name="VillageToEchoPath" type="Node3D"]
+ 
+[node name="TrailRibbon" type="Node3D" parent="."]
+
+[node name="Segment01" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(11.05, 0.025, -1.4)
+rotation = Vector3(0, -0.124, 0)
+scale = Vector3(1, 1, 0.83)
+mesh = SubResource("TrailRibbonMesh")
+material_override = SubResource("TrailRibbonMaterial")
+
+[node name="Segment02" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(10.8, 0.025, 1.2)
+rotation = Vector3(0, -0.074, 0)
+scale = Vector3(1, 1, 0.97)
+mesh = SubResource("TrailRibbonMesh")
+material_override = SubResource("TrailRibbonMaterial")
+
+[node name="Segment03" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(10.55, 0.025, 4.0)
+rotation = Vector3(0, -0.107, 0)
+scale = Vector3(1, 1, 0.97)
+mesh = SubResource("TrailRibbonMesh")
+material_override = SubResource("TrailRibbonMaterial")
+
+[node name="Segment04" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(10.55, 0.025, 6.8)
+rotation = Vector3(0, 0.107, 0)
+scale = Vector3(1, 1, 0.97)
+mesh = SubResource("TrailRibbonMesh")
+material_override = SubResource("TrailRibbonMaterial")
+
+[node name="Segment05" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(10.9, 0.025, 9.6)
+rotation = Vector3(0, 0.143, 0)
+scale = Vector3(1, 1, 0.97)
+mesh = SubResource("TrailRibbonMesh")
+material_override = SubResource("TrailRibbonMaterial")
+
+[node name="Segment06" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(11.25, 0.025, 12.35)
+rotation = Vector3(0, 0.111, 0)
+scale = Vector3(1, 1, 0.94)
+mesh = SubResource("TrailRibbonMesh")
+material_override = SubResource("TrailRibbonMaterial")
+
+[node name="Segment07" type="MeshInstance3D" parent="TrailRibbon"]
+position = Vector3(11.45, 0.025, 13.95)
+rotation = Vector3(0, 0.197, 0)
+scale = Vector3(1, 1, 0.18)
+mesh = SubResource("TrailRibbonMesh")
+material_override = SubResource("TrailRibbonMaterial")
+
+
+[node name="Stone01" type="StaticBody3D" parent="."]
+position = Vector3(10.9, 0.04, -0.2)
+rotation_degrees = Vector3(0, 4, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone01"]
+shape = SubResource("PathStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone01"]
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("PathStoneMaterial")
+
+[node name="Stone02" type="StaticBody3D" parent="."]
+position = Vector3(10.7, 0.04, 2.6)
+rotation_degrees = Vector3(0, -5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone02"]
+shape = SubResource("PathStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone02"]
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("PathStoneMaterial")
+
+[node name="Stone03" type="StaticBody3D" parent="."]
+position = Vector3(10.4, 0.04, 5.4)
+rotation_degrees = Vector3(0, 3, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone03"]
+shape = SubResource("PathStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone03"]
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("PathStoneMaterial")
+
+[node name="Stone04" type="StaticBody3D" parent="."]
+position = Vector3(10.7, 0.04, 8.2)
+rotation_degrees = Vector3(0, -4, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone04"]
+shape = SubResource("PathStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone04"]
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("PathStoneMaterial")
+
+[node name="Stone05" type="StaticBody3D" parent="."]
+position = Vector3(11.1, 0.04, 11.0)
+rotation_degrees = Vector3(0, 6, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone05"]
+shape = SubResource("PathStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone05"]
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("PathStoneMaterial")
+
+[node name="Stone06" type="StaticBody3D" parent="."]
+position = Vector3(11.4, 0.04, 13.7)
+rotation_degrees = Vector3(0, -3, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stone06"]
+shape = SubResource("PathStoneShape")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Stone06"]
+mesh = SubResource("PathStoneMesh")
+material_override = SubResource("PathStoneMaterial")
