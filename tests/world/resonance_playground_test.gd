@@ -22,6 +22,7 @@ func _run() -> void:
 
 	_expect(scene.get_node_or_null("World/ResonanceSeed") is ResonanceSeed, "playground owns an independent resonance seed")
 	_expect(scene.get_node_or_null("World/MushroomCap") is StaticBody3D, "seed route has a physical mushroom cap")
+	_expect(scene.get_node_or_null("World/MushroomStem") is StaticBody3D, "mushroom cap is visibly and physically supported by its stem")
 	_expect(scene.get_node_or_null("World/BounceSurface") is BounceSurface, "seed route reuses the transactional bounce surface")
 	_expect(scene.get_node_or_null("World/BounceSurface/ContactGate") is ContactGate, "bounce is gated by a real contact lifecycle")
 	_expect(scene.get_node_or_null("World/HighPlatform") is StaticBody3D, "both routes converge on a physical high platform")
