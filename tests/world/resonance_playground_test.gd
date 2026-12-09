@@ -25,6 +25,10 @@ func _run() -> void:
 	_expect(scene.get_node_or_null("World/BounceSurface") is BounceSurface, "seed route reuses the transactional bounce surface")
 	_expect(scene.get_node_or_null("World/BounceSurface/ContactGate") is ContactGate, "bounce is gated by a real contact lifecycle")
 	_expect(scene.get_node_or_null("World/HighPlatform") is StaticBody3D, "both routes converge on a physical high platform")
+	var start_ground := scene.get_node("World/Ground") as StaticBody3D
+	var target_platform := scene.get_node("World/HighPlatform") as StaticBody3D
+	_expect(start_ground.global_position.z + 5.0 < target_platform.global_position.z - 1.6,
+		"main route crosses a real gap rather than walking on a continuous floor")
 	_expect(scene.get_node_or_null("World/CompletionZone") is CompletionZone, "one completion zone owns the final landing fact")
 	_expect(scene.get_node_or_null("World/AlternateRoute/Step01") is StaticBody3D
 		and scene.get_node_or_null("World/AlternateRoute/Step02") is StaticBody3D

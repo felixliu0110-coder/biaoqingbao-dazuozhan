@@ -19,7 +19,7 @@
 [ext_resource type="Script" path="res://scripts/world/resonance_playground_flow.gd" id="17_flow"]
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
-size = Vector3(20, 1, 22)
+size = Vector3(12, 1, 10)
 [sub_resource type="BoxMesh" id="GroundMesh"]
 size = Vector3(20, 1, 22)
 [sub_resource type="StandardMaterial3D" id="GroundMaterial"]
@@ -74,7 +74,7 @@ size = Vector3(3.4, 0.8, 3.4)
 [sub_resource type="Environment" id="WorldEnvironment"]
 background_mode = 1
 background_color = Color(0.12, 0.16, 0.18, 1)
-ambient_light_source = 3
+ambient_light_source = 2
 ambient_light_color = Color(0.65, 0.68, 0.62, 1)
 ambient_light_energy = 0.7
 
@@ -93,7 +93,7 @@ replay_button_path = NodePath("HUD/Replay")
 [node name="World" type="Node3D" parent="."]
 
 [node name="Ground" type="StaticBody3D" parent="World"]
-position = Vector3(0, -0.5, 0)
+position = Vector3(0, -0.5, 4)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/Ground"]
 shape = SubResource("GroundShape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/Ground"]
@@ -101,7 +101,7 @@ mesh = SubResource("GroundMesh")
 material_override = SubResource("GroundMaterial")
 
 [node name="MushroomCap" type="StaticBody3D" parent="World"]
-position = Vector3(0, 0.82, 0)
+position = Vector3(-1.5, 0.82, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/MushroomCap"]
 shape = SubResource("MushroomShape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/MushroomCap"]
@@ -109,7 +109,7 @@ mesh = SubResource("MushroomMesh")
 material_override = SubResource("MushroomMaterial")
 
 [node name="HighPlatform" type="StaticBody3D" parent="World" groups=["completion_platform"]]
-position = Vector3(0, 2.4, -3.8)
+position = Vector3(0, 2.4, -4.5)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/HighPlatform"]
 shape = SubResource("PlatformShape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/HighPlatform"]
@@ -140,7 +140,7 @@ mesh = SubResource("StepMesh")
 material_override = SubResource("StepMaterialC")
 
 [node name="SeedLandingZone" type="Area3D" parent="World"]
-position = Vector3(0, 1.745, 0)
+position = Vector3(-1.5, 1.745, 0)
 collision_mask = 2
 script = ExtResource("11_landing")
 valid_floor_body_path = NodePath("../MushroomCap")
@@ -148,7 +148,7 @@ valid_floor_body_path = NodePath("../MushroomCap")
 shape = SubResource("LandingZoneShape")
 
 [node name="ResonanceSeed" type="CharacterBody3D" parent="World"]
-position = Vector3(-2, 0.22, 0)
+position = Vector3(-3.5, 0.22, 0)
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("10_seed")
@@ -165,7 +165,7 @@ target_path = NodePath("..")
 stable_instance_id = &"resonance_seed_playground"
 
 [node name="BounceSurface" type="Node3D" parent="World"]
-position = Vector3(0, 0.995, 0)
+position = Vector3(-1.5, 0.995, 0)
 script = ExtResource("12_bounce")
 seed_path = NodePath("../ResonanceSeed")
 motor_path = NodePath("../../Player/CharacterMotor")
@@ -181,7 +181,7 @@ gate_id = &"playground_seed_top"
 shape = SubResource("GateShape")
 
 [node name="CompletionZone" type="Area3D" parent="World"]
-position = Vector3(0, 3.0, -3.8)
+position = Vector3(0, 3.0, -4.5)
 collision_mask = 1
 script = ExtResource("16_completion")
 motor_path = NodePath("../../Player/CharacterMotor")
