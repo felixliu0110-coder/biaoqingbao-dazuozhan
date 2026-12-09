@@ -102,10 +102,10 @@ func _run() -> void:
 			"fall recovery explains the failure instead of silently restarting")
 		await _run_alternate_route_traversal(scene, player, motor, flow, seed)
 
-	flow.restart_challenge()
+	replay_button.emit_signal("pressed")
 	_expect(initial_status.text.contains("重新开始")
 		and not initial_status.text.contains("掉下去了"),
-		"manual replay uses neutral feedback rather than mislabeling player intent as failure")
+		"manual replay button uses neutral feedback rather than mislabeling player intent as failure")
 	for _index in range(3):
 		await physics_frame
 	_expect(player.global_position.distance_to(scene.get_node("Spawn").global_position) < 0.2,
@@ -115,12 +115,12 @@ func _run() -> void:
 	_expect(not completion.is_completed() and not flow.is_completed(),
 		"replay clears completion state")
 	await _run_seed_route(scene, player, motor, flow, seed)
-	flow.restart_challenge()
-	await _wait_frames(3)
-	flow._on_player_completed(player)
-	_expect(not adapter._input_enabled, "completion cancels touch ownership and disables gameplay input")
-	flow.restart_challenge()
-	_expect(adapter._input_enabled, "replay restores gameplay input after clearing stale touch pointers")
+	replay_button.emit_signal("pressed")
+	_expect(adapter._input_enabled, "the visible replay button restores gameplay input after completion")
+	_expect(not flow.is_completed() and not replay_button.visible,
+		"the replay button clears completion and hides itself")
+	_expect(player.global_position.distance_to(scene.get_node("Spawn").global_position) < 0.2,
+		"the replay button returns the player to the authored spawn")
 
 	scene.queue_free()
 	await process_frame
@@ -204,6 +204,15 @@ func _run_alternate_route_traversal(
 	await _wait_frames(24)
 	_expect(flow.is_completed(),
 		"physical alternate route completes through the shared stable-top CompletionZone")
+	var status := scene.get_node("HUD/Status") as Label
+	var route_replay_button := scene.get_node("HUD/Replay") as Button
+	var route_adapter := scene.get_node("InputSystem/InputAdapter") as InputAdapter
+	_expect(status.text.contains("抵达高台") and status.text.contains("世界发生了变化"),
+		"ordinary-route completion presents the authored achievement feedback")
+	_expect(route_replay_button.visible,
+		"ordinary-route completion reveals the replay button only after success")
+	_expect(not route_adapter._input_enabled,
+		"ordinary-route completion cancels active input ownership and disables gameplay input")
 	_expect(seed.get_state() == ResonanceSeed.State.DORMANT,
 		"ordinary route reaches the goal without activating the resonance seed")
 
@@ -313,6 +322,15 @@ func _run_seed_route(
 	motor.stop_horizontal_motion()
 	await _wait_frames(24)
 	_expect(flow.is_completed(), "seed route completes through the same stable-top CompletionZone")
+	var status := scene.get_node("HUD/Status") as Label
+	var route_replay_button := scene.get_node("HUD/Replay") as Button
+	var route_adapter := scene.get_node("InputSystem/InputAdapter") as InputAdapter
+	_expect(status.text.contains("抵达高台") and status.text.contains("世界发生了变化"),
+		"resonance-route completion presents the authored achievement feedback")
+	_expect(route_replay_button.visible,
+		"resonance-route completion reveals the replay button only after success")
+	_expect(not route_adapter._input_enabled,
+		"resonance-route completion cancels active input ownership and disables gameplay input")
 
 
 func _drive_to_support_point(
