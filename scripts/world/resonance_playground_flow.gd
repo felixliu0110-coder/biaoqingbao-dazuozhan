@@ -65,8 +65,6 @@ func restart_challenge() -> void:
 	_motor.reset_motion(_spawn.global_transform)
 	_seed.force_reset()
 	_completion_zone.reset_completion()
-	_resolver.clear_resolution_cache()
-	_resolver.begin_new_session()
 	_world_interaction.clear_session_ledger()
 	_replay_button.visible = false
 	_status_label.text = "重新开始。观察种子，选择你的路线。"

@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -71,6 +71,12 @@ size = Vector3(1.8, 1.5, 1.8)
 size = Vector3(2.0, 1.5, 2.0)
 [sub_resource type="BoxShape3D" id="CompletionShape"]
 size = Vector3(3.4, 0.8, 3.4)
+[sub_resource type="Environment" id="WorldEnvironment"]
+background_mode = 1
+background_color = Color(0.12, 0.16, 0.18, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.65, 0.68, 0.62, 1)
+ambient_light_energy = 0.7
 
 [node name="ResonancePlayground" type="Node3D"]
 script = ExtResource("17_flow")
@@ -278,4 +284,4 @@ light_energy = 1.15
 shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = Environment.new()
+environment = SubResource("WorldEnvironment")

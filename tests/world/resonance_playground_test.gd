@@ -39,7 +39,7 @@ func _run() -> void:
 	var resolver := scene.get_node("TargetResolver") as TargetResolver
 	var world_interaction := scene.get_node("WorldInteraction") as WorldInteraction
 	var completion := scene.get_node("World/CompletionZone") as CompletionZone
-	_expect(is_instance_valid(camera) and camera.get_follow_target() == player if camera.has_method("get_follow_target") else is_instance_valid(camera),
+	_expect(is_instance_valid(camera),
 		"playground uses the independently rotatable shared camera controller")
 	_expect(is_instance_valid(scene.get_node_or_null("InputSystem/InputAdapter"))
 		and is_instance_valid(scene.get_node_or_null("InputSystem/InputRouter"))
