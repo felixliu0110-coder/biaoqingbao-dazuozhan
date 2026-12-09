@@ -45,10 +45,32 @@ func _run() -> void:
 		"both hands rise above their shoulder pivots and lift outward together during the jump")
 	_expect(left_arm.rotation.x < 0.0 and right_arm.rotation.x < 0.0,
 		"jump pose adds a small forward pitch without replacing the hand-lift motion")
+	var jump_left_z := left_arm.rotation.z
+	var jump_right_z := right_arm.rotation.z
+
+	visual._on_snapshot_updated(MotorSnapshot.new(
+		false, MotorSnapshot.VerticalPhase.FALLING, false, false,
+		Vector3(0.0, -3.0, 0.0), Vector3.DOWN, false, 2, 0
+	))
+	for _index in range(4):
+		visual._process(0.12)
+	_expect(absf(left_arm.rotation.z) < absf(jump_left_z)
+		and absf(right_arm.rotation.z) < absf(jump_right_z),
+		"both arms recover from the raised jump pose during descent")
 
 	visual._on_snapshot_updated(MotorSnapshot.new(
 		true, MotorSnapshot.VerticalPhase.GROUNDED, false, false,
-		Vector3(3.5, 0.0, 0.0), Vector3.UP, false, 2, 0
+		Vector3.ZERO, Vector3.UP, false, 3, 0
+	))
+	for _index in range(12):
+		visual._process(0.08)
+	_expect(absf(left_arm.rotation.z - visual._base_left_arm_rotation.z) < 0.08
+		and absf(right_arm.rotation.z - visual._base_right_arm_rotation.z) < 0.08,
+		"both arms return close to their authored resting pose after landing")
+
+	visual._on_snapshot_updated(MotorSnapshot.new(
+		true, MotorSnapshot.VerticalPhase.GROUNDED, false, false,
+		Vector3(3.5, 0.0, 0.0), Vector3.UP, false, 4, 0
 	))
 	for _index in range(8):
 		visual._process(0.08)
