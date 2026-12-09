@@ -1,4 +1,4 @@
-[gd_scene load_steps=85 format=3]
+[gd_scene load_steps=87 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -45,6 +45,8 @@
 [ext_resource type="PackedScene" path="res://scenes/encounters/village_to_ancient_tree_path_graybox.tscn" id="41_village_ancient_tree"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/village_exit_threshold_graybox.tscn" id="42_village_exit_threshold"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/chapter01_root_overlook_graybox.tscn" id="45_root_overlook"]
+[ext_resource type="PackedScene" path="res://scenes/characters/a_xiao_visual.tscn" id="46_axiao_visual"]
+[ext_resource type="Script" path="res://scripts/player/axiao_player_motion_visual.gd" id="47_axiao_motion"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -77,12 +79,6 @@ albedo_color = Color(0.69, 0.62, 0.48, 1)
 radius = 0.35
 height = 1.2
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
-radius = 0.35
-height = 1.2
-
-[sub_resource type="StandardMaterial3D" id="Material_player"]
-albedo_color = Color(0.25, 0.43, 0.42, 1)
 
 [sub_resource type="SphereShape3D" id="SphereShape_seed"]
 radius = 0.22
@@ -386,9 +382,12 @@ script = ExtResource("4_state")
 
 [node name="VisualRoot" type="Node3D" parent="Player"]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Player/VisualRoot"]
-mesh = SubResource("CapsuleMesh_player")
-material_override = SubResource("Material_player")
+[node name="AxiaoModel" parent="Player/VisualRoot" instance=ExtResource("46_axiao_visual")]
+
+[node name="MotionVisual" type="Node3D" parent="Player/VisualRoot"]
+script = ExtResource("47_axiao_motion")
+motor_path = NodePath("../../CharacterMotor")
+model_path = NodePath("../AxiaoModel")
 
 [node name="CameraRig" type="Node3D" parent="Player"]
 top_level = true
