@@ -37,10 +37,10 @@ func _run() -> void:
 		Vector3(0.0, 7.0, 0.0), Vector3.UP, false, 1, 0
 	))
 	visual._process(0.12)
-	_expect(left_arm.rotation.x < -0.1 and right_arm.rotation.x < -0.1,
-		"both hands raise together while A-Xiao is rising")
-	_expect(left_arm.rotation.z < 0.0 and right_arm.rotation.z > 0.0,
-		"left and right arms keep mirrored outward offsets during the jump pose")
+	_expect(left_arm.rotation.z < -0.5 and right_arm.rotation.z > 0.5,
+		"both hands visibly lift outward together during the jump")
+	_expect(left_arm.rotation.x < 0.0 and right_arm.rotation.x < 0.0,
+		"jump pose adds a small forward pitch without replacing the hand-lift motion")
 
 	visual._on_snapshot_updated(MotorSnapshot.new(
 		true, MotorSnapshot.VerticalPhase.GROUNDED, false, false,
