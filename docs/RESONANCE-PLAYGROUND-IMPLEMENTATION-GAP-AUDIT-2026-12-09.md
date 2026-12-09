@@ -366,4 +366,7 @@
 - 将入口灯标从 `Vector3(-0.8, 0.0, 2.8)` 移至 `Vector3(-3.5, 0.0, 2.8)`，使它位于出生镜头前方偏左、起点岛内，并更接近种子与初始相机共同可见的方向。
 - 只调整纯视觉灯标位置；Post/Beacon 仍是两个 MeshInstance3D，不增加碰撞或玩法节点，不移动普通路线踏台，不改物理路线、跳跃参数、相机 yaw 或自由旋转。
 - 种子 42°表达瞄准角和入口 Beacon 45°视锥断言均保持原值。
-- 本轮待完整 Godot Runtime Validation 与 Android Debug Build 验证；若视锥仍失败，应继续按运行时三维夹角修正灯标，而不是放宽阈值。真机遮挡、像素可见性和触控仍未验收。
+- Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48236650995)。完整工作流 62 个步骤成功，独立共振试验场 **94 passed / 0 failed**。入口 Beacon 进入初始相机 45°视锥，种子原有 42°瞄准约束仍通过；两条真实物理路线、完成反馈与重玩闭环继续通过。
+- Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48236651034)，13/13 步骤成功。
+- 本轮改动提交：`aa973c14c94327de18abe47d0a1e2ce59d395c31`。只调整纯视觉入口灯标位置，没有改动物理路线、碰撞、玩家移动/跳跃参数或相机自由旋转。
+- 自动化视锥与结构测试不代表 Android 真机像素可见性、遮挡或触控体验验收；这些仍需真机试玩确认。
