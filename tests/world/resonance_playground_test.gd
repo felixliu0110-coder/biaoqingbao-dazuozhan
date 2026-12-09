@@ -66,6 +66,8 @@ func _run() -> void:
 			grounded_after_spawn = true
 			break
 	_expect(grounded_after_spawn, "player physically settles onto the authored start floor")
+	if grounded_after_spawn:
+		await _run_alternate_route_traversal(scene, player, motor, flow, seed)
 
 	flow.restart_challenge()
 	for _index in range(3):
@@ -84,6 +86,110 @@ func _run() -> void:
 	scene.queue_free()
 	await process_frame
 	_finish()
+
+
+func _run_alternate_route_traversal(
+	scene: Node3D,
+	player: CharacterBody3D,
+	motor: CharacterMotor,
+	flow: ResonancePlaygroundFlow,
+	seed: ResonanceSeed
+) -> void:
+	var ground := scene.get_node("World/Ground") as StaticBody3D
+	var steps: Array[StaticBody3D] = [
+		scene.get_node("World/AlternateRoute/Step01") as StaticBody3D,
+		scene.get_node("World/AlternateRoute/Step02") as StaticBody3D,
+		scene.get_node("World/AlternateRoute/Step03") as StaticBody3D,
+	]
+	var high_platform := scene.get_node("World/HighPlatform") as StaticBody3D
+	var targets: Array[StaticBody3D] = [steps[0], steps[1], steps[2], high_platform]
+	var sources: Array[StaticBody3D] = [ground, steps[0], steps[1], steps[2]]
+
+	await _drive_to_support_point(motor, player, Vector3(4.0, 0.0, 4.0))
+	var approach := motor.get_snapshot()
+	_expect(approach.grounded and approach.floor_collider_id == ground.get_instance_id(),
+		"ordinary route begins from a real supported position on the start platform")
+
+	var sequence := 700
+	for index in range(targets.size()):
+		var source := sources[index]
+		var target := targets[index]
+		var source_center := source.global_position
+		var target_center := target.global_position
+		var direction_origin := player.global_position if index == 0 else source_center
+		var direction := Vector3(target_center.x - direction_origin.x, 0.0, target_center.z - direction_origin.z).normalized()
+		if index > 0:
+			var launch_position := source_center - direction * 0.55
+			await _drive_to_support_point(motor, player, launch_position)
+		motor.set_move_direction(direction)
+		await _wait_frames(8 if index > 0 else 12)
+		var launch_snapshot := motor.get_snapshot()
+		_expect(launch_snapshot.grounded and launch_snapshot.floor_collider_id == source.get_instance_id(),
+			"ordinary route segment %d builds speed on its intended source support" % (index + 1))
+		sequence += 1
+		_expect(motor.request_jump(sequence),
+			"ordinary route segment %d issues a real CharacterMotor jump" % (index + 1))
+
+		var left_ground := false
+		var landed_on_target := false
+		for tick in range(90):
+			var remaining := Vector2(
+				target_center.x - player.global_position.x,
+				target_center.z - player.global_position.z
+			).length()
+			if remaining > 0.45:
+				motor.set_move_direction(direction)
+			else:
+				motor.stop_horizontal_motion()
+			await physics_frame
+			var snapshot := motor.get_snapshot()
+			if not snapshot.grounded:
+				left_ground = true
+			elif left_ground:
+				landed_on_target = snapshot.floor_collider_id == target.get_instance_id()
+				break
+		_expect(left_ground, "ordinary route segment %d leaves the source through physics" % (index + 1))
+		_expect(landed_on_target,
+			"ordinary route segment %d lands on its intended physical collider" % (index + 1))
+		motor.stop_horizontal_motion()
+		await _wait_frames(8)
+		var settled := motor.get_snapshot()
+		_expect(settled.grounded and settled.floor_collider_id == target.get_instance_id(),
+			"ordinary route segment %d confirms stable support after landing" % (index + 1))
+		if not landed_on_target:
+			return
+
+	# The final landing may occur near the platform edge; walk to its center so
+	# CompletionZone must still verify the same physical top surface and stability.
+	await _drive_to_support_point(motor, player, Vector3(high_platform.global_position.x, 0.0, high_platform.global_position.z))
+	await _wait_frames(24)
+	_expect(flow.is_completed(),
+		"physical alternate route completes through the shared stable-top CompletionZone")
+	_expect(seed.get_state() == ResonanceSeed.State.DORMANT,
+		"ordinary route reaches the goal without activating the resonance seed")
+
+
+func _drive_to_support_point(
+	motor: CharacterMotor,
+	player: CharacterBody3D,
+	target: Vector3
+) -> void:
+	for _tick in range(120):
+		var offset := Vector3(target.x - player.global_position.x, 0.0, target.z - player.global_position.z)
+		if offset.length() > 0.18:
+			motor.set_move_direction(offset.normalized())
+		else:
+			motor.stop_horizontal_motion()
+		await physics_frame
+		if offset.length() <= 0.18 and motor.get_snapshot().grounded:
+			break
+	motor.stop_horizontal_motion()
+	await _wait_frames(6)
+
+
+func _wait_frames(count: int) -> void:
+	for _index in range(count):
+		await physics_frame
 
 
 func _expect(condition: bool, message: String) -> void:
