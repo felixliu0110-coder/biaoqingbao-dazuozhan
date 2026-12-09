@@ -353,7 +353,7 @@ func _align_counter_route_bridge() -> void:
 	# The previous 0.95 m deck left almost no lateral margin around the capsule.
 	# Write the complete dimensions back to the instance-local collision resource.
 	# The scene resource may otherwise be shared by multiple encounter instances.
-	bridge_box.size = Vector3(maxf(bridge_box.size.x, 1.4), bridge_box.size.y, bridge_span + 0.24)
+	bridge_box.size = Vector3(maxf(bridge_box.size.x, 1.45), bridge_box.size.y, bridge_span + 0.24)
 	_counter_route_bridge_shape.shape = bridge_box
 	# A small overlap at both ends prevents sub-pixel seams without putting the
 	# sloped bridge under the full pad, where its lower top would be hidden.

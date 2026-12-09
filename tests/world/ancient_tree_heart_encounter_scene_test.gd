@@ -314,6 +314,10 @@ func _run() -> void:
 		for _tick in 180:
 			await physics_frame
 			var walker_snapshot := route_motor.get_snapshot()
+			if _tick % 12 == 0:
+				print("COUNTER_ROUTE_WALKER_TRACE tick=", _tick, " position=", route_walker.global_position,
+					" grounded=", walker_snapshot.grounded, " floor_id=", walker_snapshot.floor_collider_id,
+					" velocity=", walker_snapshot.velocity_snapshot)
 			if walker_snapshot.grounded and walker_snapshot.floor_collider_id == counter_route_body.get_instance_id():
 				walked_bridge = true
 			if walker_snapshot.grounded and walker_snapshot.floor_collider_id == counter_exit.get_instance_id():
