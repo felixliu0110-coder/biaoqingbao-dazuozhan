@@ -131,8 +131,8 @@
 
 本轮修正：
 - 将起点岛可见网格缩至与碰撞体一致的 12×1×10；不改变碰撞体、路线坐标、玩家运动、相机或输入。
-- 在独立场景测试中增加两项断言：可见网格与碰撞占地一致；可见起点边缘与目标高台之间保留可见断层。
-- 独立场景测试结果：**56 passed / 0 failed**；新增两项地形可读性断言均通过。
+- 在独立场景测试中增加四项首玩可读性断言：可见网格与碰撞占地一致；可见起点边缘与目标高台之间保留可见断层；初始镜头视线已将种子置于欢笑表达的有效瞄准角内；首屏提示同时说明欢笑路线与右侧普通踏台路线。
+- 独立场景测试结果：**58 passed / 0 failed**；新增四项首玩可读性断言均通过。
 - Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48216175431)。
 - Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48216175441)。该工作流验证 Android Debug 导出，不代表已生成或交付 APK，也不代表真机画面验收。
 - 真机画面、触控舒适度和首次玩家理解仍需实机确认。
