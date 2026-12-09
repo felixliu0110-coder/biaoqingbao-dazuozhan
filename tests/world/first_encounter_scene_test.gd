@@ -112,6 +112,9 @@ func _run_tests() -> void:
 	var player_model := player.get_node_or_null("VisualRoot/AxiaoModel") as Node3D
 	var player_motion := player.get_node_or_null("VisualRoot/MotionVisual") as AXiaoPlayerMotionVisual
 	_expect(is_instance_valid(player_model), "the actual first-encounter player renders the shared A-Xiao character model")
+	var player_visual_root := player.get_node("VisualRoot") as Node3D
+	_expect(player_visual_root.position.is_equal_approx(Vector3(0.0, -0.95, 0.0)),
+		"the playable A-Xiao visual origin is grounded against the centered player collision capsule")
 	_expect(is_instance_valid(player_motion), "the actual first-encounter player has the motor-driven A-Xiao motion presentation")
 	if is_instance_valid(player_model):
 		_expect(is_instance_valid(player_model.get_node_or_null("LeftArm/Hand"))
