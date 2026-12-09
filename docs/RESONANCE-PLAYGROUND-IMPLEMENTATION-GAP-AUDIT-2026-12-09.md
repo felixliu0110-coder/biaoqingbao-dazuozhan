@@ -382,3 +382,24 @@
 - Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48237543013)，13/13 步骤成功。
 - 本轮实现提交：`fe81fb00236044a1e454c41e173092e988ec4a55`。只调整纯视觉入口灯标位置并增加屏幕侧向断言；不改相机自由旋转、物理路线、碰撞、移动/跳跃参数。
 - 自动化不代表 Android 真机像素可见性、遮挡或触控体验验收；仍需真机试玩确认。
+
+
+## 21. 真实触点归属的多点触控集成回归（2026-12-09，第十三轮，待 CI）
+
+### 审查发现
+
+- 现有 `concurrent_move_camera_look_test.gd` 直接向 InputRouter 注入 MOVE / LOOK 意图，证明了路由器和角色控制器能并行处理两类意图，但没有覆盖触点从屏幕区域命中、InputAdapter 捕获、再进入 InputRouter 的完整路径。
+- InputAdapter 已有区域优先级与触点所有权机制；MOVE 触点开始后即使移动到其他区域，也应继续归原 MOVE 所有者；LOOK 触点则应独立归属右侧观察区域。
+- 仅检查区域几何不能证明双指并行时两条触点链路仍保持各自动作，因此本轮增加场景级集成回归。
+
+### 本轮新增
+
+- 新增 `tests/player/touch_multitouch_integration_test.gd`，实例化真实的 `resonance_playground.tscn`，使用场景实际创建的 TouchControls、InputAdapter、InputRouter、CharacterMotor 与 CameraController。
+- 通过 InputAdapter 的触点捕获入口分别创建左侧 MOVE 与右侧 LOOK 触点，再发送两条独立拖动事件；不直接伪造 InputIntent，也不直接调用相机旋转或角色移动接口。
+- 验证两根触点分别被捕获为 MOVE / LOOK，拖动期间动作归属不串线；右侧拖动使自由相机旋转，左侧移动仍持续产生角色水平速度；两根触点释放后所有权正常清理。
+- 将该集成测试加入 Godot Runtime Validation 工作流。
+- 本轮只增加自动化测试与 CI 步骤，不修改运行时代码、场景几何、阿笑模型/动作、相机自由旋转逻辑或玩家移动参数。
+
+### 验收边界
+
+该测试使用 Godot 运行时的触控事件对象模拟两根独立触点，覆盖 InputAdapter 到角色/相机的真实代码链路，但仍不是 Android 真机手指输入测试；屏幕遮挡、系统手势冲突、不同设备触控采样率和实际操作手感仍需真机试玩。

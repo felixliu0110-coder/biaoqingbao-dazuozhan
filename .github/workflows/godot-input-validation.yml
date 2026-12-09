@@ -82,6 +82,9 @@ jobs:
       - name: Run concurrent movement and camera look tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/concurrent_move_camera_look_test.gd
 
+      - name: Run real touch adapter multi-touch movement and camera look integration tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/touch_multitouch_integration_test.gd
+
       - name: Run pulse idempotency lifetime tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/pulse_idempotency_lifetime_test.gd
 
