@@ -196,6 +196,8 @@ func _run_tests() -> void:
 	_expect(seed.restore_bounce_ready(), "restoring BounceReady invalidates any unfinished contact reservation")
 	_expect(seed.can_consume_bounce(&"restore_interrupted_reservation"),
 		"a pre-restore reservation cannot block a fresh post-restore contact transaction")
+	_expect(seed.reserve_bounce_contact(&"restore_interrupted_reservation"),
+		"the same token can acquire a new reservation after restore")
 	_expect(seed.release_bounce_reservation(&"restore_interrupted_reservation"),
 		"the fresh post-restore contact reservation can be released normally")
 	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, 0.0)))
