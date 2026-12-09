@@ -128,6 +128,18 @@ func _run() -> void:
 		ordinary_steps[2],
 		target_platform,
 	]
+
+	# Require broad top-surface overlap for the final two landings.
+	var step03_shape := ordinary_steps[2].get_node("CollisionShape3D").shape as BoxShape3D
+	var goal_shape := target_platform.get_node("CollisionShape3D").shape as BoxShape3D
+	var final_overlap_x := (step03_shape.size.x + goal_shape.size.x) * 0.5 - absf(
+		ordinary_steps[2].global_position.x - target_platform.global_position.x
+	)
+	var final_overlap_z := (step03_shape.size.z + goal_shape.size.z) * 0.5 - absf(
+		ordinary_steps[2].global_position.z - target_platform.global_position.z
+	)
+	_expect(final_overlap_x >= 0.65 and final_overlap_z >= 0.65,
+		"third step and high platform provide broad two-axis landing overlap, not corner contact")
 	var ordinary_max_jump_height := motor.jump_velocity * motor.jump_velocity / (2.0 * motor.gravity)
 	var ordinary_max_air_time := 2.0 * motor.jump_velocity / motor.gravity
 	_expect(ordinary_max_jump_height > 0.7,
