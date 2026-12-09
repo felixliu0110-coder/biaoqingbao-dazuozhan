@@ -95,6 +95,11 @@ func _run() -> void:
 				previous_top = target_top
 
 		var completion_zone := scene.get_node("World/CompletionZone") as CompletionZone
+		if targets.size() == 3:
+			_expect(_platform_overlap_on_both_axes(targets[1], targets[2], 0.45),
+				"third and fourth route landings overlap across both horizontal axes")
+			_expect(_platform_overlap_on_both_axes(targets[2], high_platform, 0.35),
+				"fourth route landing and final high platform provide a broad two-axis landing overlap")
 		_expect(completion_zone.valid_floor_body_path == NodePath("../HighPlatform"),
 			"both routes converge on the same authoritative completion platform")
 
@@ -210,6 +215,14 @@ func _run_physical_traversal(
 		"physical alternate-route traversal leaves the resonance seed dormant")
 	_expect(not level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED),
 		"physical alternate-route traversal does not grant the seed activation milestone")
+
+
+func _platform_overlap_on_both_axes(first: StaticBody3D, second: StaticBody3D, minimum: float) -> bool:
+	var first_shape := (first.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	var second_shape := (second.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	var overlap_x := (first_shape.size.x + second_shape.size.x) * 0.5 - absf(first.global_position.x - second.global_position.x)
+	var overlap_z := (first_shape.size.z + second_shape.size.z) * 0.5 - absf(first.global_position.z - second.global_position.z)
+	return overlap_x >= minimum and overlap_z >= minimum
 
 
 func _drive_to_support_point(
