@@ -288,7 +288,16 @@ func _on_progress_restored(snapshot: ProgressSnapshot) -> void:
 
 
 func _sync_root_heart_exit_path(snapshot: ProgressSnapshot) -> void:
-	var path_unlocked := is_instance_valid(snapshot) and snapshot.has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
+	# The answered heart opens the ordinary exit. The learned counterplay is
+	# an alternate solution: its bridge must land on a physically usable exit
+	# platform, otherwise the player walks off the bridge into an inactive pad.
+	var path_unlocked := (
+		is_instance_valid(snapshot)
+		and (
+			snapshot.has_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
+			or snapshot.has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)
+		)
+	)
 	if is_instance_valid(_root_heart_exit_shape):
 		_root_heart_exit_shape.disabled = not path_unlocked
 	if is_instance_valid(_root_heart_exit_visual):

@@ -189,6 +189,8 @@ func _run() -> void:
 	await physics_frame
 	_expect(counter_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY), "learned laughter records the successful interruption separately from ordinary observation")
 	_expect(not counter_shape.disabled and counter_visual.visible, "the learned interruption opens both the bridge model and its real collision shape")
+	_expect(not root_exit_shape.disabled and root_exit_visual.visible,
+		"the learned counter-route also activates its exit landing platform as an alternate solution")
 	var counter_pad := counter_encounter.get_node("RootLandingPad") as Node3D
 	var counter_exit := counter_encounter.get_node("RootHeartExitPath") as Node3D
 	var pad_box_shape := (counter_pad.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
@@ -344,6 +346,8 @@ func _run() -> void:
 	counter_flow.restore_from_snapshot(saved_counter_progress)
 	await physics_frame
 	_expect(not counter_shape.disabled and counter_visual.visible, "restoring progress reconstructs the physical counter-route without replaying the interruption")
+	_expect(not root_exit_shape.disabled and root_exit_visual.visible,
+		"restoring the interruption also reconstructs the usable exit landing platform")
 	var restored_pad_top := counter_pad.global_transform * Vector3(0.0, pad_box_shape.size.y * 0.5, 0.0)
 	var restored_exit_top := counter_exit.global_transform * Vector3(0.0, exit_box_shape.size.y * 0.5, 0.0)
 	var restored_direction := Vector3(restored_exit_top.x - restored_pad_top.x, 0.0, restored_exit_top.z - restored_pad_top.z).normalized()
