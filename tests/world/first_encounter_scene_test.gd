@@ -134,6 +134,12 @@ func _run_tests() -> void:
 		"the old capsule placeholder is no longer visible on the playable character")
 	# The companion below remains a separate story actor; only Player owns this motion rig.
 	_expect(is_instance_valid(camera), "graybox contains the independent third-person camera")
+	_expect(camera.follow_target_path == NodePath("../.."), "third-person camera follows the playable player root")
+	_expect(camera.global_position.is_equal_approx(player.global_position + camera.follow_offset), "third-person camera starts at the player framing position without a world-origin glide")
+	var camera_spring := scene.get_node("Player/CameraRig/CameraController/SpringArm3D") as SpringArm3D
+	var encounter_camera := scene.get_node("Player/CameraRig/CameraController/SpringArm3D/Camera3D") as Camera3D
+	_expect(is_instance_valid(camera_spring) and is_equal_approx(camera_spring.spring_length, 4.2), "third-person camera keeps its authored 4.2-metre follow distance")
+	_expect(is_instance_valid(encounter_camera) and encounter_camera.current, "the first encounter activates its own third-person camera")
 	_expect(is_instance_valid(controls), "graybox contains the unified touch HUD")
 	_expect(completion_label is SafeAreaHudLabel, "top-left HUD status label applies display safe-area positioning")
 	_expect(completion_label.position.x >= 0.0 and completion_label.position.y >= 0.0, "HUD status label remains inside non-negative viewport coordinates")
