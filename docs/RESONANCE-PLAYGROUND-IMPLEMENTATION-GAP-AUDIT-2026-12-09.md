@@ -403,3 +403,11 @@
 ### 验收边界
 
 该测试使用 Godot 运行时的触控事件对象模拟两根独立触点，覆盖 InputAdapter 到角色/相机的真实代码链路，但仍不是 Android 真机手指输入测试；屏幕遮挡、系统手势冲突、不同设备触控采样率和实际操作手感仍需真机试玩。
+
+### 第十三轮 CI 验证结果（补记）
+
+- 新增多点触控集成测试：**9 passed / 0 failed**。日志确认左侧 MOVE、右侧 LOOK 分别捕获；相机旋转与角色移动并行生效；两根触点在整个手势期间保持各自动作归属，并正常释放。
+- 首次运行失败原因已查明为 headless SceneTree 默认窗口仅 64×64，导致 HUD 区域被压缩重叠；本轮将测试根窗口固定为 1152×648 横屏尺寸。没有因此修改正式触控布局或运行时代码。
+- Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48238706539)，完整工作流 **63/63 步骤成功**，无失败步骤；既有第一章、阿笑独立移动、共振试验场及存档回归均通过。
+- Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48238706590)，**13/13 步骤成功**。这是 Android Debug 导出链路验证，不代表真机输入/视觉验收；未向用户生成或交付 APK。
+- 本轮最终测试提交：`2d45c68cb4550f519df6f27177971243c789efa8`。仅新增测试、CI 步骤及测试视口修正，没有改动游戏运行时、相机控制、移动参数、场景地形或阿笑。
