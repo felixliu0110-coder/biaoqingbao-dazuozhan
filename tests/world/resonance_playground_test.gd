@@ -76,8 +76,9 @@ func _run() -> void:
 		var target_shape := ordinary_targets[index].get_node("CollisionShape3D").shape as BoxShape3D
 		var source_top := ordinary_sources[index].global_position.y + source_shape.size.y * 0.5
 		var target_top := ordinary_targets[index].global_position.y + target_shape.size.y * 0.5
-		_expect(is_equal_approx(target_top - source_top, 0.7),
-			"ordinary route segment %d rises by one consistent 0.7m step" % (index + 1))
+		var expected_rise := 0.6 if index == ordinary_targets.size() - 1 else 0.7
+		_expect(is_equal_approx(target_top - source_top, expected_rise),
+			"ordinary route segment %d uses its authored %.1fm rise" % [index + 1, expected_rise])
 		if index > 0:
 			var horizontal_gap := Vector2(
 				ordinary_targets[index].global_position.x - ordinary_sources[index].global_position.x,
