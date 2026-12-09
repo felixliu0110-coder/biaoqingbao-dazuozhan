@@ -140,6 +140,10 @@ func _run() -> void:
 	)
 	_expect(final_overlap_x >= 0.65 and final_overlap_z >= 0.65,
 		"third step and high platform provide broad two-axis landing overlap, not corner contact")
+	_expect(absf(ordinary_steps[2].global_position.x - target_platform.global_position.x) <= 0.25,
+		"final ordinary-route landing is aligned straight ahead instead of diagonally across platform corners")
+	_expect(absf(ordinary_steps[2].global_position.z - target_platform.global_position.z) <= 2.5,
+		"final ordinary-route landing remains a short, readable forward jump")
 	var ordinary_max_jump_height := motor.jump_velocity * motor.jump_velocity / (2.0 * motor.gravity)
 	var ordinary_max_air_time := 2.0 * motor.jump_velocity / motor.gravity
 	_expect(ordinary_max_jump_height > 0.7,
