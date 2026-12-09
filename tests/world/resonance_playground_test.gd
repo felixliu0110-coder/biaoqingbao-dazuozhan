@@ -86,17 +86,23 @@ func _run() -> void:
 			break
 	_expect(grounded_after_spawn, "player physically settles onto the authored start floor")
 	if grounded_after_spawn:
+		var fall_activation_started := seed.receive_expression(&"fall-recovery-test", &"laugh")
+		_expect(fall_activation_started and seed.get_state() == ResonanceSeed.State.LAUNCHED,
+			"fall recovery setup starts with a genuinely active seed")
 		player.global_position.y = -9.0
 		await _wait_frames(3)
 		_expect(player.global_position.distance_to(scene.get_node("Spawn").global_position) < 0.2,
 			"falling below the recovery boundary returns the player to the authored spawn")
 		_expect(seed.get_state() == ResonanceSeed.State.DORMANT,
-			"fall recovery clears transient seed state")
+			"fall recovery clears an active seed back to dormant state")
 		_expect(initial_status.text.contains("没踩稳") and initial_status.text.contains("掉下去了"),
 			"fall recovery explains the failure instead of silently restarting")
 		await _run_alternate_route_traversal(scene, player, motor, flow, seed)
 
 	flow.restart_challenge()
+	_expect(initial_status.text.contains("重新开始")
+		and not initial_status.text.contains("掉下去了"),
+		"manual replay uses neutral feedback rather than mislabeling player intent as failure")
 	for _index in range(3):
 		await physics_frame
 	_expect(player.global_position.distance_to(scene.get_node("Spawn").global_position) < 0.2,
