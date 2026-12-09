@@ -221,7 +221,7 @@ mesh = SubResource("CylinderMesh_mushroom_cap")
 material_override = SubResource("Material_mushroom_cap")
 
 [node name="HighPlatform" type="StaticBody3D" parent="World" groups=["completion_platform"]]
-position = Vector3(0, 2.4, -3.8)
+position = Vector3(1.4, 2.4, -2.9)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/HighPlatform"]
 shape = SubResource("BoxShape_high_platform")
@@ -253,7 +253,7 @@ mesh = SubResource("BoxMesh_alternate_route_step")
 material_override = SubResource("Material_alternate_step_02")
 
 [node name="Step03" type="StaticBody3D" parent="World/AlternateRoute"]
-position = Vector3(2.2, 1.75, -2.2)
+position = Vector3(2.8, 1.75, -1.5)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step03"]
 shape = SubResource("BoxShape_alternate_route_step")
@@ -263,7 +263,7 @@ mesh = SubResource("BoxMesh_alternate_route_step")
 material_override = SubResource("Material_alternate_step_03")
 
 [node name="CompletionZone" type="Area3D" parent="World"]
-position = Vector3(0, 3.0, -3.8)
+position = Vector3(1.4, 3.0, -2.9)
 collision_mask = 1
 script = ExtResource("20_completion_zone")
 motor_path = NodePath("../../Player/CharacterMotor")
