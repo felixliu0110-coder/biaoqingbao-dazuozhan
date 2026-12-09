@@ -9,6 +9,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# SceneTree headless defaults to a tiny 64x64 window; use a real landscape viewport.
+	root.size = Vector2i(1152, 648)
+	await process_frame
 	var packed := load("res://scenes/resonance_playground.tscn") as PackedScene
 	_expect(is_instance_valid(packed), "independent resonance playground loads for touch integration")
 	if not is_instance_valid(packed):
@@ -39,10 +42,8 @@ func _run() -> void:
 	var look_zone := controls.get("_look_zone") as Control
 	var viewport_size := get_root().get_visible_rect().size
 	var move_center := move_zone.get_global_transform_with_canvas() * (move_zone.size * 0.5)
-	var look_start := look_zone.get_global_transform_with_canvas() * Vector2(look_zone.size.x * 0.42, look_zone.size.y * 0.30)
 	var look_position := look_zone.get_global_transform_with_canvas() * Vector2(look_zone.size.x * 0.55, look_zone.size.y * 0.30)
 	var move_radius := float(controls.get("_move_radius"))
-	print("DEBUG viewport=", viewport_size, " touch_size=", controls.size, " move_rect=", move_zone.position, "/", move_zone.size, " move_visible=", move_zone.is_visible_in_tree(), " move_center=", move_center, " look_rect=", look_zone.position, "/", look_zone.size, " look_pos=", look_position, " regions=", adapter._regions.size(), " move_hit=", adapter._find_region(move_center), " look_hit=", adapter._find_region(look_position))
 	var yaw_before := camera.global_rotation.y
 
 	var move_key := adapter._make_pointer_key(InputIntent.Source.TOUCH, 0, 201)
