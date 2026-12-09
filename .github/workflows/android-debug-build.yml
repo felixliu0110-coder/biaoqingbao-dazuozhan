@@ -78,6 +78,22 @@ jobs:
           godot --headless --editor --path . --quit
           godot --headless --path . --quit-after 5
 
+      - name: Select resonance playground as temporary Android test entry
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("project.godot")
+          text = path.read_text()
+          old = 'run/main_scene="res://scenes/first_encounter_graybox.tscn"'
+          new = 'run/main_scene="res://scenes/resonance_playground.tscn"'
+          if text.count(old) != 1:
+              raise SystemExit("Expected default first-chapter main scene setting exactly once")
+          path.write_text(text.replace(old, new))
+          PY
+          grep -F 'run/main_scene="res://scenes/resonance_playground.tscn"' project.godot
+          godot --headless --path . --quit-after 5
+
       - name: Verify Android debug export
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/build/android/debug.keystore
@@ -91,7 +107,7 @@ jobs:
       - name: Upload installable Android debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: android-arm64-debug-apk
+          name: android-arm64-resonance-playtest-apk
           path: build/android/biaoqingbao-debug.apk
           if-no-files-found: error
           retention-days: 7
