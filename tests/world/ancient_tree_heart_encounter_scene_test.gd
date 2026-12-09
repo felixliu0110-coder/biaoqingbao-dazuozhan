@@ -259,7 +259,7 @@ func _run() -> void:
 			break
 	var initial_walker_snapshot := route_motor.get_snapshot()
 	var collision_inventory: Array[String] = []
-	for collider in counter_world.find_children("*", "CollisionObject3D", true, false):
+	for collider in root.find_children("*", "CollisionObject3D", true, false):
 		collision_inventory.append("%s id=%s position=%s" % [
 			collider.get_path(), collider.get_instance_id(), collider.global_position
 		])
@@ -271,6 +271,7 @@ func _run() -> void:
 		" pad_top=", counter_pad.global_position.y + pad_shape.size.y * 0.5,
 		" walker_id=", route_walker.get_instance_id(),
 		" pad_id=", counter_pad.get_instance_id(),
+		" expected_spawn_y=", counter_pad.global_position.y + pad_shape.size.y * 0.5 + walker_shape.height * 0.5 + 0.15,
 		" collision_inventory=", collision_inventory,
 		" bridge_position=", counter_route_body.global_position,
 		" exit_position=", counter_exit.global_position)
