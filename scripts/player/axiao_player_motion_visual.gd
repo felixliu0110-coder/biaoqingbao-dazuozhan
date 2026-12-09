@@ -44,7 +44,10 @@ func _process(delta: float) -> void:
 	var velocity := _snapshot.velocity_snapshot
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
 	var speed_ratio := clampf(horizontal_speed / maxf(_motor.move_speed, 0.01), 0.0, 1.0)
-	var local_velocity := _motor.get_parent().global_basis.inverse() * velocity
+	var actor := _motor.get_parent() as Node3D
+	if not is_instance_valid(actor):
+		return
+	var local_velocity := actor.global_basis.inverse() * velocity
 	var moving := _snapshot.grounded and speed_ratio > 0.08
 	_phase_time += delta * lerpf(2.0, 11.0, speed_ratio)
 	_landing_pulse = move_toward(_landing_pulse, 0.0, delta * 3.8)
