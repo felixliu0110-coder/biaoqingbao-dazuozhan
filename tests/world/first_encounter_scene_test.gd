@@ -116,6 +116,13 @@ func _run_tests() -> void:
 	_expect(player_visual_root.position.is_equal_approx(Vector3(0.0, -0.95, 0.0)),
 		"the playable A-Xiao visual origin is grounded against the centered player collision capsule")
 	_expect(is_instance_valid(player_motion), "the actual first-encounter player has the motor-driven A-Xiao motion presentation")
+	var player_collision := player.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	_expect(is_instance_valid(player_collision) and player_collision.shape is CapsuleShape3D,
+		"the playable A-Xiao visual swap preserves the authoritative player collision capsule")
+	_expect(is_instance_valid(player_motion)
+		and player_motion.motor_path == NodePath("../../CharacterMotor")
+		and player_motion.model_path == NodePath("../AxiaoModel"),
+		"the A-Xiao presentation reads the player motor and animates only its own model")
 	if is_instance_valid(player_model):
 		_expect(is_instance_valid(player_model.get_node_or_null("LeftArm/Hand"))
 			and is_instance_valid(player_model.get_node_or_null("RightArm/Hand")),
@@ -170,6 +177,13 @@ func _run_tests() -> void:
 		"modified transforms cannot override the registered checkpoint even when the ID matches"
 	)
 	_expect(is_instance_valid(a_xiao), "first encounter contains the A-Xiao companion")
+	var companion_visual := a_xiao.get_node_or_null("VisualRoot") as Node3D
+	_expect(is_instance_valid(companion_visual)
+		and is_instance_valid(player_model)
+		and companion_visual != player_model
+		and not player_model.is_ancestor_of(a_xiao)
+		and not a_xiao.is_ancestor_of(player_model),
+		"the story companion and the controllable A-Xiao remain independent scene actors")
 	var a_xiao_left_arm := a_xiao.get_node_or_null("VisualRoot/LeftArm") as Node3D
 	var a_xiao_right_arm := a_xiao.get_node_or_null("VisualRoot/RightArm") as Node3D
 	var a_xiao_left_hand := a_xiao.get_node_or_null("VisualRoot/LeftArm/Hand") as MeshInstance3D
