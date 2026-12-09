@@ -154,7 +154,7 @@ mesh = SubResource("MushroomMesh")
 material_override = SubResource("MushroomMaterial")
 
 [node name="HighPlatform" type="StaticBody3D" parent="World" groups=["completion_platform"]]
-position = Vector3(0, 2.4, -4.5)
+position = Vector3(0.7, 2.4, -3.7)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/HighPlatform"]
 shape = SubResource("PlatformShape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/HighPlatform"]
