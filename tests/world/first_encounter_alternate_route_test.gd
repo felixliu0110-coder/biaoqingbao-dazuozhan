@@ -81,16 +81,16 @@ func _run() -> void:
 				var rise := target_top - previous_top
 				var discriminant := motor.jump_velocity * motor.jump_velocity - 2.0 * motor.gravity * rise
 				_expect(discriminant >= 0.0, "jump %d has a physically reachable vertical rise" % (index + 1))
+				var conservative_range := 0.0
 				if discriminant >= 0.0:
 					var flight_time := (motor.jump_velocity + sqrt(discriminant)) / motor.gravity
 					var acceleration_time := motor.move_speed / motor.ground_acceleration
-					var conservative_range := motor.move_speed * flight_time
 					if flight_time > acceleration_time:
-						conservative_range -= motor.move_speed * motor.move_speed / (2.0 * motor.ground_acceleration)
-				else:
-					conservative_range = 0.5 * motor.ground_acceleration * flight_time * flight_time
-				_expect(required_distance <= conservative_range,
-					"jump %d fits the current movement and jump envelope (%.2fm <= %.2fm)" % [index + 1, required_distance, conservative_range])
+						conservative_range = motor.move_speed * flight_time - motor.move_speed * motor.move_speed / (2.0 * motor.ground_acceleration)
+					else:
+						conservative_range = 0.5 * motor.ground_acceleration * flight_time * flight_time
+					_expect(required_distance <= conservative_range,
+						"jump %d fits the current movement and jump envelope (%.2fm <= %.2fm)" % [index + 1, required_distance, conservative_range])
 				previous_center = target.global_position
 				previous_top = target_top
 
