@@ -378,4 +378,7 @@
 - 将入口灯标移动到 `Vector3(-2.0, 0.0, 0.0)`：仍在起点岛碰撞占地内，位于出生点前方，并在初始镜头中处于屏幕右侧。
 - 新增独立断言：入口 Beacon 既须处于初始相机 45°视锥内，也须满足其方向向量在 CameraController `get_flat_right()` 上的投影为正；种子 42°表达瞄准角不变。
 - 不改相机 yaw/自由旋转、踏台坐标、碰撞体、玩家移动/跳跃参数或任何真实物理路线。灯标仍为纯视觉节点。
-- 本轮待完整 Godot Runtime Validation 与 Android Debug Build 验证。真机像素可见性、遮挡和触控仍未验收。
+- Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48237543056)。完整工作流 62/62 步骤成功；独立共振试验场 **95 passed / 0 failed**。日志明确确认入口 Beacon 同时处于出生相机 45°视锥内、且位于屏幕右侧；种子 42°表达瞄准角、两条真实物理路线、完成反馈与重玩继续通过。
+- Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48237543013)，13/13 步骤成功。
+- 本轮实现提交：`fe81fb00236044a1e454c41e173092e988ec4a55`。只调整纯视觉入口灯标位置并增加屏幕侧向断言；不改相机自由旋转、物理路线、碰撞、移动/跳跃参数。
+- 自动化不代表 Android 真机像素可见性、遮挡或触控体验验收；仍需真机试玩确认。
