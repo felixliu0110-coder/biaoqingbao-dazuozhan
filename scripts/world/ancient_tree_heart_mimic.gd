@@ -346,12 +346,17 @@ func _align_counter_route_bridge() -> void:
 	var bridge_span := bridge_start.distance_to(bridge_end)
 	if bridge_span < 0.2:
 		return
+	# Keep a generous clear width for the player's full capsule, including
+	# small steering and floor-snap deviations while crossing the sloped surface.
+	# The previous 0.95 m deck left almost no lateral margin around the capsule.
+	bridge_box.size.x = maxf(bridge_box.size.x, 1.4)
 	# A small overlap at both ends prevents sub-pixel seams without putting the
 	# sloped bridge under the full pad, where its lower top would be hidden.
 	bridge_box.size.z = bridge_span + 0.24
 	var bridge_mesh_instance := _counter_route_bridge.get_node_or_null("MeshInstance3D") as MeshInstance3D
 	var bridge_mesh := bridge_mesh_instance.mesh as BoxMesh if is_instance_valid(bridge_mesh_instance) else null
 	if bridge_mesh != null:
+		bridge_mesh.size.x = bridge_box.size.x
 		bridge_mesh.size.z = bridge_box.size.z
 	_counter_route_bridge.global_position = bridge_start
 	_counter_route_bridge.look_at(bridge_end, Vector3.UP)

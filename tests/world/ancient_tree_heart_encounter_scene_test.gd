@@ -338,9 +338,22 @@ func _run() -> void:
 	_expect(not counter_shape.disabled and counter_visual.visible, "restoring progress reconstructs the physical counter-route without replaying the interruption")
 	var restored_pad_top := counter_pad.global_transform * Vector3(0.0, pad_box_shape.size.y * 0.5, 0.0)
 	var restored_exit_top := counter_exit.global_transform * Vector3(0.0, exit_box_shape.size.y * 0.5, 0.0)
-	var restored_bridge_target := restored_pad_top.lerp(restored_exit_top, 0.5) - counter_route_body.global_transform.basis.y.normalized() * bridge_box_shape.size.y * 0.5
+	var restored_direction := Vector3(restored_exit_top.x - restored_pad_top.x, 0.0, restored_exit_top.z - restored_pad_top.z).normalized()
+	var restored_pad_extent := (
+		absf(restored_direction.dot(counter_pad.global_transform.basis.x.normalized())) * pad_box_shape.size.x * 0.5
+		+ absf(restored_direction.dot(counter_pad.global_transform.basis.z.normalized())) * pad_box_shape.size.z * 0.5
+	)
+	var restored_exit_extent := (
+		absf(restored_direction.dot(counter_exit.global_transform.basis.x.normalized())) * exit_box_shape.size.x * 0.5
+		+ absf(restored_direction.dot(counter_exit.global_transform.basis.z.normalized())) * exit_box_shape.size.z * 0.5
+	)
+	var restored_bridge_start := restored_pad_top + restored_direction * restored_pad_extent
+	var restored_bridge_end := restored_exit_top - restored_direction * restored_exit_extent
+	var restored_bridge_target := restored_bridge_start.lerp(restored_bridge_end, 0.5) - counter_route_body.global_transform.basis.y.normalized() * bridge_box_shape.size.y * 0.5
 	_expect(counter_route_body.global_position.distance_to(restored_bridge_target) < 0.01,
-		"restoring progress realigns the route's walking surface to the persisted shifted root and exit positions")
+		"restoring progress realigns the route's exposed walking edges to the persisted shifted root and exit positions")
+	_expect(bridge_box_shape.size.x >= 1.4,
+		"the restored bridge keeps enough lateral clearance for the player's full capsule")
 	counter_world.queue_free()
 	await process_frame
 
