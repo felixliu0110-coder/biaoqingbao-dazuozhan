@@ -103,7 +103,9 @@ func _run() -> void:
 		quit(1)
 		return
 	_expect(bridge.visible and shelf.visible, "the revealed bridge and destination shelf become visible together")
-	var revealed_gap_query := PhysicsRayQueryParameters3D.create(Vector3(0.0, 1.0, -5.15), Vector3(0.0, -0.2, -5.15))
+	# Probe the bridge-only span: x=0 overlaps both bridge and shelf, so the
+	# ray may legitimately return either collider depending on broadphase order.
+	var revealed_gap_query := PhysicsRayQueryParameters3D.create(Vector3(-0.6, 1.0, -5.15), Vector3(-0.6, -0.2, -5.15))
 	revealed_gap_query.exclude = [player.get_rid()]
 	revealed_gap_query.collision_mask = player.collision_mask
 	var revealed_gap_hit := player.get_world_3d().direct_space_state.intersect_ray(revealed_gap_query)
