@@ -72,8 +72,10 @@ func _run() -> void:
 	_expect(ordinary_max_air_time > 0.0,
 		"ordinary route relies on the shared finite jump arc rather than a route-specific movement override")
 	for index in range(ordinary_targets.size()):
-		var source_top := ordinary_sources[index].global_position.y + 0.5
-		var target_top := ordinary_targets[index].global_position.y + 0.35
+		var source_shape := ordinary_sources[index].get_node("CollisionShape3D").shape as BoxShape3D
+		var target_shape := ordinary_targets[index].get_node("CollisionShape3D").shape as BoxShape3D
+		var source_top := ordinary_sources[index].global_position.y + source_shape.size.y * 0.5
+		var target_top := ordinary_targets[index].global_position.y + target_shape.size.y * 0.5
 		_expect(is_equal_approx(target_top - source_top, 0.7),
 			"ordinary route segment %d rises by one consistent 0.7m step" % (index + 1))
 		if index > 0:
