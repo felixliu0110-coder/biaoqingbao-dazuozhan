@@ -109,6 +109,19 @@ func _run_tests() -> void:
 			"the integrated canopy bridge exists in the real chapter scene but stays locked before its experiences")
 
 	_expect(is_instance_valid(player) and is_instance_valid(motor), "graybox contains the authoritative player motor")
+	var player_model := player.get_node_or_null("VisualRoot/AxiaoModel") as Node3D
+	var player_motion := player.get_node_or_null("VisualRoot/MotionVisual") as AXiaoPlayerMotionVisual
+	_expect(is_instance_valid(player_model), "the actual first-encounter player renders the shared A-Xiao character model")
+	_expect(is_instance_valid(player_motion), "the actual first-encounter player has the motor-driven A-Xiao motion presentation")
+	if is_instance_valid(player_model):
+		_expect(is_instance_valid(player_model.get_node_or_null("LeftArm/Hand"))
+			and is_instance_valid(player_model.get_node_or_null("RightArm/Hand")),
+			"the playable A-Xiao model keeps two separately rendered hands")
+		_expect(player_model.get_node_or_null("LeftArm/Hand/Finger01") is MeshInstance3D
+			and player_model.get_node_or_null("RightArm/Hand/Thumb") is MeshInstance3D,
+			"the playable A-Xiao model retains distinct fingers and opposing thumbs")
+	_expect(not is_instance_valid(player.get_node_or_null("VisualRoot/MeshInstance3D")),
+		"the old capsule placeholder is no longer visible on the playable character")
 	_expect(is_instance_valid(camera), "graybox contains the independent third-person camera")
 	_expect(is_instance_valid(controls), "graybox contains the unified touch HUD")
 	_expect(completion_label is SafeAreaHudLabel, "top-left HUD status label applies display safe-area positioning")
