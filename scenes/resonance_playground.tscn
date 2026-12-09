@@ -82,6 +82,7 @@ ambient_light_energy = 0.7
 script = ExtResource("17_flow")
 player_path = NodePath("Player")
 motor_path = NodePath("Player/CharacterMotor")
+input_adapter_path = NodePath("InputSystem/InputAdapter")
 spawn_path = NodePath("Spawn")
 seed_path = NodePath("World/ResonanceSeed")
 resolver_path = NodePath("TargetResolver")

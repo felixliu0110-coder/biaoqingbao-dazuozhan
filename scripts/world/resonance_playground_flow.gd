@@ -4,6 +4,7 @@ class_name ResonancePlaygroundFlow
 
 @export var player_path: NodePath
 @export var motor_path: NodePath
+@export var input_adapter_path: NodePath
 @export var spawn_path: NodePath
 @export var seed_path: NodePath
 @export var resolver_path: NodePath
@@ -15,6 +16,7 @@ class_name ResonancePlaygroundFlow
 
 var _player: CharacterBody3D
 var _motor: CharacterMotor
+var _input_adapter: InputAdapter
 var _spawn: Node3D
 var _seed: ResonanceSeed
 var _resolver: TargetResolver
@@ -29,6 +31,7 @@ var _resetting: bool = false
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as CharacterBody3D
 	_motor = get_node_or_null(motor_path) as CharacterMotor
+	_input_adapter = get_node_or_null(input_adapter_path) as InputAdapter
 	_spawn = get_node_or_null(spawn_path) as Node3D
 	_seed = get_node_or_null(seed_path) as ResonanceSeed
 	_resolver = get_node_or_null(resolver_path) as TargetResolver
@@ -61,12 +64,14 @@ func restart_challenge() -> void:
 		return
 	_resetting = true
 	_completed = false
+	_input_adapter.cancel_all(InputIntent.CancelReason.INPUT_DISABLED)
 	_motor.cancel_pending_input()
 	_motor.reset_motion(_spawn.global_transform)
 	_seed.force_reset()
 	_completion_zone.reset_completion()
 	_world_interaction.clear_session_ledger()
 	_replay_button.visible = false
+	_input_adapter.set_input_enabled(true)
 	_status_label.text = "重新开始。观察种子，选择你的路线。"
 	_resetting = false
 
@@ -79,6 +84,7 @@ func _on_player_completed(_player_body: CharacterBody3D) -> void:
 	if _completed:
 		return
 	_completed = true
+	_input_adapter.set_input_enabled(false)
 	_motor.cancel_pending_input()
 	_status_label.text = "抵达高台！\n你让世界发生了变化。"
 	_replay_button.visible = true
@@ -88,6 +94,7 @@ func _runtime_is_valid() -> bool:
 	return (
 		is_instance_valid(_player)
 		and is_instance_valid(_motor)
+		and is_instance_valid(_input_adapter)
 		and is_instance_valid(_spawn)
 		and is_instance_valid(_seed)
 		and is_instance_valid(_resolver)

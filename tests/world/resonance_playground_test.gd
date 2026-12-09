@@ -37,6 +37,7 @@ func _run() -> void:
 
 	var player := scene.get_node("Player") as CharacterBody3D
 	var motor := scene.get_node("Player/CharacterMotor") as CharacterMotor
+	var adapter := scene.get_node("InputSystem/InputAdapter") as InputAdapter
 	var camera := scene.get_node("Player/CameraRig/CameraController") as CameraController
 	var flow := scene as ResonancePlaygroundFlow
 	var seed := scene.get_node("World/ResonanceSeed") as ResonanceSeed
@@ -75,6 +76,10 @@ func _run() -> void:
 		"replay resets the seed without fabricating a launch")
 	_expect(not completion.is_completed() and not flow.is_completed(),
 		"replay clears completion state")
+	flow._on_player_completed(player)
+	_expect(not adapter._input_enabled, "completion cancels touch ownership and disables gameplay input")
+	flow.restart_challenge()
+	_expect(adapter._input_enabled, "replay restores gameplay input after clearing stale touch pointers")
 
 	scene.queue_free()
 	await process_frame
