@@ -252,6 +252,10 @@ func _run() -> void:
 		" bridge_basis=", counter_route_body.global_transform.basis,
 		" contacts=", landing_contacts)
 	_expect(route_landed and route_landed_on_bridge, "the unlocked sloped bridge carries a real CharacterBody3D landing in the clear span between both endpoint platforms")
+	# The vertical-drop probe has served its purpose. Remove it before the
+	# continuous traversal test so its capsule cannot physically block the route.
+	route_tester.queue_free()
+	await physics_frame
 
 	# Walk the whole counter-route with the game's real CharacterMotor. This
 	# catches platform overlap and gaps that a vertical drop at bridge center
@@ -352,7 +356,10 @@ func _run() -> void:
 	var restored_bridge_target := restored_bridge_start.lerp(restored_bridge_end, 0.5) - counter_route_body.global_transform.basis.y.normalized() * bridge_box_shape.size.y * 0.5
 	_expect(counter_route_body.global_position.distance_to(restored_bridge_target) < 0.01,
 		"restoring progress realigns the route's exposed walking edges to the persisted shifted root and exit positions")
-	_expect(bridge_box_shape.size.x >= 1.4,
+	var restored_bridge_box := counter_shape.shape as BoxShape3D
+	print("COUNTER_ROUTE_RESTORED_DECK_DIAGNOSTIC width=", restored_bridge_box.size.x,
+		" length=", restored_bridge_box.size.z, " collision_shape=", counter_shape.shape)
+	_expect(restored_bridge_box.size.x >= 1.4,
 		"the restored bridge keeps enough lateral clearance for the player's full capsule")
 	counter_world.queue_free()
 	await process_frame

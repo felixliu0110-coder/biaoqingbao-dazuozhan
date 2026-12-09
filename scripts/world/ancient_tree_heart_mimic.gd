@@ -103,6 +103,8 @@ func _ready() -> void:
 	if is_instance_valid(_counter_route_bridge):
 		_counter_route_bridge_shape = _counter_route_bridge.get_node_or_null("CollisionShape3D") as CollisionShape3D
 		_counter_route_bridge_visual = _counter_route_bridge.get_node_or_null("MeshInstance3D") as MeshInstance3D
+		if is_instance_valid(_counter_route_bridge_shape) and _counter_route_bridge_shape.shape is BoxShape3D:
+			_counter_route_bridge_shape.shape = (_counter_route_bridge_shape.shape as BoxShape3D).duplicate()
 		if is_instance_valid(_counter_route_bridge_shape):
 			_counter_route_bridge_shape.disabled = true
 		if is_instance_valid(_counter_route_bridge_visual):
@@ -349,10 +351,12 @@ func _align_counter_route_bridge() -> void:
 	# Keep a generous clear width for the player's full capsule, including
 	# small steering and floor-snap deviations while crossing the sloped surface.
 	# The previous 0.95 m deck left almost no lateral margin around the capsule.
-	bridge_box.size.x = maxf(bridge_box.size.x, 1.4)
+	# Write the complete dimensions back to the instance-local collision resource.
+	# The scene resource may otherwise be shared by multiple encounter instances.
+	bridge_box.size = Vector3(maxf(bridge_box.size.x, 1.4), bridge_box.size.y, bridge_span + 0.24)
+	_counter_route_bridge_shape.shape = bridge_box
 	# A small overlap at both ends prevents sub-pixel seams without putting the
 	# sloped bridge under the full pad, where its lower top would be hidden.
-	bridge_box.size.z = bridge_span + 0.24
 	var bridge_mesh_instance := _counter_route_bridge.get_node_or_null("MeshInstance3D") as MeshInstance3D
 	var bridge_mesh := bridge_mesh_instance.mesh as BoxMesh if is_instance_valid(bridge_mesh_instance) else null
 	if bridge_mesh != null:
