@@ -462,3 +462,28 @@
 - 这是场景级布局几何回归，不是 Android 真机渲染截图验收。
 - DisplayServer 在真实设备返回的物理安全矩形、不同系统状态栏/刘海行为仍需真机确认。
 - 不改玩法、物理、相机、触控区域、默认主场景或阿笑；不生成 APK。
+
+
+## 25. HUD 安全区回归完成与人工验收边界（2026-12-09）
+
+### 自动化结果
+
+- 修复 Runtime Validation workflow 中 HUD safe-area 测试步骤的 YAML 换行后，最新运行 [Godot Runtime Validation](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48239981488) 已完成，**63/63 步骤成功，0 失败**。
+- 新增的共振试验场 HUD safe-area 场景测试通过；原有横屏 TouchControls safe-area / layout 测试也通过。
+- 真实场景的多点触控集成回归、玩家运行时物理、共振试验场双路线、完成/重玩、第一章路线与存档恢复等工作流步骤全部成功。
+- Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48239933002)。该结果仅证明 Android Debug 导出构建链路成功，不代表真机视觉、触控或系统安全区行为已经验收。
+
+### HUD 安全区实现静态复核
+
+- `HudSafeAreaLayout` 在 Android 平台读取 DisplayServer safe area，并使用 viewport screen transform 的逆变换将其转换为 viewport-local 矩形；视口变化时重新布局 Status 与 Replay。
+- 场景级测试覆盖 8 种横屏尺寸、4 组模拟 inset、完整 viewport 恢复，并断言两个 HUD 控件均处于模拟安全矩形和 viewport 边界内。
+- 代码路径和自动化测试未发现需要在本轮继续修改的确定性缺陷；但测试通过私有布局入口注入模拟 safe rect，没有在 CI 中真实调用 Android DisplayServer，也没有设备渲染截图。
+- 真机仍需确认 DisplayServer 返回的物理安全矩形与 viewport screen transform 在目标设备上的实际坐标关系，特别是刘海、状态栏/导航栏、沉浸式横屏及不同屏幕缩放设置。
+
+### 当前验收结论
+
+- 自动化 Runtime Validation：通过。
+- Android Debug Build：通过（仅构建验证）。
+- Android 真机安全区、实际触控命中、双指手感、系统边缘手势冲突和视觉可读性：尚未人工验收。
+- 人工验收步骤见 `docs/RESONANCE-PLAYGROUND-MANUAL-PLAYTEST-2026-12-09.md`。
+- 未生成或交付 APK；未修改默认主场景、`main`、玩法物理、相机自由旋转或阿笑模型/动作。
