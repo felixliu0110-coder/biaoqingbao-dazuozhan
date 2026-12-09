@@ -42,6 +42,7 @@ func _run() -> void:
 	var look_start := look_zone.get_global_transform_with_canvas() * Vector2(look_zone.size.x * 0.42, look_zone.size.y * 0.30)
 	var look_position := look_zone.get_global_transform_with_canvas() * Vector2(look_zone.size.x * 0.55, look_zone.size.y * 0.30)
 	var move_radius := float(controls.get("_move_radius"))
+	print("DEBUG viewport=", viewport_size, " touch_size=", controls.size, " move_rect=", move_zone.position, "/", move_zone.size, " move_visible=", move_zone.is_visible_in_tree(), " move_center=", move_center, " look_rect=", look_zone.position, "/", look_zone.size, " look_pos=", look_position, " regions=", adapter._regions.size(), " move_hit=", adapter._find_region(move_center), " look_hit=", adapter._find_region(look_position))
 	var yaw_before := camera.global_rotation.y
 
 	var move_key := adapter._make_pointer_key(InputIntent.Source.TOUCH, 0, 201)
