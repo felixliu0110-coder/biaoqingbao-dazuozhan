@@ -203,3 +203,11 @@
 ### 几何复核补记
 
 首次 CI 暴露了文档/测试假设过度统一的问题：目标高台顶面为 2.7m，Step03 顶面为 2.1m，因此最后一段实际升高 0.6m，而不是 0.7m。本轮将测试改为从真实碰撞体尺寸计算各平台顶面，并按场景实际设计分别断言前三段 0.7m、最后一段 0.6m。该修正保留真实物理路线测试，不改动任何地形或玩家参数。
+
+
+### 第五轮自动化结果（补记）
+
+- 独立共振试验场测试：**83 passed / 0 failed**。
+- Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48226462116)。
+- Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48226462098)。
+- 本轮没有修改场景几何、玩家跳跃参数、相机控制或输入逻辑；Android Debug Build 仅验证导出链路，没有生成或交付 APK。
