@@ -575,3 +575,30 @@
 - Godot Runtime Validation 仍按原配置在代码 push 时自动执行，不影响脚本解析、场景物理、交互与回归测试。
 - 本次修改不删除既有构建配置、不改变默认主场景、不改 `main`；仅停止后续普通代码提交自动生成 APK/Artifact。
 - CI 修改提交：d4662bdb2616285c493c4ad2c8aa9e4841c037c8。
+
+
+
+## 31. 种子恢复时清理未完成的弹跳预留（2026-12-09）
+
+### 缺陷与修正
+
+- 复查 `ResonanceSeed.restore_bounce_ready()` 时发现：恢复流程重建 `BounceReady` 并清零飞行/落地计时，但没有清理旧的 `_reserved_contact_tokens`。
+- 若恢复恰好发生在弹跳事务“已 reserve、尚未 commit/release”的窗口，旧 reservation 会跨越恢复边界，阻止同一接触令牌在新事务中重新申请；这会造成恢复后接触被误判为重复。
+- 在 `restore_bounce_ready()` 开始重建状态时清空未完成的 reservation。已提交的 `_consumed_contact_tokens` 不清除，继续保证旧 ContactToken 永久幂等。
+- 新增回归：先建立 BounceReady reservation，再模拟恢复；确认旧 reservation 被作废、相同 token 可重新 reserve，并能正常 release。
+- 不修改玩家物理参数、种子轨迹、场景几何、输入和 Android 构建工作流。
+
+### 自动化证据
+
+- Godot Runtime Validation：[Run 48253129956](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48253129956)，Godot 4.7.2 Stable，completed / success。
+- 种子与弹跳集成测试：**488 passed / 0 failed**。
+- 共振试验场专项测试：**111 passed / 0 failed**。
+- 完整工作流所有步骤成功；包括首关场景、触屏输入、多指移动/镜头、种子弹跳、路线物理、完成区、存档和跨进程恢复回归。
+- 本次只运行 Runtime Validation；没有触发 Android Debug Build，没有生成 APK。
+
+### Git 边界
+
+- 运行时代码提交：`03a27ba9565108f722a388e7501ae9d80b396813`。
+- 回归测试提交：`60de33e573e1bebab6410d773893a2244f09df9c`（含测试断言顺序修正）。
+- `main` 保持 `44f360a8e2e211970bf777a814374afc1805c7e2`，未修改。
+- 当前仍未完成真机视觉/手感复验；自动化通过不替代玩家验收。
