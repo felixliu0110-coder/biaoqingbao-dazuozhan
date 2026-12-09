@@ -263,6 +263,7 @@ func _on_milestone_confirmed(milestone_id: StringName, _snapshot: ProgressSnapsh
 	elif milestone_id == LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL:
 		_canopy_pause_learned = true
 	elif milestone_id == LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY:
+		_sync_root_heart_exit_path(_level_flow.get_progress_snapshot())
 		_apply_counterplay_aftermath()
 	elif milestone_id == LevelFlow.MILESTONE_ANSWERED_ROOT_HEART:
 		_sync_root_heart_exit_path(_level_flow.get_progress_snapshot())
