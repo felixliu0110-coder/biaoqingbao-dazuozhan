@@ -45,6 +45,16 @@ func _run_tests() -> void:
 	var mushroom_cap := scene.get_node("World/MushroomCap") as PhysicsBody3D
 	var high_platform := scene.get_node("World/HighPlatform") as PhysicsBody3D
 	var completion_label := scene.get_node("HUD/Instructions") as Label
+	var instruction_label := scene.get_node("HUD/Instructions") as SafeAreaHudLabel
+	var discovery_toast := scene.get_node("HUD/DiscoveryToast") as Label
+	_expect(is_instance_valid(instruction_label), "first encounter instructions use the Android safe-area-aware HUD label")
+	_expect(is_instance_valid(instruction_label) and instruction_label.safe_margin >= 16.0, "first encounter status text keeps a readable inset from display cutouts")
+	_expect(is_instance_valid(discovery_toast)
+		and discovery_toast.anchor_left >= 0.15
+		and discovery_toast.anchor_right <= 0.85
+		and discovery_toast.anchor_top >= 0.05
+		and discovery_toast.anchor_bottom <= 0.22,
+		"discovery feedback stays within the central upper HUD region away from edge cutouts and touch controls")
 	var a_xiao := scene.get_node("AXiao") as AXiaoCompanion
 	var interaction_system := scene.get_node("InteractionSystem") as InteractionSystem
 	var echo_forest := scene.get_node_or_null("World/Encounters/EchoForest") as EchoForestEncounter
