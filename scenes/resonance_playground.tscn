@@ -125,7 +125,7 @@ mesh = SubResource("GroundMesh")
 material_override = SubResource("GroundMaterial")
 
 [node name="AlternateRouteEntryMarker" type="Node3D" parent="World"]
-position = Vector3(-0.8, 0.0, 2.8)
+position = Vector3(-3.5, 0.0, 2.8)
 [node name="Post" type="MeshInstance3D" parent="World/AlternateRouteEntryMarker"]
 position = Vector3(0, 0.61, 0)
 mesh = SubResource("RouteMarkerPostMesh")

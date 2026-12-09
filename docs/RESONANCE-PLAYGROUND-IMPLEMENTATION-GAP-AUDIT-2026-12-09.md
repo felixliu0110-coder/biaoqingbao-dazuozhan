@@ -355,4 +355,15 @@
 
 ### 验收状态
 
-本节为第十轮待验证改动。尚未取得 CI 结果；只有完整 Godot Runtime Validation 与 Android Debug Build 均成功后，才可记录为自动化通过。自动化视锥断言不代表 Android 真机像素可见性、遮挡或触控验收。
+第十轮 CI 结果：Android Debug Build 成功；Godot Runtime Validation 失败，独立试验场为 **93 passed / 1 failed**。唯一失败是入口灯标 Beacon 未进入初始相机 45°视锥；种子 42°瞄准断言通过，两条真实物理路线、完成反馈与重玩闭环均通过。Runtime：[失败记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48235885218)；Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48235885061)。
+
+失败说明入口灯标虽然靠近玩家，但仍位于镜头朝向的反侧；只按世界坐标“右侧”放置，并不能保证它出现在当前出生镜头的视锥内。Android Debug Build 成功不抵消 Runtime 失败。
+
+
+## 19. 普通路线入口灯标位置校正（2026-12-09，第十一轮，待 CI）
+
+- 第十轮唯一失败为入口 Beacon 的三维夹角超过 45°；种子瞄准角、普通路线、共振路线、完成与重玩均通过。
+- 将入口灯标从 `Vector3(-0.8, 0.0, 2.8)` 移至 `Vector3(-3.5, 0.0, 2.8)`，使它位于出生镜头前方偏左、起点岛内，并更接近种子与初始相机共同可见的方向。
+- 只调整纯视觉灯标位置；Post/Beacon 仍是两个 MeshInstance3D，不增加碰撞或玩法节点，不移动普通路线踏台，不改物理路线、跳跃参数、相机 yaw 或自由旋转。
+- 种子 42°表达瞄准角和入口 Beacon 45°视锥断言均保持原值。
+- 本轮待完整 Godot Runtime Validation 与 Android Debug Build 验证；若视锥仍失败，应继续按运行时三维夹角修正灯标，而不是放宽阈值。真机遮挡、像素可见性和触控仍未验收。
