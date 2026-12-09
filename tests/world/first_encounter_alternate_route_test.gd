@@ -121,11 +121,13 @@ func _run_physical_traversal(
 	var route_sources: Array[StaticBody3D] = [ground, steps[0], steps[1], steps[2]]
 	# Test setup places the character at the open approach. Every subsequent
 	# platform transition is performed by CharacterMotor and move_and_slide().
-	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(4.0, 0.95, 3.5)))
+	# Begin at the authored spawn and walk to the open approach. Do not teleport
+	# the body: this verifies the same contact acquisition used during play.
 	await _wait_physics_frames(8)
 	var initial_snapshot := motor.get_snapshot()
 	_expect(initial_snapshot.grounded and initial_snapshot.floor_collider_id == ground.get_instance_id(),
-		"physical route traversal begins with confirmed ground support")
+		"physical route traversal begins at the authored spawn with confirmed ground support")
+	await _drive_to_support_point(motor, player, Vector3(4.0, 0.0, 6.0))
 
 	var sequence := 100
 	for index in range(route_targets.size()):
@@ -139,13 +141,22 @@ func _run_physical_traversal(
 		var direction := Vector3(target_center.x - direction_origin.x, 0.0, target_center.z - direction_origin.z).normalized()
 		var launch_position := Vector3(source_center.x, source_top + 0.95, source_center.z)
 		if index > 0:
-			launch_position += direction * 0.42
+			# Start near the rear half of the source platform, then build speed
+			# across its top instead of jumping from a stationary center point.
+			launch_position -= direction * 0.55
 			await _drive_to_support_point(motor, player, launch_position)
-			var launch_snapshot := motor.get_snapshot()
-			_expect(launch_snapshot.grounded and launch_snapshot.floor_collider_id == source.get_instance_id(),
-				"physical route segment %d reaches its takeoff point on the expected platform" % (index + 1))
 		else:
+			# The ground approach is open; the player has room to build speed.
 			launch_position = player.global_position
+
+		motor.set_move_direction(direction)
+		await _wait_physics_frames(12 if index == 0 else 8)
+		var launch_snapshot := motor.get_snapshot()
+		_expect(launch_snapshot.grounded and launch_snapshot.floor_collider_id == source.get_instance_id(),
+			"physical route segment %d builds its run-up while supported by the expected surface" % (index + 1))
+		print("ALT_ROUTE_LAUNCH segment=%d position=%s velocity=%s floor=%d" % [
+			index + 1, player.global_position, player.velocity, launch_snapshot.floor_collider_id
+		])
 
 		sequence += 1
 		_expect(motor.request_jump(sequence), "physical route segment %d accepts a real jump request" % (index + 1))
@@ -160,6 +171,10 @@ func _run_physical_traversal(
 				motor.stop_horizontal_motion()
 			await physics_frame
 			var current := motor.get_snapshot()
+			if tick % 6 == 0:
+				print("ALT_ROUTE_TRACE segment=%d tick=%d position=%s velocity=%s grounded=%s floor=%d" % [
+					index + 1, tick, player.global_position, player.velocity, current.grounded, current.floor_collider_id
+				])
 			if not current.grounded:
 				left_ground = true
 			elif left_ground:
