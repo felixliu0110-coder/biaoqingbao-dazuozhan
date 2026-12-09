@@ -302,3 +302,32 @@
 - 仅修改独立试验场出生镜头初始 yaw；自由旋转、输入映射、玩家运动与物理路线不变。
 - 当前 CI 待运行；本节记录方向修正及其几何依据。
 - 视觉遮挡与 Android 真机触控仍未验收。
+
+
+
+## 17. 第九轮 CI 结果与视锥问题复盘（2026-12-09）
+
+### 自动化结果
+
+- 第九轮提交：`b63e62c63790e0dc23ab733fe96d5abe99250719`。
+- Godot Runtime Validation：**失败**。独立共振试验场测试为 **91 passed / 1 failed**；唯一失败为“第一块替代路线灯标处于初始相机视锥内”断言。
+- 同一测试中，种子仍通过欢笑表达瞄准角断言；普通路线与共振路线的真实物理通关、完成反馈、重玩复位均通过。
+- Android Debug Build：成功。该结果只证明 Android Debug 导出流程成功，不抵消 Runtime Validation 失败，也不代表真机画面验收。
+- Runtime：[失败记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48233806655)。
+- Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48233806650)。
+
+### 失败原因修正
+
+第 16 节中的水平角估算不能作为运行时结论。实际测试使用 CameraController 的三维 forward 与节点 global_position 计算夹角；+35° 时种子约束通过，但第一块灯标仍未进入 45°视锥。由此确认不能继续依靠手算水平角推断通过。
+
+### 下一轮处理原则
+
+- 不再盲目调整 yaw，也不放宽种子 42°瞄准规则。
+- 重新审查首屏引导：灯标是否必须在出生瞬间进入严格 45°视锥，还是可以通过更合理的纯视觉引导布局，让玩家自然发现右侧路线。
+- 若移动灯标，只能改变 MeshInstance3D 视觉节点位置；不得移动踏台、碰撞体或改变跳跃几何/物理事件。
+- 保留自由相机旋转，不增加锁定、自动回正或强制镜头引导。
+- 修改后必须重新运行完整 Godot Runtime Validation 与 Android Debug Build；两者均成功才可记录为通过。
+
+### 当前状态
+
+第九轮不通过 Runtime 验收。当前开发分支仍停留在上述提交；`main` 未修改。没有生成或交付 APK。Android 真机画面、遮挡、像素可见性和触控体验仍未验收。
