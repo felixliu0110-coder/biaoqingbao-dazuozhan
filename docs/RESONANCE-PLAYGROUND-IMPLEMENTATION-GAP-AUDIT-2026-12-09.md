@@ -443,3 +443,22 @@
 - 暂不盲目移动 HUD 锚点或改写安全区坐标变换；在没有目标设备截图/实际 safe-area 数据时，固定百分比修补可能把问题从刘海设备转移到普通屏幕。
 - 下一步应补充场景级 HUD safe-area 测试，或在真机上记录 Status/Replay 相对系统安全矩形的位置，再决定是否把 HUD 节点统一纳入安全区布局。
 - 本节为静态代码审查记录，不代表 Android 真机遮挡/视觉验收；未修改运行时代码、场景、默认主场景或阿笑内容，也未生成 APK。
+
+
+
+## 24. HUD 安全区布局实现与场景级回归（2026-12-09）
+
+### 实现
+
+- 新增 `scripts/ui/hud_safe_area_layout.gd`，独立管理共振试验场 HUD 的 Status 与 Replay 两个节点。
+- Android 平台读取 DisplayServer safe area，并通过 viewport screen transform 转换为 viewport-local 矩形；非 Android 平台使用完整 viewport。
+- 原有 HUD 相对排版比例保留，但改为相对安全矩形计算锚点；视口尺寸变化时重新应用。
+- TouchControls 原有安全区布局与输入命中区域不变；HUD 文字和重玩按钮不再依赖屏幕顶部的固定绝对锚点。
+- 新增 `tests/ui/resonance_playground_hud_safe_area_test.gd`，加载真实独立场景，覆盖 8 种横屏尺寸、4 组安全区 inset、无 inset 恢复，以及 Status/Replay 的视口边界。
+- 测试加入 Godot Runtime Validation 工作流。
+
+### 验收边界
+
+- 这是场景级布局几何回归，不是 Android 真机渲染截图验收。
+- DisplayServer 在真实设备返回的物理安全矩形、不同系统状态栏/刘海行为仍需真机确认。
+- 不改玩法、物理、相机、触控区域、默认主场景或阿笑；不生成 APK。

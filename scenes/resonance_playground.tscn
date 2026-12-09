@@ -17,6 +17,7 @@
 [ext_resource type="Script" path="res://scripts/input/touch_controls.gd" id="15_touch"]
 [ext_resource type="Script" path="res://scripts/world/completion_zone.gd" id="16_completion"]
 [ext_resource type="Script" path="res://scripts/world/resonance_playground_flow.gd" id="17_flow"]
+[ext_resource type="Script" path="res://scripts/ui/hud_safe_area_layout.gd" id="18_hud_safe_area"]
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
 size = Vector3(12, 1, 10)
@@ -365,6 +366,11 @@ anchor_bottom = 0.29
 text = "再试一次"
 visible = false
 mouse_filter = 0
+
+[node name="SafeAreaLayout" type="Node" parent="HUD"]
+script = ExtResource("18_hud_safe_area")
+status_path = NodePath("../Status")
+replay_path = NodePath("../Replay")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-48, -25, 0)

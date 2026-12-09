@@ -75,7 +75,7 @@ jobs:
 
       - name: Run landscape touch layout tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/input/touch_controls_layout_test.gd
-
+\n      - name: Run resonance playground HUD safe-area layout tests\n        run: bash scripts/ci/run-godot-checked.sh --script res://tests/ui/resonance_playground_hud_safe_area_test.gd\n
       - name: Run player runtime physics tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/player_runtime_test.gd
 
