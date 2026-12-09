@@ -243,7 +243,7 @@ mesh = SubResource("BoxMesh_alternate_route_step")
 material_override = SubResource("Material_alternate_step_01")
 
 [node name="Step02" type="StaticBody3D" parent="World/AlternateRoute"]
-position = Vector3(4, 1.05, -0.2)
+position = Vector3(2.7, 1.05, -0.2)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step02"]
 shape = SubResource("BoxShape_alternate_route_step")
@@ -253,7 +253,7 @@ mesh = SubResource("BoxMesh_alternate_route_step")
 material_override = SubResource("Material_alternate_step_02")
 
 [node name="Step03" type="StaticBody3D" parent="World/AlternateRoute"]
-position = Vector3(2.8, 1.75, -1.5)
+position = Vector3(1.4, 1.75, -1.0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step03"]
 shape = SubResource("BoxShape_alternate_route_step")
