@@ -17,12 +17,12 @@ radius = 0.13
 height = 0.66
 
 [sub_resource type="SphereMesh" id="HandMesh"]
-radius = 0.28
-height = 0.52
+radius = 0.18
+height = 0.36
 
 [sub_resource type="CapsuleMesh" id="FingerMesh"]
-radius = 0.035
-height = 0.24
+radius = 0.025
+height = 0.13
 
 [sub_resource type="StandardMaterial3D" id="HandMaterial"]
 albedo_color = Color(1.0, 0.84, 0.52, 1)
@@ -65,32 +65,32 @@ mesh = SubResource("ArmMesh")
 material_override = SubResource("BodyMaterial")
 
 [node name="Hand" type="MeshInstance3D" parent="LeftArm"]
-position = Vector3(-0.015, -0.62, -0.38)
+position = Vector3(-0.015, -0.39, -0.05)
 mesh = SubResource("HandMesh")
 material_override = SubResource("HandMaterial")
 
 [node name="Finger01" type="MeshInstance3D" parent="LeftArm/Hand"]
-position = Vector3(-0.15, -0.20, -0.17)
+position = Vector3(-0.10, -0.13, -0.035)
 mesh = SubResource("FingerMesh")
 material_override = SubResource("HandMaterial")
 
 [node name="Finger02" type="MeshInstance3D" parent="LeftArm/Hand"]
-position = Vector3(-0.05, -0.22, -0.18)
+position = Vector3(-0.035, -0.145, -0.04)
 mesh = SubResource("FingerMesh")
 material_override = SubResource("HandMaterial")
 
 [node name="Finger03" type="MeshInstance3D" parent="LeftArm/Hand"]
-position = Vector3(0.05, -0.22, -0.18)
+position = Vector3(0.035, -0.145, -0.04)
 mesh = SubResource("FingerMesh")
 material_override = SubResource("HandMaterial")
 
 [node name="Finger04" type="MeshInstance3D" parent="LeftArm/Hand"]
-position = Vector3(0.15, -0.20, -0.18)
+position = Vector3(0.10, -0.13, -0.035)
 mesh = SubResource("FingerMesh")
 material_override = SubResource("HandMaterial")
 
 [node name="Thumb" type="MeshInstance3D" parent="LeftArm/Hand"]
-position = Vector3(-0.23, -0.075, -0.16)
+position = Vector3(-0.15, -0.035, -0.025)
 rotation = Vector3(0, 0, -1.05)
 mesh = SubResource("FingerMesh")
 material_override = SubResource("HandMaterial")
@@ -104,7 +104,7 @@ mesh = SubResource("ArmMesh")
 material_override = SubResource("BodyMaterial")
 
 [node name="Hand" type="MeshInstance3D" parent="RightArm"]
-position = Vector3(0.015, -0.62, -0.38)
+position = Vector3(0.015, -0.39, -0.05)
 mesh = SubResource("HandMesh")
 material_override = SubResource("HandMaterial")
 
@@ -129,7 +129,7 @@ mesh = SubResource("FingerMesh")
 material_override = SubResource("HandMaterial")
 
 [node name="Thumb" type="MeshInstance3D" parent="RightArm/Hand"]
-position = Vector3(0.23, -0.075, -0.16)
+position = Vector3(0.15, -0.035, -0.025)
 rotation = Vector3(0, 0, 1.05)
 mesh = SubResource("FingerMesh")
 material_override = SubResource("HandMaterial")

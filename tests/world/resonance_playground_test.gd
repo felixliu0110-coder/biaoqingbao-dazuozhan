@@ -81,6 +81,19 @@ func _run() -> void:
 		and axiao_model.get_node_or_null("RightArm/Hand/Finger01") is MeshInstance3D
 		and axiao_model.get_node_or_null("RightArm/Hand/Thumb") is MeshInstance3D,
 		"both hands retain their authored fingers and thumbs")
+	var left_arm_mesh := axiao_model.get_node("LeftArm/Mesh") as MeshInstance3D
+	var right_arm_mesh := axiao_model.get_node("RightArm/Mesh") as MeshInstance3D
+	var left_hand := axiao_model.get_node("LeftArm/Hand") as MeshInstance3D
+	var right_hand := axiao_model.get_node("RightArm/Hand") as MeshInstance3D
+	_expect(left_hand.global_position.distance_to(left_arm_mesh.global_position) < 0.2
+		and right_hand.global_position.distance_to(right_arm_mesh.global_position) < 0.2,
+		"both hands sit at the ends of their arms instead of floating forward near the ground")
+	_expect(left_hand.global_position.y > 0.4 and right_hand.global_position.y > 0.4,
+		"both hands remain visibly raised above the ground plane")
+	var left_palm := left_hand.mesh as SphereMesh
+	var right_palm := right_hand.mesh as SphereMesh
+	_expect(is_equal_approx(left_palm.radius, 0.18) and is_equal_approx(right_palm.radius, 0.18),
+		"palm scale is proportionate to the arm rather than oversized")
 	var player_capsule := (player.get_node("CollisionShape3D") as CollisionShape3D).shape as CapsuleShape3D
 	_expect(is_instance_valid(player_capsule) and is_equal_approx(player_capsule.height, 1.9),
 		"player collision capsule is sized to the full AXiao body rather than the old short placeholder")
