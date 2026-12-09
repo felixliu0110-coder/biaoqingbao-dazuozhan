@@ -194,7 +194,7 @@ jobs:
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/chapter01_wayfinding_landmark_test.gd
 
 
-      - name: Run first encounter scene smoke test
+      - name: Run first encounter scene and playable A-Xiao rig integration tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/first_encounter_scene_test.gd
 
       - name: Run first encounter alternate route reachability tests
