@@ -46,6 +46,25 @@ func _run() -> void:
 		and scene.get_node_or_null("World/AlternateRoute/Step03") is StaticBody3D,
 		"ordinary route contains three physical stepping platforms")
 
+	for marker_index in range(1, 4):
+		var marker_path := "World/AlternateRoute/Step%02d/RouteMarker%02d" % [marker_index, marker_index]
+		var route_marker := scene.get_node_or_null(marker_path) as Node3D
+		_expect(is_instance_valid(route_marker)
+			and route_marker.get_node_or_null("Post") is MeshInstance3D
+			and route_marker.get_node_or_null("Beacon") is MeshInstance3D,
+			"ordinary route step %d has a visible visual-only wayfinding marker" % marker_index)
+		if is_instance_valid(route_marker):
+			_expect(route_marker.get_child_count() == 2,
+				"ordinary route marker %d contains no extra collision or gameplay node" % marker_index)
+	var goal_marker := scene.get_node_or_null("World/HighPlatform/GoalMarker") as Node3D
+	_expect(is_instance_valid(goal_marker)
+		and goal_marker.get_node_or_null("Post") is MeshInstance3D
+		and goal_marker.get_node_or_null("Beacon") is MeshInstance3D,
+		"shared destination has a distinct visual-only beacon")
+	if is_instance_valid(goal_marker):
+		_expect(goal_marker.get_child_count() == 2,
+			"destination beacon is visual-only and does not alter its physical landing surface")
+
 	var player := scene.get_node("Player") as CharacterBody3D
 	var motor := scene.get_node("Player/CharacterMotor") as CharacterMotor
 	var ordinary_steps: Array[StaticBody3D] = [

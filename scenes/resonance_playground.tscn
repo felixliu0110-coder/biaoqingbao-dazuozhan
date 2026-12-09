@@ -79,6 +79,32 @@ size = Vector3(1.8, 1.5, 1.8)
 size = Vector3(2.0, 1.5, 2.0)
 [sub_resource type="BoxShape3D" id="CompletionShape"]
 size = Vector3(3.4, 0.8, 3.4)
+[sub_resource type="CylinderMesh" id="RouteMarkerPostMesh"]
+top_radius = 0.035
+bottom_radius = 0.05
+height = 0.52
+radial_segments = 10
+[sub_resource type="SphereMesh" id="RouteMarkerBeaconMesh"]
+radius = 0.14
+height = 0.28
+[sub_resource type="StandardMaterial3D" id="RouteMarkerMaterial"]
+albedo_color = Color(0.16, 0.72, 0.68, 1)
+emission_enabled = true
+emission = Color(0.08, 0.42, 0.39, 1)
+emission_energy_multiplier = 0.35
+[sub_resource type="CylinderMesh" id="GoalMarkerPostMesh"]
+top_radius = 0.045
+bottom_radius = 0.065
+height = 0.9
+radial_segments = 12
+[sub_resource type="SphereMesh" id="GoalMarkerBeaconMesh"]
+radius = 0.18
+height = 0.36
+[sub_resource type="StandardMaterial3D" id="GoalMarkerMaterial"]
+albedo_color = Color(0.96, 0.73, 0.28, 1)
+emission_enabled = true
+emission = Color(0.55, 0.34, 0.08, 1)
+emission_energy_multiplier = 0.4
 [sub_resource type="Environment" id="WorldEnvironment"]
 background_mode = 1
 background_color = Color(0.12, 0.16, 0.18, 1)
@@ -144,6 +170,50 @@ shape = SubResource("StepShape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/AlternateRoute/Step03"]
 mesh = SubResource("StepMesh")
 material_override = SubResource("StepMaterialC")
+
+[node name="RouteMarker01" type="Node3D" parent="World/AlternateRoute/Step01"]
+position = Vector3(0.62, 0, 0.62)
+[node name="Post" type="MeshInstance3D" parent="World/AlternateRoute/Step01/RouteMarker01"]
+position = Vector3(0, 0.61, 0)
+mesh = SubResource("RouteMarkerPostMesh")
+material_override = SubResource("RouteMarkerMaterial")
+[node name="Beacon" type="MeshInstance3D" parent="World/AlternateRoute/Step01/RouteMarker01"]
+position = Vector3(0, 0.98, 0)
+mesh = SubResource("RouteMarkerBeaconMesh")
+material_override = SubResource("RouteMarkerMaterial")
+
+[node name="RouteMarker02" type="Node3D" parent="World/AlternateRoute/Step02"]
+position = Vector3(0.62, 0, 0.62)
+[node name="Post" type="MeshInstance3D" parent="World/AlternateRoute/Step02/RouteMarker02"]
+position = Vector3(0, 0.61, 0)
+mesh = SubResource("RouteMarkerPostMesh")
+material_override = SubResource("RouteMarkerMaterial")
+[node name="Beacon" type="MeshInstance3D" parent="World/AlternateRoute/Step02/RouteMarker02"]
+position = Vector3(0, 0.98, 0)
+mesh = SubResource("RouteMarkerBeaconMesh")
+material_override = SubResource("RouteMarkerMaterial")
+
+[node name="RouteMarker03" type="Node3D" parent="World/AlternateRoute/Step03"]
+position = Vector3(0.62, 0, 0.62)
+[node name="Post" type="MeshInstance3D" parent="World/AlternateRoute/Step03/RouteMarker03"]
+position = Vector3(0, 0.61, 0)
+mesh = SubResource("RouteMarkerPostMesh")
+material_override = SubResource("RouteMarkerMaterial")
+[node name="Beacon" type="MeshInstance3D" parent="World/AlternateRoute/Step03/RouteMarker03"]
+position = Vector3(0, 0.98, 0)
+mesh = SubResource("RouteMarkerBeaconMesh")
+material_override = SubResource("RouteMarkerMaterial")
+
+[node name="GoalMarker" type="Node3D" parent="World/HighPlatform"]
+position = Vector3(1.12, 0, 1.12)
+[node name="Post" type="MeshInstance3D" parent="World/HighPlatform/GoalMarker"]
+position = Vector3(0, 0.75, 0)
+mesh = SubResource("GoalMarkerPostMesh")
+material_override = SubResource("GoalMarkerMaterial")
+[node name="Beacon" type="MeshInstance3D" parent="World/HighPlatform/GoalMarker"]
+position = Vector3(0, 1.32, 0)
+mesh = SubResource("GoalMarkerBeaconMesh")
+material_override = SubResource("GoalMarkerMaterial")
 
 [node name="SeedLandingZone" type="Area3D" parent="World"]
 position = Vector3(-1.5, 1.745, 0)
