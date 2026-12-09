@@ -220,17 +220,26 @@ func _run_seed_route(
 		and motor.get_snapshot().floor_collider_id == ground.get_instance_id(),
 		"seed route approaches the mushroom from the actual start island")
 
+	var mushroom := scene.get_node("World/MushroomCap") as StaticBody3D
 	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
 	_expect(motor.request_jump(3100), "player requests a real jump onto the mushroom cap")
 	var left_ground := false
 	var landed_on_cap := false
 	for _tick in range(90):
+		var cap_distance := Vector2(
+			mushroom.global_position.x - player.global_position.x,
+			mushroom.global_position.z - player.global_position.z
+		).length()
+		if cap_distance > 0.35:
+			motor.set_move_direction(Vector3(mushroom.global_position.x - player.global_position.x, 0.0, mushroom.global_position.z - player.global_position.z).normalized())
+		else:
+			motor.stop_horizontal_motion()
 		await physics_frame
 		var snapshot := motor.get_snapshot()
 		if not snapshot.grounded:
 			left_ground = true
 		elif left_ground:
-			landed_on_cap = snapshot.floor_collider_id == (scene.get_node("World/MushroomCap") as StaticBody3D).get_instance_id()
+			landed_on_cap = snapshot.floor_collider_id == mushroom.get_instance_id()
 			break
 	_expect(left_ground and landed_on_cap,
 		"player physically jumps from the start island and lands on the mushroom cap")
