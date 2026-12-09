@@ -64,12 +64,21 @@ func _run() -> void:
 	print("QUIET_RETURN_STAGE: prepare prerequisites")
 	flow.confirm_milestone(LevelFlow.MILESTONE_SHARED_QUIET_ECHO_SEED)
 	flow.confirm_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN)
-	for _i in range(12):
-		player.velocity.y -= 9.8 * 0.016
+	var grounded_at_seed := false
+	for _tick in 90:
+		player.velocity.y -= 9.8 / 60.0
 		player.move_and_slide()
-		await create_timer(0.02).timeout
+		await physics_frame
+		if player.is_on_floor():
+			grounded_at_seed = true
+			break
 	print("QUIET_RETURN_STAGE: grounded at seed pod")
-	_expect(player.is_on_floor(), "the player is physically grounded beside the remembered seed pod")
+	_expect(grounded_at_seed, "the player is physically grounded beside the remembered seed pod")
+	if not grounded_at_seed:
+		host.queue_free()
+		await process_frame
+		_finish()
+		return
 
 	print("QUIET_RETURN_STAGE: reject wrong beat")
 	echo._ambient_elapsed = 0.0
@@ -114,12 +123,18 @@ func _run() -> void:
 
 	print("QUIET_RETURN_STAGE: walk across the revealed root bridge")
 	player.velocity = Vector3.ZERO
-	for _i in range(275):
+	var reached_shelf := false
+	for _tick in 240:
 		player.velocity.x = 2.8
-		player.velocity.y -= 9.8 * 0.016
+		player.velocity.y -= 9.8 / 60.0
 		player.move_and_slide()
-		await create_timer(0.02).timeout
+		await physics_frame
+		await process_frame
+		if route.is_found():
+			reached_shelf = true
+			break
 	_expect(player.is_on_floor(), "the player remains physically supported while crossing the fissure")
+	_expect(reached_shelf, "the player reaches the destination shelf before the bounded traversal ends")
 	var final_ray_from := player.global_position + Vector3.DOWN * 0.68
 	var final_query := PhysicsRayQueryParameters3D.create(final_ray_from, final_ray_from + Vector3.DOWN * 0.4)
 	final_query.exclude = [player.get_rid()]
