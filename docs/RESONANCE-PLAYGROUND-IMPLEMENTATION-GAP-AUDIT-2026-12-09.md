@@ -149,3 +149,19 @@
 - Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48218399274)。
 - Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48218399194)。该工作流仅验证 Android Debug 导出，不代表真机验收或 APK 交付。
 - 完成时 InputAdapter.set_input_enabled(false) 会调用其内部 cancel_all，清除所有触点归属；重玩时重新启用输入。
+
+
+## 11. 完成反馈与重玩闭环复核（2026-12-09，第四轮）
+
+复核发现此前两条路线的物理完成测试虽然通过，但未充分验证玩家实际收到的完成反馈；测试还曾直接调用完成回调来模拟成功，无法证明真实路线触发的 HUD 与重玩状态正确。本轮移除该模拟方式，改为检查两条物理路线自然触发的完成信号。
+
+- 初始状态：重玩按钮保持隐藏，避免玩家误以为挑战已完成。
+- 普通踏台路线真实抵达高台后：验证 HUD 显示“抵达高台 / 你让世界发生了变化”、重玩按钮出现、玩法输入被取消并禁用。
+- 欢笑共振路线真实抵达同一高台后：执行相同的完成反馈与输入生命周期检查。
+- 两条路线完成后，测试通过重玩按钮的 pressed 信号走已连接的正式处理函数，验证输入恢复、完成状态清除、按钮隐藏以及玩家回到出生点。
+- 不再通过直接调用 `_on_player_completed()` 伪造成功。
+- 独立共振试验场测试：**71 passed / 0 failed**。
+- Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48224576586)。
+- Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48224576516)。仅为 Android Debug 导出验证，不代表真机视觉或触控体验验收。
+
+**结论：两条真实物理路线均已验证完成提示、重玩按钮显示、输入锁定及重玩复位闭环；真机触控体验仍需实机验收。**
