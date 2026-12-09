@@ -240,3 +240,13 @@
 ### 验收边界
 
 本轮标志的尺寸/色彩属于灰盒可读性辅助，不代表最终美术。是否在 Android 屏幕尺寸、亮度和镜头旋转下清晰可辨，仍需真机视觉体验确认。
+
+
+### 第六轮 CI 验证结果（补记）
+
+- 本轮新增青绿色踏台灯标与暖金色共同目标标志后，完整 Godot Runtime Validation 成功。
+- 独立共振试验场测试：**91 passed / 0 failed**（较第五轮 83 项增加 8 项视觉结构约束）。
+- Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48227633261)。
+- Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48227633431)。
+- 相关回归还覆盖第一章地标（31 passed）、首次遭遇场景（144 passed）、第一章遭遇整合（83 passed）、阿笑独立移动（75 passed）等，完整运行中各步骤均成功。
+- 本轮只新增视觉网格，不改动任何碰撞、移动、跳跃、相机或输入行为；Android Debug Build 是导出链路验证，不代表真机画面/触控验收，也未生成或交付 APK。
