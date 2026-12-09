@@ -94,6 +94,19 @@ func _run() -> void:
 	var right_palm := right_hand.mesh as SphereMesh
 	_expect(is_equal_approx(left_palm.radius, 0.18) and is_equal_approx(right_palm.radius, 0.18),
 		"palm scale is proportionate to the arm rather than oversized")
+
+	var left_hand_paths := ["Finger01", "Finger02", "Finger03", "Finger04", "Thumb"]
+	var right_hand_paths := ["Finger01", "Finger02", "Finger03", "Finger04", "Thumb"]
+	for hand_index in range(left_hand_paths.size()):
+		var left_digit := axiao_model.get_node("LeftArm/Hand/" + left_hand_paths[hand_index]) as MeshInstance3D
+		var right_digit := axiao_model.get_node("RightArm/Hand/" + right_hand_paths[hand_index]) as MeshInstance3D
+		var expected_right_x := -left_digit.position.x
+		_expect(is_equal_approx(right_digit.position.x, expected_right_x)
+			and is_equal_approx(right_digit.position.y, left_digit.position.y)
+			and is_equal_approx(right_digit.position.z, left_digit.position.z)
+			and right_digit.scale.is_equal_approx(left_digit.scale)
+			and right_digit.rotation.is_equal_approx(Vector3(left_digit.rotation.x, left_digit.rotation.y, -left_digit.rotation.z)),
+			"right-hand %s mirrors left-hand geometry and orientation" % right_hand_paths[hand_index])
 	var player_capsule := (player.get_node("CollisionShape3D") as CollisionShape3D).shape as CapsuleShape3D
 	_expect(is_instance_valid(player_capsule) and is_equal_approx(player_capsule.height, 1.9),
 		"player collision capsule is sized to the full AXiao body rather than the old short placeholder")
