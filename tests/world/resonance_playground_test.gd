@@ -66,6 +66,23 @@ func _run() -> void:
 			"destination beacon is visual-only and does not alter its physical landing surface")
 
 	var player := scene.get_node("Player") as CharacterBody3D
+	var axiao_model := scene.get_node_or_null("Player/VisualRoot/AxiaoModel") as Node3D
+	_expect(is_instance_valid(axiao_model), "playground renders the actual reusable AXiao visual instead of a capsule placeholder")
+	_expect(axiao_model.get_node_or_null("Head") is MeshInstance3D
+		and axiao_model.get_node_or_null("EyeLeft") is MeshInstance3D
+		and axiao_model.get_node_or_null("EyeRight") is MeshInstance3D
+		and axiao_model.get_node_or_null("Mouth") is MeshInstance3D,
+		"player avatar includes its head and readable facial features")
+	_expect(axiao_model.get_node_or_null("LeftArm/Hand") is MeshInstance3D
+		and axiao_model.get_node_or_null("RightArm/Hand") is MeshInstance3D,
+		"both of AXiao's hands are present in the playable avatar")
+	_expect(axiao_model.get_node_or_null("LeftArm/Hand/Finger01") is MeshInstance3D
+		and axiao_model.get_node_or_null("LeftArm/Hand/Thumb") is MeshInstance3D
+		and axiao_model.get_node_or_null("RightArm/Hand/Finger01") is MeshInstance3D
+		and axiao_model.get_node_or_null("RightArm/Hand/Thumb") is MeshInstance3D,
+		"both hands retain their authored fingers and thumbs")
+	_expect(is_equal_approx((player.get_node("CollisionShape3D") as CollisionShape3D).shape.get_height(), 1.9),
+		"player collision capsule is sized to the full AXiao body rather than the old short placeholder")
 	var motor := scene.get_node("Player/CharacterMotor") as CharacterMotor
 	var ordinary_steps: Array[StaticBody3D] = [
 		scene.get_node("World/AlternateRoute/Step01") as StaticBody3D,

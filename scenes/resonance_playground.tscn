@@ -1,4 +1,4 @@
-[gd_scene load_steps=45 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/world/completion_zone.gd" id="16_completion"]
 [ext_resource type="Script" path="res://scripts/world/resonance_playground_flow.gd" id="17_flow"]
 [ext_resource type="Script" path="res://scripts/ui/hud_safe_area_layout.gd" id="18_hud_safe_area"]
+[ext_resource type="PackedScene" path="res://scenes/characters/a_xiao_visual.tscn" id="19_axiao_visual"]
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
 size = Vector3(12, 1, 10)
@@ -42,13 +43,8 @@ albedo_color = Color(0.49, 0.52, 0.44, 1)
 [sub_resource type="StandardMaterial3D" id="StepMaterialC"]
 albedo_color = Color(0.43, 0.48, 0.42, 1)
 [sub_resource type="CapsuleShape3D" id="PlayerShape"]
-radius = 0.35
-height = 1.2
-[sub_resource type="CapsuleMesh" id="PlayerMesh"]
-radius = 0.35
-height = 1.2
-[sub_resource type="StandardMaterial3D" id="PlayerMaterial"]
-albedo_color = Color(0.25, 0.43, 0.42, 1)
+radius = 0.38
+height = 1.9
 [sub_resource type="SphereShape3D" id="SeedShape"]
 radius = 0.22
 [sub_resource type="SphereMesh" id="SeedMesh"]
@@ -291,9 +287,8 @@ script = ExtResource("3_motor")
 [node name="PlayerState" type="Node" parent="Player"]
 script = ExtResource("4_state")
 [node name="VisualRoot" type="Node3D" parent="Player"]
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Player/VisualRoot"]
-mesh = SubResource("PlayerMesh")
-material_override = SubResource("PlayerMaterial")
+position = Vector3(0, -0.95, 0)
+[node name="AxiaoModel" parent="Player/VisualRoot" instance=ExtResource("19_axiao_visual")]
 
 [node name="CameraRig" type="Node3D" parent="Player"]
 top_level = true
