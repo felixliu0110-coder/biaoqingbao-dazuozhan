@@ -78,6 +78,9 @@ func _run() -> void:
 		"replay resets the seed without fabricating a launch")
 	_expect(not completion.is_completed() and not flow.is_completed(),
 		"replay clears completion state")
+	await _run_seed_route(scene, player, motor, flow, seed)
+	flow.restart_challenge()
+	await _wait_frames(3)
 	flow._on_player_completed(player)
 	_expect(not adapter._input_enabled, "completion cancels touch ownership and disables gameplay input")
 	flow.restart_challenge()
@@ -167,6 +170,104 @@ func _run_alternate_route_traversal(
 		"physical alternate route completes through the shared stable-top CompletionZone")
 	_expect(seed.get_state() == ResonanceSeed.State.DORMANT,
 		"ordinary route reaches the goal without activating the resonance seed")
+
+
+func _run_seed_route(
+	scene: Node3D,
+	player: CharacterBody3D,
+	motor: CharacterMotor,
+	flow: ResonancePlaygroundFlow,
+	seed: ResonanceSeed
+) -> void:
+	var expression := scene.get_node("ExpressionSystem") as ExpressionSystem
+	var begin := InputIntent.new(
+		InputIntent.Action.EXPRESSION,
+		InputIntent.Phase.BEGIN,
+		Vector2.ZERO,
+		3000,
+		InputIntent.Source.TOUCH,
+		0,
+		903,
+		Time.get_ticks_usec()
+	)
+	expression.handle_expression_intent(begin)
+	await _wait_frames(2)
+	var finish := InputIntent.new(
+		InputIntent.Action.EXPRESSION,
+		InputIntent.Phase.END,
+		Vector2.ZERO,
+		3001,
+		InputIntent.Source.TOUCH,
+		0,
+		903,
+		Time.get_ticks_usec()
+	)
+	expression.handle_expression_intent(finish)
+
+	var seed_ready := false
+	for _tick in range(180):
+		await physics_frame
+		if seed.get_state() == ResonanceSeed.State.BOUNCE_READY:
+			seed_ready = true
+			break
+	_expect(seed_ready, "real camera-directed laugh activates the seed and confirms its stable landing")
+	if not seed_ready:
+		return
+
+	await _drive_to_support_point(motor, player, Vector3(-1.5, 0.0, 1.5))
+	var ground := scene.get_node("World/Ground") as StaticBody3D
+	_expect(motor.get_snapshot().grounded
+		and motor.get_snapshot().floor_collider_id == ground.get_instance_id(),
+		"seed route approaches the mushroom from the actual start island")
+
+	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
+	_expect(motor.request_jump(3100), "player requests a real jump onto the mushroom cap")
+	var left_ground := false
+	var landed_on_cap := false
+	for _tick in range(90):
+		await physics_frame
+		var snapshot := motor.get_snapshot()
+		if not snapshot.grounded:
+			left_ground = true
+		elif left_ground:
+			landed_on_cap = snapshot.floor_collider_id == (scene.get_node("World/MushroomCap") as StaticBody3D).get_instance_id()
+			break
+	_expect(left_ground and landed_on_cap,
+		"player physically jumps from the start island and lands on the mushroom cap")
+	motor.stop_horizontal_motion()
+
+	var bounced := false
+	for _tick in range(20):
+		await physics_frame
+		if seed.get_state() == ResonanceSeed.State.COOLDOWN:
+			bounced = true
+			break
+	_expect(bounced, "top-contact gate commits exactly one seed bounce after the real landing")
+	if not bounced:
+		return
+	_expect(player.velocity.y > 8.0, "accepted bounce impulse is applied by CharacterMotor")
+
+	var high_platform := scene.get_node("World/HighPlatform") as StaticBody3D
+	var target := Vector2(high_platform.global_position.x, high_platform.global_position.z)
+	var landed_on_high := false
+	var left_cap := false
+	for _tick in range(120):
+		var remaining := Vector2(player.global_position.x, player.global_position.z).distance_to(target)
+		if remaining > 0.4:
+			motor.set_move_direction(Vector3(target.x - player.global_position.x, 0.0, target.y - player.global_position.z).normalized())
+		else:
+			motor.stop_horizontal_motion()
+		await physics_frame
+		var snapshot := motor.get_snapshot()
+		if not snapshot.grounded:
+			left_cap = true
+		elif left_cap:
+			landed_on_high = snapshot.floor_collider_id == high_platform.get_instance_id()
+			break
+	_expect(landed_on_high, "seed bounce route lands on the intended high-platform collider")
+	motor.stop_horizontal_motion()
+	await _wait_frames(24)
+	_expect(flow.is_completed(), "seed route completes through the same stable-top CompletionZone")
 
 
 func _drive_to_support_point(
