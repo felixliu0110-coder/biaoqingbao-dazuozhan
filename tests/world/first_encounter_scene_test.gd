@@ -122,6 +122,7 @@ func _run_tests() -> void:
 			"the playable A-Xiao model retains distinct fingers and opposing thumbs")
 	_expect(not is_instance_valid(player.get_node_or_null("VisualRoot/MeshInstance3D")),
 		"the old capsule placeholder is no longer visible on the playable character")
+	# The companion below remains a separate story actor; only Player owns this motion rig.
 	_expect(is_instance_valid(camera), "graybox contains the independent third-person camera")
 	_expect(is_instance_valid(controls), "graybox contains the unified touch HUD")
 	_expect(completion_label is SafeAreaHudLabel, "top-left HUD status label applies display safe-area positioning")
