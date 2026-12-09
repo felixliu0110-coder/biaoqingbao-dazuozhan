@@ -1,14 +1,14 @@
 # 共振试验场独立实现差距审查（2026-12-09）
 
-> 状态：实现前审查 / 下一阶段执行依据  
+> 状态：实现审查与阶段验收；第 1–7 节保留实现前基线，第 8 节记录当前交付结果  
 > 审查基线：`0ca751841c2255923582c364eb476f9b07d497d8`  
 > 依据：`GAMEPLAY-FIRST-PROTOTYPE-CHARTER-v0.1.md`、`RESONANCE-PLAYGROUND-GRAYBOX-SPEC-v0.1.md`
 
 ## 1. 结论
 
-当前分支已具备可复用的玩家运动、镜头、多指输入、欢笑表达、种子飞行/落地、弹跳事务和真实物理路线验证能力；但**独立的“共振试验场”尚未实现**。不能把首关灰盒中的种子路线或新增侧边踏台，宣称为独立玩法试验场已交付。
+审查基线 `0ca7518` 时，独立“共振试验场”尚未实现；本轮已在独立场景中完成首版交付。不能把首关灰盒中的种子路线或侧边踏台当作独立场景的替代验收。
 
-当前主场景仍是 `scenes/first_encounter_graybox.tscn`。现有独立实验入口包括 `scenes/player_runtime_lab.tscn` 和 `scenes/little_timid_encounter_playground.tscn`，没有 `scenes/resonance_playground.tscn`。现有 `tests/world/seed_bounce_integration_test.gd` 验证种子/弹跳组件事务，`tests/world/first_encounter_alternate_route_test.gd` 验证首关替代路线；两者都不能替代新场景的完整玩法集成验收。
+当前项目默认主场景仍是 `scenes/first_encounter_graybox.tscn`；新入口 `scenes/resonance_playground.tscn` 独立存在，不替换默认主场景。`tests/world/resonance_playground_test.gd` 已覆盖新场景结构、出生接地、两条真实物理路线、共享完成区和重玩复位。
 
 ## 2. 已具备且应复用的能力
 
@@ -20,7 +20,7 @@
 - `tests/player/concurrent_move_camera_look_test.gd`：验证移动持续期间右侧 LOOK 能旋转自由镜头，且不清空移动意图。
 - `tests/world/seed_bounce_integration_test.gd`：验证种子有效落地、弹跳 reservation/commit、拒绝回滚和接触 token 防重放。
 
-## 3. 必须补齐的独立场景边界
+## 3. 独立场景实现边界（已落实）
 
 新增 `scenes/resonance_playground.tscn`，不要复制整个首关场景，也不要把第一章遭遇、伙伴、存档、表情簿或章节流程带入。
 
@@ -37,7 +37,7 @@
 
 场景可独立运行和由测试直接实例化，但不应取代当前项目默认主场景，亦不应改动第一章正式流程。
 
-## 4. 新增测试必须覆盖的行为
+## 4. 新增测试覆盖的行为
 
 新增 `tests/world/resonance_playground_test.gd`，至少验证：
 
@@ -64,7 +64,7 @@
 - 不改 CharacterMotor 的运动唯一写入权，不锁定 CameraController。
 - 不把自动化通过描述成玩法好玩或 Android 真机体验通过。
 
-## 6. 执行顺序
+## 6. 执行顺序（首轮已完成）
 
 1. 从 `player_runtime_lab.tscn` 复制必要的玩家/输入/相机节点结构，创建最小独立场景。
 2. 加入种子主路线、目标高台、侧边踏台和最小 PlaygroundFlow。
@@ -81,9 +81,45 @@
 | 移动与镜头并行 | 已有自动化证据 |
 | 种子/弹跳组件事务 | 已有自动化证据 |
 | 首关灰盒主路线与替代路线 | 已有物理自动化证据 |
-| 独立共振试验场场景 | 未实现 |
-| 独立场景两条路线端到端测试 | 未实现 |
+| 独立共振试验场场景 | 已实现：`scenes/resonance_playground.tscn` |
+| 独立场景两条路线端到端测试 | 已通过：54/54 |
 | 首次玩家体验与重玩意愿 | 未验收 |
 | ENG-00J | 未签核；ENG-01 不启动 |
 
-**本审查只收敛下一步工程边界，不代表独立试验场已实现。**
+## 8. 实现与自动化验收结果（2026-12-09）
+
+### 已交付
+
+- 独立场景：`scenes/resonance_playground.tscn`，包含起点岛、真实断层、种子、菌盖与支撑茎、目标高台、三段侧边踏台。
+- 运行时：复用 `CharacterMotor`、`CameraController`、`InputAdapter`、`InputRouter`、`TouchControls`、`ExpressionSystem`、`WorldInteraction`、`TargetResolver`、种子和弹跳事务组件。
+- 临时流程：`scripts/world/resonance_playground_flow.gd`。跌落恢复到出生点；完成时取消触控归属并暂停玩法输入；点击重玩后清除临时状态并恢复输入。没有章节存档依赖。
+- 测试：`tests/world/resonance_playground_test.gd`，由 `.github/workflows/godot-input-validation.yml` 自动执行。
+
+### 验收证据
+
+| 检查 | 结果 |
+|---|---|
+| 独立场景结构、输入与章节依赖边界 | 通过 |
+| 出生点真实物理接地 | 通过 |
+| 普通路线四段连续跳跃及逐段目标碰撞体确认 | 通过 |
+| 普通路线不激活种子，抵达共享完成区 | 通过 |
+| 镜头对准种子后通过欢笑输入链路启动 | 通过 |
+| 种子在指定菌盖上稳定落地并进入 BounceReady | 通过 |
+| 玩家真实跳上菌盖，顶部接触提交一次弹跳冲量 | 通过 |
+| 共振路线抵达同一个稳定顶部完成区 | 通过 |
+| 完成、重玩、输入取消与复位 | 通过 |
+| 独立试验场测试总数 | **54 passed / 0 failed** |
+| Godot Runtime Validation | 成功 |
+| Android Debug Build | 成功 |
+
+- 实现提交：`ef44eaf2a19b8b316deac20341eefd776c66a1a0`
+- Runtime Validation：[运行记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48214746587)
+- Android Debug Build：[构建记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48214746651)
+
+### 尚未验收
+
+- Android 真机画面、触控舒适度、首玩可理解性、失败后是否知道如何调整、完成后是否愿意换路线重玩。
+- 路线时间差、风险差和表达反馈的主观乐趣；自动化通过不代表玩法已证明好玩。
+- ENG-00J 仍未签核，因此 ENG-01 不启动。
+
+**结论：独立共振试验场的首轮可运行灰盒与两条物理路线已交付并通过自动化；玩家体验验收仍待真机进行。**
