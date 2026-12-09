@@ -356,3 +356,24 @@
 ### 验证状态
 
 GitHub Actions Run `47279501901`（commit `4c893d1913720b3af13542fcdd70f9699b90fcd4`）已 completed / success。新回归 6/6 通过；原有 InputRouter 41、TouchControls 49、Player Runtime 79、Seed Bounce 483、First Encounter 76、Completion Zone 18、Progress Repository 30、LevelFlow Save 25 均通过；Writer/Reader 跨进程存档测试步骤也成功。完整断言数在原 815 基线上新增 6 项，为 **821/821，0 failed**。测试清理修正后未再出现 ObjectDB/resource 泄漏警告。
+
+
+## 13. 2026-12-09 替代路线与伙伴表现回归证据
+
+提交 `7096de0ee1bdb2dfcd47503454f406f6d65d1590` 的 Godot 4.7.2 Stable Runtime Validation Run **48211583315** 与 Android Debug Build Run **48211583310** 均成功。
+
+本轮新增/强化的替代路线物理测试从原始出生点开始，不传送到起跳位置；等待真实接地后步行到开阔起跳区，依次通过三个真实 StaticBody3D 石阶到达原有 HighPlatform。四段跳跃都由 CharacterMotor 与 move_and_slide 执行，并验证目标平台落点碰撞体；最终仍由原 CompletionZone 产生完成事实。测试还确认 ResonanceSeed 仍为 Dormant，未伪造种子激活里程碑。
+
+结果：
+- 替代路线测试 54/54；
+- 首遭遇场景 144/144；
+- 阿笑独立移动/手部结构与手势 75/75；
+- 章节共享运行时遭遇集成 83/83；
+- CompletionZone 物理边界 18/18；
+- LevelFlow 存档事务 37/37；
+- 跨进程存档 Writer 6/6、Reader 8/8；
+- Runtime Validation 全工作流成功；Android Debug Build 成功。
+
+阿笑测试明确检查左右 Hand 节点存在、左右手各有五个手指网格，并检查欢笑时双手均产生可见世界位移；这属于场景节点/运行时数值自动化断言，不代替真机画面检查。
+
+**状态边界：** 自动化与 Android CI 构建通过；未进行本轮 Android 真机替代路线视觉/操作验收。ENG-00J 仍未签核，ENG-01 仍未启动。后续继续限于设计一致性、代码审查、技术灰盒和自动化质量，不越过生产工程准入门槛。

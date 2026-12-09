@@ -251,3 +251,27 @@
 4. 当前工程已有的代码与场景属于可运行技术灰盒，不能再描述成“尚无 3D 工程”；同时也不能把它描述成正式生产美术切片或完整产品。
 
 **当前阶段判断：Android-first 技术灰盒已取得关键真机与自动化证据；量化性能采样按用户意愿暂停；正式准入签核与生产工程启动仍未完成。**
+
+
+## 16. 2026-12-09 替代路线物理验证与完整回归
+
+在开发分支提交 `7096de0ee1bdb2dfcd47503454f406f6d65d1590` 上，Godot 4.7.2 Stable Runtime Validation Run **48211583315** 与 Android Debug Build Run **48211583310** 均 completed / success。
+
+本轮替代路线测试从关卡原始出生点开始，等待角色通过真实重力与碰撞接地，再实际走到开阔起跳区；随后由 CharacterMotor 执行 Ground → Step01 → Step02 → Step03 → HighPlatform 四段助跑跳跃。每段都验证离地、目标平台碰撞体落地与稳定支撑；最后验证原有高台完成条件成立，且共振种子保持休眠、未写入种子激活里程碑。
+
+关键测试结果：
+- First encounter alternate route：**54/54 passed**；
+- First encounter scene：**144/144 passed**；
+- A-Xiao independent movement：**75/75 passed**，包含双手节点、左右手各五个手指网格、欢笑手势双手位移和伙伴独立移动断言；
+- Chapter one shared-runtime encounter integration：**83/83 passed**；
+- Completion zone physics：**18/18 passed**；
+- LevelFlow save transaction：**37/37 passed**；
+- 独立 Godot 进程存档 Writer：**6/6 passed**；Reader：**8/8 passed**；
+- Runtime Validation 工作流其余遭遇、路径、输入、物理、表情簿与存档步骤均通过。
+
+证据边界：
+- 这是 Godot 4.7.2 Stable Linux CI 的自动化运行结果，不是 Android 真机对替代路线的视觉/手感验收。
+- Android Debug Build 成功只证明本次 CI 构建通过，不替代用户设备安装运行。
+- 不改变 ENG-00J 未签核、ENG-01 未启动的状态；正式美术与完整第一章纵切片仍未完成。
+
+**本轮结论：技术灰盒的无种子替代路线已具备自动化物理通关证据；原有种子路线和存档逻辑没有被替代路线绕开或伪造。**
