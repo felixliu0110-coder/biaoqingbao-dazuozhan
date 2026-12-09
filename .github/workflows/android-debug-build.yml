@@ -87,3 +87,11 @@ jobs:
           godot --headless --path . --export-debug "Android" build/android/biaoqingbao-debug.apk
           test -s build/android/biaoqingbao-debug.apk
           unzip -t build/android/biaoqingbao-debug.apk
+
+      - name: Upload installable Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-arm64-debug-apk
+          path: build/android/biaoqingbao-debug.apk
+          if-no-files-found: error
+          retention-days: 7
