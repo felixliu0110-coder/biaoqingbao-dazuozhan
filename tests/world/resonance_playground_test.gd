@@ -159,6 +159,11 @@ func _run() -> void:
 		)
 		_expect(initial_entry_marker_angle <= deg_to_rad(45.0),
 			"the nearby alternate-route entry marker is inside the initial camera view cone")
+		var initial_entry_marker_screen_right := camera.get_flat_right().dot(
+			(entry_beacon.global_position - camera.global_position).normalized()
+		)
+		_expect(initial_entry_marker_screen_right > 0.0,
+			"the ordinary route entry marker appears on the screen-right side of the initial camera view")
 	var initial_status := scene.get_node("HUD/Status") as Label
 	var replay_button := scene.get_node("HUD/Replay") as Button
 	_expect(initial_status.text.contains("欢笑") and initial_status.text.contains("右侧踏台"),
