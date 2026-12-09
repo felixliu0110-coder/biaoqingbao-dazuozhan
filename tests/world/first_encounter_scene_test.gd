@@ -670,6 +670,7 @@ func _run_tests() -> void:
 			await physics_frame
 		_expect(level_flow.is_level_completed(), "player can steer the bounce onto the high platform and complete the encounter")
 		_expect(completion_label.text.contains("抵达高台"), "completed encounter presents visible player feedback")
+		_expect(completion_label.text.contains("进度已保存"), "completion HUD confirms persistence only after SaveRepository succeeds")
 		_expect(
 			level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM),
 			"high-platform completion is stored as a confirmed milestone"
