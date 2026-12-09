@@ -487,3 +487,15 @@
 - Android 真机安全区、实际触控命中、双指手感、系统边缘手势冲突和视觉可读性：尚未人工验收。
 - 人工验收步骤见 `docs/RESONANCE-PLAYGROUND-MANUAL-PLAYTEST-2026-12-09.md`。
 - 未生成或交付 APK；未修改默认主场景、`main`、玩法物理、相机自由旋转或阿笑模型/动作。
+
+
+## 26. Android 共振试验场真机试玩包（2026-12-09）
+
+- Android 构建工作流新增 `actions/upload-artifact@v4`，产物保留 7 天，避免“构建成功但没有可下载 APK”的问题。
+- 构建前只在 GitHub Actions 临时工作目录将 `project.godot` 的运行入口从第一章灰盒替换为 `res://scenes/resonance_playground.tscn`，并实际以 headless Godot 启动该场景；该替换不写回仓库、不修改默认主场景。
+- Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48241369382)，所有步骤成功，包括临时试验场入口启动、ARM64 Android 导出、APK ZIP 完整性检查和产物上传。
+- 可下载产物：`android-arm64-resonance-playtest-apk`，GitHub Artifact ID `16254024084`，保留至 2026-12-16（以 GitHub 显示时间为准）。
+- 包名：`com.felixliu.biaoqingbao.dev`；架构：Android ARM64；版本：`0.1.0-debug`；签名为本次 CI 临时生成的 Debug key。
+- APK SHA-256：`8fb0a0c24f0dc8bfa1d7ef32226633bfda65b1754cf0f2a2da1020f22ca9667f`。
+- 该包是共振试验场人工试玩构建，不是发布版；不能据此宣称真机 QA 通过。由于每次 CI 使用临时 Debug key，若设备上已有同包名但不同签名的旧版本，Android 可能拒绝覆盖安装，需要先卸载旧测试版（会清除其本地数据）。
+- 未改默认主场景、未修改 `main`；此构建仅用于用户授权的手机测试。
