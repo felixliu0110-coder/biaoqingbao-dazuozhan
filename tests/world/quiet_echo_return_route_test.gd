@@ -148,6 +148,10 @@ func _run() -> void:
 	print("QUIET_RETURN_STAGE: cleanup")
 	host.queue_free()
 	await process_frame
+	_finish()
+
+
+func _finish() -> void:
 	print("Quiet echo return route tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
