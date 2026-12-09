@@ -197,9 +197,22 @@ func _run() -> void:
 	var bridge_box_shape := counter_shape.shape as BoxShape3D
 	var pad_top := counter_pad.global_transform * Vector3(0.0, pad_box_shape.size.y * 0.5, 0.0)
 	var exit_top := counter_exit.global_transform * Vector3(0.0, exit_box_shape.size.y * 0.5, 0.0)
-	var expected_route_midpoint := pad_top.lerp(exit_top, 0.5) - counter_route_body.global_transform.basis.y.normalized() * bridge_box_shape.size.y * 0.5
+	var horizontal_direction := Vector3(exit_top.x - pad_top.x, 0.0, exit_top.z - pad_top.z).normalized()
+	var pad_extent := (
+		absf(horizontal_direction.dot(counter_pad.global_transform.basis.x.normalized())) * pad_box_shape.size.x * 0.5
+		+ absf(horizontal_direction.dot(counter_pad.global_transform.basis.z.normalized())) * pad_box_shape.size.z * 0.5
+	)
+	var exit_extent := (
+		absf(horizontal_direction.dot(counter_exit.global_transform.basis.x.normalized())) * exit_box_shape.size.x * 0.5
+		+ absf(horizontal_direction.dot(counter_exit.global_transform.basis.z.normalized())) * exit_box_shape.size.z * 0.5
+	)
+	var bridge_start := pad_top + horizontal_direction * pad_extent
+	var bridge_end := exit_top - horizontal_direction * exit_extent
+	var expected_route_midpoint := bridge_start.lerp(bridge_end, 0.5) - counter_route_body.global_transform.basis.y.normalized() * bridge_box_shape.size.y * 0.5
 	_expect(counter_route_body.global_position.distance_to(expected_route_midpoint) < 0.01,
-		"the counter-route bridge aligns its walking surface with the actual top faces of both endpoints")
+		"the counter-route bridge begins and ends at the exposed walking edges of both endpoint platforms")
+	_expect(absf(bridge_box_shape.size.z - (bridge_start.distance_to(bridge_end) + 0.24)) < 0.01,
+		"the counter-route bridge spans the actual edge-to-edge gap with a small safe overlap")
 	var route_axis := (counter_exit.global_position - counter_pad.global_position).normalized()
 	var bridge_axis := counter_route_body.global_transform.basis.z.normalized()
 	_expect(absf(route_axis.dot(bridge_axis)) > 0.98,

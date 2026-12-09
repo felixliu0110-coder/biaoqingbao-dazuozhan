@@ -324,18 +324,39 @@ func _align_counter_route_bridge() -> void:
 	var bridge_box := _counter_route_bridge_shape.shape as BoxShape3D
 	if landing_box == null or exit_box == null or bridge_box == null:
 		return
-	# Join the actual walkable top faces, not the platform origins. Their
-	# collision thicknesses differ, so center-to-center alignment leaves a
-	# small vertical step at the root-pad edge that exceeds floor snap.
+	# Connect the exposed platform edges, not their centers. Center-to-center
+	# alignment leaves the bridge sloping below the root pad while it is still
+	# underneath the pad footprint; the player's capsule then remains supported
+	# by the higher pad and collides with the bridge's side at the edge.
 	var landing_surface := _safe_landing_reference.global_transform * Vector3(0.0, landing_box.size.y * 0.5, 0.0)
 	var exit_surface := _root_heart_exit.global_transform * Vector3(0.0, exit_box.size.y * 0.5, 0.0)
-	var horizontal_span := Vector2(exit_surface.x - landing_surface.x, exit_surface.z - landing_surface.z)
-	if horizontal_span.length() < 0.05:
+	var horizontal_direction := Vector3(exit_surface.x - landing_surface.x, 0.0, exit_surface.z - landing_surface.z).normalized()
+	if horizontal_direction.length_squared() < 0.0025:
 		return
-	_counter_route_bridge.global_position = landing_surface
-	_counter_route_bridge.look_at(exit_surface, Vector3.UP)
+	var landing_extent := (
+		absf(horizontal_direction.dot(_safe_landing_reference.global_transform.basis.x.normalized())) * landing_box.size.x * 0.5
+		+ absf(horizontal_direction.dot(_safe_landing_reference.global_transform.basis.z.normalized())) * landing_box.size.z * 0.5
+	)
+	var exit_extent := (
+		absf(horizontal_direction.dot(_root_heart_exit.global_transform.basis.x.normalized())) * exit_box.size.x * 0.5
+		+ absf(horizontal_direction.dot(_root_heart_exit.global_transform.basis.z.normalized())) * exit_box.size.z * 0.5
+	)
+	var bridge_start := landing_surface + horizontal_direction * landing_extent
+	var bridge_end := exit_surface - horizontal_direction * exit_extent
+	var bridge_span := bridge_start.distance_to(bridge_end)
+	if bridge_span < 0.2:
+		return
+	# A small overlap at both ends prevents sub-pixel seams without putting the
+	# sloped bridge under the full pad, where its lower top would be hidden.
+	bridge_box.size.z = bridge_span + 0.24
+	var bridge_mesh_instance := _counter_route_bridge.get_node_or_null("MeshInstance3D") as MeshInstance3D
+	var bridge_mesh := bridge_mesh_instance.mesh as BoxMesh if is_instance_valid(bridge_mesh_instance) else null
+	if bridge_mesh != null:
+		bridge_mesh.size.z = bridge_box.size.z
+	_counter_route_bridge.global_position = bridge_start
+	_counter_route_bridge.look_at(bridge_end, Vector3.UP)
 	var bridge_normal := _counter_route_bridge.global_transform.basis.y.normalized()
-	_counter_route_bridge.global_position = landing_surface.lerp(exit_surface, 0.5) - bridge_normal * bridge_box.size.y * 0.5
+	_counter_route_bridge.global_position = bridge_start.lerp(bridge_end, 0.5) - bridge_normal * bridge_box.size.y * 0.5
 
 
 func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int) -> void:
