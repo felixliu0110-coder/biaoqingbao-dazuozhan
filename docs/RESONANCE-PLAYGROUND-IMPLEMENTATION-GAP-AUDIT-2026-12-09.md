@@ -132,7 +132,7 @@
 本轮修正：
 - 将起点岛可见网格缩至与碰撞体一致的 12×1×10；不改变碰撞体、路线坐标、玩家运动、相机或输入。
 - 在独立场景测试中增加四项首玩可读性断言：可见网格与碰撞占地一致；可见起点边缘与目标高台之间保留可见断层；初始镜头视线已将种子置于欢笑表达的有效瞄准角内；首屏提示同时说明欢笑路线与右侧普通踏台路线。
-- 独立场景测试结果：**63 passed / 0 failed**；新增四项首玩可读性断言均通过。
+- 独立场景测试结果：**58 passed / 0 failed**；新增四项首玩可读性断言均通过。
 - Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48216891754)。
 - Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48216891739)。该工作流验证 Android Debug 导出，不代表已生成或交付 APK，也不代表真机画面验收。
 - 真机画面、触控舒适度和首次玩家理解仍需实机确认。
@@ -145,5 +145,7 @@
 - 掉落越过恢复高度时，提示“这一步没踩稳，掉下去了。回到起点，再试一条路线吧。”，随后复位玩家、种子、完成状态和交互账本。
 - 手动重玩仍使用中性“重新开始”提示，不把玩家主动重玩误标为失败。
 - 新增五项运行时断言：掉落恢复前种子确实已被激活；掉落后玩家回到出生点；活动中的种子回到休眠态；状态提示解释掉落原因；主动重玩使用中性提示而非错误标记为失败。
-- 最新独立试验场测试目标为 **61 passed / 0 failed**；本轮 Runtime Validation 与 Android Debug Build 待 CI 返回后补录。
+- 最新独立试验场测试结果：**63 passed / 0 failed**。新增测试确认掉落前种子确实处于活动状态，恢复后回到休眠态，且主动重玩不会被错误标记为失败。
+- Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48218399274)。
+- Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48218399194)。该工作流仅验证 Android Debug 导出，不代表真机验收或 APK 交付。
 - 完成时 InputAdapter.set_input_enabled(false) 会调用其内部 cancel_all，清除所有触点归属；重玩时重新启用输入。
