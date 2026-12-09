@@ -65,8 +65,8 @@ func _process(delta: float) -> void:
 		# visibly lifts both hands out and upward rather than merely pitching them.
 		target_left_x = -0.18
 		target_right_x = -0.18
-		target_left_z = -1.05
-		target_right_z = 1.05
+		target_left_z = -2.15
+		target_right_z = 2.15
 	elif _snapshot.vertical_phase == MotorSnapshot.VerticalPhase.FALLING:
 		target_left_x = 0.16
 		target_right_x = 0.16
