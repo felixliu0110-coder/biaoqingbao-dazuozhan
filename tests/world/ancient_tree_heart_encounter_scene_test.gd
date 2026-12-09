@@ -145,6 +145,14 @@ func _run() -> void:
 	_expect(not root_exit_shape.disabled and root_exit_visual.visible, "a saved answered heart reconstructs the visible physical exit route after restore")
 	_expect(body.global_position.distance_to(player.global_position) > 0.4, "the mimic finishes at the stale position instead of following the player")
 
+	# The first encounter has its own live CharacterBody3D and moving platforms.
+	# Remove that entire physics world before creating the independent counterplay
+	# run, otherwise its player capsule can become an unintended floor collider.
+	world.queue_free()
+	await process_frame
+	await physics_frame
+	_expect(not is_instance_valid(world), "the first encounter physics world is removed before the isolated counter-route run")
+
 	# A separate run proves the learned counterplay opens a real collision route
 	# and that the route is reconstructed from the durable interruption milestone.
 	var counter_world := Node3D.new()
