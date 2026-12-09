@@ -36,6 +36,10 @@ albedo_color = Color(0.68, 0.61, 0.47, 1)
 size = Vector3(1.8, 0.7, 1.8)
 [sub_resource type="BoxMesh" id="StepMesh"]
 size = Vector3(1.8, 0.7, 1.8)
+[sub_resource type="BoxShape3D" id="Step03Shape"]
+size = Vector3(2.6, 0.7, 2.6)
+[sub_resource type="BoxMesh" id="Step03Mesh"]
+size = Vector3(2.6, 0.7, 2.6)
 [sub_resource type="StandardMaterial3D" id="StepMaterialA"]
 albedo_color = Color(0.56, 0.52, 0.42, 1)
 [sub_resource type="StandardMaterial3D" id="StepMaterialB"]
@@ -174,9 +178,9 @@ material_override = SubResource("StepMaterialB")
 [node name="Step03" type="StaticBody3D" parent="World/AlternateRoute"]
 position = Vector3(2.2, 1.75, -2.2)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step03"]
-shape = SubResource("StepShape")
+shape = SubResource("Step03Shape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/AlternateRoute/Step03"]
-mesh = SubResource("StepMesh")
+mesh = SubResource("Step03Mesh")
 material_override = SubResource("StepMaterialC")
 
 [node name="RouteMarker01" type="Node3D" parent="World/AlternateRoute/Step01"]
