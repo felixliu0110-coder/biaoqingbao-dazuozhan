@@ -82,7 +82,7 @@
 | 种子/弹跳组件事务 | 已有自动化证据 |
 | 首关灰盒主路线与替代路线 | 已有物理自动化证据 |
 | 独立共振试验场场景 | 已实现：`scenes/resonance_playground.tscn` |
-| 独立场景两条路线端到端测试 | 已通过：54/54 |
+| 独立场景两条路线端到端测试 | 已通过：56/56（含可见/物理地形一致性） |
 | 首次玩家体验与重玩意愿 | 未验收 |
 | ENG-00J | 未签核；ENG-01 不启动 |
 
@@ -132,4 +132,7 @@
 本轮修正：
 - 将起点岛可见网格缩至与碰撞体一致的 12×1×10；不改变碰撞体、路线坐标、玩家运动、相机或输入。
 - 在独立场景测试中增加两项断言：可见网格与碰撞占地一致；可见起点边缘与目标高台之间保留可见断层。
-- 本次提交的 Runtime Validation 与 Android Debug Build 结果待 CI 返回后补录。真机画面仍需实机确认。
+- 独立场景测试结果：**56 passed / 0 failed**；新增两项地形可读性断言均通过。
+- Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48216175431)。
+- Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48216175441)。该工作流验证 Android Debug 导出，不代表已生成或交付 APK，也不代表真机画面验收。
+- 真机画面、触控舒适度和首次玩家理解仍需实机确认。
