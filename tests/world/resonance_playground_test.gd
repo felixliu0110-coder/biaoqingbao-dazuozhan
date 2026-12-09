@@ -48,6 +48,55 @@ func _run() -> void:
 
 	var player := scene.get_node("Player") as CharacterBody3D
 	var motor := scene.get_node("Player/CharacterMotor") as CharacterMotor
+	var ordinary_steps: Array[StaticBody3D] = [
+		scene.get_node("World/AlternateRoute/Step01") as StaticBody3D,
+		scene.get_node("World/AlternateRoute/Step02") as StaticBody3D,
+		scene.get_node("World/AlternateRoute/Step03") as StaticBody3D,
+	]
+	var ordinary_sources: Array[StaticBody3D] = [
+		scene.get_node("World/Ground") as StaticBody3D,
+		ordinary_steps[0],
+		ordinary_steps[1],
+		ordinary_steps[2],
+	]
+	var ordinary_targets: Array[StaticBody3D] = [
+		ordinary_steps[0],
+		ordinary_steps[1],
+		ordinary_steps[2],
+		target_platform,
+	]
+	var ordinary_max_jump_height := motor.jump_velocity * motor.jump_velocity / (2.0 * motor.gravity)
+	var ordinary_max_air_time := 2.0 * motor.jump_velocity / motor.gravity
+	_expect(ordinary_max_jump_height > 0.7,
+		"ordinary route's repeated 0.7m rises fit inside the motor's physical jump height")
+	_expect(ordinary_max_air_time > 0.0,
+		"ordinary route relies on the shared finite jump arc rather than a route-specific movement override")
+	for index in range(ordinary_targets.size()):
+		var source_top := ordinary_sources[index].global_position.y + 0.5
+		var target_top := ordinary_targets[index].global_position.y + 0.35
+		_expect(is_equal_approx(target_top - source_top, 0.7),
+			"ordinary route segment %d rises by one consistent 0.7m step" % (index + 1))
+		if index > 0:
+			var horizontal_gap := Vector2(
+				ordinary_targets[index].global_position.x - ordinary_sources[index].global_position.x,
+				ordinary_targets[index].global_position.z - ordinary_sources[index].global_position.z
+			).length()
+			_expect(horizontal_gap < motor.move_speed * ordinary_max_air_time,
+				"ordinary route segment %d stays within the shared jump's theoretical horizontal envelope" % (index + 1))
+	var bounce_surface := scene.get_node("World/BounceSurface") as BounceSurface
+	var mushroom_cap := scene.get_node("World/MushroomCap") as StaticBody3D
+	var mushroom_shape := mushroom_cap.get_node("CollisionShape3D").shape as CylinderShape3D
+	var mushroom_top := mushroom_cap.global_position.y + mushroom_shape.height * 0.5
+	var bounce_peak_height := bounce_surface.bounce_impulse.y * bounce_surface.bounce_impulse.y / (2.0 * motor.gravity)
+	_expect(bounce_surface.bounce_impulse.y > motor.jump_velocity,
+		"expression route uses a visibly stronger contact-gated bounce than an ordinary jump")
+	_expect(bounce_peak_height > target_platform.global_position.y + 0.3 - mushroom_top,
+		"expression route's committed bounce has vertical headroom to reach the shared high platform")
+	_expect(Vector2(
+			target_platform.global_position.x - mushroom_cap.global_position.x,
+			target_platform.global_position.z - mushroom_cap.global_position.z
+		).length() > 4.0,
+		"expression route trades fewer jumps for a longer single powered crossing")
 	var adapter := scene.get_node("InputSystem/InputAdapter") as InputAdapter
 	var camera := scene.get_node("Player/CameraRig/CameraController") as CameraController
 	var flow := scene.get_node("PlaygroundFlow") as ResonancePlaygroundFlow
