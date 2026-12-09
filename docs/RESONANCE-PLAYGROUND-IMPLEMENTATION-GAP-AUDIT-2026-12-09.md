@@ -411,3 +411,11 @@
 - Godot Runtime Validation：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48238706539)，完整工作流 **63/63 步骤成功**，无失败步骤；既有第一章、阿笑独立移动、共振试验场及存档回归均通过。
 - Android Debug Build：[成功记录](https://github.com/felixliu0110-coder/biaoqingbao-dazuozhan/actions/runs/48238706590)，**13/13 步骤成功**。这是 Android Debug 导出链路验证，不代表真机输入/视觉验收；未向用户生成或交付 APK。
 - 本轮最终测试提交：`2d45c68cb4550f519df6f27177971243c789efa8`。仅新增测试、CI 步骤及测试视口修正，没有改动游戏运行时、相机控制、移动参数、场景地形或阿笑。
+
+
+## 22. 人工试玩验收入口（2026-12-09）
+
+- 新增 `docs/RESONANCE-PLAYGROUND-MANUAL-PLAYTEST-2026-12-09.md`，给出独立场景 F6 启动方式、已核实的鼠标输入映射、首屏可读性、两条路线、失败恢复/重玩和双指并行验收步骤。
+- 已核实：InputAdapter 当前处理 ScreenTouch/ScreenDrag 与鼠标左键/鼠标拖动；没有在项目设置中配置 WASD 键盘移动。因此试玩说明明确禁止用 WASD 判断移动是否失效。
+- 桌面单鼠标无法验证并行双指；双指步骤明确要求多点触控设备。人工试玩尚未执行，文档只是可复现验收协议，不代表真机通过。
+- 不改运行时代码、场景、默认主场景、阿笑模型/动作或导出设置；不生成 APK。
