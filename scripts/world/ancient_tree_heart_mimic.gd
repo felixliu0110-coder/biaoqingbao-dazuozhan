@@ -312,19 +312,30 @@ func _align_counter_route_bridge() -> void:
 		not is_instance_valid(_counter_route_bridge)
 		or not is_instance_valid(_safe_landing_reference)
 		or not is_instance_valid(_root_heart_exit)
+		or not is_instance_valid(_counter_route_bridge_shape)
 	):
 		return
-	var landing_position := _safe_landing_reference.global_position
-	var exit_position := _root_heart_exit.global_position
-	var horizontal_span := Vector2(
-		exit_position.x - landing_position.x,
-		exit_position.z - landing_position.z
-	)
+	var landing_collision := _safe_landing_reference.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	var exit_collision := _root_heart_exit.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if not is_instance_valid(landing_collision) or not is_instance_valid(exit_collision):
+		return
+	var landing_box := landing_collision.shape as BoxShape3D
+	var exit_box := exit_collision.shape as BoxShape3D
+	var bridge_box := _counter_route_bridge_shape.shape as BoxShape3D
+	if landing_box == null or exit_box == null or bridge_box == null:
+		return
+	# Join the actual walkable top faces, not the platform origins. Their
+	# collision thicknesses differ, so center-to-center alignment leaves a
+	# small vertical step at the root-pad edge that exceeds floor snap.
+	var landing_surface := _safe_landing_reference.global_transform * Vector3(0.0, landing_box.size.y * 0.5, 0.0)
+	var exit_surface := _root_heart_exit.global_transform * Vector3(0.0, exit_box.size.y * 0.5, 0.0)
+	var horizontal_span := Vector2(exit_surface.x - landing_surface.x, exit_surface.z - landing_surface.z)
 	if horizontal_span.length() < 0.05:
 		return
-	var bridge_midpoint := landing_position.lerp(exit_position, 0.5)
-	_counter_route_bridge.global_position = bridge_midpoint
-	_counter_route_bridge.look_at(exit_position, Vector3.UP)
+	_counter_route_bridge.global_position = landing_surface
+	_counter_route_bridge.look_at(exit_surface, Vector3.UP)
+	var bridge_normal := _counter_route_bridge.global_transform.basis.y.normalized()
+	_counter_route_bridge.global_position = landing_surface.lerp(exit_surface, 0.5) - bridge_normal * bridge_box.size.y * 0.5
 
 
 func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int) -> void:

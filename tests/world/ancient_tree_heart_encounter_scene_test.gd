@@ -191,9 +191,14 @@ func _run() -> void:
 	_expect(not counter_shape.disabled and counter_visual.visible, "the learned interruption opens both the bridge model and its real collision shape")
 	var counter_pad := counter_encounter.get_node("RootLandingPad") as Node3D
 	var counter_exit := counter_encounter.get_node("RootHeartExitPath") as Node3D
-	var expected_route_midpoint := counter_pad.global_position.lerp(counter_exit.global_position, 0.5)
+	var pad_box_shape := (counter_pad.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	var exit_box_shape := (counter_exit.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	var bridge_box_shape := counter_shape.shape as BoxShape3D
+	var pad_top := counter_pad.global_transform * Vector3(0.0, pad_box_shape.size.y * 0.5, 0.0)
+	var exit_top := counter_exit.global_transform * Vector3(0.0, exit_box_shape.size.y * 0.5, 0.0)
+	var expected_route_midpoint := pad_top.lerp(exit_top, 0.5) - counter_route_body.global_transform.basis.y.normalized() * bridge_box_shape.size.y * 0.5
 	_expect(counter_route_body.global_position.distance_to(expected_route_midpoint) < 0.01,
-		"the counter-route bridge relocates to span the shifted landing pad and the exit")
+		"the counter-route bridge aligns its walking surface with the actual top faces of both endpoints")
 	var route_axis := (counter_exit.global_position - counter_pad.global_position).normalized()
 	var bridge_axis := counter_route_body.global_transform.basis.z.normalized()
 	_expect(absf(route_axis.dot(bridge_axis)) > 0.98,
@@ -250,7 +255,6 @@ func _run() -> void:
 	route_motor.gravity = 20.0
 	route_walker.add_child(route_motor)
 	counter_world.add_child(route_walker)
-	var pad_shape := (counter_pad.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
 	# Spawn just above the pad surface. A high drop can overlap another test
 	# body's capsule and create a false floor contact before reaching the pad.
 	route_walker.global_position = counter_pad.global_position + Vector3.UP * (
