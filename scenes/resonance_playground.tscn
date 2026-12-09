@@ -21,7 +21,7 @@
 [sub_resource type="BoxShape3D" id="GroundShape"]
 size = Vector3(12, 1, 10)
 [sub_resource type="BoxMesh" id="GroundMesh"]
-size = Vector3(20, 1, 22)
+size = Vector3(12, 1, 10)
 [sub_resource type="StandardMaterial3D" id="GroundMaterial"]
 albedo_color = Color(0.24, 0.31, 0.27, 1)
 [sub_resource type="BoxShape3D" id="PlatformShape"]

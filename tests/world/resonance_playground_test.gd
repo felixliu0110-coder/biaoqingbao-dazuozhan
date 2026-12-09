@@ -28,6 +28,16 @@ func _run() -> void:
 	_expect(scene.get_node_or_null("World/HighPlatform") is StaticBody3D, "both routes converge on a physical high platform")
 	var start_ground := scene.get_node("World/Ground") as StaticBody3D
 	var target_platform := scene.get_node("World/HighPlatform") as StaticBody3D
+	var ground_collision := start_ground.get_node("CollisionShape3D") as CollisionShape3D
+	var ground_mesh := start_ground.get_node("MeshInstance3D") as MeshInstance3D
+	var collision_box := ground_collision.shape as BoxShape3D
+	var visual_box := ground_mesh.mesh as BoxMesh
+	_expect(visual_box.size.is_equal_approx(collision_box.size),
+		"start-island visible mesh exactly matches its physical collision footprint")
+	var visible_ground_back_edge := start_ground.global_position.z - visual_box.size.z * 0.5
+	var visible_goal_front_edge := target_platform.global_position.z + 1.6
+	_expect(visible_ground_back_edge > visible_goal_front_edge,
+		"the visible start-island edge leaves the same real gap shown by collision geometry")
 	_expect(start_ground.global_position.z - 5.0 > target_platform.global_position.z + 1.6,
 		"main route crosses a real gap rather than walking on a continuous floor")
 	_expect(scene.get_node_or_null("World/CompletionZone") is CompletionZone, "one completion zone owns the final landing fact")
