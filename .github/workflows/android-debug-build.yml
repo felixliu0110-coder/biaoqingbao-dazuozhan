@@ -1,17 +1,9 @@
 name: Android Debug Build
 
 on:
+  # Android packages are built only when explicitly requested.
+  # Runtime validation remains automatic on pushes.
   workflow_dispatch:
-  push:
-    branches:
-      - reconstructed/prototype-4.1-r-phase7-k
-    paths:
-      - "export_presets.cfg"
-      - "project.godot"
-      - "scripts/**"
-      - "scenes/**"
-      - "tests/**"
-      - ".github/workflows/android-debug-build.yml"
 
 permissions:
   contents: read
