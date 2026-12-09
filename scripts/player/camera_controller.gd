@@ -25,6 +25,10 @@ func _ready() -> void:
 		var candidate := get_node_or_null(follow_target_path)
 		if candidate is Node3D:
 			_follow_target = candidate as Node3D
+	if is_instance_valid(_follow_target):
+		# A top-level camera rig has no inherited spawn transform. Start at the
+		# player immediately instead of visibly easing in from world origin.
+		global_position = _follow_target.global_position + follow_offset
 	_yaw = global_rotation.y
 	_pitch = global_rotation.x
 	_apply_camera_rotation()
