@@ -233,6 +233,8 @@ func restore_bounce_ready() -> bool:
 	if not is_instance_valid(_landing_zone):
 		return false
 	var previous_state := _state
+	# A restore starts a fresh contact transaction; no in-flight reservation survives it.
+	_reserved_contact_tokens.clear()
 	global_transform = _landing_zone.get_seed_resting_transform()
 	force_update_transform()
 	velocity = Vector3.ZERO
