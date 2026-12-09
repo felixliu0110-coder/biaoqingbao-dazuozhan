@@ -123,13 +123,19 @@ func _run_physical_traversal(
 	# platform transition is performed by CharacterMotor and move_and_slide().
 	# Begin at the authored spawn and walk to the open approach. Do not teleport
 	# the body: this verifies the same contact acquisition used during play.
-	await _wait_physics_frames(8)
+	# The authored spawn is 0.35m above the ground because of the capsule's
+	# half-height. Let gravity and move_and_slide establish real contact instead
+	# of assuming a fixed number of frames is enough.
 	var initial_snapshot := motor.get_snapshot()
-	# A body can begin already resting on a floor without a slide-collision record
-	# on its first frame. Confirm grounded spawn first, then confirm the actual
-	# ground collider after the player has moved under the live motor.
-	_expect(initial_snapshot.grounded,
-		"physical route traversal begins grounded at the authored spawn")
+	var spawn_settled := false
+	for _tick in range(30):
+		await physics_frame
+		initial_snapshot = motor.get_snapshot()
+		if initial_snapshot.grounded:
+			spawn_settled = true
+			break
+	_expect(spawn_settled,
+		"physical route traversal settles onto the ground from the authored spawn")
 	await _drive_to_support_point(motor, player, Vector3(4.0, 0.0, 6.0))
 	var approach_snapshot := motor.get_snapshot()
 	_expect(approach_snapshot.grounded and approach_snapshot.floor_collider_id == ground.get_instance_id(),
