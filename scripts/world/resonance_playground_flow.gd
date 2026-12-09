@@ -56,10 +56,14 @@ func _physics_process(_delta: float) -> void:
 	if _completed or _resetting or not is_instance_valid(_player):
 		return
 	if _player.global_position.y < fall_reset_height:
-		restart_challenge()
+		_restart_challenge("这一步没踩稳，掉下去了。回到起点，再试一条路线吧。")
 
 
 func restart_challenge() -> void:
+	_restart_challenge("重新开始。观察种子，选择你的路线。")
+
+
+func _restart_challenge(feedback: String) -> void:
 	if _resetting or not _runtime_is_valid():
 		return
 	_resetting = true
@@ -72,7 +76,7 @@ func restart_challenge() -> void:
 	_world_interaction.clear_session_ledger()
 	_replay_button.visible = false
 	_input_adapter.set_input_enabled(true)
-	_status_label.text = "重新开始。观察种子，选择你的路线。"
+	_status_label.text = feedback
 	_resetting = false
 
 
