@@ -192,6 +192,7 @@ func _run() -> void:
 	var counter_pad := counter_encounter.get_node("RootLandingPad") as Node3D
 	var counter_exit := counter_encounter.get_node("RootHeartExitPath") as Node3D
 	var pad_box_shape := (counter_pad.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+	var pad_shape := pad_box_shape
 	var exit_box_shape := (counter_exit.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
 	var bridge_box_shape := counter_shape.shape as BoxShape3D
 	var pad_top := counter_pad.global_transform * Vector3(0.0, pad_box_shape.size.y * 0.5, 0.0)
@@ -322,8 +323,11 @@ func _run() -> void:
 	counter_flow.restore_from_snapshot(saved_counter_progress)
 	await physics_frame
 	_expect(not counter_shape.disabled and counter_visual.visible, "restoring progress reconstructs the physical counter-route without replaying the interruption")
-	_expect(counter_route_body.global_position.distance_to(counter_pad.global_position.lerp(counter_exit.global_position, 0.5)) < 0.01,
-		"restoring progress realigns the route to the persisted shifted root and exit positions")
+	var restored_pad_top := counter_pad.global_transform * Vector3(0.0, pad_box_shape.size.y * 0.5, 0.0)
+	var restored_exit_top := counter_exit.global_transform * Vector3(0.0, exit_box_shape.size.y * 0.5, 0.0)
+	var restored_bridge_target := restored_pad_top.lerp(restored_exit_top, 0.5) - counter_route_body.global_transform.basis.y.normalized() * bridge_box_shape.size.y * 0.5
+	_expect(counter_route_body.global_position.distance_to(restored_bridge_target) < 0.01,
+		"restoring progress realigns the route's walking surface to the persisted shifted root and exit positions")
 	counter_world.queue_free()
 	await process_frame
 
