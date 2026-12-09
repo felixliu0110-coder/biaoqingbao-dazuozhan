@@ -15,6 +15,8 @@ var _right_arm: Node3D
 var _snapshot: MotorSnapshot
 var _base_model_position: Vector3
 var _base_model_scale: Vector3
+var _base_left_arm_rotation: Vector3
+var _base_right_arm_rotation: Vector3
 var _phase_time: float = 0.0
 var _landing_pulse: float = 0.0
 
@@ -34,12 +36,14 @@ func _ready() -> void:
 		return
 	_base_model_position = _model.position
 	_base_model_scale = _model.scale
+	_base_left_arm_rotation = _left_arm.rotation
+	_base_right_arm_rotation = _right_arm.rotation
 	_motor.snapshot_updated.connect(_on_snapshot_updated)
 	_on_snapshot_updated(_motor.get_snapshot())
 
 
 func _process(delta: float) -> void:
-	if not is_instance_valid(_motor) or not is_instance_valid(_model):
+	if not is_instance_valid(_motor) or not is_instance_valid(_model) or not is_instance_valid(_snapshot):
 		return
 	var velocity := _snapshot.velocity_snapshot
 	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
@@ -57,15 +61,17 @@ func _process(delta: float) -> void:
 	var target_left_z := 0.0
 	var target_right_z := 0.0
 	if _snapshot.vertical_phase == MotorSnapshot.VerticalPhase.RISING:
-		target_left_x = -0.78
-		target_right_x = -0.78
-		target_left_z = -0.12
-		target_right_z = 0.12
+		# Arms are built hanging down along -Y, so mirrored Z rotation is what
+		# visibly lifts both hands out and upward rather than merely pitching them.
+		target_left_x = -0.18
+		target_right_x = -0.18
+		target_left_z = -1.05
+		target_right_z = 1.05
 	elif _snapshot.vertical_phase == MotorSnapshot.VerticalPhase.FALLING:
-		target_left_x = 0.22
-		target_right_x = 0.22
-		target_left_z = -0.08
-		target_right_z = 0.08
+		target_left_x = 0.16
+		target_right_x = 0.16
+		target_left_z = -0.32
+		target_right_z = 0.32
 	elif moving:
 		var swing := sin(_phase_time) * 0.38 * speed_ratio
 		target_left_x = swing
@@ -74,10 +80,10 @@ func _process(delta: float) -> void:
 		target_right_z = 0.08
 
 	var weight := 1.0 - exp(-blend_speed * delta)
-	_left_arm.rotation.x = lerpf(_left_arm.rotation.x, target_left_x, weight)
-	_right_arm.rotation.x = lerpf(_right_arm.rotation.x, target_right_x, weight)
-	_left_arm.rotation.z = lerpf(_left_arm.rotation.z, target_left_z, weight)
-	_right_arm.rotation.z = lerpf(_right_arm.rotation.z, target_right_z, weight)
+	_left_arm.rotation.x = lerpf(_left_arm.rotation.x, _base_left_arm_rotation.x + target_left_x, weight)
+	_right_arm.rotation.x = lerpf(_right_arm.rotation.x, _base_right_arm_rotation.x + target_right_x, weight)
+	_left_arm.rotation.z = lerpf(_left_arm.rotation.z, _base_left_arm_rotation.z + target_left_z, weight)
+	_right_arm.rotation.z = lerpf(_right_arm.rotation.z, _base_right_arm_rotation.z + target_right_z, weight)
 
 	var bob := sin(_phase_time * 2.0) * walk_bob_height * speed_ratio if moving else 0.0
 	_model.position.y = lerpf(_model.position.y, _base_model_position.y + bob, weight)
