@@ -50,8 +50,11 @@ func _exit_tree() -> void:
 
 
 func _create_route_geometry() -> void:
-	_bridge = _make_platform("QuietReturnBridge", BRIDGE_CENTER, Vector3(1.8, 0.28, 1.9))
-	_shelf = _make_platform("QuietReturnShelf", SHELF_CENTER, Vector3(1.2, 0.28, 2.0))
+	# Give the full player capsule real overlap at both bank transitions.
+	# A bridge/shelf that merely touches at an edge can catch the capsule on
+	# the vertical side face even though their top surfaces appear continuous.
+	_bridge = _make_platform("QuietReturnBridge", BRIDGE_CENTER, Vector3(2.7, 0.28, 1.9))
+	_shelf = _make_platform("QuietReturnShelf", SHELF_CENTER, Vector3(2.1, 0.28, 2.0))
 
 
 func _make_platform(platform_name: String, center: Vector3, dimensions: Vector3) -> StaticBody3D:
