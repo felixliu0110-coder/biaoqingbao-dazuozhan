@@ -138,7 +138,10 @@ func _process(_delta: float) -> void:
 	var capsule := capsule_shape.shape as CapsuleShape3D
 	var ray_from := _player.global_position + Vector3.DOWN * (capsule.height * 0.5 - 0.12)
 	var query := PhysicsRayQueryParameters3D.create(ray_from, ray_from + Vector3.DOWN * 0.4)
-	query.exclude = [_player.get_rid()]
+	# The bridge intentionally overlaps the shelf for capsule clearance.
+	# Exclude both the bridge and the shared bank ground so the ray answers the
+	# actual question: is the player standing on the destination shelf?
+	query.exclude = [_player.get_rid(), _bridge.get_rid(), _anchor.get_rid()]
 	query.collision_mask = _player.collision_mask
 	var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty() or hit.get("collider") != _shelf:

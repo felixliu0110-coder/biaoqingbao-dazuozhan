@@ -137,7 +137,7 @@ func _run() -> void:
 	_expect(reached_shelf, "the player reaches the destination shelf before the bounded traversal ends")
 	var final_ray_from := player.global_position + Vector3.DOWN * 0.68
 	var final_query := PhysicsRayQueryParameters3D.create(final_ray_from, final_ray_from + Vector3.DOWN * 0.4)
-	final_query.exclude = [player.get_rid()]
+	final_query.exclude = [player.get_rid(), bridge.get_rid(), ground.get_rid()]
 	final_query.collision_mask = player.collision_mask
 	var final_hit := player.get_world_3d().direct_space_state.intersect_ray(final_query)
 	print("QUIET_RETURN_DEBUG: position=%s velocity=%s floor=%s hit=%s shelf=%s" % [player.global_position, player.velocity, player.is_on_floor(), final_hit.get("collider").name if not final_hit.is_empty() else "none", shelf.global_position])
