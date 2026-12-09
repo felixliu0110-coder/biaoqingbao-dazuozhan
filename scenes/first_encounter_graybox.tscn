@@ -1,4 +1,4 @@
-[gd_scene load_steps=80 format=3]
+[gd_scene load_steps=85 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -174,6 +174,24 @@ roughness = 0.72
 
 [node name="FirstEncounterGraybox" type="Node3D"]
 
+[sub_resource type="BoxShape3D" id="BoxShape_alternate_route_step"]
+size = Vector3(1.8, 0.7, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_alternate_route_step"]
+size = Vector3(1.8, 0.7, 1.8)
+
+[sub_resource type="StandardMaterial3D" id="Material_alternate_step_01"]
+albedo_color = Color(0.56, 0.52, 0.42, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Material_alternate_step_02"]
+albedo_color = Color(0.49, 0.52, 0.44, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Material_alternate_step_03"]
+albedo_color = Color(0.43, 0.48, 0.42, 1)
+roughness = 0.92
+
 [node name="World" type="Node3D" parent="."]
 
 [node name="Ground" type="StaticBody3D" parent="World"]
@@ -215,6 +233,38 @@ shape = SubResource("BoxShape_high_platform")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/HighPlatform"]
 mesh = SubResource("BoxMesh_high_platform")
 material_override = SubResource("Material_high_platform")
+
+[node name="AlternateRoute" type="Node3D" parent="World"]
+
+[node name="Step01" type="StaticBody3D" parent="World/AlternateRoute"]
+position = Vector3(4, 0.35, 2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step01"]
+shape = SubResource("BoxShape_alternate_route_step")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/AlternateRoute/Step01"]
+mesh = SubResource("BoxMesh_alternate_route_step")
+material_override = SubResource("Material_alternate_step_01")
+
+[node name="Step02" type="StaticBody3D" parent="World/AlternateRoute"]
+position = Vector3(4, 1.05, -0.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step02"]
+shape = SubResource("BoxShape_alternate_route_step")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/AlternateRoute/Step02"]
+mesh = SubResource("BoxMesh_alternate_route_step")
+material_override = SubResource("Material_alternate_step_02")
+
+[node name="Step03" type="StaticBody3D" parent="World/AlternateRoute"]
+position = Vector3(2.2, 1.75, -2.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step03"]
+shape = SubResource("BoxShape_alternate_route_step")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="World/AlternateRoute/Step03"]
+mesh = SubResource("BoxMesh_alternate_route_step")
+material_override = SubResource("Material_alternate_step_03")
 
 [node name="CompletionZone" type="Area3D" parent="World"]
 position = Vector3(0, 3.0, -3.8)
