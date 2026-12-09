@@ -75,8 +75,11 @@ func _run() -> void:
 	_expect(initial_seed_angle <= deg_to_rad(world_interaction.pulse_max_angle_degrees),
 		"the seed is already inside the expression aim cone from the authored first camera view")
 	var initial_status := scene.get_node("HUD/Status") as Label
+	var replay_button := scene.get_node("HUD/Replay") as Button
 	_expect(initial_status.text.contains("欢笑") and initial_status.text.contains("右侧踏台"),
 		"first-time guidance communicates both the expression route and the ordinary alternate route")
+	_expect(not replay_button.visible,
+		"replay remains hidden until the player genuinely completes the challenge")
 
 	var grounded_after_spawn := false
 	for _index in range(30):
