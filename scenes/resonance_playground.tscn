@@ -169,14 +169,14 @@ shape = SubResource("StepShape")
 mesh = SubResource("StepMesh")
 material_override = SubResource("StepMaterialA")
 [node name="Step02" type="StaticBody3D" parent="World/AlternateRoute"]
-position = Vector3(4, 1.05, -0.2)
+position = Vector3(2.2, 1.05, -0.2)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step02"]
 shape = SubResource("StepShape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/AlternateRoute/Step02"]
 mesh = SubResource("StepMesh")
 material_override = SubResource("StepMaterialB")
 [node name="Step03" type="StaticBody3D" parent="World/AlternateRoute"]
-position = Vector3(2.2, 1.75, -2.2)
+position = Vector3(0.0, 1.75, -2.2)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/AlternateRoute/Step03"]
 shape = SubResource("Step03Shape")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="World/AlternateRoute/Step03"]
