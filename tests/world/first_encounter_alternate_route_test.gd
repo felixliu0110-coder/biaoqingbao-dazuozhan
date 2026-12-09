@@ -125,9 +125,15 @@ func _run_physical_traversal(
 	# the body: this verifies the same contact acquisition used during play.
 	await _wait_physics_frames(8)
 	var initial_snapshot := motor.get_snapshot()
-	_expect(initial_snapshot.grounded and initial_snapshot.floor_collider_id == ground.get_instance_id(),
-		"physical route traversal begins at the authored spawn with confirmed ground support")
+	# A body can begin already resting on a floor without a slide-collision record
+	# on its first frame. Confirm grounded spawn first, then confirm the actual
+	# ground collider after the player has moved under the live motor.
+	_expect(initial_snapshot.grounded,
+		"physical route traversal begins grounded at the authored spawn")
 	await _drive_to_support_point(motor, player, Vector3(4.0, 0.0, 6.0))
+	var approach_snapshot := motor.get_snapshot()
+	_expect(approach_snapshot.grounded and approach_snapshot.floor_collider_id == ground.get_instance_id(),
+		"walking to the open approach confirms the real ground collider")
 
 	var sequence := 100
 	for index in range(route_targets.size()):
