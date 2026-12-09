@@ -227,7 +227,19 @@ func _run() -> void:
 			var trail_center := first_segment.global_position
 			var overlap_x := (exit_shape.size.x + trail_mesh.size.x) * 0.5 - absf(exit_center.x - trail_center.x)
 			var overlap_z := (exit_shape.size.z + trail_mesh.size.z) * 0.5 - absf(exit_center.z - trail_center.z)
-			_expect(overlap_x > 0.0 and overlap_z > 0.0, "the exit platform overlaps the first trail segment instead of leaving a diagonal gap")
+			_expect(overlap_x > 0.0 and overlap_z > 0.0,
+				"the first trail segment visibly meets the exit platform without a diagonal gap")
+			var last_segment := integrated.get_node("TrailRibbon/Segment04") as MeshInstance3D
+			var last_trail_mesh := last_segment.mesh as BoxMesh
+			var first_root_step := branch.get_node("RootStep01") as StaticBody3D
+			var root_step_shape := (first_root_step.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
+			var trail_to_root_dx := absf(last_segment.global_position.x - first_root_step.global_position.x)
+			var trail_to_root_dz := absf(last_segment.global_position.z - first_root_step.global_position.z)
+			_expect(
+				trail_to_root_dx < (last_trail_mesh.size.x + root_step_shape.size.x) * 0.5
+				and trail_to_root_dz < (last_trail_mesh.size.z + root_step_shape.size.z) * 0.5,
+				"the final trail segment reaches the first root step without a diagonal visual gap"
+			)
 			var route_tester := CharacterBody3D.new()
 			var route_capsule := CollisionShape3D.new()
 			var route_capsule_shape := CapsuleShape3D.new()
