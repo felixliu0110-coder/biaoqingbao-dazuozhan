@@ -79,17 +79,6 @@ ambient_light_color = Color(0.65, 0.68, 0.62, 1)
 ambient_light_energy = 0.7
 
 [node name="ResonancePlayground" type="Node3D"]
-script = ExtResource("17_flow")
-player_path = NodePath("Player")
-motor_path = NodePath("Player/CharacterMotor")
-input_adapter_path = NodePath("InputSystem/InputAdapter")
-spawn_path = NodePath("Spawn")
-seed_path = NodePath("World/ResonanceSeed")
-resolver_path = NodePath("TargetResolver")
-world_interaction_path = NodePath("WorldInteraction")
-completion_zone_path = NodePath("World/CompletionZone")
-status_label_path = NodePath("HUD/Status")
-replay_button_path = NodePath("HUD/Replay")
 
 [node name="World" type="Node3D" parent="."]
 
@@ -286,3 +275,16 @@ shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("WorldEnvironment")
+
+[node name="PlaygroundFlow" type="Node" parent="."]
+script = ExtResource("17_flow")
+player_path = NodePath("../Player")
+motor_path = NodePath("../Player/CharacterMotor")
+input_adapter_path = NodePath("../InputSystem/InputAdapter")
+spawn_path = NodePath("../Spawn")
+seed_path = NodePath("../World/ResonanceSeed")
+resolver_path = NodePath("../TargetResolver")
+world_interaction_path = NodePath("../WorldInteraction")
+completion_zone_path = NodePath("../World/CompletionZone")
+status_label_path = NodePath("../HUD/Status")
+replay_button_path = NodePath("../HUD/Replay")

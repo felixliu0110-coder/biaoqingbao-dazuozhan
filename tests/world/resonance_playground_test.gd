@@ -39,7 +39,7 @@ func _run() -> void:
 	var motor := scene.get_node("Player/CharacterMotor") as CharacterMotor
 	var adapter := scene.get_node("InputSystem/InputAdapter") as InputAdapter
 	var camera := scene.get_node("Player/CameraRig/CameraController") as CameraController
-	var flow := scene as ResonancePlaygroundFlow
+	var flow := scene.get_node("PlaygroundFlow") as ResonancePlaygroundFlow
 	var seed := scene.get_node("World/ResonanceSeed") as ResonanceSeed
 	var resolver := scene.get_node("TargetResolver") as TargetResolver
 	var world_interaction := scene.get_node("WorldInteraction") as WorldInteraction
