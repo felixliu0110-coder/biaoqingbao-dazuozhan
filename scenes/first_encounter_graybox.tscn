@@ -172,8 +172,6 @@ height = 0.24
 albedo_color = Color(0.12, 0.075, 0.055, 1)
 roughness = 0.72
 
-[node name="FirstEncounterGraybox" type="Node3D"]
-
 [sub_resource type="BoxShape3D" id="BoxShape_alternate_route_step"]
 size = Vector3(1.8, 0.7, 1.8)
 
@@ -191,6 +189,8 @@ roughness = 0.92
 [sub_resource type="StandardMaterial3D" id="Material_alternate_step_03"]
 albedo_color = Color(0.43, 0.48, 0.42, 1)
 roughness = 0.92
+
+[node name="FirstEncounterGraybox" type="Node3D"]
 
 [node name="World" type="Node3D" parent="."]
 
