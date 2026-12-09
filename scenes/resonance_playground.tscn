@@ -124,6 +124,17 @@ shape = SubResource("GroundShape")
 mesh = SubResource("GroundMesh")
 material_override = SubResource("GroundMaterial")
 
+[node name="AlternateRouteEntryMarker" type="Node3D" parent="World"]
+position = Vector3(-0.8, 0.0, 2.8)
+[node name="Post" type="MeshInstance3D" parent="World/AlternateRouteEntryMarker"]
+position = Vector3(0, 0.61, 0)
+mesh = SubResource("RouteMarkerPostMesh")
+material_override = SubResource("RouteMarkerMaterial")
+[node name="Beacon" type="MeshInstance3D" parent="World/AlternateRouteEntryMarker"]
+position = Vector3(0, 0.98, 0)
+mesh = SubResource("RouteMarkerBeaconMesh")
+material_override = SubResource("RouteMarkerMaterial")
+
 [node name="MushroomStem" type="StaticBody3D" parent="World"]
 position = Vector3(-1.5, 0.38, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/MushroomStem"]

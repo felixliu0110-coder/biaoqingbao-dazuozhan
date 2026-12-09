@@ -145,12 +145,20 @@ func _run() -> void:
 	)
 	_expect(initial_seed_angle <= deg_to_rad(world_interaction.pulse_max_angle_degrees),
 		"the seed is already inside the expression aim cone from the authored first camera view")
-	var first_route_beacon := scene.get_node("World/AlternateRoute/Step01/RouteMarker01/Beacon") as MeshInstance3D
-	var initial_route_marker_angle := camera.get_aim_forward().angle_to(
-		(first_route_beacon.global_position - camera.global_position).normalized()
-	)
-	_expect(initial_route_marker_angle <= deg_to_rad(45.0),
-		"the first alternate-route beacon is inside the initial camera view cone")
+	var route_entry_marker := scene.get_node_or_null("World/AlternateRouteEntryMarker") as Node3D
+	_expect(is_instance_valid(route_entry_marker)
+		and route_entry_marker.get_node_or_null("Post") is MeshInstance3D
+		and route_entry_marker.get_node_or_null("Beacon") is MeshInstance3D,
+		"ordinary route has a nearby visual entry marker at the start island")
+	if is_instance_valid(route_entry_marker):
+		_expect(route_entry_marker.get_child_count() == 2,
+			"ordinary route entry marker is visual-only with no collision or gameplay nodes")
+		var entry_beacon := route_entry_marker.get_node("Beacon") as MeshInstance3D
+		var initial_entry_marker_angle := camera.get_aim_forward().angle_to(
+			(entry_beacon.global_position - camera.global_position).normalized()
+		)
+		_expect(initial_entry_marker_angle <= deg_to_rad(45.0),
+			"the nearby alternate-route entry marker is inside the initial camera view cone")
 	var initial_status := scene.get_node("HUD/Status") as Label
 	var replay_button := scene.get_node("HUD/Replay") as Button
 	_expect(initial_status.text.contains("欢笑") and initial_status.text.contains("右侧踏台"),
