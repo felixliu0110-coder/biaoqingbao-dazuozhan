@@ -57,7 +57,7 @@ mesh = SubResource("HeadMesh")
 material_override = SubResource("HeadMaterial")
 
 [node name="LeftArm" type="Node3D" parent="."]
-position = Vector3(-0.39, 0.91, -0.30)
+position = Vector3(-0.46, 0.91, -0.30)
 
 [node name="Mesh" type="MeshInstance3D" parent="LeftArm"]
 position = Vector3(0, -0.22, 0)
@@ -96,7 +96,7 @@ mesh = SubResource("FingerMesh")
 material_override = SubResource("HandMaterial")
 
 [node name="RightArm" type="Node3D" parent="."]
-position = Vector3(0.39, 0.91, -0.30)
+position = Vector3(0.46, 0.91, -0.30)
 
 [node name="Mesh" type="MeshInstance3D" parent="RightArm"]
 position = Vector3(0, -0.22, 0)
