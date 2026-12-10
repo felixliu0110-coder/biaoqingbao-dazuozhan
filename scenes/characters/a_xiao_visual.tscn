@@ -17,12 +17,12 @@ radius = 0.13
 height = 0.66
 
 [sub_resource type="SphereMesh" id="HandMesh"]
-radius = 0.18
-height = 0.36
+radius = 0.23
+height = 0.46
 
 [sub_resource type="CapsuleMesh" id="FingerMesh"]
-radius = 0.025
-height = 0.13
+radius = 0.035
+height = 0.16
 
 [sub_resource type="StandardMaterial3D" id="HandMaterial"]
 albedo_color = Color(1.0, 0.84, 0.52, 1)
