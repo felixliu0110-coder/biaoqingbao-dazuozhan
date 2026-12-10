@@ -1,4 +1,4 @@
-[gd_scene load_steps=87 format=3]
+[gd_scene load_steps=74 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -100,38 +100,6 @@ size = Vector3(2.0, 1.5, 2.0)
 [sub_resource type="BoxShape3D" id="BoxShape_completion_zone"]
 size = Vector3(3.4, 0.8, 2.4)
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_a_xiao_body"]
-radius = 0.38
-height = 1.3
-
-[sub_resource type="StandardMaterial3D" id="Material_a_xiao_body"]
-albedo_color = Color(0.91, 0.57, 0.23, 1)
-roughness = 0.8
-
-[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_head"]
-radius = 0.42
-height = 0.84
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_a_xiao_arm"]
-radius = 0.13
-height = 0.66
-
-[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_hand"]
-radius = 0.28
-height = 0.52
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_a_xiao_finger"]
-radius = 0.035
-height = 0.24
-
-[sub_resource type="StandardMaterial3D" id="Material_a_xiao_hand"]
-albedo_color = Color(1.0, 0.84, 0.52, 1)
-roughness = 0.78
-
-[sub_resource type="StandardMaterial3D" id="Material_a_xiao_head"]
-albedo_color = Color(0.98, 0.76, 0.48, 1)
-roughness = 0.75
-
 [sub_resource type="CylinderShape3D" id="CylinderShape_mushroom_stem"]
 radius = 0.38
 height = 0.76
@@ -155,18 +123,6 @@ radial_segments = 28
 [sub_resource type="StandardMaterial3D" id="Material_mushroom_cap"]
 albedo_color = Color(0.72, 0.25, 0.22, 1)
 roughness = 0.82
-
-[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_eye"]
-radius = 0.055
-height = 0.11
-
-[sub_resource type="SphereMesh" id="SphereMesh_a_xiao_mouth"]
-radius = 0.12
-height = 0.24
-
-[sub_resource type="StandardMaterial3D" id="Material_a_xiao_face"]
-albedo_color = Color(0.12, 0.075, 0.055, 1)
-roughness = 0.72
 
 [sub_resource type="BoxShape3D" id="BoxShape_alternate_route_step"]
 size = Vector3(1.8, 0.7, 1.8)
