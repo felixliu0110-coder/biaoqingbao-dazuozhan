@@ -261,19 +261,44 @@ func _run_tests() -> void:
 		right_hand_mesh = a_xiao_right_hand.mesh as SphereMesh
 	_expect(is_instance_valid(left_hand_mesh) and is_instance_valid(right_hand_mesh) and left_hand_mesh.radius >= 0.23 and right_hand_mesh.radius >= 0.23, "A-Xiao palms have enough visual mass to read clearly at third-person distance")
 	var a_xiao_finger_count := 0
+	var a_xiao_exposed_digit_count := 0
 	for hand_path in [
 		NodePath("VisualRoot/AxiaoModel/LeftArm/Hand"),
 		NodePath("VisualRoot/AxiaoModel/RightArm/Hand")
 	]:
-		var hand_root := a_xiao.get_node_or_null(hand_path)
+		var hand_root := a_xiao.get_node_or_null(hand_path) as MeshInstance3D
 		if is_instance_valid(hand_root):
+			var palm_mesh := hand_root.mesh as SphereMesh
 			for finger_name in [&"Finger01", &"Finger02", &"Finger03", &"Finger04", &"Thumb"]:
 				var finger := hand_root.get_node_or_null(NodePath(String(finger_name))) as MeshInstance3D
 				if is_instance_valid(finger) and finger.mesh is CapsuleMesh:
 					a_xiao_finger_count += 1
+					var finger_mesh := finger.mesh as CapsuleMesh
+					if is_instance_valid(palm_mesh) and finger.position.length() + finger_mesh.radius > palm_mesh.radius + 0.005:
+						a_xiao_exposed_digit_count += 1
 	_expect(
 		a_xiao_finger_count == 10,
 		"A-Xiao has four distinct fingers and an opposing thumb on each palm, not just round hand blobs"
+	)
+	_expect(
+		a_xiao_exposed_digit_count == 10,
+		"all ten story-companion digits extend beyond the palm silhouette instead of being buried inside it"
+	)
+	var companion_body_mesh := (companion_model.get_node("Body") as MeshInstance3D).mesh as CapsuleMesh
+	var companion_left_local := companion_model.to_local(a_xiao_left_hand.global_position)
+	var companion_right_local := companion_model.to_local(a_xiao_right_hand.global_position)
+	_expect(
+		absf(companion_left_local.x) >= companion_body_mesh.radius + 0.06
+		and absf(companion_right_local.x) >= companion_body_mesh.radius + 0.06,
+		"both story-companion hands remain outside the torso side silhouette"
+	)
+	var companion_left_thumb := a_xiao_left_hand.get_node_or_null("Thumb") as MeshInstance3D
+	var companion_right_thumb := a_xiao_right_hand.get_node_or_null("Thumb") as MeshInstance3D
+	_expect(
+		is_instance_valid(companion_left_thumb) and is_instance_valid(companion_right_thumb)
+		and is_equal_approx(companion_left_thumb.position.x, -companion_right_thumb.position.x)
+		and is_equal_approx(companion_left_thumb.rotation.z, -companion_right_thumb.rotation.z),
+		"the story-companion thumbs retain mirrored left/right handedness"
 	)
 	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand) and a_xiao_left_hand.position.y <= -0.35 and a_xiao_right_hand.position.y <= -0.35, "A-Xiao palms sit below the arm ends instead of being swallowed by the forearms")
 	_expect(is_instance_valid(a_xiao) and a_xiao in interaction_system._registered.values().map(func(entry): return entry.get("target")), "A-Xiao registers as a normal interaction target")
