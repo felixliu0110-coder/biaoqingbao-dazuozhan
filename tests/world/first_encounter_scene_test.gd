@@ -145,17 +145,23 @@ func _run_tests() -> void:
 			and player_left_palm.height >= 0.46 and player_right_palm.height >= 0.46,
 			"the actual playable A-Xiao palms have enough volume to remain visible at third-person distance")
 		var player_finger_count := 0
+		var player_exposed_digit_count := 0
 		for hand_path in [NodePath("LeftArm/Hand"), NodePath("RightArm/Hand")]:
-			var hand_root := player_model.get_node_or_null(hand_path)
+			var hand_root := player_model.get_node_or_null(hand_path) as MeshInstance3D
 			if is_instance_valid(hand_root):
+				var palm_mesh := hand_root.mesh as SphereMesh
 				for finger_name in [&"Finger01", &"Finger02", &"Finger03", &"Finger04", &"Thumb"]:
 					var finger := hand_root.get_node_or_null(NodePath(String(finger_name))) as MeshInstance3D
 					if is_instance_valid(finger) and finger.mesh is CapsuleMesh:
 						var finger_mesh := finger.mesh as CapsuleMesh
 						if finger_mesh.radius >= 0.03 and finger_mesh.height >= 0.15:
 							player_finger_count += 1
+							if is_instance_valid(palm_mesh) and finger.position.length() + finger_mesh.radius > palm_mesh.radius + 0.005:
+								player_exposed_digit_count += 1
 		_expect(player_finger_count == 10,
 			"the actual playable A-Xiao has five clearly sized digits on each hand")
+		_expect(player_exposed_digit_count == 10,
+			"all ten playable A-Xiao digits extend beyond the palm silhouette instead of being buried inside it")
 		if is_instance_valid(player_left_hand) and is_instance_valid(player_right_hand):
 			var left_thumb := player_left_hand.get_node_or_null("Thumb") as MeshInstance3D
 			var right_thumb := player_right_hand.get_node_or_null("Thumb") as MeshInstance3D
