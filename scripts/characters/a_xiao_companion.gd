@@ -85,9 +85,9 @@ func _resolve_scene_references() -> void:
 	_hollow_bell_fruit = get_node_or_null(hollow_bell_fruit_path) as HollowBellFruit
 	_visual_root = get_node_or_null(visual_root_path) as Node3D
 	_speech_label = get_node_or_null(speech_label_path) as Label3D
-	_head = get_node_or_null(NodePath("VisualRoot/Head")) as Node3D
-	_left_arm = get_node_or_null(NodePath("VisualRoot/LeftArm")) as Node3D
-	_right_arm = get_node_or_null(NodePath("VisualRoot/RightArm")) as Node3D
+	_head = get_node_or_null(NodePath("VisualRoot/AxiaoModel/Head")) as Node3D
+	_left_arm = get_node_or_null(NodePath("VisualRoot/AxiaoModel/LeftArm")) as Node3D
+	_right_arm = get_node_or_null(NodePath("VisualRoot/AxiaoModel/RightArm")) as Node3D
 	if is_instance_valid(_visual_root):
 		_base_visual_position = _visual_root.position
 
