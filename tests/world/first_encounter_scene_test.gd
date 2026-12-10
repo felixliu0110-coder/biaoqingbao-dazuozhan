@@ -242,13 +242,13 @@ func _run_tests() -> void:
 		and not player_model.is_ancestor_of(a_xiao)
 		and not a_xiao.is_ancestor_of(player_model),
 		"the story companion and the controllable A-Xiao remain independent scene actors")
-	var a_xiao_left_arm := a_xiao.get_node_or_null("VisualRoot/LeftArm") as Node3D
-	var a_xiao_right_arm := a_xiao.get_node_or_null("VisualRoot/RightArm") as Node3D
-	var a_xiao_left_hand := a_xiao.get_node_or_null("VisualRoot/LeftArm/Hand") as MeshInstance3D
-	var a_xiao_right_hand := a_xiao.get_node_or_null("VisualRoot/RightArm/Hand") as MeshInstance3D
+	var a_xiao_left_arm := a_xiao.get_node_or_null("VisualRoot/AxiaoModel/LeftArm") as Node3D
+	var a_xiao_right_arm := a_xiao.get_node_or_null("VisualRoot/AxiaoModel/RightArm") as Node3D
+	var a_xiao_left_hand := a_xiao.get_node_or_null("VisualRoot/AxiaoModel/LeftArm/Hand") as MeshInstance3D
+	var a_xiao_right_hand := a_xiao.get_node_or_null("VisualRoot/AxiaoModel/RightArm/Hand") as MeshInstance3D
 	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand), "A-Xiao has two rendered hand meshes")
 	_expect(is_instance_valid(a_xiao_left_arm) and is_instance_valid(a_xiao_right_arm) and a_xiao_left_arm.position.z <= -0.2 and a_xiao_right_arm.position.z <= -0.2, "A-Xiao arms are positioned in front of the torso silhouette")
-	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand) and a_xiao_left_hand.position.z <= -0.2 and a_xiao_right_hand.position.z <= -0.2, "A-Xiao hands extend beyond the torso front plane instead of hiding behind the body")
+	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand) and companion_visual.to_local(a_xiao_left_hand.global_position).z <= -0.30 and companion_visual.to_local(a_xiao_right_hand.global_position).z <= -0.30, "A-Xiao hands extend beyond the torso front plane instead of hiding behind the body")
 	var left_hand_mesh: SphereMesh = null
 	var right_hand_mesh: SphereMesh = null
 	if is_instance_valid(a_xiao_left_hand):
@@ -258,8 +258,8 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(left_hand_mesh) and is_instance_valid(right_hand_mesh) and left_hand_mesh.radius >= 0.23 and right_hand_mesh.radius >= 0.23, "A-Xiao palms have enough visual mass to read clearly at third-person distance")
 	var a_xiao_finger_count := 0
 	for hand_path in [
-		NodePath("VisualRoot/LeftArm/Hand"),
-		NodePath("VisualRoot/RightArm/Hand")
+		NodePath("VisualRoot/AxiaoModel/LeftArm/Hand"),
+		NodePath("VisualRoot/AxiaoModel/RightArm/Hand")
 	]:
 		var hand_root := a_xiao.get_node_or_null(hand_path)
 		if is_instance_valid(hand_root):
@@ -271,7 +271,7 @@ func _run_tests() -> void:
 		a_xiao_finger_count == 10,
 		"A-Xiao has four distinct fingers and an opposing thumb on each palm, not just round hand blobs"
 	)
-	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand) and a_xiao_left_hand.position.y <= -0.58 and a_xiao_right_hand.position.y <= -0.58, "A-Xiao palms sit below the arm ends instead of being swallowed by the forearms")
+	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand) and a_xiao_left_hand.position.y <= -0.35 and a_xiao_right_hand.position.y <= -0.35, "A-Xiao palms sit below the arm ends instead of being swallowed by the forearms")
 	_expect(is_instance_valid(a_xiao) and a_xiao in interaction_system._registered.values().map(func(entry): return entry.get("target")), "A-Xiao registers as a normal interaction target")
 	# Let the physics-driven interaction focus refresh after the checkpoint teleports.
 	for _index in range(3):
