@@ -300,6 +300,26 @@ func _run_tests() -> void:
 		and is_equal_approx(companion_left_thumb.rotation.z, -companion_right_thumb.rotation.z),
 		"the story-companion thumbs retain mirrored left/right handedness"
 	)
+	# Exercise the actual companion pose updater, not just the untouched model
+	# resource. Each gesture rotates the arm anchors and therefore moves the
+	# hands through a different silhouette relative to the torso.
+	if is_instance_valid(companion_model) and is_instance_valid(a_xiao_left_arm) and is_instance_valid(a_xiao_right_arm):
+		var companion_body_radius := companion_body_mesh.radius
+		a_xiao._reaction_time_left = 1.0
+		a_xiao._process(0.1)
+		_expect_companion_hands_visible(companion_model, a_xiao_left_hand, a_xiao_right_hand, companion_body_radius, "laugh")
+		a_xiao._reaction_time_left = 0.0
+		a_xiao._curiosity_reaction_time_left = 0.7
+		a_xiao._process(0.1)
+		_expect_companion_hands_visible(companion_model, a_xiao_left_hand, a_xiao_right_hand, companion_body_radius, "curiosity")
+		a_xiao._curiosity_reaction_time_left = 0.0
+		a_xiao._startle_reaction_time_left = 0.55
+		a_xiao._process(0.1)
+		_expect_companion_hands_visible(companion_model, a_xiao_left_hand, a_xiao_right_hand, companion_body_radius, "startle")
+		a_xiao._startle_reaction_time_left = 0.0
+		a_xiao._sharing_reaction_time_left = 0.9
+		a_xiao._process(0.1)
+		_expect_companion_hands_visible(companion_model, a_xiao_left_hand, a_xiao_right_hand, companion_body_radius, "sharing")
 	_expect(is_instance_valid(a_xiao_left_hand) and is_instance_valid(a_xiao_right_hand) and a_xiao_left_hand.position.y <= -0.35 and a_xiao_right_hand.position.y <= -0.35, "A-Xiao palms sit below the arm ends instead of being swallowed by the forearms")
 	_expect(is_instance_valid(a_xiao) and a_xiao in interaction_system._registered.values().map(func(entry): return entry.get("target")), "A-Xiao registers as a normal interaction target")
 	# Let the physics-driven interaction focus refresh after the checkpoint teleports.
@@ -913,6 +933,29 @@ func _on_world_interaction_result(
 		"reason": reason,
 		"target": target,
 	})
+
+
+func _expect_companion_hands_visible(
+	model: Node3D,
+	left_hand: MeshInstance3D,
+	right_hand: MeshInstance3D,
+	body_radius: float,
+	pose_name: String
+) -> void:
+	if not is_instance_valid(model) or not is_instance_valid(left_hand) or not is_instance_valid(right_hand):
+		_expect(false, "A-Xiao hands remain available during %s pose" % pose_name)
+		return
+	var left_local := model.to_local(left_hand.global_position)
+	var right_local := model.to_local(right_hand.global_position)
+	_expect(
+		absf(left_local.x) >= body_radius + 0.06
+		and absf(right_local.x) >= body_radius + 0.06,
+		"both A-Xiao hands remain outside the torso silhouette during %s pose" % pose_name
+	)
+	_expect(
+		left_hand.global_position.is_finite() and right_hand.global_position.is_finite(),
+		"both A-Xiao hand transforms remain finite during %s pose" % pose_name
+	)
 
 
 func _expect(condition: bool, description: String) -> void:
