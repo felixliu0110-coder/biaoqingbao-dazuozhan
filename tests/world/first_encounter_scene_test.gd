@@ -236,12 +236,16 @@ func _run_tests() -> void:
 	)
 	_expect(is_instance_valid(a_xiao), "first encounter contains the A-Xiao companion")
 	var companion_visual := a_xiao.get_node_or_null("VisualRoot") as Node3D
+	var companion_model := a_xiao.get_node_or_null("VisualRoot/AxiaoModel") as Node3D
 	_expect(is_instance_valid(companion_visual)
+		and is_instance_valid(companion_model)
 		and is_instance_valid(player_model)
 		and companion_visual != player_model
+		and companion_model.scene_file_path == player_model.scene_file_path
+		and companion_model.scene_file_path == "res://scenes/characters/a_xiao_visual.tscn"
 		and not player_model.is_ancestor_of(a_xiao)
 		and not a_xiao.is_ancestor_of(player_model),
-		"the story companion and the controllable A-Xiao remain independent scene actors")
+		"the story companion and player are independent actors using the exact same authored A-Xiao model scene")
 	var a_xiao_left_arm := a_xiao.get_node_or_null("VisualRoot/AxiaoModel/LeftArm") as Node3D
 	var a_xiao_right_arm := a_xiao.get_node_or_null("VisualRoot/AxiaoModel/RightArm") as Node3D
 	var a_xiao_left_hand := a_xiao.get_node_or_null("VisualRoot/AxiaoModel/LeftArm/Hand") as MeshInstance3D
