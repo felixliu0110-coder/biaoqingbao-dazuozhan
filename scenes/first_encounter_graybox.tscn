@@ -381,7 +381,7 @@ script = ExtResource("3_motor")
 script = ExtResource("4_state")
 
 [node name="VisualRoot" type="Node3D" parent="Player"]
-position = Vector3(0, -0.95, 0)
+position = Vector3(0, -0.6, 0)
 
 ; The playable avatar shares the A-Xiao visual resource without replacing the story companion.
 [node name="AxiaoModel" parent="Player/VisualRoot" instance=ExtResource("46_axiao_visual")]
