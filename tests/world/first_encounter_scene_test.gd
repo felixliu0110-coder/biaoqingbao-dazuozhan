@@ -134,12 +134,35 @@ func _run_tests() -> void:
 		and player_motion.model_path == NodePath("../AxiaoModel"),
 		"the A-Xiao presentation reads the player motor and animates only its own model")
 	if is_instance_valid(player_model):
-		_expect(is_instance_valid(player_model.get_node_or_null("LeftArm/Hand"))
-			and is_instance_valid(player_model.get_node_or_null("RightArm/Hand")),
+		var player_left_hand := player_model.get_node_or_null("LeftArm/Hand") as MeshInstance3D
+		var player_right_hand := player_model.get_node_or_null("RightArm/Hand") as MeshInstance3D
+		_expect(is_instance_valid(player_left_hand) and is_instance_valid(player_right_hand),
 			"the playable A-Xiao model keeps two separately rendered hands")
-		_expect(player_model.get_node_or_null("LeftArm/Hand/Finger01") is MeshInstance3D
-			and player_model.get_node_or_null("RightArm/Hand/Thumb") is MeshInstance3D,
-			"the playable A-Xiao model retains distinct fingers and opposing thumbs")
+		var player_left_palm := player_left_hand.mesh as SphereMesh if is_instance_valid(player_left_hand) else null
+		var player_right_palm := player_right_hand.mesh as SphereMesh if is_instance_valid(player_right_hand) else null
+		_expect(is_instance_valid(player_left_palm) and is_instance_valid(player_right_palm)
+			and player_left_palm.radius >= 0.23 and player_right_palm.radius >= 0.23
+			and player_left_palm.height >= 0.46 and player_right_palm.height >= 0.46,
+			"the actual playable A-Xiao palms have enough volume to remain visible at third-person distance")
+		var player_finger_count := 0
+		for hand_path in [NodePath("LeftArm/Hand"), NodePath("RightArm/Hand")]:
+			var hand_root := player_model.get_node_or_null(hand_path)
+			if is_instance_valid(hand_root):
+				for finger_name in [&"Finger01", &"Finger02", &"Finger03", &"Finger04", &"Thumb"]:
+					var finger := hand_root.get_node_or_null(NodePath(String(finger_name))) as MeshInstance3D
+					if is_instance_valid(finger) and finger.mesh is CapsuleMesh:
+						var finger_mesh := finger.mesh as CapsuleMesh
+						if finger_mesh.radius >= 0.03 and finger_mesh.height >= 0.15:
+							player_finger_count += 1
+		_expect(player_finger_count == 10,
+			"the actual playable A-Xiao has five clearly sized digits on each hand")
+		if is_instance_valid(player_left_hand) and is_instance_valid(player_right_hand):
+			var left_thumb := player_left_hand.get_node_or_null("Thumb") as MeshInstance3D
+			var right_thumb := player_right_hand.get_node_or_null("Thumb") as MeshInstance3D
+			_expect(is_instance_valid(left_thumb) and is_instance_valid(right_thumb)
+				and is_equal_approx(left_thumb.position.x, -right_thumb.position.x)
+				and is_equal_approx(left_thumb.rotation.z, -right_thumb.rotation.z),
+				"the playable A-Xiao thumbs are mirrored rather than duplicated with the same handedness")
 	_expect(not is_instance_valid(player.get_node_or_null("VisualRoot/MeshInstance3D")),
 		"the old capsule placeholder is no longer visible on the playable character")
 	# The companion below remains a separate story actor; only Player owns this motion rig.
