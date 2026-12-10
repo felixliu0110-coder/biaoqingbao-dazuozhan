@@ -92,8 +92,9 @@ func _run() -> void:
 		"both hands remain visibly raised above the ground plane")
 	var left_palm := left_hand.mesh as SphereMesh
 	var right_palm := right_hand.mesh as SphereMesh
-	_expect(is_equal_approx(left_palm.radius, 0.18) and is_equal_approx(right_palm.radius, 0.18),
-		"palm scale is proportionate to the arm rather than oversized")
+	_expect(is_equal_approx(left_palm.radius, 0.23) and is_equal_approx(right_palm.radius, 0.23)
+		and is_equal_approx(left_palm.height, 0.46) and is_equal_approx(right_palm.height, 0.46),
+		"both playable palms use the shared readable A-Xiao hand proportions")
 
 	var left_hand_paths := ["Finger01", "Finger02", "Finger03", "Finger04", "Thumb"]
 	var right_hand_paths := ["Finger01", "Finger02", "Finger03", "Finger04", "Thumb"]
