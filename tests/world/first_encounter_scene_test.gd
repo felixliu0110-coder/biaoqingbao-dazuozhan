@@ -138,6 +138,19 @@ func _run_tests() -> void:
 		var player_right_hand := player_model.get_node_or_null("RightArm/Hand") as MeshInstance3D
 		_expect(is_instance_valid(player_left_hand) and is_instance_valid(player_right_hand),
 			"the playable A-Xiao model keeps two separately rendered hands")
+		if is_instance_valid(player_left_hand) and is_instance_valid(player_right_hand):
+			var player_body_mesh := (player_model.get_node("Body") as MeshInstance3D).mesh as CapsuleMesh
+			var player_left_arm := player_model.get_node("LeftArm") as Node3D
+			var player_right_arm := player_model.get_node("RightArm") as Node3D
+			var left_hand_local := player_model.to_local(player_left_hand.global_position)
+			var right_hand_local := player_model.to_local(player_right_hand.global_position)
+			_expect(absf(left_hand_local.x) >= player_body_mesh.radius + 0.06
+				and absf(right_hand_local.x) >= player_body_mesh.radius + 0.06,
+				"both playable hands sit beyond the torso side silhouette for the initial rear camera view")
+			_expect(is_equal_approx(player_left_arm.position.x, -player_right_arm.position.x)
+				and absf(player_left_arm.position.x) <= player_body_mesh.radius + 0.13
+				and absf(player_right_arm.position.x) <= player_body_mesh.radius + 0.13,
+				"widened hand anchors remain mirrored and their arms still overlap the torso")
 		var player_left_palm := player_left_hand.mesh as SphereMesh if is_instance_valid(player_left_hand) else null
 		var player_right_palm := player_right_hand.mesh as SphereMesh if is_instance_valid(player_right_hand) else null
 		_expect(is_instance_valid(player_left_palm) and is_instance_valid(player_right_palm)
