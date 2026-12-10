@@ -235,6 +235,19 @@ func _run_tests() -> void:
 	for _index in range(3):
 		await physics_frame
 	interaction_system._update_focus()
+	for _index in range(30):
+		if motor.get_snapshot().grounded:
+			break
+		await physics_frame
+	var ground_body := scene.get_node("World/Ground") as StaticBody3D
+	var ground_collision := ground_body.get_node("CollisionShape3D") as CollisionShape3D
+	var ground_box := ground_collision.shape as BoxShape3D
+	var ground_top := ground_collision.global_position.y + ground_box.size.y * 0.5
+	_expect(
+		motor.get_snapshot().grounded
+		and absf(player_visual_root.global_position.y - ground_top) <= 0.08,
+		"the A-Xiao model feet align with the real ground after the player capsule settles"
+	)
 	_expect(controls._interact_available, "contextual interaction button appears for A-Xiao")
 	_expect(controls._interact_label == "交谈", "A-Xiao supplies the contextual talk label")
 
