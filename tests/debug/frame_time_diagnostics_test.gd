@@ -38,7 +38,7 @@ func _run() -> void:
 	_expect(stats.get_records().size() == 6, "all five retest scenarios can be stored independently")
 	var exported := stats.export_json()
 	var parsed: Dictionary = JSON.parse_string(exported)
-	_expect(parsed.records.size() == 6 and parsed.current.scenario_id == "long_run", "export contains all scenario records and current snapshot")
+	_expect(parsed.records.size() == 6 and parsed.current.sample_count == 1, "export contains all scenario records and current snapshot")
 	stats.clear()
 	_expect(stats.snapshot().sample_count == 0 and stats.get_records().is_empty(), "clear removes samples and saved scenario records")
 	stats.start("scene", "stage", "jump_land")
