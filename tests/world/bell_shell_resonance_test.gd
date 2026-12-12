@@ -50,8 +50,8 @@ func _run() -> void:
 	_expect(shell_resonance_events[0] == 1, "the shell emits one distinct response event when it hears the bell")
 	_expect(not shell.is_open(), "sound alone never opens the shy shell or bypasses its own interaction")
 	await create_timer(0.12).timeout
-	var axiao_head := axiao.get_node("VisualRoot/Head") as Node3D
-	_expect(axiao_head.rotation.z < -0.02, "A-Xiao turns toward the shell's answer rather than staring only toward the bell")
+	var axiao_head := axiao.get_node_or_null("VisualRoot/AxiaoModel/Head") as Node3D
+	_expect(is_instance_valid(axiao_head) and axiao_head.rotation.z < -0.02, "A-Xiao turns toward the shell's answer through the shared model rather than staring only toward the bell")
 	var speech := axiao.get_node("SpeechBubble") as Label3D
 	_expect(speech.text.contains("轻轻回应"), "A-Xiao notices that another living thing answered the chime")
 	await create_timer(0.9).timeout
