@@ -78,6 +78,7 @@ func _run() -> void:
 	_expect(host_source.contains("if not OS.is_debug_build()"), "host debug entry is guarded by the engine debug-build flag")
 	_expect(host_source.contains('load("res://scripts/debug/challenge_completed_observer.gd")'), "observer is loaded dynamically rather than as a static scene dependency")
 	_expect(not host_source.contains('preload("res://scripts/debug/challenge_completed_observer.gd")'), "release scene scripts do not preload the debug logger")
+	_expect(host_source.find("_install_debug_challenge_observer()") < host_source.find("_encounter.challenge_completed.connect(_on_challenge_completed)"), "observer subscribes before the host handler tears down the completed run")
 
 	var observer_script := load("res://scripts/debug/challenge_completed_observer.gd") as Script
 	_expect(is_instance_valid(observer_script), "debug challenge observer script loads in a debug test run")
@@ -131,7 +132,8 @@ func _run() -> void:
 	_expect(record.get("context", {}).get("tether", {}).get("target_id", "") == "little_timid_far_vine", "record captures the last read-only tether target")
 	_expect(contributions == [&"little_timid_fixed_anchor"], "recording does not mutate the emitted contribution array")
 
-	encounter.challenge_completed.emit(&"observation_detour", &"run_test_02", [])
+	var no_contributions: Array[StringName] = []
+	encounter.challenge_completed.emit(&"observation_detour", &"run_test_02", no_contributions)
 	lines = _read_lines(absolute_path)
 	_expect(lines.size() == 2, "a later confirmed event appends rather than overwrites the log")
 	var second: Dictionary = JSON.parse_string(lines[1]) if lines.size() > 1 else {}
