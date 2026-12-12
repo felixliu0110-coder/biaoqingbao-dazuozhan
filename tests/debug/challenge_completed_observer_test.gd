@@ -144,7 +144,7 @@ func _run() -> void:
 	_expect(record.get("context", {}).get("classification", "") == "WINDOW_MISS", "record preserves a supported diagnostic classification")
 	_expect(record.get("context", {}).get("companion", {}).get("companion_anchor_received", false), "record distinguishes anchor receipt from the active anchor fact")
 	_expect(record.get("context", {}).get("tether", {}).get("target_id", "") == "little_timid_far_vine", "record captures the last read-only tether target")
-	_expect(record.get("context", {}).get("tether", {}).get("target_valid", false), "record explicitly marks a valid tether target")
+	_expect(record.get("context", {}).get("tether", {}).get("tether_target_valid", false), "record explicitly marks a valid tether target")
 	_expect(contributions == [&"little_timid_fixed_anchor"], "recording does not mutate the emitted contribution array")
 
 	var empty: Array[StringName] = []
