@@ -41,6 +41,7 @@ var _previous_grounded: bool = false
 var _previous_floor_normal: Vector3 = Vector3.UP
 var _previous_floor_collider_id: int = 0
 var _grounded_stable_ticks: int = 0
+var _observation_classification: String = "UNKNOWN"
 # A valid stable passage is proven at bridge_commit and remains valid through east_exit.
 # The live tether may naturally end after the player has safely crossed the bridge.
 var _stable_passage_proven_run_id: StringName = &""
@@ -100,6 +101,7 @@ func begin_run() -> StringName:
 	_run_id = StringName("little_timid_root_gorge:%d:%d" % [Time.get_ticks_usec(), _run_sequence])
 	_run_active = true
 	_stable_passage_proven_run_id = &""
+	_observation_classification = "UNKNOWN"
 	_reset_route_sampling()
 	_route_sequence.begin_run(_run_id)
 	for gate in _route_gates.values():
@@ -146,6 +148,18 @@ func is_run_active() -> bool:
 
 func get_run_id() -> StringName:
 	return _run_id
+
+
+func get_current_gate_id() -> StringName:
+	return _route_sequence.get_next_gate_id()
+
+
+func get_active_gate_id() -> StringName:
+	return get_current_gate_id()
+
+
+func get_observation_classification() -> String:
+	return _observation_classification
 
 
 func _resolve_local_targets() -> void:
@@ -262,12 +276,17 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal, snapshot.floor_collider_id)
 		return
 	if snapshot.physics_tick != _last_motor_tick + 1:
+		if _previous_grounded and current_grounded:
+			_observation_classification = "GROUND_TICKS_SHORT"
 		_grounded_stable_ticks = 0
 		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal, snapshot.floor_collider_id)
 		return
 	if _previous_floor_collider_id != snapshot.floor_collider_id:
+		_observation_classification = "FLOOR_COLLIDER_MISMATCH"
 		_grounded_stable_ticks = 0
 	var stable_before_tick := _grounded_stable_ticks
+	if _previous_grounded and current_grounded and stable_before_tick < required_grounded_ticks:
+		_observation_classification = "GROUND_TICKS_SHORT"
 	if current_grounded:
 		_grounded_stable_ticks += 1
 	else:
@@ -290,6 +309,7 @@ func _sample_expected_route_gate(previous_position: Vector3, current_position: V
 		# Once physically crossed, that proof is latched for this run: the tether
 		# can legitimately end after the bridge without invalidating the exit gate.
 		if gate_id == &"bridge_commit" and not _has_valid_challenge_completion_facts(_run_id):
+			_observation_classification = "WINDOW_MISS"
 			continue
 		if gate_id == &"east_exit" and _stable_passage_proven_run_id != _run_id:
 			continue
