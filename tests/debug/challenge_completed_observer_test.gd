@@ -71,6 +71,14 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	var host_source_file := FileAccess.open("res://scripts/world/chapter01_encounter_host.gd", FileAccess.READ)
+	var host_source := host_source_file.get_as_text() if is_instance_valid(host_source_file) else ""
+	if is_instance_valid(host_source_file):
+		host_source_file.close()
+	_expect(host_source.contains("if not OS.is_debug_build()"), "host debug entry is guarded by the engine debug-build flag")
+	_expect(host_source.contains('load("res://scripts/debug/challenge_completed_observer.gd")'), "observer is loaded dynamically rather than as a static scene dependency")
+	_expect(not host_source.contains('preload("res://scripts/debug/challenge_completed_observer.gd")'), "release scene scripts do not preload the debug logger")
+
 	var observer_script := load("res://scripts/debug/challenge_completed_observer.gd") as Script
 	_expect(is_instance_valid(observer_script), "debug challenge observer script loads in a debug test run")
 	if not is_instance_valid(observer_script):
@@ -130,6 +138,9 @@ func _run() -> void:
 	_expect(second.get("event", {}).get("route_id", "") == "observation_detour", "each line retains its own event payload")
 
 	observer.queue_free()
+	await process_frame
+	_expect(encounter.get_signal_connection_list("challenge_completed").is_empty(),
+		"observer disconnects cleanly when its debug node is freed")
 	encounter.queue_free()
 	player.queue_free()
 	motor.queue_free()
@@ -138,8 +149,6 @@ func _run() -> void:
 	companion.queue_free()
 	tether.queue_free()
 	await process_frame
-	_expect(not encounter.is_connected("challenge_completed", Callable(observer, "_on_challenge_completed")),
-		"observer disconnects cleanly when its debug node is freed")
 
 	print("Challenge completed observer tests: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
