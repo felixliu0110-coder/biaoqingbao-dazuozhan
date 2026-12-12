@@ -276,16 +276,17 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal, snapshot.floor_collider_id)
 		return
 	if snapshot.physics_tick != _last_motor_tick + 1:
-		if _previous_grounded and current_grounded:
+		if _previous_grounded and current_grounded and _segment_crosses_expected_gate_plane(_previous_player_position, current_position):
 			_observation_classification = "GROUND_TICKS_SHORT"
 		_grounded_stable_ticks = 0
 		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal, snapshot.floor_collider_id)
 		return
 	if _previous_floor_collider_id != snapshot.floor_collider_id:
-		_observation_classification = "FLOOR_COLLIDER_MISMATCH"
+		if _segment_crosses_expected_gate_plane(_previous_player_position, current_position):
+			_observation_classification = "FLOOR_COLLIDER_MISMATCH"
 		_grounded_stable_ticks = 0
 	var stable_before_tick := _grounded_stable_ticks
-	if _previous_grounded and current_grounded and stable_before_tick < required_grounded_ticks:
+	if _previous_grounded and current_grounded and stable_before_tick < required_grounded_ticks and _segment_crosses_expected_gate_plane(_previous_player_position, current_position):
 		_observation_classification = "GROUND_TICKS_SHORT"
 	if current_grounded:
 		_grounded_stable_ticks += 1
@@ -309,7 +310,9 @@ func _sample_expected_route_gate(previous_position: Vector3, current_position: V
 		# Once physically crossed, that proof is latched for this run: the tether
 		# can legitimately end after the bridge without invalidating the exit gate.
 		if gate_id == &"bridge_commit" and not _has_valid_challenge_completion_facts(_run_id):
-			_observation_classification = "WINDOW_MISS"
+			var bridge_gate := _route_gates.get(gate_id) as DirectedRouteGate
+			if is_instance_valid(bridge_gate) and _segment_crosses_gate_plane(_previous_player_position, current_position, bridge_gate):
+				_observation_classification = "WINDOW_MISS"
 			continue
 		if gate_id == &"east_exit" and _stable_passage_proven_run_id != _run_id:
 			continue
@@ -325,6 +328,27 @@ func _sample_expected_route_gate(previous_position: Vector3, current_position: V
 				_companion.acknowledge_player_crossing(_run_id, _player.global_position)
 			stable_passage_committed.emit(_run_id)
 		_route_sequence.consume_gate(crossed[0], _run_id)
+
+
+func _segment_crosses_expected_gate_plane(previous_position: Vector3, current_position: Vector3) -> bool:
+	var candidates: Array[StringName] = _route_sequence.get_start_gate_ids()
+	var next_gate := _route_sequence.get_next_gate_id()
+	if not next_gate.is_empty():
+		candidates.append(next_gate)
+	for gate_id in candidates:
+		var gate := _route_gates.get(gate_id) as DirectedRouteGate
+		if is_instance_valid(gate) and _segment_crosses_gate_plane(previous_position, current_position, gate):
+			return true
+	return false
+
+
+func _segment_crosses_gate_plane(previous_position: Vector3, current_position: Vector3, gate: DirectedRouteGate) -> bool:
+	var previous_local := gate.to_local(previous_position)
+	var current_local := gate.to_local(current_position)
+	return (
+		(previous_local.z < -gate.plane_epsilon and current_local.z >= 0.0)
+		or (previous_local.z > gate.plane_epsilon and current_local.z <= 0.0)
+	)
 
 
 func _set_route_sampling_baseline(physics_tick: int, position: Vector3, grounded: bool, floor_normal: Vector3, floor_collider_id: int) -> void:
