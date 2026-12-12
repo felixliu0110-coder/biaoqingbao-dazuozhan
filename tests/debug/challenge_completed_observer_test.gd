@@ -90,6 +90,20 @@ func _run() -> void:
 		workflow_file.close()
 	_expect(workflow_source.contains("Run debug challenge completion observer tests"), "observer test is registered in the Godot runtime CI workflow")
 
+	var frame_overlay_file := FileAccess.open("res://scripts/debug/frame_time_debug_overlay.gd", FileAccess.READ)
+	var frame_overlay_source := frame_overlay_file.get_as_text() if is_instance_valid(frame_overlay_file) else ""
+	if is_instance_valid(frame_overlay_file):
+		frame_overlay_file.close()
+	_expect(frame_overlay_source.contains("Engine.get_frames_per_second()"), "frame timing overlay reports engine FPS")
+	_expect(frame_overlay_source.contains("Performance.TIME_PROCESS"), "frame timing overlay reports process time")
+	_expect(frame_overlay_source.contains("Performance.TIME_PHYSICS_PROCESS"), "frame timing overlay reports physics time")
+	_expect(frame_overlay_source.contains("OS.is_debug_build()"), "frame timing overlay is restricted to debug builds")
+	var main_scene_file := FileAccess.open("res://scenes/first_encounter_graybox.tscn", FileAccess.READ)
+	var main_scene_source := main_scene_file.get_as_text() if is_instance_valid(main_scene_file) else ""
+	if is_instance_valid(main_scene_file):
+		main_scene_file.close()
+	_expect(main_scene_source.contains('path="res://scripts/debug/frame_time_debug_overlay.gd"'), "frame timing overlay is mounted in the first encounter HUD")
+
 	var observer_script := load("res://scripts/debug/challenge_completed_observer.gd") as Script
 	_expect(is_instance_valid(observer_script), "debug challenge observer script loads in a debug test run")
 	var observer_source_file := FileAccess.open("res://scripts/debug/challenge_completed_observer.gd", FileAccess.READ)
