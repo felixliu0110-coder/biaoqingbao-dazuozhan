@@ -47,7 +47,6 @@
 [ext_resource type="PackedScene" path="res://scenes/encounters/chapter01_root_overlook_graybox.tscn" id="45_root_overlook"]
 [ext_resource type="PackedScene" path="res://scenes/characters/a_xiao_visual.tscn" id="46_axiao_visual"]
 [ext_resource type="Script" path="res://scripts/player/axiao_player_motion_visual.gd" id="47_axiao_motion"]
-[ext_resource type="Script" path="res://scripts/debug/frame_time_debug_overlay.gd" id="48_frame_debug"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -505,10 +504,6 @@ offset_bottom = 58.0
 mouse_filter = 2
 script = ExtResource("24_safe_area_label")
 text = "阿笑正在看着你，种子似乎也在听。"
-
-[node name="FrameTimeDebugOverlay" type="Control" parent="HUD"]
-script = ExtResource("48_frame_debug")
-z_index = 100
 
 [node name="Chapter01EncounterHost" type="Node" parent="."]
 script = ExtResource("28_encounter_host")
