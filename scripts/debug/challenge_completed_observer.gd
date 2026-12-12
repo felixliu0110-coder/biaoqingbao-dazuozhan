@@ -2,6 +2,24 @@ extends Node
 ## Debug-only, read-only observer for the confirmed challenge_completed fact.
 ## This node never calls gameplay mutators and writes only to the local user:// directory.
 
+enum Classification {
+	WINDOW_MISS,
+	GROUND_TICKS_SHORT,
+	FLOOR_COLLIDER_MISMATCH,
+	ROUTE_ORDER_MISMATCH,
+	GATE_DIRECTION_OR_RANGE,
+	UNKNOWN
+}
+
+const CLASSIFICATION_NAMES: Array[String] = [
+	"WINDOW_MISS",
+	"GROUND_TICKS_SHORT",
+	"FLOOR_COLLIDER_MISMATCH",
+	"ROUTE_ORDER_MISMATCH",
+	"GATE_DIRECTION_OR_RANGE",
+	"UNKNOWN"
+]
+
 @export var log_file_path: String = "user://debug/challenge_completed.jsonl"
 
 var _encounter: Node
@@ -75,7 +93,8 @@ func _capture_read_only_context() -> Dictionary:
 		"bridge": {},
 		"wind": {},
 		"companion": {},
-		"tether": {}
+		"tether": {},
+		"classification": _capture_classification()
 	}
 	var tree := get_tree()
 	if is_instance_valid(tree) and is_instance_valid(tree.current_scene):
@@ -85,7 +104,8 @@ func _capture_read_only_context() -> Dictionary:
 			"run_active": bool(_read(_encounter, "is_run_active", false)),
 			"run_id": String(_read(_encounter, "get_run_id", &"")),
 			"selected_route_id": String(_read(_encounter, "get_selected_route_id", &"")),
-			"completed_route_id": String(_read(_encounter, "get_completed_route_id", &""))
+			"completed_route_id": String(_read(_encounter, "get_completed_route_id", &"")),
+			"current_gate": String(_read(_encounter, "get_current_gate_id", _read(_encounter, "get_active_gate_id", &"")))
 		}
 	if is_instance_valid(_player):
 		context["player"] = {
@@ -108,11 +128,16 @@ func _capture_read_only_context() -> Dictionary:
 			"normalized_pressure": float(_read(_wind, "get_normalized_pressure", 0.0))
 		}
 	if is_instance_valid(_companion):
-		var companion_state := int(_read(_companion, "get_state", -1))
+		var anchor_received := bool(_read(
+			_companion,
+			"has_received_anchor_signal",
+			_read(_companion, "is_anchor_fact_received", _read(_companion, "is_anchor_fact_active", false))
+		))
 		context["companion"] = {
-			"state": companion_state,
-			"state_name": _companion_state_name(companion_state),
+			"state": int(_read(_companion, "get_state", -1)),
+			"state_name": _companion_state_name(int(_read(_companion, "get_state", -1))),
 			"run_id": String(_read(_companion, "get_run_id", &"")),
+			"companion_anchor_received": anchor_received,
 			"anchor_fact_active": bool(_read(_companion, "is_anchor_fact_active", false)),
 			"waypoint_index": int(_read(_companion, "get_waypoint_index", -1)),
 			"tether_tension": float(_read(_companion, "get_tether_tension", 0.0))
@@ -122,39 +147,65 @@ func _capture_read_only_context() -> Dictionary:
 	return context
 
 
+func _capture_classification() -> String:
+	if not is_instance_valid(_encounter):
+		return "UNKNOWN"
+	var candidate := String(_read(_encounter, "get_observation_classification", "UNKNOWN"))
+	return candidate if candidate in CLASSIFICATION_NAMES else "UNKNOWN"
+
+
 func _capture_motor_snapshot() -> Dictionary:
 	if not is_instance_valid(_motor) or not _motor.has_method("get_snapshot"):
 		return {}
 	var snapshot: Variant = _motor.call("get_snapshot")
-	if not is_instance_valid(snapshot):
+	if snapshot == null:
 		return {}
+	var grounded_ticks := 0
+	if _motor.has_method("get_grounded_ticks"):
+		grounded_ticks = int(_motor.call("get_grounded_ticks"))
+	else:
+		grounded_ticks = int(_read_snapshot_value(snapshot, "grounded_ticks", 0))
 	return {
-		"physics_tick": int(snapshot.get("physics_tick")),
-		"grounded": bool(snapshot.get("grounded")),
-		"motion_locked": bool(snapshot.get("motion_locked")),
-		"falling_out_of_bounds": bool(snapshot.get("falling_out_of_bounds")),
-		"floor_normal": _vector3_to_dict(snapshot.get("floor_normal")),
-		"floor_collider_id": int(snapshot.get("floor_collider_id")),
-		"velocity": _vector3_to_dict(snapshot.get("velocity_snapshot"))
+		"physics_tick": int(_read_snapshot_value(snapshot, "physics_tick", 0)),
+		"grounded": bool(_read_snapshot_value(snapshot, "grounded", false)),
+		"grounded_ticks": grounded_ticks,
+		"motion_locked": bool(_read_snapshot_value(snapshot, "motion_locked", false)),
+		"falling_out_of_bounds": bool(_read_snapshot_value(snapshot, "falling_out_of_bounds", false)),
+		"floor_normal": _vector3_to_dict(_read_snapshot_value(snapshot, "floor_normal", Vector3.ZERO)),
+		"floor_collider_id": int(_read_snapshot_value(snapshot, "floor_collider_id", 0)),
+		"velocity": _vector3_to_dict(_read_snapshot_value(snapshot, "velocity_snapshot", Vector3.ZERO))
 	}
 
 
 func _capture_tether_snapshot() -> Dictionary:
-	if not _tether.has_method("get_last_snapshot"):
+	if not is_instance_valid(_tether) or not _tether.has_method("get_last_snapshot"):
 		return {}
 	var snapshot: Variant = _tether.call("get_last_snapshot")
-	if not is_instance_valid(snapshot):
+	if snapshot == null:
 		return {}
+	var target_id := String(_read_snapshot_value(snapshot, "target_id", ""))
+	var validity := String(_read_snapshot_value(snapshot, "validity", ""))
 	return {
-		"session_id": String(snapshot.get("session_id")),
-		"context_id": String(snapshot.get("context_id")),
-		"target_id": String(snapshot.get("target_id")),
-		"active": bool(snapshot.get("active")),
-		"physics_tick": int(snapshot.get("physics_tick")),
-		"distance": float(snapshot.get("distance")),
-		"normalized_tension": float(snapshot.get("normalized_tension")),
-		"validity": String(snapshot.get("validity"))
+		"session_id": String(_read_snapshot_value(snapshot, "session_id", "")),
+		"context_id": String(_read_snapshot_value(snapshot, "context_id", "")),
+		"target_id": target_id,
+		"target_valid": validity == "valid" and not target_id.is_empty(),
+		"active": bool(_read_snapshot_value(snapshot, "active", false)),
+		"physics_tick": int(_read_snapshot_value(snapshot, "physics_tick", 0)),
+		"distance": float(_read_snapshot_value(snapshot, "distance", 0.0)),
+		"normalized_tension": float(_read_snapshot_value(snapshot, "normalized_tension", 0.0)),
+		"validity": validity
 	}
+
+
+func _read_snapshot_value(snapshot: Variant, property_name: StringName, fallback: Variant) -> Variant:
+	if snapshot is Dictionary:
+		return snapshot.get(property_name, fallback)
+	if snapshot is Object:
+		for property_info in snapshot.get_property_list():
+			if StringName(property_info.get("name", "")) == property_name:
+				return snapshot.get(property_name)
+	return fallback
 
 
 func _append_record(record: Dictionary) -> bool:
