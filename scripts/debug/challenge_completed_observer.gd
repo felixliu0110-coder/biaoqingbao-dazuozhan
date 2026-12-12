@@ -189,7 +189,7 @@ func _capture_tether_snapshot() -> Dictionary:
 		"session_id": String(_read_snapshot_value(snapshot, "session_id", "")),
 		"context_id": String(_read_snapshot_value(snapshot, "context_id", "")),
 		"target_id": target_id,
-		"target_valid": validity == "valid" and not target_id.is_empty(),
+		"tether_target_valid": validity == "valid" and not target_id.is_empty(),
 		"active": bool(_read_snapshot_value(snapshot, "active", false)),
 		"physics_tick": int(_read_snapshot_value(snapshot, "physics_tick", 0)),
 		"distance": float(_read_snapshot_value(snapshot, "distance", 0.0)),
