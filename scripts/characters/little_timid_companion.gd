@@ -246,6 +246,8 @@ func set_player_tether_active(active: bool, run_id: StringName) -> bool:
 	if not _accept_run(run_id):
 		return false
 	_player_tether_active = active
+	if active:
+		_anchor_signal_received = true
 	if not active:
 		_tether_tension = 0.0
 	if _state == State.FIXED_ANCHOR_ACTIVE:
