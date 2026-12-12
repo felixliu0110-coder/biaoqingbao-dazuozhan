@@ -54,8 +54,8 @@ func _run() -> void:
 	player.global_position = companion.global_position + Vector3(0.0, 0.0, 1.0)
 	_expect(companion.can_interact(player), "A-Xiao remains within normal contextual interaction range around the spawn")
 
-	var left_hand := companion.get_node("VisualRoot/LeftArm/Hand") as Node3D
-	var right_hand := companion.get_node("VisualRoot/RightArm/Hand") as Node3D
+	var left_hand := companion.get_node("VisualRoot/AxiaoModel/LeftArm/Hand") as Node3D
+	var right_hand := companion.get_node("VisualRoot/AxiaoModel/RightArm/Hand") as Node3D
 	_expect(is_instance_valid(left_hand) and is_instance_valid(right_hand), "A-Xiao exposes two independently mounted hand meshes")
 	var left_fingers := left_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
 	var right_fingers := right_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
@@ -118,8 +118,8 @@ func _run() -> void:
 		level_flow.get_progress_snapshot().revision == revision_before_revisit,
 		"revisiting the remembered discovery does not grant the one-time reflection milestone again"
 	)
-	var left_arm := companion.get_node("VisualRoot/LeftArm") as Node3D
-	var right_arm := companion.get_node("VisualRoot/RightArm") as Node3D
+	var left_arm := companion.get_node("VisualRoot/AxiaoModel/LeftArm") as Node3D
+	var right_arm := companion.get_node("VisualRoot/AxiaoModel/RightArm") as Node3D
 	_expect(companion._sharing_reaction_time_left > 0.0, "A-Xiao begins a distinct receiving gesture when the player shares the quiet echo seed")
 	(companion.get_node("VisualRoot") as Node3D).rotation.x = 0.0
 	left_arm.rotation = Vector3.ZERO
