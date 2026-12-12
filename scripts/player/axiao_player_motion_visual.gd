@@ -175,6 +175,10 @@ func _process(delta: float) -> void:
 		target_right_z = 0.08
 
 	var weight := 1.0 - exp(-blend_speed * delta)
+	# Advance the gesture clock before sampling its weight. This makes a single
+	# 0.12s startle frame reach the end of its 0.08s attack window.
+	if not _active_gesture.is_empty():
+		_gesture_elapsed += delta
 	var gesture_weight := _get_gesture_weight()
 	var gesture_pose: Dictionary = GESTURE_POSES.get(_active_gesture, {})
 	if not gesture_pose.is_empty() and gesture_weight > 0.0:
@@ -198,10 +202,8 @@ func _process(delta: float) -> void:
 	var squash := 1.0 - _landing_pulse * 0.16
 	_model.scale = _base_model_scale * Vector3(1.0 + _landing_pulse * 0.08, squash, 1.0 + _landing_pulse * 0.08)
 
-	if not _active_gesture.is_empty():
-		_gesture_elapsed += delta
-		if _gesture_elapsed >= _gesture_attack + _gesture_hold + _gesture_release:
-			clear_pose()
+	if not _active_gesture.is_empty() and _gesture_elapsed >= _gesture_attack + _gesture_hold + _gesture_release:
+		clear_pose()
 
 
 func _get_gesture_weight() -> float:
