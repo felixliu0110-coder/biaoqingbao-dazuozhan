@@ -15,6 +15,9 @@ func _run() -> void:
 		_finish()
 		return
 	var scene := packed.instantiate() as Node3D
+	var save_repository := scene.get_node("SaveRepository") as SaveRepository
+	save_repository.save_file_path = "user://a_xiao_independent_movement_validation.json"
+	save_repository.delete_snapshot()
 	root.add_child(scene)
 	await process_frame
 	var companion := scene.get_node("AXiao") as AXiaoCompanion
@@ -257,6 +260,7 @@ func _run() -> void:
 		"A-Xiao keeps nearby player attention ahead of chasing an ambient chime")
 	scene.queue_free()
 	await process_frame
+	save_repository.delete_snapshot()
 	_finish()
 
 

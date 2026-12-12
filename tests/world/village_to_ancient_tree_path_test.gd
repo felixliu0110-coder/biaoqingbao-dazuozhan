@@ -40,6 +40,9 @@ func _run() -> void:
 	_expect(is_instance_valid(main_scene), "the first chapter main scene loads")
 	if is_instance_valid(main_scene):
 		var chapter := main_scene.instantiate() as Node3D
+		var save_repository := chapter.get_node("SaveRepository") as SaveRepository
+		save_repository.save_file_path = "user://village_to_ancient_tree_path_validation.json"
+		save_repository.delete_snapshot()
 		root.add_child(chapter)
 		await process_frame
 		var integrated := chapter.get_node_or_null("World/VillageToAncientTreePath") as Node3D
@@ -90,9 +93,14 @@ func _run() -> void:
 			player.global_position = lookout.global_position + Vector3(0.0, 1.1, 0.0)
 			await physics_frame
 			expression_system.pulse_released.emit(&"test:overlook-laugh", &"laugh", 9001)
-			await process_frame
-			_expect(echo_seed.is_revealed() and echo_seed_visual.is_visible_in_tree() and echo_seed_area.monitoring,
-				"a laugh released from the high overlook reveals a real pickup instead of triggering from afar")
+			for _frame in range(3):
+				if echo_seed.is_revealed():
+					break
+				await process_frame
+			_expect(echo_seed.is_revealed(),
+				"a laugh released from the high overlook reveals the root echo seed")
+			_expect(echo_seed_visual.is_visible_in_tree() and echo_seed_area.monitoring,
+				"the revealed root echo seed activates its visible pickup area")
 			player.global_position = echo_seed.global_position
 			await physics_frame
 			await physics_frame
@@ -281,6 +289,7 @@ func _run() -> void:
 			route_tester.queue_free()
 		chapter.queue_free()
 		await process_frame
+		save_repository.delete_snapshot()
 	_finish()
 
 
