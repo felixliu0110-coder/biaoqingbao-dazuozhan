@@ -149,6 +149,18 @@ jobs:
           package/signed=true
           version/code=1
           version/name="0.1.0"
+
+          [preset.1]
+          name="Android Release Exclusion Probe"
+          platform="Android"
+          runnable=false
+          dedicated_server=false
+          custom_features=""
+          export_filter="exclude"
+          export_files=["res://scripts/debug/challenge_completed_observer.gd", "res://tests/debug/challenge_completed_observer_test.gd"]
+          include_filter=""
+          exclude_filter=""
+          export_path="build/android/release-exclusion-probe.pck"
           '''
           Path("export_presets.cfg").write_text(preset, encoding="utf-8")
           print("Generated local-only Android Debug preset for", package)
@@ -163,6 +175,17 @@ jobs:
           godot --headless --path . --export-debug "Android" build/android/biaoqingbao-debug.apk
           test -s build/android/biaoqingbao-debug.apk
           unzip -t build/android/biaoqingbao-debug.apk
+
+      - name: Verify Release resource pack excludes debug observer paths
+        shell: bash
+        run: |
+          godot --headless --path . --export-pack "Android Release Exclusion Probe" build/android/release-exclusion-probe.pck
+          test -s build/android/release-exclusion-probe.pck
+          if strings build/android/release-exclusion-probe.pck | grep -F -e "scripts/debug/challenge_completed_observer.gd" -e "tests/debug/challenge_completed_observer_test.gd"; then
+            echo "Debug-only observer resources leaked into the Release resource pack." >&2
+            exit 1
+          fi
+          echo "Verified Release resource pack omits the debug observer and its test."
 
       - name: Verify package, ABI, and Debug signature
         shell: bash
