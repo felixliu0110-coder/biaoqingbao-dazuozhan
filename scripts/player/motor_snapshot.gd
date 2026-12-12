@@ -18,6 +18,7 @@ var floor_normal: Vector3 = Vector3.UP
 var motion_locked: bool = false
 var physics_tick: int = 0
 var floor_collider_id: int = 0
+var grounded_ticks: int = 0
 
 
 func _init(
@@ -30,13 +31,15 @@ func _init(
 	p_motion_locked: bool = false,
 	p_physics_tick: int = 0,
 	p_landed_event_id: int = 0,
-	p_floor_collider_id: int = 0
+	p_floor_collider_id: int = 0,
+	p_grounded_ticks: int = 0
 ) -> void:
 	grounded = p_grounded
 	vertical_phase = p_vertical_phase
 	landed_event = p_landed_event
 	landed_event_id = p_landed_event_id
 	floor_collider_id = p_floor_collider_id
+	grounded_ticks = p_grounded_ticks
 	falling_out_of_bounds = p_falling_out_of_bounds
 	velocity_snapshot = p_velocity_snapshot
 	floor_normal = p_floor_normal
@@ -55,5 +58,6 @@ func duplicate_snapshot() -> MotorSnapshot:
 		motion_locked,
 		physics_tick,
 		landed_event_id,
-		floor_collider_id
+		floor_collider_id,
+		grounded_ticks
 	)
