@@ -1,0 +1,163 @@
+extends SceneTree
+
+class FakeSnapshot extends RefCounted:
+	var physics_tick: int = 42
+	var grounded: bool = true
+	var motion_locked: bool = false
+	var falling_out_of_bounds: bool = false
+	var floor_normal: Vector3 = Vector3.UP
+	var floor_collider_id: int = 987
+	var velocity_snapshot: Vector3 = Vector3(1.0, 0.0, -2.0)
+
+
+class FakeMotor extends Node:
+	var snapshot := FakeSnapshot.new()
+	func get_snapshot() -> FakeSnapshot:
+		return snapshot
+
+
+class FakeEncounter extends Node:
+	signal challenge_completed(route_id: StringName, run_id: StringName, contribution_ids: Array[StringName])
+	func is_run_active() -> bool: return true
+	func get_run_id() -> StringName: return &"run_test_01"
+	func get_selected_route_id() -> StringName: return &"direct_bridge"
+	func get_completed_route_id() -> StringName: return &"direct_bridge"
+
+
+class FakeBridge extends Node:
+	func get_state() -> int: return 3
+	func is_passage_stable() -> bool: return true
+	func get_run_id() -> StringName: return &"run_test_01"
+
+
+class FakeWind extends Node:
+	func is_active() -> bool: return true
+	func get_run_id() -> StringName: return &"run_test_01"
+	func get_phase_id() -> StringName: return &"WEAK"
+	func get_normalized_pressure() -> float: return 0.18
+
+
+class FakeCompanion extends Node:
+	func get_state() -> int: return 5
+	func get_run_id() -> StringName: return &"run_test_01"
+	func is_anchor_fact_active() -> bool: return true
+	func get_waypoint_index() -> int: return 2
+	func get_tether_tension() -> float: return 0.35
+
+
+class FakeTetherSnapshot extends RefCounted:
+	var session_id: StringName = &"tether_test_01"
+	var context_id: StringName = &"run_test_01"
+	var target_id: StringName = &"little_timid_far_vine"
+	var active: bool = true
+	var physics_tick: int = 41
+	var distance: float = 5.5
+	var normalized_tension: float = 0.35
+	var validity: StringName = &"valid"
+
+
+class FakeTether extends Node:
+	var snapshot := FakeTetherSnapshot.new()
+	func get_last_snapshot() -> FakeTetherSnapshot:
+		return snapshot
+
+
+var _passed: int = 0
+var _failed: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var observer_script := load("res://scripts/debug/challenge_completed_observer.gd") as Script
+	_expect(is_instance_valid(observer_script), "debug challenge observer script loads in a debug test run")
+	if not is_instance_valid(observer_script):
+		quit(1)
+		return
+
+	var output_path := "user://challenge_completed_observer_test.jsonl"
+	var absolute_path := ProjectSettings.globalize_path(output_path)
+	if FileAccess.file_exists(absolute_path):
+		DirAccess.remove_absolute(absolute_path)
+
+	var encounter := FakeEncounter.new()
+	var player := Node3D.new()
+	player.position = Vector3(3.0, 1.0, -4.0)
+	var motor := FakeMotor.new()
+	var bridge := FakeBridge.new()
+	var wind := FakeWind.new()
+	var companion := FakeCompanion.new()
+	var tether := FakeTether.new()
+	var observer := observer_script.new() as Node
+	observer.set("log_file_path", output_path)
+	root.add_child(encounter)
+	root.add_child(player)
+	root.add_child(motor)
+	root.add_child(bridge)
+	root.add_child(wind)
+	root.add_child(companion)
+	root.add_child(tether)
+	root.add_child(observer)
+
+	_expect(bool(observer.call("bind", encounter, player, motor, bridge, companion, tether, wind)),
+		"observer binds to the confirmed event and read-only context providers")
+	_expect(encounter.is_connected("challenge_completed", Callable(observer, "_on_challenge_completed")),
+		"observer subscribes as an independent challenge_completed listener")
+
+	var contributions: Array[StringName] = [&"little_timid_fixed_anchor"]
+	encounter.challenge_completed.emit(&"direct_bridge", &"run_test_01", contributions)
+	_expect(FileAccess.file_exists(absolute_path), "one confirmed event creates the local JSONL log")
+	var lines := _read_lines(absolute_path)
+	_expect(lines.size() == 1, "one challenge_completed event appends exactly one record")
+	var record: Dictionary = JSON.parse_string(lines[0]) if not lines.is_empty() else {}
+	_expect(record.get("event", {}).get("name", "") == "challenge_completed", "record identifies only the confirmed challenge completion event")
+	_expect(record.get("event", {}).get("route_id", "") == "direct_bridge", "record preserves the confirmed route id")
+	_expect(record.get("event", {}).get("run_id", "") == "run_test_01", "record preserves the confirmed run id")
+	_expect(record.get("event", {}).get("contribution_ids", []) == ["little_timid_fixed_anchor"], "record copies the confirmed contribution ids")
+	_expect(record.get("context", {}).get("bridge", {}).get("passage_stable", false), "record captures bridge stability without changing it")
+	_expect(record.get("context", {}).get("wind", {}).get("normalized_pressure", -1.0) == 0.18, "record captures the read-only wind pressure")
+	_expect(record.get("context", {}).get("companion", {}).get("anchor_fact_active", false), "record captures the confirmed companion anchor fact")
+	_expect(record.get("context", {}).get("player", {}).get("motor", {}).get("floor_collider_id", 0) == 987, "record captures the motor's immutable floor collider fact")
+	_expect(record.get("context", {}).get("tether", {}).get("target_id", "") == "little_timid_far_vine", "record captures the last read-only tether target")
+	_expect(contributions == [&"little_timid_fixed_anchor"], "recording does not mutate the emitted contribution array")
+
+	encounter.challenge_completed.emit(&"observation_detour", &"run_test_02", [])
+	lines = _read_lines(absolute_path)
+	_expect(lines.size() == 2, "a later confirmed event appends rather than overwrites the log")
+	var second: Dictionary = JSON.parse_string(lines[1]) if lines.size() > 1 else {}
+	_expect(second.get("event", {}).get("route_id", "") == "observation_detour", "each line retains its own event payload")
+
+	observer.queue_free()
+	encounter.queue_free()
+	player.queue_free()
+	motor.queue_free()
+	bridge.queue_free()
+	wind.queue_free()
+	companion.queue_free()
+	tether.queue_free()
+	await process_frame
+	_expect(not encounter.is_connected("challenge_completed", Callable(observer, "_on_challenge_completed")),
+		"observer disconnects cleanly when its debug node is freed")
+
+	print("Challenge completed observer tests: %d passed, %d failed" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
+
+
+func _read_lines(path: String) -> PackedStringArray:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if not is_instance_valid(file):
+		return PackedStringArray()
+	var content := file.get_as_text()
+	file.close()
+	return content.strip_edges().split("\n", false)
+
+
+func _expect(condition: bool, description: String) -> void:
+	if condition:
+		_passed += 1
+		print("PASS: " + description)
+	else:
+		_failed += 1
+		push_error("FAIL: " + description)
