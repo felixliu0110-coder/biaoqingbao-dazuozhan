@@ -125,6 +125,8 @@ func _exit_tree() -> void:
 
 
 func _connect_runtime_hooks() -> void:
+	# Subscribe before the host's completion handler ends the run and resets its context.
+	_install_debug_challenge_observer()
 	if not _bounds.body_entered.is_connected(_on_encounter_bounds_body_entered):
 		_bounds.body_entered.connect(_on_encounter_bounds_body_entered)
 	if not _bounds.body_exited.is_connected(_on_encounter_bounds_body_exited):
@@ -151,7 +153,6 @@ func _connect_runtime_hooks() -> void:
 		_encounter.stable_passage_committed.connect(_on_stable_passage_committed)
 	if not _level_flow.progress_restored.is_connected(_on_progress_restored):
 		_level_flow.progress_restored.connect(_on_progress_restored)
-	_install_debug_challenge_observer()
 
 
 func _install_debug_challenge_observer() -> void:
