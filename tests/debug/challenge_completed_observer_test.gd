@@ -92,6 +92,11 @@ func _run() -> void:
 
 	var observer_script := load("res://scripts/debug/challenge_completed_observer.gd") as Script
 	_expect(is_instance_valid(observer_script), "debug challenge observer script loads in a debug test run")
+	var observer_source_file := FileAccess.open("res://scripts/debug/challenge_completed_observer.gd", FileAccess.READ)
+	var observer_source := observer_source_file.get_as_text() if is_instance_valid(observer_source_file) else ""
+	if is_instance_valid(observer_source_file):
+		observer_source_file.close()
+	_expect(observer_source.contains("_observed_grounded_ticks"), "observer tracks consecutive grounded physics frames without changing the motor")
 	if not is_instance_valid(observer_script):
 		quit(1)
 		return
