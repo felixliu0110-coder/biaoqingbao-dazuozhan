@@ -37,6 +37,7 @@ var _previous_grounded: bool = false
 var _suppress_next_landed_event: bool = false
 var _snapshot: MotorSnapshot = MotorSnapshot.new()
 var _last_floor_collider_id: int = 0
+var _grounded_ticks: int = 0
 
 
 func _ready() -> void:
@@ -82,6 +83,7 @@ func _physics_process(delta: float) -> void:
 	_body.move_and_slide()
 
 	var grounded := _body.is_on_floor()
+	_grounded_ticks = _grounded_ticks + 1 if grounded else 0
 	var landed_now := grounded and not was_grounded and not _suppress_next_landed_event
 	var left_ground_now := not grounded and was_grounded
 	if landed_now:
@@ -228,6 +230,7 @@ func reset_motion(destination: Transform3D) -> void:
 	_body.force_update_transform()
 	_previous_grounded = false
 	_last_floor_collider_id = 0
+	_grounded_ticks = 0
 	_suppress_next_landed_event = true
 	_snapshot = MotorSnapshot.new(
 		false,
@@ -248,6 +251,11 @@ func reset_motion(destination: Transform3D) -> void:
 
 func get_snapshot() -> MotorSnapshot:
 	return _snapshot.duplicate_snapshot()
+
+
+## Consecutive grounded physics ticks, owned by the motor and reset on loss of floor contact.
+func get_grounded_ticks() -> int:
+	return _grounded_ticks
 
 
 func _consume_jump_request() -> void:
@@ -331,7 +339,8 @@ func _build_snapshot(landed_now: bool) -> MotorSnapshot:
 		_motion_locked,
 		_physics_tick,
 		_landed_event_id,
-		floor_collider_id
+		floor_collider_id,
+		_grounded_ticks
 	)
 
 
