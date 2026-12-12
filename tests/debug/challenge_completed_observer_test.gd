@@ -96,7 +96,29 @@ func _run() -> void:
 	var observer_source := observer_source_file.get_as_text() if is_instance_valid(observer_source_file) else ""
 	if is_instance_valid(observer_source_file):
 		observer_source_file.close()
-	_expect(observer_source.contains("_observed_grounded_ticks"), "observer tracks consecutive grounded physics frames without changing the motor")
+	_expect(not observer_source.contains("_observed_grounded_ticks"), "observer does not synthesize a parallel grounded counter")
+	_expect(observer_source.contains('grounded_ticks", 0'), "observer reads the authoritative grounded tick field")
+	var motor_snapshot_file := FileAccess.open("res://scripts/player/motor_snapshot.gd", FileAccess.READ)
+	var motor_snapshot_source := motor_snapshot_file.get_as_text() if is_instance_valid(motor_snapshot_file) else ""
+	if is_instance_valid(motor_snapshot_file):
+		motor_snapshot_file.close()
+	_expect(motor_snapshot_source.contains("var grounded_ticks: int"), "motor snapshot publishes authoritative grounded ticks")
+	var motor_file := FileAccess.open("res://scripts/player/character_motor.gd", FileAccess.READ)
+	var motor_source := motor_file.get_as_text() if is_instance_valid(motor_file) else ""
+	if is_instance_valid(motor_file):
+		motor_file.close()
+	_expect(motor_source.contains("func get_grounded_ticks() -> int"), "motor exposes its authoritative grounded tick counter")
+	var encounter_file := FileAccess.open("res://scripts/world/little_timid_encounter_controller.gd", FileAccess.READ)
+	var encounter_source := encounter_file.get_as_text() if is_instance_valid(encounter_file) else ""
+	if is_instance_valid(encounter_file):
+		encounter_file.close()
+	_expect(encounter_source.contains("func get_current_gate_id() -> StringName"), "encounter exposes its current expected gate")
+	_expect(encounter_source.contains("func get_observation_classification() -> String"), "encounter exposes its sampling classification")
+	var companion_file := FileAccess.open("res://scripts/characters/little_timid_companion.gd", FileAccess.READ)
+	var companion_source := companion_file.get_as_text() if is_instance_valid(companion_file) else ""
+	if is_instance_valid(companion_file):
+		companion_file.close()
+	_expect(companion_source.contains("func has_received_anchor_signal() -> bool"), "companion exposes signal receipt independently from active anchor state")
 	if not is_instance_valid(observer_script):
 		quit(1)
 		return
