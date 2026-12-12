@@ -109,8 +109,7 @@ func _process(delta: float) -> void:
 	if not OS.is_debug_build():
 		return
 	var started_usec := Time.get_ticks_usec()
-	var current := _stats.call("snapshot") as Dictionary
-	if bool(current.get("sampling", false)):
+	if bool(_stats.call("is_sampling")):
 		var corrected_ms := maxf(0.0, delta * 1000.0 - _last_overlay_cost_ms)
 		_stats.call("add_frame", corrected_ms)
 	_refresh_elapsed += delta
@@ -126,7 +125,7 @@ func _update_labels() -> void:
 	var frame_ms := float(data.get("frame_ms_p50", 0.0))
 	_summary_button.text = "FPS %d · P50 %.1f ms · n=%d" % [fps, frame_ms, int(data.get("sample_count", 0))]
 	if _details_visible:
-		var process_ms := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		var process_ms := maxf(0.0, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0 - _last_overlay_cost_ms)
 		var physics_ms := Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
 		_details_label.text = _format_snapshot(data, process_ms, physics_ms)
 
