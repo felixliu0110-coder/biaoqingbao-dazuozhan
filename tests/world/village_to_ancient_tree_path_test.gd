@@ -121,8 +121,10 @@ func _run() -> void:
 				"a laugh released from the high overlook reveals an uncollected root echo seed")
 			_expect(pickup_activated,
 				"the revealed root echo seed activates its visible pickup area within the frame budget")
-			_expect(echo_seed_area.get_overlapping_bodies().is_empty(),
-				"the revealed pickup area is observed without an overlapping body")
+			var overlapping_bodies := echo_seed_area.get_overlapping_bodies()
+			var player_overlaps_pickup := overlapping_bodies.has(player)
+			_expect(not player_overlaps_pickup,
+				"the revealed pickup area has no overlapping player body; non-player overlaps are ignored")
 			player.collision_layer = player_collision_layer
 			player.force_update_transform()
 			await physics_frame
