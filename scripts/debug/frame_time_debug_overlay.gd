@@ -109,8 +109,6 @@ func _process(delta: float) -> void:
 	if not OS.is_debug_build():
 		return
 	var started_usec := Time.get_ticks_usec()
-	if _stats.get("sampling"):
-		pass
 	var current := _stats.call("snapshot") as Dictionary
 	if bool(current.get("sampling", false)):
 		var corrected_ms := maxf(0.0, delta * 1000.0 - _last_overlay_cost_ms)
