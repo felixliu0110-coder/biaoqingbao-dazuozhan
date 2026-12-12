@@ -52,8 +52,8 @@ jobs:
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager \
             "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.1" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
             "cmdline-tools;latest" \
             "cmake;3.10.2.4988404" \
             "ndk;28.1.13356709"
@@ -167,16 +167,24 @@ jobs:
       - name: Verify package, ABI, and Debug signature
         shell: bash
         run: |
-          AAPT="$ANDROID_HOME/build-tools/35.0.1/aapt"
-          APKSIGNER="$ANDROID_HOME/build-tools/35.0.1/apksigner"
-          "$AAPT" dump badging build/android/biaoqingbao-debug.apk | grep -F "package: name='$ANDROID_PACKAGE_NAME'"
-          unzip -l build/android/biaoqingbao-debug.apk | grep -F "lib/arm64-v8a/"
-          if unzip -l build/android/biaoqingbao-debug.apk | grep -E 'lib/(armeabi-v7a|x86|x86_64)/'; then
+          APKANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          APK="build/android/biaoqingbao-debug.apk"
+
+          ACTUAL_PACKAGE="$("$APKANALYZER" manifest application-id "$APK")"
+          test "$ACTUAL_PACKAGE" = "$ANDROID_PACKAGE_NAME"
+          echo "Verified package: $ACTUAL_PACKAGE"
+
+          unzip -Z1 "$APK" | grep -Fx "lib/arm64-v8a/libgodot_android.so"
+          if unzip -Z1 "$APK" | grep -E '^lib/(armeabi-v7a|x86|x86_64)/'; then
             echo "Unexpected non-arm64 native ABI found in APK" >&2
             exit 1
           fi
-          "$APKSIGNER" verify --verbose --print-certs build/android/biaoqingbao-debug.apk
-          sha256sum build/android/biaoqingbao-debug.apk | tee build/android/SHA256SUMS.txt
+          echo "Verified native ABI: arm64-v8a only"
+
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+
+          sha256sum "$APK" | tee build/android/SHA256SUMS.txt
           {
             echo "commit=${GITHUB_SHA}"
             echo "branch=${GITHUB_REF_NAME}"
@@ -188,7 +196,7 @@ jobs:
             echo "custom_build=false"
             echo "release_signing=not_configured"
             echo "entry_scene=res://scenes/first_encounter_graybox.tscn"
-            echo "sha256=$(sha256sum build/android/biaoqingbao-debug.apk | cut -d' ' -f1)"
+            echo "sha256=$(sha256sum "$APK" | cut -d' ' -f1)"
           } > build/android/build-info.txt
 
       - name: Upload installable Debug APK and build metadata
