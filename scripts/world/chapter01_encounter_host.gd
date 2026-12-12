@@ -32,6 +32,7 @@ var _exit_trigger: Area3D
 var _root_bridge: RootBridgeController
 var _companion: LittleTimidCompanion
 var _tether_presenter: TetherConnectionPresenter
+var _debug_challenge_observer: Node
 var _completed_this_session: bool = false
 var _initialized: bool = false
 var _suppress_restore_reconcile_once: bool = false
@@ -150,6 +151,26 @@ func _connect_runtime_hooks() -> void:
 		_encounter.stable_passage_committed.connect(_on_stable_passage_committed)
 	if not _level_flow.progress_restored.is_connected(_on_progress_restored):
 		_level_flow.progress_restored.connect(_on_progress_restored)
+	_install_debug_challenge_observer()
+
+
+func _install_debug_challenge_observer() -> void:
+	if not OS.is_debug_build() or is_instance_valid(_debug_challenge_observer):
+		return
+	# Keep the debug logger out of the static scene/resource dependency graph.
+	var observer_script := load("res://scripts/debug/challenge_completed_observer.gd") as Script
+	if not is_instance_valid(observer_script):
+		return
+	var observer := observer_script.new() as Node
+	if not is_instance_valid(observer):
+		return
+	observer.name = "DebugChallengeCompletedObserver"
+	add_child(observer)
+	var wind := _encounter.get_node_or_null(_encounter.wind_cycle_path) as WindCycleController
+	if not bool(observer.call("bind", _encounter, _player, _motor, _root_bridge, _companion, _tether, wind)):
+		observer.queue_free()
+		return
+	_debug_challenge_observer = observer
 
 
 func get_completed_this_session() -> bool:
