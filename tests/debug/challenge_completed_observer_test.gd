@@ -102,7 +102,8 @@ func _run() -> void:
 	var main_scene_source := main_scene_file.get_as_text() if is_instance_valid(main_scene_file) else ""
 	if is_instance_valid(main_scene_file):
 		main_scene_file.close()
-	_expect(main_scene_source.contains('path="res://scripts/debug/frame_time_debug_overlay.gd"'), "frame timing overlay is mounted in the first encounter HUD")
+	_expect(host_source.contains('load("res://scripts/debug/frame_time_debug_overlay.gd")'), "frame timing overlay is dynamically loaded by the debug host")
+	_expect(not main_scene_source.contains("frame_time_debug_overlay.gd"), "release scene has no static frame timing overlay dependency")
 
 	var observer_script := load("res://scripts/debug/challenge_completed_observer.gd") as Script
 	_expect(is_instance_valid(observer_script), "debug challenge observer script loads in a debug test run")
