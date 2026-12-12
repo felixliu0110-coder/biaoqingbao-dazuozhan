@@ -2,8 +2,8 @@ extends RefCounted
 class_name FrameTimeStats
 ## Deterministic frame-time aggregation. No gameplay dependencies.
 
-const BUDGET_60_MS := 1000.0 / 60.0
-const BUDGET_30_MS := 1000.0 / 30.0
+const BUDGET_60_MS := 16.7
+const BUDGET_30_MS := 33.3
 const SCENARIOS := {
 	"normal_move_stop": "普通移动与停止",
 	"jump_land": "连续跳跃与落地",
@@ -84,7 +84,7 @@ func snapshot() -> Dictionary:
 	var p50 := _percentile(sorted, 0.50)
 	var p95 := _percentile(sorted, 0.95)
 	var p99 := _percentile(sorted, 0.99)
-	var low_fps := 1000.0 / p99 if p99 > 0.0 else 0.0
+	var low_fps := _one_percent_low_fps(sorted)
 	var duration := 0.0
 	if _started_ticks_usec > 0:
 		var end_ticks := _ended_ticks_usec if _ended_ticks_usec > 0 else Time.get_ticks_usec()
@@ -132,6 +132,17 @@ func export_json() -> String:
 		"records": _records.duplicate(true),
 		"current": snapshot(),
 	}, "\t")
+
+
+func _one_percent_low_fps(sorted: Array[float]) -> float:
+	if sorted.is_empty():
+		return 0.0
+	var slow_count := maxi(1, int(ceil(float(sorted.size()) * 0.01)))
+	var total := 0.0
+	for index in range(sorted.size() - slow_count, sorted.size()):
+		total += sorted[index]
+	var average_slowest_ms := total / float(slow_count)
+	return 1000.0 / average_slowest_ms if average_slowest_ms > 0.0 else 0.0
 
 
 func _percentile(sorted: Array[float], percentile: float) -> float:
