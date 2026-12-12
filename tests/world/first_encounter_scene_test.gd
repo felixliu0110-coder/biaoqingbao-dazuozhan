@@ -984,7 +984,7 @@ func _companion_palm_exposed_surface_ratio(
 		var surface_direction := Vector3(cos(angle) * ring_radius, y, sin(angle) * ring_radius)
 		var world_point := hand.global_transform * (surface_direction * palm.radius)
 		var body_point := body.to_local(world_point)
-		var closest_segment_y := clampf(body_point.y - body.position.y, -half_segment, half_segment) + body.position.y
+		var closest_segment_y := clampf(body_point.y, -half_segment, half_segment)
 		var capsule_axis_point := Vector3(0.0, closest_segment_y, 0.0)
 		if body_point.distance_to(capsule_axis_point) >= body_mesh.radius + 0.02:
 			exposed_count += 1
