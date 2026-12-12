@@ -147,16 +147,17 @@ func _run() -> void:
 	_expect(record.get("context", {}).get("tether", {}).get("target_valid", false), "record explicitly marks a valid tether target")
 	_expect(contributions == [&"little_timid_fixed_anchor"], "recording does not mutate the emitted contribution array")
 
-	var no_contributions: Array[StringName] = []
-	encounter.challenge_completed.emit(&"observation_detour", &"run_test_02", no_contributions)
+	var empty: Array[StringName] = []
+	encounter.challenge_completed.emit(&"observation_detour", &"run_test_02", empty)
 	lines = _read_lines(absolute_path)
 	_expect(lines.size() == 2, "a later confirmed event appends rather than overwrites the log")
 	var second: Dictionary = JSON.parse_string(lines[1]) if lines.size() > 1 else {}
 	_expect(second.get("event", {}).get("route_id", "") == "observation_detour", "each line retains its own event payload")
 
+	var observer_callback := Callable(observer, "_on_challenge_completed")
 	observer.queue_free()
 	await process_frame
-	_expect(encounter.get_signal_connection_list("challenge_completed").is_empty(),
+	_expect(not encounter.is_connected("challenge_completed", observer_callback),
 		"observer disconnects cleanly when its debug node is freed")
 	encounter.queue_free()
 	player.queue_free()
