@@ -118,16 +118,16 @@ func _run() -> void:
 					pickup_activated = true
 					break
 			_expect(echo_seed.is_revealed() and not echo_seed.is_collected(),
-			"a laugh released from the high overlook reveals an uncollected root echo seed")
+				"a laugh released from the high overlook reveals an uncollected root echo seed")
 			_expect(pickup_activated,
-			"the revealed root echo seed activates its visible pickup area within the frame budget")
+				"the revealed root echo seed activates its visible pickup area within the frame budget")
 			_expect(echo_seed_area.get_overlapping_bodies().is_empty(),
-			"the revealed pickup area is observed without an overlapping body")
+				"the revealed pickup area is observed without an overlapping body")
 			player.collision_layer = player_collision_layer
 			player.force_update_transform()
 			await physics_frame
 			_expect(echo_seed.is_revealed() and not echo_seed.is_collected(),
-			"restoring player collision away from the seed does not collect it")
+				"restoring player collision away from the seed does not collect it")
 			player.global_position = echo_seed.global_position
 			await physics_frame
 			await physics_frame
