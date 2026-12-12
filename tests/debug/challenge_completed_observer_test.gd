@@ -6,6 +6,7 @@ class FakeSnapshot extends RefCounted:
 	var motion_locked: bool = false
 	var falling_out_of_bounds: bool = false
 	var floor_normal: Vector3 = Vector3.UP
+	var grounded_ticks: int = 6
 	var floor_collider_id: int = 987
 	var velocity_snapshot: Vector3 = Vector3(1.0, 0.0, -2.0)
 
@@ -22,6 +23,8 @@ class FakeEncounter extends Node:
 	func get_run_id() -> StringName: return &"run_test_01"
 	func get_selected_route_id() -> StringName: return &"direct_bridge"
 	func get_completed_route_id() -> StringName: return &"direct_bridge"
+	func get_current_gate_id() -> StringName: return &"east_landing_gate"
+	func get_observation_classification() -> String: return "WINDOW_MISS"
 
 
 class FakeBridge extends Node:
@@ -40,6 +43,7 @@ class FakeWind extends Node:
 class FakeCompanion extends Node:
 	func get_state() -> int: return 5
 	func get_run_id() -> StringName: return &"run_test_01"
+	func has_received_anchor_signal() -> bool: return true
 	func is_anchor_fact_active() -> bool: return true
 	func get_waypoint_index() -> int: return 2
 	func get_tether_tension() -> float: return 0.35
@@ -78,7 +82,13 @@ func _run() -> void:
 	_expect(host_source.contains("if not OS.is_debug_build()"), "host debug entry is guarded by the engine debug-build flag")
 	_expect(host_source.contains('load("res://scripts/debug/challenge_completed_observer.gd")'), "observer is loaded dynamically rather than as a static scene dependency")
 	_expect(not host_source.contains('preload("res://scripts/debug/challenge_completed_observer.gd")'), "release scene scripts do not preload the debug logger")
+	_expect(host_source.contains("var _debug_challenge_observer: Node"), "host retains the debug observer instance for its lifetime")
 	_expect(host_source.find("_install_debug_challenge_observer()") < host_source.find("_encounter.challenge_completed.connect(_on_challenge_completed)"), "observer subscribes before the host handler tears down the completed run")
+	var workflow_file := FileAccess.open("res://.github/workflows/godot-input-validation.yml", FileAccess.READ)
+	var workflow_source := workflow_file.get_as_text() if is_instance_valid(workflow_file) else ""
+	if is_instance_valid(workflow_file):
+		workflow_file.close()
+	_expect(workflow_source.contains("Run debug challenge completion observer tests"), "observer test is registered in the Godot runtime CI workflow")
 
 	var observer_script := load("res://scripts/debug/challenge_completed_observer.gd") as Script
 	_expect(is_instance_valid(observer_script), "debug challenge observer script loads in a debug test run")
@@ -129,7 +139,12 @@ func _run() -> void:
 	_expect(record.get("context", {}).get("wind", {}).get("normalized_pressure", -1.0) == 0.18, "record captures the read-only wind pressure")
 	_expect(record.get("context", {}).get("companion", {}).get("anchor_fact_active", false), "record captures the confirmed companion anchor fact")
 	_expect(record.get("context", {}).get("player", {}).get("motor", {}).get("floor_collider_id", 0) == 987, "record captures the motor's immutable floor collider fact")
+	_expect(record.get("context", {}).get("player", {}).get("motor", {}).get("grounded_ticks", 0) == 6, "record captures consecutive grounded ticks")
+	_expect(record.get("context", {}).get("encounter", {}).get("current_gate", "") == "east_landing_gate", "record captures the current route gate")
+	_expect(record.get("context", {}).get("classification", "") == "WINDOW_MISS", "record preserves a supported diagnostic classification")
+	_expect(record.get("context", {}).get("companion", {}).get("companion_anchor_received", false), "record distinguishes anchor receipt from the active anchor fact")
 	_expect(record.get("context", {}).get("tether", {}).get("target_id", "") == "little_timid_far_vine", "record captures the last read-only tether target")
+	_expect(record.get("context", {}).get("tether", {}).get("target_valid", false), "record explicitly marks a valid tether target")
 	_expect(contributions == [&"little_timid_fixed_anchor"], "recording does not mutate the emitted contribution array")
 
 	var no_contributions: Array[StringName] = []
