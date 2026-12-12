@@ -29,6 +29,8 @@ var _bridge: Node
 var _companion: Node
 var _tether: Node
 var _wind: Node
+var _observed_grounded_ticks: int = 0
+var _last_grounded_observation_frame: int = -1
 
 
 func bind(
@@ -57,6 +59,23 @@ func bind(
 	if not _encounter.is_connected("challenge_completed", callback):
 		_encounter.connect("challenge_completed", callback)
 	return true
+
+
+func _physics_process(_delta: float) -> void:
+	if not OS.is_debug_build() or not is_instance_valid(_motor) or not _motor.has_method("get_snapshot"):
+		return
+	var frame := Engine.get_physics_frames()
+	if frame == _last_grounded_observation_frame:
+		return
+	_last_grounded_observation_frame = frame
+	var snapshot: Variant = _motor.call("get_snapshot")
+	if snapshot == null:
+		_observed_grounded_ticks = 0
+		return
+	if bool(_read_snapshot_value(snapshot, "grounded", false)):
+		_observed_grounded_ticks += 1
+	else:
+		_observed_grounded_ticks = 0
 
 
 func _on_challenge_completed(
@@ -164,7 +183,7 @@ func _capture_motor_snapshot() -> Dictionary:
 	if _motor.has_method("get_grounded_ticks"):
 		grounded_ticks = int(_motor.call("get_grounded_ticks"))
 	else:
-		grounded_ticks = int(_read_snapshot_value(snapshot, "grounded_ticks", 0))
+		grounded_ticks = int(_read_snapshot_value(snapshot, "grounded_ticks", _observed_grounded_ticks))
 	return {
 		"physics_tick": int(_read_snapshot_value(snapshot, "physics_tick", 0)),
 		"grounded": bool(_read_snapshot_value(snapshot, "grounded", false)),
