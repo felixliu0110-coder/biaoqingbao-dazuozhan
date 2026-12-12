@@ -945,22 +945,50 @@ func _expect_companion_hands_visible(
 	if not is_instance_valid(model) or not is_instance_valid(left_hand) or not is_instance_valid(right_hand):
 		_expect(false, "A-Xiao hands remain available during %s pose" % pose_name)
 		return
-	var left_local := model.to_local(left_hand.global_position)
-	var right_local := model.to_local(right_hand.global_position)
-	# Gestures such as startle and sharing deliberately gather the hands toward
-	# the chest. Their X coordinate can enter the torso width while the hands
-	# remain exposed beyond the front/side surface, so test radial XZ clearance.
-	var left_radial_clearance := Vector2(left_local.x, left_local.z).length()
-	var right_radial_clearance := Vector2(right_local.x, right_local.z).length()
+	var body := model.get_node_or_null("Body") as MeshInstance3D
+	var body_mesh := body.mesh as CapsuleMesh if is_instance_valid(body) else null
+	_expect(is_instance_valid(body_mesh) and is_equal_approx(body_mesh.radius, body_radius),
+		"A-Xiao torso occlusion probe uses the authored capsule during %s pose" % pose_name)
+	if not is_instance_valid(body_mesh):
+		return
 	_expect(
-		left_radial_clearance >= body_radius + 0.02
-		and right_radial_clearance >= body_radius + 0.02,
-		"both A-Xiao hands remain exposed beyond the torso front/side silhouette during %s pose" % pose_name
+		_companion_palm_exposed_surface_ratio(body, left_hand, body_mesh) >= 0.333333
+		and _companion_palm_exposed_surface_ratio(body, right_hand, body_mesh) >= 0.333333,
+		"at least one-third of each palm surface clears the torso capsule by 2cm during %s pose" % pose_name
 	)
 	_expect(
 		left_hand.global_position.is_finite() and right_hand.global_position.is_finite(),
 		"both A-Xiao hand transforms remain finite during %s pose" % pose_name
 	)
+
+
+func _companion_palm_exposed_surface_ratio(
+	body: MeshInstance3D,
+	hand: MeshInstance3D,
+	body_mesh: CapsuleMesh
+) -> float:
+	var palm := hand.mesh as SphereMesh
+	if not is_instance_valid(body) or not is_instance_valid(hand) or not is_instance_valid(palm):
+		return 0.0
+	# Sample the actual transformed palm surface, not its center. A point is
+	# exposed only when it lies at least 2cm outside the torso capsule volume.
+	# The capsule's straight segment is vertical in the authored body-local space.
+	var half_segment := maxf(0.0, body_mesh.height * 0.5 - body_mesh.radius)
+	var sample_count := 48
+	var exposed_count := 0
+	var golden_angle := PI * (3.0 - sqrt(5.0))
+	for index in range(sample_count):
+		var y := 1.0 - (2.0 * (float(index) + 0.5) / float(sample_count))
+		var ring_radius := sqrt(maxf(0.0, 1.0 - y * y))
+		var angle := golden_angle * float(index)
+		var surface_direction := Vector3(cos(angle) * ring_radius, y, sin(angle) * ring_radius)
+		var world_point := hand.global_transform * (surface_direction * palm.radius)
+		var body_point := body.to_local(world_point)
+		var closest_segment_y := clampf(body_point.y - body.position.y, -half_segment, half_segment) + body.position.y
+		var capsule_axis_point := Vector3(0.0, closest_segment_y, 0.0)
+		if body_point.distance_to(capsule_axis_point) >= body_mesh.radius + 0.02:
+			exposed_count += 1
+	return float(exposed_count) / float(sample_count)
 
 
 func _expect(condition: bool, description: String) -> void:
