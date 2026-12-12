@@ -17,6 +17,8 @@ var _over_60 := 0
 var _over_30 := 0
 var _started_unix := 0
 var _ended_unix := 0
+var _started_at_iso := ""
+var _ended_at_iso := ""
 var _started_ticks_usec := 0
 var _ended_ticks_usec := 0
 var _temperature_start := "N/A"
@@ -33,7 +35,9 @@ func start(scene_name: String, scene_stage: String, scenario_id: String, tempera
 	_over_60 = 0
 	_over_30 = 0
 	_started_unix = int(Time.get_unix_time_from_system())
+	_started_at_iso = Time.get_datetime_string_from_system(false)
 	_ended_unix = 0
+	_ended_at_iso = ""
 	_started_ticks_usec = Time.get_ticks_usec()
 	_ended_ticks_usec = 0
 	_temperature_start = temperature if not temperature.is_empty() else "N/A"
@@ -49,6 +53,7 @@ func stop(temperature: String = "N/A") -> void:
 		return
 	_sampling = false
 	_ended_unix = int(Time.get_unix_time_from_system())
+	_ended_at_iso = Time.get_datetime_string_from_system(false)
 	_ended_ticks_usec = Time.get_ticks_usec()
 	_temperature_end = temperature if not temperature.is_empty() else "N/A"
 
@@ -74,6 +79,8 @@ func clear() -> void:
 	_over_30 = 0
 	_started_unix = 0
 	_ended_unix = 0
+	_started_at_iso = ""
+	_ended_at_iso = ""
 	_started_ticks_usec = 0
 	_ended_ticks_usec = 0
 	_temperature_start = "N/A"
@@ -103,6 +110,8 @@ func snapshot() -> Dictionary:
 		"duration_seconds": duration,
 		"started_at_unix": _started_unix,
 		"ended_at_unix": _ended_unix,
+		"started_at": _started_at_iso,
+		"ended_at": _ended_at_iso,
 		"temperature_start": _temperature_start,
 		"temperature_end": _temperature_end,
 		"fps_1_percent_low": low_fps,
