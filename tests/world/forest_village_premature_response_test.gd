@@ -341,20 +341,23 @@ func _run() -> void:
 		await _frames(3)
 		var main_player := main_scene.get_node("Player") as CharacterBody3D
 		var main_axiao := main_scene.get_node("AXiao") as AXiaoCompanion
-		var main_axiao_left_hand := main_scene.get_node("AXiao/VisualRoot/LeftArm/Hand") as MeshInstance3D
-		var main_axiao_right_hand := main_scene.get_node("AXiao/VisualRoot/RightArm/Hand") as MeshInstance3D
+		var main_axiao_left_hand := main_scene.get_node("AXiao/VisualRoot/AxiaoModel/LeftArm/Hand") as MeshInstance3D
+		var main_axiao_right_hand := main_scene.get_node("AXiao/VisualRoot/AxiaoModel/RightArm/Hand") as MeshInstance3D
 		_expect(is_instance_valid(main_axiao_left_hand) and is_instance_valid(main_axiao_right_hand)
 			and main_axiao_left_hand.mesh != null and main_axiao_right_hand.mesh != null
 			and main_axiao_left_hand.visible and main_axiao_right_hand.visible,
 			"the actual chapter companion model has two rendered hand meshes, not only the encounter observer")
-		var main_left_fingers := main_axiao_left_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
-		var main_right_fingers := main_axiao_right_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
-		_expect(main_left_fingers.size() == 5 and main_right_fingers.size() == 5,
-			"the actual chapter A-Xiao model renders five distinct hand digits on both sides")
+		if is_instance_valid(main_axiao_left_hand) and is_instance_valid(main_axiao_right_hand):
+			var main_left_fingers := main_axiao_left_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
+			var main_right_fingers := main_axiao_right_hand.get_children().filter(func(child: Node) -> bool: return child is MeshInstance3D)
+			_expect(main_left_fingers.size() == 5 and main_right_fingers.size() == 5,
+				"the actual chapter A-Xiao model renders five distinct hand digits on both sides")
+		else:
+			_expect(false, "the actual chapter A-Xiao model exposes both hand digit groups before inspecting fingers")
 		main_axiao._on_player_expression(&"test_laugh_hand_gesture", &"laugh", 1)
 		await _frames(8)
-		var main_left_arm := main_scene.get_node("AXiao/VisualRoot/LeftArm") as Node3D
-		var main_right_arm := main_scene.get_node("AXiao/VisualRoot/RightArm") as Node3D
+		var main_left_arm := main_scene.get_node("AXiao/VisualRoot/AxiaoModel/LeftArm") as Node3D
+		var main_right_arm := main_scene.get_node("AXiao/VisualRoot/AxiaoModel/RightArm") as Node3D
 		_expect(main_left_arm.rotation.z < -0.12 and main_right_arm.rotation.z > 0.12,
 			"the actual chapter companion visibly opens both arms during a laugh reaction")
 		var integrated_encounter := main_scene.get_node("World/Encounters/ForestVillagePrematureResponse") as ForestVillagePrematureResponse
