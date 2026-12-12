@@ -297,7 +297,7 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 		_grounded_stable_ticks = 0
 	var stable_before_tick := _grounded_stable_ticks
 	if _previous_grounded and current_grounded and stable_before_tick < required_grounded_ticks and _segment_crosses_expected_gate_plane(_previous_player_position, current_position):
-		_observation_classification = "GROUND_TICKS_SHORT"
+		_set_observation_classification("GROUND_TICKS_SHORT")
 	if current_grounded:
 		_grounded_stable_ticks += 1
 	else:
