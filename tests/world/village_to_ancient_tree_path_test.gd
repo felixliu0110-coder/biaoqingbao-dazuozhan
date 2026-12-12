@@ -94,12 +94,17 @@ func _run() -> void:
 				not level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED),
 				"the isolated chapter starts without a previously collected root echo seed"
 			)
+			# The player's capsule has a 0.35 radius. Its center can be outside the
+			# 0.72-radius seed sphere while the capsule still overlaps the pickup area.
+			# Exclude the player from Area3D detection only during the reveal observation.
+			var player_collision_layer := player.collision_layer
+			player.collision_layer = 0
 			player.global_position = lookout.global_position + Vector3(0.0, 1.1, 0.0)
+			player.force_update_transform()
 			await physics_frame
 			expression_system.pulse_released.emit(&"test:overlook-laugh", &"laugh", 9001)
-			# Move clear of the pickup before deferred monitoring is enabled. Otherwise
-			# the player can collect the seed on the same physics update that reveals it.
 			player.global_position = lookout.global_position + Vector3(20.0, 0.0, 20.0)
+			player.force_update_transform()
 			var pickup_activated := false
 			for _frame in range(8):
 				await process_frame
@@ -112,11 +117,18 @@ func _run() -> void:
 				):
 					pickup_activated = true
 					break
-			_expect(echo_seed.is_revealed() and not echo_seed.is_collected(),
-				"a laugh released from the high overlook reveals an uncollected root echo seed")
-			_expect(pickup_activated,
-				"the revealed root echo seed activates its visible pickup area within the frame budget")
-			player.global_position = echo_seed.global_position
+		_expect(echo_seed.is_revealed() and not echo_seed.is_collected(),
+			"a laugh released from the high overlook reveals an uncollected root echo seed")
+		_expect(pickup_activated,
+			"the revealed root echo seed activates its visible pickup area within the frame budget")
+		_expect(echo_seed_area.get_overlapping_bodies().is_empty(),
+			"the revealed pickup area is observed without an overlapping body")
+		player.collision_layer = player_collision_layer
+		player.force_update_transform()
+		await physics_frame
+		_expect(echo_seed.is_revealed() and not echo_seed.is_collected(),
+			"restoring player collision away from the seed does not collect it")
+		player.global_position = echo_seed.global_position
 			await physics_frame
 			await physics_frame
 			_expect(echo_seed.is_collected() and not echo_seed_visual.is_visible_in_tree(),
