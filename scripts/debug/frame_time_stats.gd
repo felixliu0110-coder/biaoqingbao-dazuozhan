@@ -53,6 +53,10 @@ func stop(temperature: String = "N/A") -> void:
 	_temperature_end = temperature if not temperature.is_empty() else "N/A"
 
 
+func is_sampling() -> bool:
+	return _sampling
+
+
 func add_frame(frame_ms: float) -> void:
 	if not _sampling or not is_finite(frame_ms) or frame_ms <= 0.0:
 		return
