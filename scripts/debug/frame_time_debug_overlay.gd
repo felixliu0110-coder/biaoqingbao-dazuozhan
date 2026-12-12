@@ -115,7 +115,8 @@ func _process(delta: float) -> void:
 	_refresh_elapsed += delta
 	if _refresh_elapsed >= 0.25:
 		_refresh_elapsed = 0.0
-		_update_labels()
+		if visible:
+			_update_labels()
 	_last_overlay_cost_ms = float(Time.get_ticks_usec() - started_usec) / 1000.0
 
 
@@ -141,7 +142,7 @@ func _format_snapshot(data: Dictionary, process_ms: float, physics_ms: float) ->
 		float(data.get("over_16_7ms_ratio", 0.0)) * 100.0, int(data.get("over_33_3ms_count", 0)),
 		float(data.get("over_33_3ms_ratio", 0.0)) * 100.0, process_ms, physics_ms,
 		str(data.get("temperature_start", "N/A")), str(data.get("temperature_end", "N/A")),
-		str(data.get("started_at_unix", 0)), str(data.get("ended_at_unix", 0))
+		str(data.get("started_at", "N/A")), str(data.get("ended_at", "N/A"))
 	]
 
 
@@ -168,18 +169,26 @@ func _clear_stats() -> void:
 
 
 func _on_scenario_selected(index: int) -> void:
+	var was_sampling := bool(_stats.call("is_sampling"))
+	var previous: Dictionary = _stats.call("snapshot")
+	if int(previous.get("sample_count", 0)) > 0:
+		_stats.call("stop", "N/A")
+		_stats.call("save_scenario_record")
 	_scenario_id = str(_scenario_select.get_item_metadata(index))
 	_scene_stage = _scenario_id
-	if bool((_stats.call("snapshot") as Dictionary).get("sampling", false)):
+	if was_sampling:
 		_stats.call("start", _scene_name, _scene_stage, _scenario_id, "N/A")
 	_update_labels()
 
 
 func _save_record() -> void:
 	_stats.call("stop", "N/A")
-	var record: Dictionary = _stats.call("save_scenario_record")
+	var current: Dictionary = _stats.call("snapshot")
+	var record: Dictionary = {}
+	if int(current.get("sample_count", 0)) > 0:
+		record = _stats.call("save_scenario_record")
 	_sampling_button.text = "开始采样"
-	_details_label.text = "已保存场景记录：%s" % str(record.get("scenario_name", "无有效记录"))
+	_details_label.text = "已保存场景记录：%s" % str(record.get("scenario_name", "无有效样本"))
 	_update_labels()
 
 
