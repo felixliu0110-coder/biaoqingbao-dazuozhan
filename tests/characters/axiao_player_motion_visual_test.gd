@@ -42,6 +42,7 @@ func _run() -> void:
 
 	var original_velocity := player.velocity
 	var original_position := player.global_position
+	var original_model_position := model.position
 	visual._on_snapshot_updated(MotorSnapshot.new(
 		false, MotorSnapshot.VerticalPhase.RISING, false, false,
 		Vector3(0.0, 7.0, 0.0), Vector3.UP, false, 1, 0
@@ -119,7 +120,7 @@ func _run() -> void:
 	visual._process(0.12)
 	_expect(left_arm.rotation.z > 0.30 and right_arm.rotation.z < -0.30,
 		"startle uses a fast outward arm burst distinct from laugh")
-	_expect(model.position.z > original_position.z - 0.01,
+	_expect(model.position.z > original_model_position.z - 0.01,
 		"startle recoils the visual body without moving the physical player root")
 	_expect(visual.play_pose(&"sharing"), "sharing pose can be played independently")
 	for _index in range(4):
@@ -128,7 +129,7 @@ func _run() -> void:
 	var sharing_right_hand := model.get_node("RightArm/Hand") as Node3D
 	_expect(sharing_right_hand.rotation.x > 0.70 and sharing_left_hand.rotation.x < -0.20,
 		"sharing assigns the right palm to the forward offering and keeps the left hand at the chest")
-	_expect(model.position.z < original_position.z,
+	_expect(model.position.z < original_model_position.z,
 		"sharing leans the visual body toward the player with a different weight shift")
 	_expect(not visual.play_pose(&"unknown_pose"), "unsupported pose IDs are rejected without creating a new action")
 	for _index in range(20):
