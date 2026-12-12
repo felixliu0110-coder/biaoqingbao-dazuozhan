@@ -90,18 +90,32 @@ func _run() -> void:
 			var player := chapter.get_node("Player") as CharacterBody3D
 			var expression_system := chapter.get_node("ExpressionSystem") as ExpressionSystem
 			player.set_physics_process(false)
+			_expect(
+				not level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED),
+				"the isolated chapter starts without a previously collected root echo seed"
+			)
 			player.global_position = lookout.global_position + Vector3(0.0, 1.1, 0.0)
 			await physics_frame
 			expression_system.pulse_released.emit(&"test:overlook-laugh", &"laugh", 9001)
-			for _frame in range(3):
-				if echo_seed.is_revealed():
-					break
+			# Move clear of the pickup before deferred monitoring is enabled. Otherwise
+			# the player can collect the seed on the same physics update that reveals it.
+			player.global_position = lookout.global_position + Vector3(20.0, 0.0, 20.0)
+			var pickup_activated := false
+			for _frame in range(8):
 				await process_frame
-			_expect(echo_seed.is_revealed(),
-				"a laugh released from the high overlook reveals the root echo seed")
-			await process_frame
-			_expect(echo_seed_visual.is_visible_in_tree() and echo_seed_area.monitoring,
-				"the revealed root echo seed activates its visible pickup area")
+				await physics_frame
+				if (
+					echo_seed.is_revealed()
+					and echo_seed_visual.is_visible_in_tree()
+					and echo_seed_area.monitoring
+					and echo_seed_area.monitorable
+				):
+					pickup_activated = true
+					break
+			_expect(echo_seed.is_revealed() and not echo_seed.is_collected(),
+				"a laugh released from the high overlook reveals an uncollected root echo seed")
+			_expect(pickup_activated,
+				"the revealed root echo seed activates its visible pickup area within the frame budget")
 			player.global_position = echo_seed.global_position
 			await physics_frame
 			await physics_frame
