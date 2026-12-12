@@ -162,6 +162,16 @@ func get_observation_classification() -> String:
 	return _observation_classification
 
 
+func _set_observation_classification(candidate: String) -> void:
+	const priority := ["WINDOW_MISS", "GROUND_TICKS_SHORT", "FLOOR_COLLIDER_MISMATCH", "ROUTE_ORDER_MISMATCH", "GATE_DIRECTION_OR_RANGE", "UNKNOWN"]
+	if candidate not in priority:
+		return
+	var current_rank: int = priority.find(_observation_classification)
+	var candidate_rank: int = priority.find(candidate)
+	if candidate_rank >= 0 and (current_rank < 0 or candidate_rank < current_rank):
+		_observation_classification = candidate
+
+
 func _resolve_local_targets() -> void:
 	_root_bridge = get_node_or_null(root_bridge_path) as RootBridgeController
 	_wind_cycle = get_node_or_null(wind_cycle_path) as WindCycleController
@@ -277,13 +287,13 @@ func _on_motor_snapshot_updated(snapshot: MotorSnapshot) -> void:
 		return
 	if snapshot.physics_tick != _last_motor_tick + 1:
 		if _previous_grounded and current_grounded and _segment_crosses_expected_gate_plane(_previous_player_position, current_position):
-			_observation_classification = "GROUND_TICKS_SHORT"
+			_set_observation_classification("GROUND_TICKS_SHORT")
 		_grounded_stable_ticks = 0
 		_set_route_sampling_baseline(snapshot.physics_tick, current_position, current_grounded, snapshot.floor_normal, snapshot.floor_collider_id)
 		return
 	if _previous_floor_collider_id != snapshot.floor_collider_id:
 		if _segment_crosses_expected_gate_plane(_previous_player_position, current_position):
-			_observation_classification = "FLOOR_COLLIDER_MISMATCH"
+			_set_observation_classification("FLOOR_COLLIDER_MISMATCH")
 		_grounded_stable_ticks = 0
 	var stable_before_tick := _grounded_stable_ticks
 	if _previous_grounded and current_grounded and stable_before_tick < required_grounded_ticks and _segment_crosses_expected_gate_plane(_previous_player_position, current_position):
@@ -305,6 +315,12 @@ func _sample_expected_route_gate(previous_position: Vector3, current_position: V
 		if not next_gate.is_empty():
 			candidates.append(next_gate)
 	var crossed: Array[StringName] = []
+	for gate_value in _route_gates.values():
+		var other_gate := gate_value as DirectedRouteGate
+		if not is_instance_valid(other_gate) or other_gate.stable_gate_id in candidates:
+			continue
+		if _segment_crosses_gate_plane(previous_position, current_position, other_gate):
+			_set_observation_classification("ROUTE_ORDER_MISMATCH")
 	for gate_id in candidates:
 		# bridge_commit requires live same-run contributions and safe wind.
 		# Once physically crossed, that proof is latched for this run: the tether
@@ -312,14 +328,23 @@ func _sample_expected_route_gate(previous_position: Vector3, current_position: V
 		if gate_id == &"bridge_commit" and not _has_valid_challenge_completion_facts(_run_id):
 			var bridge_gate := _route_gates.get(gate_id) as DirectedRouteGate
 			if is_instance_valid(bridge_gate) and _segment_crosses_gate_plane(_previous_player_position, current_position, bridge_gate):
-				_observation_classification = "WINDOW_MISS"
+				_set_observation_classification("WINDOW_MISS")
 			continue
 		if gate_id == &"east_exit" and _stable_passage_proven_run_id != _run_id:
 			continue
 		var gate: DirectedRouteGate = _route_gates.get(gate_id)
 		var expected_floor_id: int = _route_floor_collider_ids.get(gate_id, 0)
-		if expected_floor_id > 0 and floor_collider_id == expected_floor_id and is_instance_valid(gate) and gate.sample_segment(previous_position, current_position, _run_id, physics_tick):
-			crossed.append(gate_id)
+		if not is_instance_valid(gate):
+			continue
+		var plane_crossed := _segment_crosses_gate_plane(previous_position, current_position, gate)
+		if plane_crossed and expected_floor_id > 0 and floor_collider_id != expected_floor_id:
+			_set_observation_classification("FLOOR_COLLIDER_MISMATCH")
+			continue
+		if expected_floor_id > 0 and floor_collider_id == expected_floor_id:
+			if gate.sample_segment(previous_position, current_position, _run_id, physics_tick):
+				crossed.append(gate_id)
+			elif plane_crossed:
+				_set_observation_classification("GATE_DIRECTION_OR_RANGE")
 	# A single physics tick may prove at most one gate; large jumps cannot chain a route.
 	if crossed.size() == 1:
 		if crossed[0] == &"bridge_commit":
