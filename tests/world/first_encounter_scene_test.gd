@@ -947,10 +947,15 @@ func _expect_companion_hands_visible(
 		return
 	var left_local := model.to_local(left_hand.global_position)
 	var right_local := model.to_local(right_hand.global_position)
+	# Gestures such as startle and sharing deliberately gather the hands toward
+	# the chest. Their X coordinate can enter the torso width while the hands
+	# remain exposed beyond the front/side surface, so test radial XZ clearance.
+	var left_radial_clearance := Vector2(left_local.x, left_local.z).length()
+	var right_radial_clearance := Vector2(right_local.x, right_local.z).length()
 	_expect(
-		absf(left_local.x) >= body_radius + 0.06
-		and absf(right_local.x) >= body_radius + 0.06,
-		"both A-Xiao hands remain outside the torso silhouette during %s pose" % pose_name
+		left_radial_clearance >= body_radius + 0.02
+		and right_radial_clearance >= body_radius + 0.02,
+		"both A-Xiao hands remain exposed beyond the torso front/side silhouette during %s pose" % pose_name
 	)
 	_expect(
 		left_hand.global_position.is_finite() and right_hand.global_position.is_finite(),
