@@ -38,6 +38,7 @@ var _home_position: Vector3
 var _waypoint_index: int = 0
 var _settle_elapsed: float = 0.0
 var _anchor_fact_active: bool = false
+var _anchor_signal_received: bool = false
 var _visual_time: float = 0.0
 var _visual_root: Node3D
 var _visual_root_base := Vector3.ZERO
@@ -149,6 +150,7 @@ func begin_run(run_id: StringName) -> bool:
 	_waypoint_index = 0
 	_settle_elapsed = 0.0
 	_anchor_fact_active = false
+	_anchor_signal_received = false
 	velocity = Vector3.ZERO
 	global_position = _home_position
 	_set_state(State.OBSERVING)
@@ -299,6 +301,7 @@ func advance_behavior(delta: float) -> void:
 		State.OBSERVING:
 			_set_state(State.ALERTED)
 		State.ALERTED:
+			_anchor_signal_received = true
 			_set_state(State.SIGNALING)
 		State.SIGNALING:
 			_set_state(State.APPROACHING_ANCHOR)
@@ -438,6 +441,16 @@ func get_run_id() -> StringName:
 
 func is_anchor_fact_active() -> bool:
 	return _anchor_fact_active and _run_active
+
+
+## True once this run has entered the companion's explicit signaling phase.
+## This remains true if the later anchor fact becomes active; it is reset at run boundaries.
+func has_received_anchor_signal() -> bool:
+	return _anchor_signal_received and _run_active
+
+
+func is_anchor_fact_received() -> bool:
+	return has_received_anchor_signal()
 
 
 func get_waypoint_index() -> int:
