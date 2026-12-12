@@ -99,6 +99,7 @@ func _run() -> void:
 				await process_frame
 			_expect(echo_seed.is_revealed(),
 				"a laugh released from the high overlook reveals the root echo seed")
+			await process_frame
 			_expect(echo_seed_visual.is_visible_in_tree() and echo_seed_area.monitoring,
 				"the revealed root echo seed activates its visible pickup area")
 			player.global_position = echo_seed.global_position
@@ -287,9 +288,9 @@ func _run() -> void:
 				await physics_frame
 			_expect(reached_ground and route_tester.global_position.x > exit_center.x + 1.0, "the player can walk off the exit onto the continuous chapter ground beyond the first trail segment")
 			route_tester.queue_free()
+		save_repository.delete_snapshot()
 		chapter.queue_free()
 		await process_frame
-		save_repository.delete_snapshot()
 	_finish()
 
 
