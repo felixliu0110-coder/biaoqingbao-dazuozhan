@@ -12,6 +12,7 @@ on:
       - "scripts/characters/**"
       - "scripts/world/**"
       - "scripts/ui/**"
+      - "scripts/debug/**"
       - "scenes/**"
       - "tests/input/**"
       - "tests/player/**"
@@ -223,6 +224,9 @@ jobs:
 
       - name: Run debug challenge completion observer tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/debug/challenge_completed_observer_test.gd
+
+      - name: Run frame-time diagnostics statistics and export tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/debug/frame_time_diagnostics_test.gd
 
       - name: Run tether connection presentation lifecycle tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/tether_connection_presentation_test.gd
