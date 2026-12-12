@@ -93,8 +93,52 @@ func _run() -> void:
 		Vector3.ZERO, Vector3.UP, false, 3, 1
 	))
 	visual._process(0.02)
+
 	_expect(model.scale.y < scale_before_landing.y,
 		"landing produces a brief readable squash response")
+
+	_expect(visual.play_pose(&"laugh"), "laugh pose can be played by the presentation layer")
+	for _index in range(3):
+		visual._process(0.06)
+	var laugh_left_z := left_arm.rotation.z
+	var laugh_right_z := right_arm.rotation.z
+	_expect(laugh_left_z < -0.45 and laugh_right_z > 0.45,
+		"laugh uses the established symmetric outward arm accents")
+	_expect(visual.play_pose(&"curiosity"), "curiosity pose can be played independently")
+	for _index in range(5):
+		visual._process(0.10)
+	var curiosity_left_hand := model.get_node("LeftArm/Hand") as Node3D
+	var curiosity_right_hand := model.get_node("RightArm/Hand") as Node3D
+	_expect(curiosity_left_hand.rotation.x < -0.35 and curiosity_right_hand.rotation.x > 0.10,
+		"curiosity gives the left hand a distinct head-side gesture while the right hand gathers inward")
+	_expect(absf(left_arm.rotation.z - right_arm.rotation.z) > 0.45,
+		"curiosity is not a mirrored two-arm pose")
+	var curiosity_body_tilt := model.rotation.z
+	_expect(curiosity_body_tilt > 0.12, "curiosity includes a slow forward body inclination")
+	_expect(visual.play_pose(&"startle"), "startle pose can be played independently")
+	visual._process(0.12)
+	_expect(left_arm.rotation.z > 0.30 and right_arm.rotation.z < -0.30,
+		"startle uses a fast outward arm burst distinct from laugh")
+	_expect(model.position.z > original_position.z - 0.01,
+		"startle recoils the visual body without moving the physical player root")
+	_expect(visual.play_pose(&"sharing"), "sharing pose can be played independently")
+	for _index in range(4):
+		visual._process(0.10)
+	var sharing_left_hand := model.get_node("LeftArm/Hand") as Node3D
+	var sharing_right_hand := model.get_node("RightArm/Hand") as Node3D
+	_expect(sharing_right_hand.rotation.x > 0.70 and sharing_left_hand.rotation.x < -0.20,
+		"sharing assigns the right palm to the forward offering and keeps the left hand at the chest")
+	_expect(model.position.z < original_position.z,
+		"sharing leans the visual body toward the player with a different weight shift")
+	_expect(not visual.play_pose(&"unknown_pose"), "unsupported pose IDs are rejected without creating a new action")
+	for _index in range(20):
+		visual._process(0.10)
+	_expect(curiosity_left_hand.rotation.is_equal_approx(visual._base_left_hand_rotation)
+		and sharing_right_hand.rotation.is_equal_approx(visual._base_right_hand_rotation),
+		"gesture hands return to their authored neutral orientation after the end keyframe")
+	_expect(player.velocity.is_equal_approx(original_velocity)
+		and player.global_position.is_equal_approx(original_position),
+		"all four gesture animations leave physical movement and player position unchanged")
 
 	_expect(player.velocity.is_equal_approx(original_velocity),
 		"visual animation never writes the CharacterBody3D velocity")
