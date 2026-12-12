@@ -12,6 +12,21 @@ var _motor: CharacterMotor
 var _model: Node3D
 var _left_arm: Node3D
 var _right_arm: Node3D
+var _head: Node3D
+var _left_hand: Node3D
+var _right_hand: Node3D
+var _left_fingers: Array[Node3D] = []
+var _right_fingers: Array[Node3D] = []
+var _base_head_rotation: Vector3
+var _base_left_hand_rotation: Vector3
+var _base_right_hand_rotation: Vector3
+var _base_left_finger_rotations: Array[Vector3] = []
+var _base_right_finger_rotations: Array[Vector3] = []
+var _active_gesture: StringName = &""
+var _gesture_elapsed: float = 0.0
+var _gesture_attack: float = 0.2
+var _gesture_hold: float = 0.3
+var _gesture_release: float = 0.25
 var _snapshot: MotorSnapshot
 var _base_model_position: Vector3
 var _base_model_scale: Vector3
