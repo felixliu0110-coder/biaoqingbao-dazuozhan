@@ -29,6 +29,7 @@ var _gesture_hold: float = 0.3
 var _gesture_release: float = 0.25
 var _snapshot: MotorSnapshot
 var _base_model_position: Vector3
+var _base_model_rotation: Vector3
 var _base_model_scale: Vector3
 var _base_left_arm_rotation: Vector3
 var _base_right_arm_rotation: Vector3
