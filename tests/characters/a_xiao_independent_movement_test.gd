@@ -258,9 +258,9 @@ func _run() -> void:
 	var expected_player_yaw := atan2(-player_direction.x, -player_direction.z)
 	_expect(absf(wrapf(companion.global_rotation.y - expected_player_yaw, -PI, PI)) < 0.25,
 		"A-Xiao keeps nearby player attention ahead of chasing an ambient chime")
+	save_repository.delete_snapshot()
 	scene.queue_free()
 	await process_frame
-	save_repository.delete_snapshot()
 	_finish()
 
 
