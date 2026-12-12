@@ -41,13 +41,6 @@ func bind(
 	return true
 
 
-func _exit_tree() -> void:
-	if is_instance_valid(_encounter):
-		var callback := Callable(self, "_on_challenge_completed")
-		if _encounter.is_connected("challenge_completed", callback):
-			_encounter.disconnect("challenge_completed", callback)
-
-
 func _on_challenge_completed(
 	route_id: StringName,
 	run_id: StringName,
