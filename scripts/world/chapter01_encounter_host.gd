@@ -33,6 +33,7 @@ var _root_bridge: RootBridgeController
 var _companion: LittleTimidCompanion
 var _tether_presenter: TetherConnectionPresenter
 var _debug_challenge_observer: Node
+var _debug_frame_time_overlay: Control
 var _completed_this_session: bool = false
 var _initialized: bool = false
 var _suppress_restore_reconcile_once: bool = false
@@ -127,6 +128,7 @@ func _exit_tree() -> void:
 func _connect_runtime_hooks() -> void:
 	# Subscribe before the host's completion handler ends the run and resets its context.
 	_install_debug_challenge_observer()
+	_install_debug_frame_time_overlay()
 	if not _bounds.body_entered.is_connected(_on_encounter_bounds_body_entered):
 		_bounds.body_entered.connect(_on_encounter_bounds_body_entered)
 	if not _bounds.body_exited.is_connected(_on_encounter_bounds_body_exited):
@@ -172,6 +174,23 @@ func _install_debug_challenge_observer() -> void:
 	if not bool(_debug_challenge_observer.call("bind", _encounter, _player, _motor, _root_bridge, _companion, _tether, wind)):
 		_debug_challenge_observer.queue_free()
 		_debug_challenge_observer = null
+
+
+func _install_debug_frame_time_overlay() -> void:
+	if not OS.is_debug_build() or is_instance_valid(_debug_frame_time_overlay):
+		return
+	# Dynamically load the diagnostics panel so Release has no static script dependency.
+	var hud := get_node_or_null("../HUD") as CanvasLayer
+	if not is_instance_valid(hud):
+		return
+	var overlay_script := load("res://scripts/debug/frame_time_debug_overlay.gd") as Script
+	if not is_instance_valid(overlay_script):
+		return
+	_debug_frame_time_overlay = overlay_script.new() as Control
+	if not is_instance_valid(_debug_frame_time_overlay):
+		return
+	_debug_frame_time_overlay.name = "FrameTimeDebugOverlay"
+	hud.add_child(_debug_frame_time_overlay)
 
 
 func get_completed_this_session() -> bool:
