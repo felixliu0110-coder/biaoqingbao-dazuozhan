@@ -35,6 +35,7 @@ on:
       - "scripts/characters/**"
       - "scripts/world/**"
       - "scripts/ui/**"
+      - "scripts/debug/**"
       - "scenes/**"
       - "tests/input/**"
       - "tests/player/**"
