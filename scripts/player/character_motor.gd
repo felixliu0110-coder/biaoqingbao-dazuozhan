@@ -83,7 +83,6 @@ func _physics_process(delta: float) -> void:
 	_body.move_and_slide()
 
 	var grounded := _body.is_on_floor()
-	_grounded_ticks = _grounded_ticks + 1 if grounded else 0
 	var landed_now := grounded and not was_grounded and not _suppress_next_landed_event
 	var left_ground_now := not grounded and was_grounded
 	if landed_now:
@@ -329,6 +328,8 @@ func _build_snapshot(landed_now: bool) -> MotorSnapshot:
 			floor_collider_id = _last_floor_collider_id
 	else:
 		_last_floor_collider_id = 0
+	var stable_grounded := grounded and not _motion_locked and floor_normal.y >= cos(deg_to_rad(50.0)) and floor_collider_id > 0
+	_grounded_ticks = _grounded_ticks + 1 if stable_grounded else 0
 	return MotorSnapshot.new(
 		grounded,
 		vertical_phase,
