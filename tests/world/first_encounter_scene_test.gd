@@ -960,6 +960,21 @@ func _expect_companion_hands_visible(
 		left_hand.global_position.is_finite() and right_hand.global_position.is_finite(),
 		"both A-Xiao hand transforms remain finite during %s pose" % pose_name
 	)
+	# Negative control: deliberately bury both palms at the torso capsule center.
+	# The same surface sampler must reject this known-occluded configuration.
+	var left_original_transform := left_hand.global_transform
+	var right_original_transform := right_hand.global_transform
+	var buried_transform := Transform3D(Basis.IDENTITY, body.global_position)
+	left_hand.global_transform = buried_transform
+	right_hand.global_transform = buried_transform
+	var buried_left_ratio := _companion_palm_exposed_surface_ratio(body, left_hand, body_mesh)
+	var buried_right_ratio := _companion_palm_exposed_surface_ratio(body, right_hand, body_mesh)
+	left_hand.global_transform = left_original_transform
+	right_hand.global_transform = right_original_transform
+	_expect(
+		buried_left_ratio < 0.333333 and buried_right_ratio < 0.333333,
+		"the palm visibility probe rejects both hands when deliberately buried inside the torso during %s pose" % pose_name
+	)
 
 
 func _companion_palm_exposed_surface_ratio(
