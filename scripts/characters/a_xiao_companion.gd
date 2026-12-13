@@ -30,6 +30,7 @@ enum CompanionState {
 @export_range(0.5, 8.0, 0.1) var interaction_range: float = 3.2
 @export_range(0.5, 5.0, 0.1) var speech_duration: float = 2.4
 @export_range(1.0, 12.0, 0.5) var reaction_range: float = 6.0
+@export_range(0.5, 4.0, 0.1) var elastic_plant_observation_range: float = 1.8
 @export_range(0.2, 2.0, 0.05) var wander_speed: float = 0.72
 @export_range(0.5, 2.0, 0.05) var wander_radius: float = 0.95
 @export_range(1.0, 4.0, 0.1) var social_pause_range: float = 3.0
@@ -48,11 +49,15 @@ var _hollow_bell_fruit: HollowBellFruit
 var _resonance_seed: ResonanceSeed
 var _elastic_plant: ElasticPlant
 
-# Plant event telemetry only; this batch deliberately does not drive the FSM.
+# First-encounter plant event telemetry and one-shot attempt guards.
+const AXIAO_INITIAL_PULL_ATTEMPT_ID: StringName = &"axiao_initial_pull"
 var last_elastic_plant_event_name: StringName = &""
 var last_elastic_plant_action_type: StringName = &""
 var last_elastic_plant_result: StringName = &""
 var last_elastic_plant_attempt_id: StringName = &""
+var _elastic_plant_observation_requested: bool = false
+var _handled_elastic_plant_attempt_ids: Dictionary = {}
+var _handled_elastic_plant_action_types: Dictionary = {}
 
 # Accepted seed-event telemetry only; this batch does not drive companion FSM transitions.
 var last_seed_event_name: StringName = &""
@@ -183,6 +188,13 @@ func reset_companion_fsm() -> void:
 	last_seed_event_name = &""
 	last_seed_event_activation_token = &""
 	last_seed_event_detail_token = &""
+	last_elastic_plant_event_name = &""
+	last_elastic_plant_action_type = &""
+	last_elastic_plant_result = &""
+	last_elastic_plant_attempt_id = &""
+	_elastic_plant_observation_requested = false
+	_handled_elastic_plant_attempt_ids.clear()
+	_handled_elastic_plant_action_types.clear()
 
 
 func _ready() -> void:
@@ -313,13 +325,40 @@ func _exit_tree() -> void:
 
 
 
-# Plant callbacks are telemetry-only in this batch. They intentionally do not
-# trigger companion FSM transitions, milestones, persistence, or seed changes.
+# The companion owns proximity detection; the plant emits the authoritative
+# observed event synchronously, and that event owns the FSM transition.
+func _update_elastic_plant_observation() -> void:
+	if (
+		current_state != CompanionState.Observing
+		or _elastic_plant_observation_requested
+		or not is_instance_valid(_elastic_plant)
+	):
+		return
+	var offset := _elastic_plant.global_position - global_position
+	offset.y = 0.0
+	if offset.length() > elastic_plant_observation_range:
+		return
+	_elastic_plant_observation_requested = true
+	_elastic_plant.begin_observation()
+
+
 func _on_elastic_plant_observed() -> void:
 	last_elastic_plant_event_name = &"observed"
 	last_elastic_plant_action_type = &""
 	last_elastic_plant_result = &""
 	last_elastic_plant_attempt_id = &""
+	if not transition_state(
+		CompanionState.TryingToHelp,
+		&"elastic_plant_observed",
+		&"",
+		&"elastic_plant:observed"
+	):
+		return
+	if is_instance_valid(_elastic_plant):
+		_elastic_plant.attempt(
+			ElasticPlant.ACTION_PULL,
+			AXIAO_INITIAL_PULL_ATTEMPT_ID
+		)
 
 
 func _on_elastic_plant_attempt_resolved(
@@ -327,10 +366,27 @@ func _on_elastic_plant_attempt_resolved(
 	result: StringName,
 	attempt_id: StringName
 ) -> void:
+	if (
+		current_state != CompanionState.TryingToHelp
+		or action_type != ElasticPlant.ACTION_PULL
+		or result != ElasticPlant.RESULT_FAILED_STILL_COMPRESSED
+		or attempt_id.is_empty()
+		or _handled_elastic_plant_attempt_ids.has(attempt_id)
+		or _handled_elastic_plant_action_types.has(action_type)
+	):
+		return
+	_handled_elastic_plant_attempt_ids[attempt_id] = true
+	_handled_elastic_plant_action_types[action_type] = true
 	last_elastic_plant_event_name = &"attempt_resolved"
 	last_elastic_plant_action_type = action_type
 	last_elastic_plant_result = result
 	last_elastic_plant_attempt_id = attempt_id
+	transition_state(
+		CompanionState.Curious,
+		&"elastic_plant_failed_still_compressed",
+		&"",
+		StringName("elastic_plant:attempt_resolved:%s" % String(attempt_id))
+	)
 
 
 # Only LevelFlow's confirmed high-platform milestone may enter the terminal state.
@@ -504,6 +560,7 @@ func _record_seed_event(
 
 
 func _process(delta: float) -> void:
+	_update_elastic_plant_observation()
 	_idle_time += delta
 	_reaction_time_left = maxf(0.0, _reaction_time_left - delta)
 	_listening_reaction_time_left = maxf(0.0, _listening_reaction_time_left - delta)

@@ -57,6 +57,40 @@ func _run_tests() -> void:
 		and discovery_toast.anchor_bottom <= 0.22,
 		"discovery feedback stays within the central upper HUD region away from edge cutouts and touch controls")
 	var a_xiao := scene.get_node("AXiao") as AXiaoCompanion
+	var elastic_plant := scene.get_node("World/ElasticPlant") as ElasticPlant
+	var plant_snapshot := elastic_plant.get_attempt_snapshot()
+	_expect(
+		plant_snapshot.observed
+		and a_xiao.previous_state == AXiaoCompanion.CompanionState.TryingToHelp
+		and a_xiao.current_state == AXiaoCompanion.CompanionState.Curious,
+		"plant observed event drives TryingToHelp, then failed autonomous pull drives Curious"
+	)
+	_expect(
+		plant_snapshot.attempt_count == 1
+		and plant_snapshot.attempt_actions.has(ElasticPlant.ACTION_PULL)
+		and a_xiao.last_elastic_plant_result == ElasticPlant.RESULT_FAILED_STILL_COMPRESSED,
+		"A-Xiao performs one pull and records failed-still-compressed"
+	)
+	var duplicate_same_attempt := elastic_plant.attempt(
+		ElasticPlant.ACTION_PULL,
+		AXiaoCompanion.AXIAO_INITIAL_PULL_ATTEMPT_ID
+	)
+	var duplicate_same_action := elastic_plant.attempt(
+		ElasticPlant.ACTION_PULL,
+		&"axiao_duplicate_pull"
+	)
+	a_xiao._on_elastic_plant_attempt_resolved(
+		ElasticPlant.ACTION_PULL,
+		ElasticPlant.RESULT_FAILED_STILL_COMPRESSED,
+		AXiaoCompanion.AXIAO_INITIAL_PULL_ATTEMPT_ID
+	)
+	_expect(
+		not duplicate_same_attempt.accepted
+		and not duplicate_same_action.accepted
+		and a_xiao.previous_state == AXiaoCompanion.CompanionState.TryingToHelp
+		and a_xiao.current_state == AXiaoCompanion.CompanionState.Curious,
+		"duplicate attempt id/action cannot settle or transition twice"
+	)
 	var interaction_system := scene.get_node("InteractionSystem") as InteractionSystem
 	_expect(
 		level_flow.milestone_confirmed.is_connected(a_xiao._on_level_flow_milestone_confirmed),
