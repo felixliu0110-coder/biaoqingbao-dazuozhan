@@ -443,6 +443,7 @@ expression_system_path = NodePath("../ExpressionSystem")
 level_flow_path = NodePath("../LevelFlow")
 shy_shell_path = NodePath("../World/ShyShellPod")
 hollow_bell_fruit_path = NodePath("../World/HollowBellFruit")
+resonance_seed_path = NodePath("../World/ResonanceSeed")
 
 [node name="VisualRoot" type="Node3D" parent="AXiao"]
 

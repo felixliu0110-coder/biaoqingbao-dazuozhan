@@ -23,6 +23,7 @@ enum CompanionState {
 @export var level_flow_path: NodePath
 @export var shy_shell_path: NodePath
 @export var hollow_bell_fruit_path: NodePath
+@export var resonance_seed_path: NodePath
 @export var visual_root_path: NodePath = NodePath("VisualRoot")
 @export var speech_label_path: NodePath = NodePath("SpeechBubble")
 @export_range(0.5, 8.0, 0.1) var interaction_range: float = 3.2
@@ -43,6 +44,13 @@ var _expression_system: ExpressionSystem
 var _level_flow: LevelFlow
 var _shy_shell_pod: ShyShellPod
 var _hollow_bell_fruit: HollowBellFruit
+var _resonance_seed: ResonanceSeed
+
+# Accepted seed-event telemetry only; this batch does not drive companion FSM transitions.
+var last_seed_event_name: StringName = &""
+var last_seed_event_activation_token: StringName = &""
+var last_seed_event_detail_token: StringName = &""
+var _handled_seed_event_keys: Dictionary = {}
 var _visual_root: Node3D
 var _speech_label: Label3D
 var _head: Node3D
@@ -121,6 +129,7 @@ func _resolve_scene_references() -> void:
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_shy_shell_pod = get_node_or_null(shy_shell_path) as ShyShellPod
 	_hollow_bell_fruit = get_node_or_null(hollow_bell_fruit_path) as HollowBellFruit
+	_resonance_seed = get_node_or_null(resonance_seed_path) as ResonanceSeed
 	_visual_root = get_node_or_null(visual_root_path) as Node3D
 	_speech_label = get_node_or_null(speech_label_path) as Label3D
 	_head = get_node_or_null(NodePath("VisualRoot/AxiaoModel/Head")) as Node3D
@@ -149,6 +158,25 @@ func _register_scene_hooks() -> void:
 	if is_instance_valid(_hollow_bell_fruit):
 		if not _hollow_bell_fruit.chimed.is_connected(_on_hollow_bell_chimed):
 			_hollow_bell_fruit.chimed.connect(_on_hollow_bell_chimed)
+	if is_instance_valid(_resonance_seed):
+		# LevelFlow restores the seed before AXiao's _ready() in this scene.
+		# Adopt only the seed's live authoritative token; this is not an event record.
+		if _resonance_seed.get_state() == ResonanceSeed.State.DORMANT:
+			current_activation_token = &""
+		else:
+			current_activation_token = _resonance_seed.get_activation_token()
+		if not _resonance_seed.state_changed.is_connected(_on_seed_state_changed):
+			_resonance_seed.state_changed.connect(_on_seed_state_changed)
+		if not _resonance_seed.seed_landed_valid.is_connected(_on_seed_landed_valid):
+			_resonance_seed.seed_landed_valid.connect(_on_seed_landed_valid)
+		if not _resonance_seed.bounce_ready.is_connected(_on_seed_bounce_ready):
+			_resonance_seed.bounce_ready.connect(_on_seed_bounce_ready)
+		if not _resonance_seed.bounce_consumed.is_connected(_on_seed_bounce_consumed):
+			_resonance_seed.bounce_consumed.connect(_on_seed_bounce_consumed)
+		if not _resonance_seed.return_started.is_connected(_on_seed_return_started):
+			_resonance_seed.return_started.connect(_on_seed_return_started)
+		if not _resonance_seed.seed_returned.is_connected(_on_seed_returned):
+			_resonance_seed.seed_returned.connect(_on_seed_returned)
 
 
 func _exit_tree() -> void:
@@ -167,6 +195,145 @@ func _exit_tree() -> void:
 	if is_instance_valid(_hollow_bell_fruit):
 		if _hollow_bell_fruit.chimed.is_connected(_on_hollow_bell_chimed):
 			_hollow_bell_fruit.chimed.disconnect(_on_hollow_bell_chimed)
+	if is_instance_valid(_resonance_seed):
+		if _resonance_seed.state_changed.is_connected(_on_seed_state_changed):
+			_resonance_seed.state_changed.disconnect(_on_seed_state_changed)
+		if _resonance_seed.seed_landed_valid.is_connected(_on_seed_landed_valid):
+			_resonance_seed.seed_landed_valid.disconnect(_on_seed_landed_valid)
+		if _resonance_seed.bounce_ready.is_connected(_on_seed_bounce_ready):
+			_resonance_seed.bounce_ready.disconnect(_on_seed_bounce_ready)
+		if _resonance_seed.bounce_consumed.is_connected(_on_seed_bounce_consumed):
+			_resonance_seed.bounce_consumed.disconnect(_on_seed_bounce_consumed)
+		if _resonance_seed.return_started.is_connected(_on_seed_return_started):
+			_resonance_seed.return_started.disconnect(_on_seed_return_started)
+		if _resonance_seed.seed_returned.is_connected(_on_seed_returned):
+			_resonance_seed.seed_returned.disconnect(_on_seed_returned)
+
+
+
+# These callbacks only validate and record authoritative seed facts. They do not
+# trigger companion FSM transitions or presentation reactions.
+func _on_seed_state_changed(
+	previous_seed_state: int,
+	current_seed_state: int,
+	activation_token: StringName
+) -> void:
+	if not is_instance_valid(_resonance_seed):
+		return
+	if (
+		current_seed_state == ResonanceSeed.State.DORMANT
+		and activation_token.is_empty()
+		and _resonance_seed.get_state() == ResonanceSeed.State.DORMANT
+		and _resonance_seed.get_activation_token().is_empty()
+	):
+		# A reset's empty-token DORMANT event is not recorded, but it closes
+		# the previous lifecycle so a subsequent restored token can be adopted.
+		current_activation_token = &""
+		_handled_seed_event_keys.clear()
+		return
+	if (
+		activation_token.is_empty()
+		or _resonance_seed.get_state() != current_seed_state
+		or _resonance_seed.get_activation_token() != activation_token
+	):
+		return
+
+	# A fresh token may enter through normal launch or authoritative checkpoint
+	# restoration. Neither path causes an FSM transition in this batch.
+	if current_activation_token.is_empty():
+		if (
+			previous_seed_state != ResonanceSeed.State.DORMANT
+			or current_seed_state not in [
+				ResonanceSeed.State.LAUNCHED,
+				ResonanceSeed.State.BOUNCE_READY,
+			]
+		):
+			return
+		current_activation_token = activation_token
+	elif current_activation_token != activation_token:
+		return
+
+	_record_seed_event(&"state_changed", activation_token)
+
+
+func _on_seed_landed_valid(activation_token: StringName) -> void:
+	if not _matches_current_seed_token(activation_token):
+		return
+	_record_seed_event(&"seed_landed_valid", activation_token)
+
+
+func _on_seed_bounce_ready(activation_token: StringName) -> void:
+	if not _matches_current_seed_token(activation_token):
+		return
+	_record_seed_event(&"bounce_ready", activation_token)
+
+
+func _on_seed_bounce_consumed(
+	contact_token: StringName,
+	activation_token: StringName
+) -> void:
+	if contact_token.is_empty() or not _matches_current_seed_token(activation_token):
+		return
+	_record_seed_event(&"bounce_consumed", activation_token, contact_token)
+
+
+func _on_seed_return_started(_reason: StringName) -> void:
+	if not is_instance_valid(_resonance_seed) or current_activation_token.is_empty():
+		return
+	# This signal has no token. Correlate it only through the seed's current
+	# authoritative token; do not invent or synthesize a signal token.
+	if (
+		_resonance_seed.get_state() != ResonanceSeed.State.RETURNING
+		or _resonance_seed.get_activation_token() != current_activation_token
+	):
+		return
+	_record_seed_event(&"return_started", current_activation_token)
+
+
+func _on_seed_returned(activation_token: StringName) -> void:
+	if (
+		activation_token.is_empty()
+		or activation_token != current_activation_token
+		or not is_instance_valid(_resonance_seed)
+		or _resonance_seed.get_state() != ResonanceSeed.State.DORMANT
+		or not _resonance_seed.get_activation_token().is_empty()
+	):
+		return
+	_record_seed_event(&"seed_returned", activation_token)
+	# The seed clears its own token before emitting this signal. Keep the
+	# accepted record, then close the cached lifecycle token.
+	current_activation_token = &""
+
+
+func _matches_current_seed_token(activation_token: StringName) -> bool:
+	return (
+		not activation_token.is_empty()
+		and not current_activation_token.is_empty()
+		and activation_token == current_activation_token
+		and is_instance_valid(_resonance_seed)
+		and _resonance_seed.get_activation_token() == activation_token
+	)
+
+
+func _record_seed_event(
+	event_name: StringName,
+	associated_activation_token: StringName,
+	detail_token: StringName = &""
+) -> void:
+	if associated_activation_token.is_empty():
+		return
+	var event_key := "%s|%s|%s" % [
+		String(event_name),
+		String(associated_activation_token),
+		String(detail_token),
+	]
+	if _handled_seed_event_keys.has(event_key):
+		return
+	_handled_seed_event_keys[event_key] = true
+	last_seed_event_name = event_name
+	# For return_started this is lifecycle context, not a token carried by the signal.
+	last_seed_event_activation_token = associated_activation_token
+	last_seed_event_detail_token = detail_token
 
 
 func _process(delta: float) -> void:
