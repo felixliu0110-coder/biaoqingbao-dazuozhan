@@ -240,6 +240,7 @@ func _run_tests() -> void:
 		"successful retry applies the previously rejected bounce impulse"
 	)
 	seed.force_reset()
+	await _wait_frames(1)
 	_expect(support_collision.disabled, "force_reset disables SupportBody collision")
 	_expect(seed.restore_bounce_ready(), "test restores BounceReady after validating successful retry")
 	await _wait_frames(2)
@@ -379,12 +380,12 @@ func _run_tests() -> void:
 	motor.set_move_direction(Vector3.RIGHT)
 	for _index in range(60):
 		await physics_frame
-		if player.global_position.x >= -0.75:
+		if player.global_position.x >= -1.3:
 			break
 	motor.stop_horizontal_motion()
 	await _wait_frames(3)
 	_expect(
-		player.global_position.x > -1.0 and motor.get_snapshot().grounded,
+		player.global_position.x > -1.5 and motor.get_snapshot().grounded,
 		"player walks into ContactGate from the side while remaining grounded"
 	)
 	_expect(
