@@ -66,7 +66,7 @@ rings = 3
 [node name="Geometry" type="Node3D" parent="."]
 
 [node name="GorgeApproachGround" type="StaticBody3D" parent="Geometry"]
-position = Vector3(0, -0.5, -19.75)
+position = Vector3(0, -0.5, -2.25)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/GorgeApproachGround"]
 shape = SubResource("BoxShape_gorge_approach")
