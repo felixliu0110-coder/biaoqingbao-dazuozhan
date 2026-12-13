@@ -35,6 +35,7 @@ var _tether_presenter: TetherConnectionPresenter
 var _debug_challenge_observer: Node
 var _debug_frame_time_overlay: Control
 var _completed_this_session: bool = false
+var _completion_locked_run_id: StringName = &""
 var _initialized: bool = false
 var _suppress_restore_reconcile_once: bool = false
 var _entry_poll_suspended_frames: int = 0
@@ -246,6 +247,7 @@ func _start_encounter_run_if_needed() -> void:
 	if run_id.is_empty():
 		push_error("Chapter01EncounterHost: encounter run could not start.")
 		return
+	_completion_locked_run_id = &""
 	_touch_controls.set_tether_mode(true)
 	_tether_presenter.begin_run(run_id)
 	_set_instruction("前方的根桥断开了。观察风和藤蔓，点按「牵念」建立连接；连接后可以自由移动和跳跃。再点一次可主动断开。")
@@ -304,6 +306,9 @@ func _on_challenge_completed(
 		return
 	if contribution_ids.is_empty():
 		push_warning("Chapter01EncounterHost: completed route has no companion contribution.")
+	# Completion is terminal for this run's HUD. Lock before ending the tether,
+	# because ending it can synchronously emit stale bridge/companion updates.
+	_completion_locked_run_id = run_id
 	_completed_this_session = true
 	var route_label := "观察绕行" if route_id == &"observation_detour" else "直接跨越"
 	_set_instruction("小怂主动帮你固定了藤桥。\n你们一起通过了断根风道（%s）。" % route_label)
@@ -337,12 +342,14 @@ func _reconcile_encounter_after_restore() -> void:
 
 
 func _on_stable_passage_committed(run_id: StringName) -> void:
-	if _is_current_run(run_id):
+	if _can_update_run_instruction(run_id):
 		_set_instruction("你已经安全通过藤桥！继续前往东侧出口，完成这段路程。")
 
 
 func _on_tether_session_rejected(reason: StringName, _input_sequence: int) -> void:
 	if not is_instance_valid(_encounter) or not _encounter.is_run_active():
+		return
+	if _completion_locked_run_id == _encounter.get_run_id():
 		return
 	match reason:
 		&"no_target":
@@ -365,7 +372,7 @@ func _on_tether_session_state_changed(state: int, _session_id: StringName) -> vo
 
 
 func _on_companion_state_changed(state: int, run_id: StringName) -> void:
-	if not _is_current_run(run_id):
+	if not _can_update_run_instruction(run_id):
 		return
 	if _encounter.is_stable_passage_exit_pending(run_id):
 		_set_instruction("你已经安全通过藤桥！继续前往东侧出口，完成这段路程。")
@@ -386,7 +393,7 @@ func _on_companion_state_changed(state: int, run_id: StringName) -> void:
 
 
 func _on_bridge_state_changed(state: int, run_id: StringName) -> void:
-	if not _is_current_run(run_id):
+	if not _can_update_run_instruction(run_id):
 		return
 	if _encounter.is_stable_passage_exit_pending(run_id):
 		_set_instruction("你已经安全通过藤桥！继续前往东侧出口，完成这段路程。")
@@ -402,6 +409,10 @@ func _on_bridge_state_changed(state: int, run_id: StringName) -> void:
 			_set_instruction("风势减弱，藤桥稳定了！沿桥通过。牵念会保持连接，再点按可断开。")
 		RootBridgeController.State.RECOVERING:
 			_set_instruction("风势太强，藤桥暂时不稳定。观察风向，等待安全窗口或选择观察路线。")
+
+
+func _can_update_run_instruction(run_id: StringName) -> bool:
+	return _is_current_run(run_id) and _completion_locked_run_id != run_id
 
 
 func _is_current_run(run_id: StringName) -> bool:
