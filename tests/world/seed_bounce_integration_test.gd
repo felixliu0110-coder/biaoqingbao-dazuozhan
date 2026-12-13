@@ -78,7 +78,7 @@ func _run_tests() -> void:
 	seed.add_child(seed_shape)
 	var support_body := StaticBody3D.new()
 	support_body.name = "SupportBody"
-	support_body.collision_layer = 1
+	support_body.collision_layer = 0
 	support_body.collision_mask = 0
 	var support_collision := CollisionShape3D.new()
 	support_collision.name = "SupportCollision"
@@ -128,6 +128,7 @@ func _run_tests() -> void:
 	contact_gate.bounce_surface_path = NodePath("..")
 	contact_gate.gate_id = &"seed_top_gate_test"
 	contact_gate.collision_mask = 1
+	contact_gate.monitoring = false
 	var gate_shape := CollisionShape3D.new()
 	var gate_box := BoxShape3D.new()
 	gate_box.size = Vector3(2.0, 3.0, 3.0)
@@ -143,6 +144,7 @@ func _run_tests() -> void:
 	_expect(landing_zone.is_valid_floor_collider(floor_body), "seed landing zone accepts its designated floor support collider")
 	_expect(support_collision.disabled, "SupportBody collision starts disabled")
 	_expect(support_body.collision_layer == 0, "SupportBody collision layer starts disabled")
+	_expect(not contact_gate.monitoring, "ContactGate monitoring starts disabled")
 	_expect(not landing_zone.is_valid_floor_collider(wrong_floor_body), "seed landing zone rejects a different horizontal support collider")
 	motor.set_motion_locked(true)
 
@@ -166,6 +168,16 @@ func _run_tests() -> void:
 	_expect(support_body.collision_layer == 1, "BounceReady restores SupportBody to the player's floor collision layer")
 	_expect(contact_gate.monitoring, "BounceReady enables ContactGate monitoring")
 	_expect(support_body.get_instance_id() > 0, "SupportBody exposes a live instance ID")
+	var stable_seed_transform := seed.global_transform
+	seed.global_position += Vector3(0.25, 0.0, 0.0)
+	await _wait_frames(1)
+	_expect(
+		support_body.global_position.is_equal_approx(seed.global_position + Vector3(0.0, -0.06, 0.0)),
+		"SupportBody follows the seed transform during BounceReady"
+	)
+	seed.global_transform = stable_seed_transform
+	seed.force_update_transform()
+	await _wait_frames(2)
 	_expect(seed.is_on_floor(), "BounceReady seed is physically supported by the landing floor")
 	_expect(_landed_tokens.size() == 1, "valid seed landing emits one confirmed fact")
 	_expect(
@@ -428,6 +440,9 @@ func _run_tests() -> void:
 	print("SEED TEST: player bounce wait complete velocity=%s seed_state=%d" % [str(motor.get_snapshot().velocity_snapshot), seed.get_state()])
 	var returned := await _wait_for_seed_state(seed, ResonanceSeed.State.DORMANT, 120)
 	_expect(returned, "seed returns from Cooldown to Dormant")
+	_expect(support_collision.disabled, "finish_return leaves SupportBody collision disabled")
+	_expect(support_body.collision_layer == 0, "finish_return leaves SupportBody collision layer disabled")
+	_expect(not contact_gate.monitoring, "finish_return leaves ContactGate monitoring disabled")
 	if not returned:
 		quit(1)
 		return
