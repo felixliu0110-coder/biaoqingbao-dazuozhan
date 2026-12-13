@@ -43,6 +43,7 @@ var _support_body: StaticBody3D
 var _support_collision_shape: CollisionShape3D
 var _contact_gate: Area3D
 var _support_collision_layer: int = 1
+var _support_collision_layer_captured: bool = false
 var _activation_token: StringName = &""
 var _flight_elapsed: float = 0.0
 var _settling_elapsed: float = 0.0
@@ -346,7 +347,9 @@ func _resolve_support_nodes() -> void:
 		_support_body = get_node_or_null(support_body_path) as StaticBody3D
 	if is_instance_valid(_support_body):
 		_support_body.top_level = true
-		_support_collision_layer = _support_body.collision_layer
+		if not _support_collision_layer_captured:
+			_support_collision_layer = _support_body.collision_layer
+			_support_collision_layer_captured = true
 	if not is_instance_valid(_support_collision_shape) and not support_collision_shape_path.is_empty():
 		_support_collision_shape = get_node_or_null(support_collision_shape_path) as CollisionShape3D
 	if not is_instance_valid(_contact_gate) and not contact_gate_path.is_empty():

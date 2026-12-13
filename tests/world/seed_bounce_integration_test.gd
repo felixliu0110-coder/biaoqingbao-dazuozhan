@@ -146,7 +146,14 @@ func _run_tests() -> void:
 	_expect(not landing_zone.is_valid_floor_collider(wrong_floor_body), "seed landing zone rejects a different horizontal support collider")
 	motor.set_motion_locked(true)
 
+	var support_position_before_launch := support_body.global_position
 	_test_seed_activation(seed)
+	await _wait_frames(3)
+	_expect(
+		support_body.global_position.is_equal_approx(support_position_before_launch),
+		"disabled SupportBody does not follow the seed during Launched"
+	)
+	_expect(support_collision.disabled, "Launched keeps SupportBody collision disabled")
 	print("SEED TEST: waiting for BounceReady")
 	var reached_bounce_ready := await _wait_for_seed_state(
 		seed,
@@ -469,6 +476,8 @@ func _run_tests() -> void:
 	)
 	seed.request_return(&"test_abort")
 	_expect(support_collision.disabled, "request_return disables SupportBody before Returning")
+	await _wait_frames(2)
+	_expect(not contact_gate.monitoring, "Returning disables ContactGate monitoring")
 	_expect(
 		seed.get_state() == ResonanceSeed.State.RETURNING,
 		"invalid/aborted flight enters Returning"
