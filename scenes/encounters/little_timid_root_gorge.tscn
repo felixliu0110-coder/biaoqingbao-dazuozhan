@@ -12,6 +12,10 @@
 [sub_resource type="BoxShape3D" id="BoxShape_blockout"]
 size = Vector3(1, 1, 1)
 
+[sub_resource type="ConcavePolygonShape3D" id="GroundTopSurface"]
+data = PackedVector3Array(-0.5, 0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5)
+
+
 [sub_resource type="BoxShape3D" id="BoxShape_encounter_bounds"]
 size = Vector3(14, 14, 26)
 
@@ -68,7 +72,7 @@ scale = Vector3(8, 1, 8)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/StartSafeGround"]
 position = Vector3(0, 0, 0.03125)
 scale = Vector3(1, 1, 0.9375)
-shape = SubResource("BoxShape_blockout")
+shape = SubResource("GroundTopSurface")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/StartSafeGround"]
 position = Vector3(0, 0, 0.03125)
@@ -80,7 +84,7 @@ position = Vector3(0, -0.25, -5.625)
 scale = Vector3(3, 0.5, 5.75)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/DirectApproach"]
-shape = SubResource("BoxShape_blockout")
+shape = SubResource("GroundTopSurface")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/DirectApproach"]
 mesh = SubResource("BoxMesh_blockout")
