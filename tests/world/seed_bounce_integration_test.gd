@@ -493,6 +493,11 @@ func _run_tests() -> void:
 	_expect(support_collision.disabled, "request_return disables SupportBody before Returning")
 	await _wait_frames(2)
 	_expect(not contact_gate.monitoring, "Returning disables ContactGate monitoring")
+	contact_gate.invalidate_body_contact(player)
+	_expect(
+		not contact_gate._active_contacts.has(player.get_instance_id()),
+		"disabled ContactGate safely invalidates contacts without querying overlaps"
+	)
 	_expect(
 		seed.get_state() == ResonanceSeed.State.RETURNING,
 		"invalid/aborted flight enters Returning"
