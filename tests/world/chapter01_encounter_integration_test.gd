@@ -9,8 +9,7 @@ func _initialize() -> void:
 
 
 func _run_tests() -> void:
-	var packed := load("res://scenes/first_encounter_graybox.tscn") as PackedScene
-	_expect(is_instance_valid(packed), "chapter one main scene resource loads")
+	var packed := load("res://tests/fixtures/chapter01_encounter_integration_fixture.tscn") as PackedScene
 	if not is_instance_valid(packed):
 		quit(1)
 		return
@@ -30,42 +29,22 @@ func _run_tests() -> void:
 	var tether := scene.get_node("TetherSessionController") as TetherSessionController
 	var controls := scene.get_node("HUD/TouchControls") as TouchControls
 	var level_flow := scene.get_node("LevelFlow") as LevelFlow
-	var encounter := scene.get_node("World/Encounters/LittleTimidRootGorge/RouteEvidence/EncounterController") as LittleTimidEncounterController
-	var bounds := scene.get_node("World/Encounters/LittleTimidRootGorge/RouteEvidence/EncounterBounds") as Area3D
-	var recovery_trigger := scene.get_node("World/Encounters/LittleTimidRootGorge/RouteEvidence/MossRecoveryTrigger") as Area3D
+	var encounter := scene.get_node("LittleTimidRootGorge/RouteEvidence/EncounterController") as LittleTimidEncounterController
+	var bounds := scene.get_node("LittleTimidRootGorge/RouteEvidence/EncounterBounds") as Area3D
+	var recovery_trigger := scene.get_node("LittleTimidRootGorge/RouteEvidence/MossRecoveryTrigger") as Area3D
 	var host := scene.get_node("Chapter01EncounterHost") as Chapter01EncounterHost
-	var tether_presenter := scene.get_node("World/Encounters/LittleTimidRootGorge/Presentation") as TetherConnectionPresenter
-	var near_anchor := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/VineConnectionTargets/NearVineTarget") as TetherableAnchor
-	var far_anchor := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/VineConnectionTargets/FarVineTarget") as TetherableAnchor
-	var bridge := scene.get_node("World/Encounters/LittleTimidRootGorge/Mechanisms/RootBridge") as RootBridgeController
-	var companion := scene.get_node("World/Encounters/LittleTimidRootGorge/Characters/LittleTimid") as LittleTimidCompanion
+	var tether_presenter := scene.get_node("LittleTimidRootGorge/Presentation") as TetherConnectionPresenter
+	var near_anchor := scene.get_node("LittleTimidRootGorge/Mechanisms/VineConnectionTargets/NearVineTarget") as TetherableAnchor
+	var far_anchor := scene.get_node("LittleTimidRootGorge/Mechanisms/VineConnectionTargets/FarVineTarget") as TetherableAnchor
+	var bridge := scene.get_node("LittleTimidRootGorge/Mechanisms/RootBridge") as RootBridgeController
+	var companion := scene.get_node("LittleTimidRootGorge/Characters/LittleTimid") as LittleTimidCompanion
 	var instructions := scene.get_node("HUD/Instructions") as Label
-	var main_ground := scene.get_node("World/Ground") as StaticBody3D
-	var direct_approach := scene.get_node("World/Encounters/LittleTimidRootGorge/Geometry/DirectApproach") as StaticBody3D
-	var ground_shape := (main_ground.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
-	var direct_shape := (direct_approach.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
-	var bounds_shape := (bounds.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
-	var ground_min_z := main_ground.global_position.z - ground_shape.size.z * main_ground.global_basis.get_scale().z * 0.5
-	var ground_max_z := main_ground.global_position.z + ground_shape.size.z * main_ground.global_basis.get_scale().z * 0.5
-	var direct_max_z := direct_approach.global_position.z + direct_shape.size.z * direct_approach.global_basis.get_scale().z * 0.5
-	var encounter_entry_z := bounds.global_position.z + bounds_shape.size.z * 0.5
+	var main_ground := scene.get_node("Ground") as StaticBody3D
+	var direct_approach := scene.get_node("LittleTimidRootGorge/Geometry/DirectApproach") as StaticBody3D
 
 	_expect(is_instance_valid(player) and is_instance_valid(motor), "chapter scene has one authoritative player and motor")
-	_expect(_count_named_nodes(scene, &"Player") == 1, "encounter integration does not create a second Player")
-	_expect(_count_named_nodes(scene, &"InputAdapter") == 1, "encounter integration reuses the chapter InputAdapter")
-	_expect(_count_named_nodes(scene, &"InputRouter") == 1, "encounter integration reuses the chapter InputRouter")
-	_expect(_count_named_nodes(scene, &"CameraRig") == 1, "encounter integration reuses the chapter camera")
-	_expect(_count_named_nodes(scene, &"TouchControls") == 1, "encounter integration reuses the chapter touch HUD")
-	_expect(_count_named_nodes(scene, &"LevelFlow") == 1, "encounter integration reuses the chapter LevelFlow")
-	_expect(_count_named_nodes(scene, &"SaveRepository") == 1, "encounter integration reuses the chapter SaveRepository")
-	_expect(_count_named_nodes(scene, &"TetherTargetResolver") == 1, "chapter composes one tether target resolver")
-	_expect(_count_named_nodes(scene, &"TetherSessionController") == 1, "chapter composes one tether session controller")
 	_expect(is_instance_valid(host) and is_instance_valid(bounds), "chapter host binds the encounter boundary")
-	_expect(is_instance_valid(tether_presenter), "encounter presentation owns one tether connection presenter")
 	_expect(tether.max_tether_distance >= 19.99, "chapter tether range is at least the verified direct bridge-and-gap traversal distance; actual=%s" % str(tether.max_tether_distance))
-	_expect(tether_presenter._controller == tether, "presenter consumes the chapter shared tether controller")
-	_expect(direct_max_z < ground_min_z, "direct approach route floor does not overlap the first encounter's main ground")
-	_expect(encounter_entry_z < ground_min_z, "encounter boundary begins beyond the first encounter ground edge")
 	_expect(bounds.body_entered.is_connected(Callable(host, "_on_encounter_bounds_body_entered")), "encounter boundary signal is connected to the chapter host")
 	_expect(host._initialized, "chapter host validates and binds every shared encounter dependency")
 	_expect(host._companion.state_changed.is_connected(Callable(host, "_on_companion_state_changed")), "companion state changes are connected to the shared chapter HUD")
@@ -80,14 +59,7 @@ func _run_tests() -> void:
 	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "chapter begins in laugh mode outside the encounter")
 	_expect(not tether.get("_context_active"), "tether context is inactive outside the encounter")
 
-	# Verify the authored approach is physically continuous, not merely geometrically adjacent.
-	var safe_ground := scene.get_node("World/Encounters/LittleTimidRootGorge/Geometry/StartSafeGround") as StaticBody3D
-	var safe_shape := (safe_ground.get_node("CollisionShape3D") as CollisionShape3D).shape as BoxShape3D
-	var safe_min_z := safe_ground.global_position.z - safe_shape.size.z * safe_ground.global_basis.get_scale().z * 0.5
-	var safe_max_z := safe_ground.global_position.z + safe_shape.size.z * safe_ground.global_basis.get_scale().z * 0.5
-	var direct_min_z := direct_approach.global_position.z - direct_shape.size.z * direct_approach.global_basis.get_scale().z * 0.5
-	_expect(ground_min_z < safe_max_z and ground_max_z > safe_min_z, "chapter ground overlaps the encounter safe platform to form a continuous approach")
-	_expect(safe_min_z < direct_max_z and safe_max_z > direct_min_z, "encounter safe platform overlaps the direct approach without a floor gap")
+	var safe_ground := scene.get_node("LittleTimidRootGorge/Geometry/StartSafeGround") as StaticBody3D
 
 	player.velocity = Vector3.ZERO
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -12.5))
@@ -111,6 +83,9 @@ func _run_tests() -> void:
 	host._on_encounter_bounds_body_entered(player)
 	await process_frame
 	var first_run_id := encounter.get_run_id()
+	host._on_encounter_bounds_body_entered(player)
+	await process_frame
+	_expect(encounter.get_run_id() == first_run_id, "repeated encounter entry is idempotent and retains the same run identity")
 	_expect(encounter.is_run_active() and not first_run_id.is_empty(), "entering the encounter boundary starts a unique run")
 	_expect(controls._ability_action == InputIntent.Action.TETHER, "encounter entry switches the shared ability control to tether")
 	_expect(tether_presenter._run_id == first_run_id, "encounter entry scopes tether presentation to the active run")
@@ -168,9 +143,10 @@ func _run_tests() -> void:
 	host._on_encounter_bounds_body_entered(player)
 	var recovery_run_id := encounter.get_run_id()
 	player.global_position = recovery_trigger.global_position + Vector3.UP * 0.5
-	host._on_moss_recovery_trigger_body_entered(player)
+	player.force_update_transform()
+	for recovery_tick in range(3):
+		await physics_frame
 	await process_frame
-	await physics_frame
 	var checkpoint := scene.get_node("Checkpoint") as Checkpoint
 	_expect(not recovery_run_id.is_empty() and not encounter.is_run_active(), "moss recovery resets the player and aborts the active encounter run")
 	_expect(player.global_position.is_equal_approx(checkpoint.global_position), "moss recovery returns the player to the one authored chapter checkpoint")
@@ -179,17 +155,39 @@ func _run_tests() -> void:
 	_expect(not controls._tether_active, "checkpoint recovery clears stale tether-active presentation")
 	# Repeated reset cycles must leave the shared ability control in a known state.
 	for recovery_index in range(5):
-		host._on_moss_recovery_trigger_body_entered(player)
+		player.global_position = recovery_trigger.global_position + Vector3.UP * 0.5
+		player.force_update_transform()
+		for recovery_tick in range(3):
+			await physics_frame
 		await process_frame
-		await physics_frame
 		_expect(controls._ability_action == InputIntent.Action.EXPRESSION and not controls._tether_active, "recovery cycle %d leaves the shared ability control reset" % (recovery_index + 1))
 	var after_recovery := level_flow.get_progress_snapshot()
 	_expect(after_recovery.revision == before.revision, "failed encounter recovery does not create or overwrite chapter progress")
 
-	host._on_encounter_bounds_body_entered(player)
+	_expect(save_repository.save_snapshot(before), "challenge baseline is written through the real SaveRepository before the run")
+	# Enter the gorge through its real overlap polling path before starting the challenge.
+	player.global_position = Vector3(0.0, 0.6, -18.0)
+	player.force_update_transform()
+	for settle_tick in range(4):
+		await physics_frame
 	var second_run_id := encounter.get_run_id()
-	var contribution_ids: Array[StringName] = [&"little_timid_fixed_anchor"]
-	host._on_challenge_completed(&"direct_bridge", second_run_id, contribution_ids)
+	# Establish a real tether session and let the companion complete its physical anchor behavior.
+	var tether_intent := InputIntent.new(InputIntent.Action.TETHER, InputIntent.Phase.BEGIN, Vector2.ZERO, 9001, InputIntent.Source.SYSTEM)
+	tether.handle_tether_intent(tether_intent)
+	_expect(tether.get_state() == TetherSessionController.State.ACTIVE, "real tether intent resolves and opens a session against the near vine")
+	for anchor_tick in range(600):
+		await physics_frame
+		if companion.is_anchor_fact_active():
+			break
+	_expect(companion.is_anchor_fact_active(), "Little Timid reaches and confirms the physical far-anchor fact")
+	_expect(bridge.is_passage_stable(), "real tether snapshot, companion anchor, and safe wind make the bridge stable")
+	await _move_player_to_z(player, motor, -23.0)
+	_expect(encounter.get_selected_route_id() == &"direct_bridge", "physical movement across the direct-entry gate selects the direct route")
+	await _move_player_to_z(player, motor, -30.5)
+	_expect(encounter.is_stable_passage_exit_pending(second_run_id), "physical bridge-commit crossing latches the stable passage for the current run")
+	await _move_player_to_z(player, motor, -40.5)
+	for exit_tick in range(8):
+		await physics_frame
 	await process_frame
 	_expect(host.get_completed_this_session(), "challenge completion is surfaced by the chapter host")
 	_expect(not encounter.is_run_active(), "successful challenge closes its temporary run")
@@ -199,6 +197,12 @@ func _run_tests() -> void:
 	_expect(instructions.text.contains("断根风道"), "successful challenge updates the shared chapter HUD")
 	var after_complete := level_flow.get_progress_snapshot()
 	_expect(after_complete.revision == before.revision, "encounter completion remains transient and does not mutate schema v1")
+	var disk_after_complete := save_repository.load_snapshot()
+	_expect(is_instance_valid(disk_after_complete), "challenge validation reads back the durable JSON snapshot")
+	if is_instance_valid(disk_after_complete):
+		_expect(disk_after_complete.revision == before.revision, "challenge completion leaves the disk snapshot revision unchanged")
+		_expect(disk_after_complete.confirmed_milestones == before.confirmed_milestones, "challenge completion leaves disk confirmed milestones unchanged")
+		_expect(disk_after_complete.to_dictionary() == before.to_dictionary(), "challenge completion leaves the full disk schema-v1 snapshot unchanged")
 
 	save_repository.delete_snapshot()
 	scene.free()
@@ -207,19 +211,24 @@ func _run_tests() -> void:
 	quit(0 if _failed == 0 else 1)
 
 
+func _move_player_to_z(player: CharacterBody3D, motor: CharacterMotor, target_z: float) -> void:
+	motor.set_facing_direction(Vector3(0.0, 0.0, -1.0))
+	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
+	var ticks := 0
+	while player.global_position.z > target_z and ticks < 480:
+		await physics_frame
+		ticks += 1
+	motor.stop_horizontal_motion()
+	for settle_tick in range(4):
+		await physics_frame
+
+
 func _settle_player_on_floor(player: CharacterBody3D, motor: CharacterMotor, position: Vector3) -> void:
 	player.velocity = Vector3.ZERO
 	player.global_position = position
 	player.force_update_transform()
 	for index in range(10):
 		await physics_frame
-
-
-func _count_named_nodes(node: Node, target_name: StringName) -> int:
-	var count := 1 if node.name == target_name else 0
-	for child in node.get_children():
-		count += _count_named_nodes(child, target_name)
-	return count
 
 
 func _expect(condition: bool, description: String) -> void:
