@@ -58,6 +58,19 @@ func _run_tests() -> void:
 		"discovery feedback stays within the central upper HUD region away from edge cutouts and touch controls")
 	var a_xiao := scene.get_node("AXiao") as AXiaoCompanion
 	var interaction_system := scene.get_node("InteractionSystem") as InteractionSystem
+	_expect(
+		level_flow.milestone_confirmed.is_connected(a_xiao._on_level_flow_milestone_confirmed),
+		"A-Xiao subscribes to LevelFlow confirmed milestones"
+	)
+	var state_before_non_high_milestone := a_xiao.current_state
+	level_flow.milestone_confirmed.emit(
+		LevelFlow.MILESTONE_MET_A_XIAO,
+		level_flow.get_progress_snapshot()
+	)
+	_expect(
+		a_xiao.current_state == state_before_non_high_milestone,
+		"MET_A_XIAO conversation records do not drive the companion FSM"
+	)
 	var echo_forest := scene.get_node_or_null("World/Encounters/EchoForest") as EchoForestEncounter
 	var main_ground := scene.get_node("World/Ground") as StaticBody3D
 	var village_ground := scene.get_node("World/Encounters/ForestVillagePrematureResponse/Ground") as StaticBody3D
@@ -518,8 +531,9 @@ func _run_tests() -> void:
 			"ordinary interaction target exit hook is disconnected when the companion unregisters"
 		)
 		_expect(
-			not expression.pulse_released.is_connected(a_xiao._on_player_expression),
-			"A-Xiao disconnects expression events while outside the scene tree"
+			not expression.pulse_released.is_connected(a_xiao._on_player_expression)
+			and not level_flow.milestone_confirmed.is_connected(a_xiao._on_level_flow_milestone_confirmed),
+			"A-Xiao disconnects expression and LevelFlow events while outside the scene tree"
 		)
 		expression.pulse_released.emit(&"detached_a_xiao_probe", &"laugh", 107)
 		_expect(
@@ -529,8 +543,9 @@ func _run_tests() -> void:
 		scene.add_child(a_xiao)
 		await process_frame
 		_expect(
-			expression.pulse_released.is_connected(a_xiao._on_player_expression),
-			"A-Xiao reconnects its expression event when re-entering the scene tree"
+			expression.pulse_released.is_connected(a_xiao._on_player_expression)
+			and level_flow.milestone_confirmed.is_connected(a_xiao._on_level_flow_milestone_confirmed),
+			"A-Xiao reconnects expression and LevelFlow events when re-entering the scene tree"
 		)
 		expression.pulse_released.emit(&"reattached_a_xiao_probe", &"laugh", 108)
 		_expect(
@@ -781,6 +796,21 @@ func _run_tests() -> void:
 		_expect(
 			level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM),
 			"high-platform completion is stored as a confirmed milestone"
+		)
+		_expect(
+			a_xiao.current_state == AXiaoCompanion.CompanionState.Remembering
+			and a_xiao.transition_reason == &"player_reached_high_platform",
+			"only LevelFlow's confirmed high-platform milestone enters terminal Remembering"
+		)
+		var remembering_reason := a_xiao.transition_reason
+		level_flow.milestone_confirmed.emit(
+			LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM,
+			level_flow.get_progress_snapshot()
+		)
+		_expect(
+			a_xiao.current_state == AXiaoCompanion.CompanionState.Remembering
+			and a_xiao.transition_reason == remembering_reason,
+			"duplicate high-platform milestone cannot repeat or regress terminal Remembering"
 		)
 		var persisted_completion := save_repository.load_snapshot()
 		_expect(

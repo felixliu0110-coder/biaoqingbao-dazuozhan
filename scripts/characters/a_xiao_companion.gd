@@ -233,6 +233,10 @@ func _register_scene_hooks() -> void:
 	if is_instance_valid(_hollow_bell_fruit):
 		if not _hollow_bell_fruit.chimed.is_connected(_on_hollow_bell_chimed):
 			_hollow_bell_fruit.chimed.connect(_on_hollow_bell_chimed)
+	if is_instance_valid(_level_flow):
+		if not _level_flow.milestone_confirmed.is_connected(_on_level_flow_milestone_confirmed):
+			_level_flow.milestone_confirmed.connect(_on_level_flow_milestone_confirmed)
+
 	if is_instance_valid(_resonance_seed):
 		# LevelFlow restores the seed before AXiao's _ready() in this scene.
 		# Adopt only the seed's live authoritative token; this is not an event record.
@@ -270,6 +274,9 @@ func _exit_tree() -> void:
 	if is_instance_valid(_hollow_bell_fruit):
 		if _hollow_bell_fruit.chimed.is_connected(_on_hollow_bell_chimed):
 			_hollow_bell_fruit.chimed.disconnect(_on_hollow_bell_chimed)
+	if is_instance_valid(_level_flow):
+		if _level_flow.milestone_confirmed.is_connected(_on_level_flow_milestone_confirmed):
+			_level_flow.milestone_confirmed.disconnect(_on_level_flow_milestone_confirmed)
 	if is_instance_valid(_resonance_seed):
 		if _resonance_seed.state_changed.is_connected(_on_seed_state_changed):
 			_resonance_seed.state_changed.disconnect(_on_seed_state_changed)
@@ -286,8 +293,28 @@ func _exit_tree() -> void:
 
 
 
-# These callbacks only validate and record authoritative seed facts. They do not
-# trigger companion FSM transitions or presentation reactions.
+# Only LevelFlow's confirmed high-platform milestone may enter the terminal state.
+# The snapshot is the event payload, not a polled progress source.
+func _on_level_flow_milestone_confirmed(
+	milestone_id: StringName,
+	snapshot: ProgressSnapshot
+) -> void:
+	if (
+		milestone_id != LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM
+		or not is_instance_valid(snapshot)
+		or not snapshot.has_milestone(LevelFlow.MILESTONE_PLAYER_REACHED_HIGH_PLATFORM)
+	):
+		return
+	transition_state(
+		CompanionState.Remembering,
+		&"player_reached_high_platform",
+		&"",
+		&"milestone:player_reached_high_platform"
+	)
+
+
+# These callbacks validate and record authoritative seed facts. The launch event
+# is the only seed event currently wired to a companion FSM transition.
 func _on_seed_state_changed(
 	previous_seed_state: int,
 	current_seed_state: int,
