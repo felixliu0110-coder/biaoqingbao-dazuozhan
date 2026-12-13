@@ -24,6 +24,7 @@ enum CompanionState {
 @export var shy_shell_path: NodePath
 @export var hollow_bell_fruit_path: NodePath
 @export var resonance_seed_path: NodePath
+@export var elastic_plant_path: NodePath
 @export var visual_root_path: NodePath = NodePath("VisualRoot")
 @export var speech_label_path: NodePath = NodePath("SpeechBubble")
 @export_range(0.5, 8.0, 0.1) var interaction_range: float = 3.2
@@ -45,6 +46,13 @@ var _level_flow: LevelFlow
 var _shy_shell_pod: ShyShellPod
 var _hollow_bell_fruit: HollowBellFruit
 var _resonance_seed: ResonanceSeed
+var _elastic_plant: ElasticPlant
+
+# Plant event telemetry only; this batch deliberately does not drive the FSM.
+var last_elastic_plant_event_name: StringName = &""
+var last_elastic_plant_action_type: StringName = &""
+var last_elastic_plant_result: StringName = &""
+var last_elastic_plant_attempt_id: StringName = &""
 
 # Accepted seed-event telemetry only; this batch does not drive companion FSM transitions.
 var last_seed_event_name: StringName = &""
@@ -205,6 +213,7 @@ func _resolve_scene_references() -> void:
 	_shy_shell_pod = get_node_or_null(shy_shell_path) as ShyShellPod
 	_hollow_bell_fruit = get_node_or_null(hollow_bell_fruit_path) as HollowBellFruit
 	_resonance_seed = get_node_or_null(resonance_seed_path) as ResonanceSeed
+	_elastic_plant = get_node_or_null(elastic_plant_path) as ElasticPlant
 	_visual_root = get_node_or_null(visual_root_path) as Node3D
 	_speech_label = get_node_or_null(speech_label_path) as Label3D
 	_head = get_node_or_null(NodePath("VisualRoot/AxiaoModel/Head")) as Node3D
@@ -236,6 +245,12 @@ func _register_scene_hooks() -> void:
 	if is_instance_valid(_level_flow):
 		if not _level_flow.milestone_confirmed.is_connected(_on_level_flow_milestone_confirmed):
 			_level_flow.milestone_confirmed.connect(_on_level_flow_milestone_confirmed)
+
+	if is_instance_valid(_elastic_plant):
+		if not _elastic_plant.observed.is_connected(_on_elastic_plant_observed):
+			_elastic_plant.observed.connect(_on_elastic_plant_observed)
+		if not _elastic_plant.attempt_resolved.is_connected(_on_elastic_plant_attempt_resolved):
+			_elastic_plant.attempt_resolved.connect(_on_elastic_plant_attempt_resolved)
 
 	if is_instance_valid(_resonance_seed):
 		# LevelFlow restores the seed before AXiao's _ready() in this scene.
@@ -277,6 +292,11 @@ func _exit_tree() -> void:
 	if is_instance_valid(_level_flow):
 		if _level_flow.milestone_confirmed.is_connected(_on_level_flow_milestone_confirmed):
 			_level_flow.milestone_confirmed.disconnect(_on_level_flow_milestone_confirmed)
+	if is_instance_valid(_elastic_plant):
+		if _elastic_plant.observed.is_connected(_on_elastic_plant_observed):
+			_elastic_plant.observed.disconnect(_on_elastic_plant_observed)
+		if _elastic_plant.attempt_resolved.is_connected(_on_elastic_plant_attempt_resolved):
+			_elastic_plant.attempt_resolved.disconnect(_on_elastic_plant_attempt_resolved)
 	if is_instance_valid(_resonance_seed):
 		if _resonance_seed.state_changed.is_connected(_on_seed_state_changed):
 			_resonance_seed.state_changed.disconnect(_on_seed_state_changed)
@@ -291,6 +311,26 @@ func _exit_tree() -> void:
 		if _resonance_seed.seed_returned.is_connected(_on_seed_returned):
 			_resonance_seed.seed_returned.disconnect(_on_seed_returned)
 
+
+
+# Plant callbacks are telemetry-only in this batch. They intentionally do not
+# trigger companion FSM transitions, milestones, persistence, or seed changes.
+func _on_elastic_plant_observed() -> void:
+	last_elastic_plant_event_name = &"observed"
+	last_elastic_plant_action_type = &""
+	last_elastic_plant_result = &""
+	last_elastic_plant_attempt_id = &""
+
+
+func _on_elastic_plant_attempt_resolved(
+	action_type: StringName,
+	result: StringName,
+	attempt_id: StringName
+) -> void:
+	last_elastic_plant_event_name = &"attempt_resolved"
+	last_elastic_plant_action_type = action_type
+	last_elastic_plant_result = result
+	last_elastic_plant_attempt_id = attempt_id
 
 
 # Only LevelFlow's confirmed high-platform milestone may enter the terminal state.

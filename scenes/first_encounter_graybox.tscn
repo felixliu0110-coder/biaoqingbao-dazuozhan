@@ -1,4 +1,4 @@
-[gd_scene load_steps=75 format=3]
+[gd_scene load_steps=76 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://scripts/world/completion_zone.gd" id="20_completion_zone"]
 [ext_resource type="Script" path="res://scripts/world/save_repository.gd" id="21_save_repository"]
 [ext_resource type="Script" path="res://scripts/characters/a_xiao_companion.gd" id="22_a_xiao"]
+[ext_resource type="Script" path="res://scripts/world/elastic_plant.gd" id="48_elastic_plant"]
 [ext_resource type="Script" path="res://scripts/ui/level_completion_presenter.gd" id="23_completion_presenter"]
 [ext_resource type="Script" path="res://scripts/ui/safe_area_hud_label.gd" id="24_safe_area_label"]
 [ext_resource type="Script" path="res://scripts/world/tether_target_resolver.gd" id="25_tether_resolver"]
@@ -148,6 +149,10 @@ roughness = 0.92
 [node name="FirstEncounterGraybox" type="Node3D"]
 
 [node name="World" type="Node3D" parent="."]
+
+[node name="ElasticPlant" type="Node3D" parent="World"]
+position = Vector3(-4.6, 0, 1.5)
+script = ExtResource("48_elastic_plant")
 
 [node name="Ground" type="StaticBody3D" parent="World"]
 position = Vector3(0, -0.5, 0)
@@ -444,6 +449,7 @@ level_flow_path = NodePath("../LevelFlow")
 shy_shell_path = NodePath("../World/ShyShellPod")
 hollow_bell_fruit_path = NodePath("../World/HollowBellFruit")
 resonance_seed_path = NodePath("../World/ResonanceSeed")
+elastic_plant_path = NodePath("../World/ElasticPlant")
 
 [node name="VisualRoot" type="Node3D" parent="AXiao"]
 
