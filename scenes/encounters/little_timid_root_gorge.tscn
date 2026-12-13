@@ -165,6 +165,8 @@ script = ExtResource("7_bridge_motion")
 
 [node name="NearVineTarget" type="StaticBody3D" parent="Mechanisms/VineConnectionTargets"]
 position = Vector3(0, 1.35, -4)
+collision_layer = 0
+collision_mask = 0
 script = ExtResource("2_tether_anchor")
 stable_target_id = &"little_timid_near_vine"
 
@@ -176,6 +178,8 @@ mesh = SubResource("SphereMesh_anchor")
 
 [node name="FarVineTarget" type="StaticBody3D" parent="Mechanisms/VineConnectionTargets"]
 position = Vector3(-3, 1.8, -11)
+collision_layer = 0
+collision_mask = 0
 script = ExtResource("2_tether_anchor")
 stable_target_id = &"little_timid_far_vine"
 
