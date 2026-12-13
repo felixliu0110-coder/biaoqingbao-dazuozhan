@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/save_repository.gd" id="1_save_repository"]
+[ext_resource type="Script" path="res://scripts/world/level_flow.gd" id="2_level_flow"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/chapter01_wayfinding_marker_graybox.tscn" id="3_wayfinding_marker"]
+
+[node name="WayfindingLandmarkFixture" type="Node3D"]
+
+[node name="SaveRepository" type="Node" parent="."]
+script = ExtResource("1_save_repository")
+save_file_path = "user://chapter01_wayfinding_landmark_fixture.json"
+
+[node name="LevelFlow" type="Node" parent="."]
+script = ExtResource("2_level_flow")
+save_repository_path = NodePath("../SaveRepository")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="WayfindingMarker" parent="World" instance=ExtResource("3_wayfinding_marker")]
