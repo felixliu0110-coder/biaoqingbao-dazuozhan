@@ -259,7 +259,7 @@ mesh = SubResource("SphereMesh_seed")
 material_override = SubResource("Material_seed")
 
 [node name="SupportBody" type="StaticBody3D" parent="World/ResonanceSeed"]
-collision_layer = 1
+collision_layer = 0
 collision_mask = 0
 
 [node name="SupportCollision" type="CollisionShape3D" parent="World/ResonanceSeed/SupportBody"]
@@ -283,6 +283,7 @@ bounce_impulse = Vector3(0, 13, 0)
 [node name="ContactGate" type="Area3D" parent="World/BounceSurface"]
 position = Vector3(0, 0.75, 0)
 collision_mask = 1
+monitoring = false
 script = ExtResource("14_contact_gate")
 bounce_surface_path = NodePath("..")
 gate_id = &"resonance_seed_top"
