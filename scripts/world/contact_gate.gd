@@ -75,6 +75,12 @@ func invalidate_body_contact(body: Node3D) -> void:
 		return
 	var body_id := body.get_instance_id()
 	_active_contacts.erase(body_id)
+	# Monitoring-off areas cannot query overlap state. With the gate disabled,
+	# there is no live contact lifecycle to suppress; a later re-enable may mint
+	# a fresh token from the next real overlap notification.
+	if not monitoring:
+		_suppressed_until_exit.erase(body_id)
+		return
 	# If the body is still inside this Area, do not mint a replacement token
 	# until a real exit followed by a new enter has occurred.
 	if get_overlapping_bodies().has(body):
