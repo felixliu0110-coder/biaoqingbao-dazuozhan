@@ -505,16 +505,16 @@ func _run_tests() -> void:
 	await _wait_frames(1)
 	seed.request_return(&"test_abort")
 	_expect(support_collision.disabled, "request_return disables SupportBody before Returning")
+	_expect(
+		seed.get_state() == ResonanceSeed.State.RETURNING,
+		"invalid/aborted flight enters Returning synchronously before the next physics frame"
+	)
 	await _wait_frames(2)
 	_expect(not contact_gate.monitoring, "Returning disables ContactGate monitoring")
 	contact_gate.invalidate_body_contact(player)
 	_expect(
 		not contact_gate._active_contacts.has(player.get_instance_id()),
 		"disabled ContactGate safely invalidates contacts without querying overlaps"
-	)
-	_expect(
-		seed.get_state() == ResonanceSeed.State.RETURNING,
-		"invalid/aborted flight enters Returning"
 	)
 	print("SEED TEST: first return wait complete state=%d" % seed.get_state())
 	var aborted_returned := await _wait_for_seed_state(seed, ResonanceSeed.State.DORMANT, 120)
