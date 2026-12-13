@@ -58,39 +58,6 @@ func _run_tests() -> void:
 		"discovery feedback stays within the central upper HUD region away from edge cutouts and touch controls")
 	var a_xiao := scene.get_node("AXiao") as AXiaoCompanion
 	var elastic_plant := scene.get_node("World/ElasticPlant") as ElasticPlant
-	var plant_snapshot := elastic_plant.get_attempt_snapshot()
-	_expect(
-		plant_snapshot.observed
-		and a_xiao.previous_state == AXiaoCompanion.CompanionState.TryingToHelp
-		and a_xiao.current_state == AXiaoCompanion.CompanionState.Curious,
-		"plant observed event drives TryingToHelp, then failed autonomous pull drives Curious"
-	)
-	_expect(
-		plant_snapshot.attempt_count == 1
-		and plant_snapshot.attempt_actions.has(ElasticPlant.ACTION_PULL)
-		and a_xiao.last_elastic_plant_result == ElasticPlant.RESULT_FAILED_STILL_COMPRESSED,
-		"A-Xiao performs one pull and records failed-still-compressed"
-	)
-	var duplicate_same_attempt := elastic_plant.attempt(
-		ElasticPlant.ACTION_PULL,
-		AXiaoCompanion.AXIAO_INITIAL_PULL_ATTEMPT_ID
-	)
-	var duplicate_same_action := elastic_plant.attempt(
-		ElasticPlant.ACTION_PULL,
-		&"axiao_duplicate_pull"
-	)
-	a_xiao._on_elastic_plant_attempt_resolved(
-		ElasticPlant.ACTION_PULL,
-		ElasticPlant.RESULT_FAILED_STILL_COMPRESSED,
-		AXiaoCompanion.AXIAO_INITIAL_PULL_ATTEMPT_ID
-	)
-	_expect(
-		not duplicate_same_attempt.accepted
-		and not duplicate_same_action.accepted
-		and a_xiao.previous_state == AXiaoCompanion.CompanionState.TryingToHelp
-		and a_xiao.current_state == AXiaoCompanion.CompanionState.Curious,
-		"duplicate attempt id/action cannot settle or transition twice"
-	)
 	var interaction_system := scene.get_node("InteractionSystem") as InteractionSystem
 	_expect(
 		level_flow.milestone_confirmed.is_connected(a_xiao._on_level_flow_milestone_confirmed),
@@ -240,6 +207,70 @@ func _run_tests() -> void:
 	var encounter_camera := scene.get_node("Player/CameraRig/CameraController/SpringArm3D/Camera3D") as Camera3D
 	_expect(is_instance_valid(camera_spring) and is_equal_approx(camera_spring.spring_length, 4.2), "third-person camera keeps its authored 4.2-metre follow distance")
 	_expect(is_instance_valid(encounter_camera) and encounter_camera.current, "the first encounter activates its own third-person camera")
+
+	# Keep the initial camera framing assertions above the asynchronous plant
+	# observation probe: the two checks have different scheduling requirements.
+	var plant_initial_position := elastic_plant.global_position
+	elastic_plant.reset_encounter()
+	a_xiao.reset_companion_fsm()
+	elastic_plant.global_position = a_xiao.global_position + Vector3(8.0, 0.0, 0.0)
+	for _index in range(2):
+		await physics_frame
+	var unobserved_snapshot := elastic_plant.get_attempt_snapshot()
+	_expect(
+		not unobserved_snapshot.observed
+		and unobserved_snapshot.attempt_count == 0
+		and a_xiao.current_state == AXiaoCompanion.CompanionState.Observing,
+		"plant outside observation range remains unobserved and does not trigger an attempt"
+	)
+
+	# Restore the plant to its authored location, then wait for the actual
+	# event/state precondition instead of assuming a fixed number of frames.
+	elastic_plant.global_position = plant_initial_position
+	var plant_chain_completed := false
+	for _frame_index in range(12):
+		var current_plant_snapshot := elastic_plant.get_attempt_snapshot()
+		if (
+			current_plant_snapshot.observed
+			and a_xiao.previous_state == AXiaoCompanion.CompanionState.TryingToHelp
+			and a_xiao.current_state == AXiaoCompanion.CompanionState.Curious
+		):
+			plant_chain_completed = true
+			break
+		await physics_frame
+	var plant_snapshot := elastic_plant.get_attempt_snapshot()
+	_expect(
+		plant_chain_completed
+		and plant_snapshot.observed
+		and a_xiao.previous_state == AXiaoCompanion.CompanionState.TryingToHelp
+		and a_xiao.current_state == AXiaoCompanion.CompanionState.Curious,
+		"plant observed event drives TryingToHelp, then failed autonomous pull drives Curious"
+	)
+	_expect(
+		plant_snapshot.attempt_count == 1
+		and plant_snapshot.attempt_actions.has(ElasticPlant.ACTION_PULL)
+		and plant_snapshot.all_attempts_failed
+		and a_xiao.last_elastic_plant_result == ElasticPlant.RESULT_FAILED_STILL_COMPRESSED,
+		"A-Xiao performs one pull and records failed-still-compressed"
+	)
+	var duplicate_same_attempt := elastic_plant.attempt(
+		ElasticPlant.ACTION_PULL,
+		AXiaoCompanion.AXIAO_INITIAL_PULL_ATTEMPT_ID
+	)
+	var duplicate_same_action := elastic_plant.attempt(
+		ElasticPlant.ACTION_PULL,
+		&"axiao_duplicate_pull"
+	)
+	var duplicate_snapshot := elastic_plant.get_attempt_snapshot()
+	_expect(
+		not duplicate_same_attempt.accepted
+		and not duplicate_same_action.accepted
+		and duplicate_snapshot.attempt_count == 1
+		and duplicate_snapshot.attempt_actions.size() == 1
+		and a_xiao.current_state == AXiaoCompanion.CompanionState.Curious
+		and a_xiao.last_elastic_plant_attempt_id == AXiaoCompanion.AXIAO_INITIAL_PULL_ATTEMPT_ID,
+		"duplicate attempt id and same action with a new id are rejected without a second FSM transition"
+	)
 	_expect(is_instance_valid(controls), "graybox contains the unified touch HUD")
 	_expect(completion_label is SafeAreaHudLabel, "top-left HUD status label applies display safe-area positioning")
 	_expect(completion_label.position.x >= 0.0 and completion_label.position.y >= 0.0, "HUD status label remains inside non-negative viewport coordinates")
