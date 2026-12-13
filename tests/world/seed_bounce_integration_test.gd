@@ -399,6 +399,12 @@ func _run_tests() -> void:
 
 	print("SEED TEST: waiting for a genuine landing after side entry")
 	_expect(motor.request_jump(777), "player can jump after entering ContactGate from the side")
+	motor.set_move_direction(Vector3.RIGHT)
+	for _index in range(24):
+		await physics_frame
+		if player.global_position.x >= -0.55:
+			break
+	motor.stop_horizontal_motion()
 	var bounced := await _wait_for_player_bounce(motor, 120)
 	_expect(bounced, "a new physical landing inside the gate produces a CharacterMotor bounce impulse")
 	if not bounced:
