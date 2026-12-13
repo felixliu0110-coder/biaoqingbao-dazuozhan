@@ -1,5 +1,7 @@
 extends SceneTree
 
+const FIXTURE_PATH := "res://tests/fixtures/bell_shell_resonance_fixture.tscn"
+
 var _passed := 0
 var _failed := 0
 
@@ -9,8 +11,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var packed := load("res://scenes/first_encounter_graybox.tscn") as PackedScene
-	_expect(is_instance_valid(packed), "first encounter scene loads for sound propagation test")
+	var packed := load(FIXTURE_PATH) as PackedScene
+	_expect(is_instance_valid(packed), "isolated bell-to-shell fixture loads")
 	if not is_instance_valid(packed):
 		_finish()
 		return
@@ -18,45 +20,94 @@ func _run() -> void:
 	var world := packed.instantiate() as Node3D
 	root.add_child(world)
 	await process_frame
-	var player := world.get_node("Player") as Node3D
-	var expression := world.get_node("ExpressionSystem") as ExpressionSystem
-	var bell := world.get_node("World/HollowBellFruit") as HollowBellFruit
-	var shell := world.get_node("World/ShyShellPod") as ShyShellPod
-	var axiao := world.get_node("AXiao") as AXiaoCompanion
-	var shell_resonance_events := [0]
-	shell.bell_resonated.connect(func(_origin: Vector3): shell_resonance_events[0] += 1)
-	_expect(is_instance_valid(bell) and is_instance_valid(shell), "bell and shy shell are both present in the first encounter")
+
+	var player := world.get_node_or_null("Player") as Node3D
+	var expression := world.get_node_or_null("ExpressionSystem") as ExpressionSystem
+	var interaction := world.get_node_or_null("InteractionSystem") as InteractionSystem
+	var bell := world.get_node_or_null("HollowBellFruit") as HollowBellFruit
+	var shell := world.get_node_or_null("ShyShellPod") as ShyShellPod
+	var axiao := world.get_node_or_null("AXiao") as AXiaoCompanion
+	var head := world.get_node_or_null("AXiao/VisualRoot/AxiaoModel/Head") as Node3D
+	var speech := world.get_node_or_null("AXiao/SpeechBubble") as Label3D
+
 	_expect(
-		shell.get_node_or_null(shell.hollow_bell_fruit_path) == bell,
-		"the shy shell listens to the actual hollow bell instance"
+		is_instance_valid(player)
+		and is_instance_valid(expression)
+		and is_instance_valid(interaction)
+		and is_instance_valid(bell)
+		and is_instance_valid(shell)
+		and is_instance_valid(axiao)
+		and is_instance_valid(head)
+		and is_instance_valid(speech),
+		"fixture provides every real dependency required by the resonance behavior"
 	)
-	if not is_instance_valid(bell) or not is_instance_valid(shell):
+	if (
+		not is_instance_valid(player)
+		or not is_instance_valid(expression)
+		or not is_instance_valid(interaction)
+		or not is_instance_valid(bell)
+		or not is_instance_valid(shell)
+		or not is_instance_valid(axiao)
+		or not is_instance_valid(head)
+		or not is_instance_valid(speech)
+	):
 		world.queue_free()
 		await process_frame
 		_finish()
 		return
 
-	# Stand close enough to ring the bell, but outside the shell's own laugh
-	# activation radius. The sound, rather than the player's expression, reaches it.
-	player.global_position = bell.global_position + Vector3(0.0, 0.0, 4.0)
+	var registered := interaction.get("_registered") as Dictionary
+	_expect(registered.size() == 1, "the real InteractionSystem registers AXiao without actor or camera dependencies")
+
+	var shell_resonance_events := [0]
+	shell.bell_resonated.connect(func(_origin: Vector3): shell_resonance_events[0] += 1)
 	_expect(
-		player.global_position.distance_to(shell.global_position) > shell.activation_radius,
-		"test position keeps the shell outside direct laugh activation range"
+		shell.get_node_or_null(shell.hollow_bell_fruit_path) == bell,
+		"the shell listens to this fixture's actual hollow bell instance"
 	)
+
+	# Keep the player's laugh inside the fruit radius but outside both the
+	# shell's direct activation radius and AXiao's social reaction range.
+	player.global_position = bell.global_position + Vector3(0.0, 0.0, 4.0)
+	var player_to_shell := player.global_position - shell.global_position
+	player_to_shell.y = 0.0
+	var player_to_axiao := player.global_position - axiao.global_position
+	player_to_axiao.y = 0.0
+	_expect(
+		player_to_shell.length() > shell.activation_radius
+		and player_to_axiao.length() > axiao.reaction_range,
+		"player position avoids direct shell activation and AXiao's nearby-laugh response"
+	)
+
+	var shell_offset := shell.global_position - axiao.global_position
+	shell_offset.y = 0.0
+	var expected_head_direction := signf(shell_offset.x)
+	var initial_head_rotation := head.rotation.z
+
 	expression.pulse_released.emit(&"bell_shell_sound_01", &"laugh", 990)
 	await create_timer(0.14).timeout
-	_expect(bell.get_chime_count() == 1, "the player's laugh activates the nearby hollow bell")
-	_expect(shell.get_bell_resonance_amount() > 0.035, "the distant bell chime creates a visible sympathetic shell tremor")
-	_expect(shell_resonance_events[0] == 1, "the shell emits one distinct response event when it hears the bell")
+	_expect(bell.get_chime_count() == 1, "the player's laugh activates the nearby hollow bell exactly once")
+	_expect(shell.get_bell_resonance_amount() > 0.035, "the distant bell chime creates a measurable sympathetic shell tremor")
+	_expect(shell_resonance_events[0] == 1, "the shell emits one distinct response event through the real chime chain")
 	_expect(not shell.is_open(), "sound alone never opens the shy shell or bypasses its own interaction")
+
 	await create_timer(0.12).timeout
-	var axiao_head := axiao.get_node_or_null("VisualRoot/AxiaoModel/Head") as Node3D
-	_expect(is_instance_valid(axiao_head) and axiao_head.rotation.z < -0.02, "A-Xiao turns toward the shell's answer through the shared model rather than staring only toward the bell")
-	var speech := axiao.get_node("SpeechBubble") as Label3D
-	_expect(speech.text.contains("轻轻回应"), "A-Xiao notices that another living thing answered the chime")
+	_expect(
+		head.rotation.z * expected_head_direction > 0.02,
+		"the real AXiao model head tilts toward the shell's response"
+	)
+	_expect(
+		speech.text.contains("轻轻回应"),
+		"AXiao notices the shell's answer with the authored companion dialogue"
+	)
+
 	await create_timer(0.9).timeout
 	_expect(shell.get_bell_resonance_amount() <= 0.001, "the shell's sound response fades back to stillness")
 	_expect(not shell.is_open(), "the shell remains closed after the transient sound has passed")
+	_expect(
+		absf(head.rotation.z - initial_head_rotation) < 0.02,
+		"the real model head returns to its baseline rotation after the reaction"
+	)
 
 	world.queue_free()
 	await process_frame
