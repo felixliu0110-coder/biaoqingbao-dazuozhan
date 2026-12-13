@@ -465,7 +465,7 @@ func _run_tests() -> void:
 	motor.set_move_direction(Vector3.RIGHT)
 	for _index in range(60):
 		await physics_frame
-		if player.global_position.x >= -0.75:
+		if player.global_position.x >= -1.3:
 			break
 	motor.stop_horizontal_motion()
 	await _wait_frames(3)
@@ -476,6 +476,12 @@ func _run_tests() -> void:
 		"leaving and re-entering ContactGate creates a new ContactToken"
 	)
 	_expect(motor.request_jump(778), "player can create a new landing after gate re-entry")
+	motor.set_move_direction(Vector3.RIGHT)
+	for _index in range(24):
+		await physics_frame
+		if player.global_position.x >= -0.55:
+			break
+	motor.stop_horizontal_motion()
 	var bounced_again := await _wait_for_player_bounce(motor, 120)
 	_expect(bounced_again, "new contact lifecycle can trigger the restored seed")
 	_expect(
