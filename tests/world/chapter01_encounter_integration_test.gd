@@ -2,6 +2,7 @@ extends SceneTree
 
 var _passed: int = 0
 var _failed: int = 0
+var _recovery_events: int = 0
 
 
 func _initialize() -> void:
@@ -41,6 +42,9 @@ func _run_tests() -> void:
 	var instructions := scene.get_node("HUD/Instructions") as Label
 	var main_ground := scene.get_node("Ground") as StaticBody3D
 	var direct_approach := scene.get_node("LittleTimidRootGorge/Geometry/DirectApproach") as StaticBody3D
+	var bridge_deck := scene.get_node("LittleTimidRootGorge/Geometry/BridgeDeck") as AnimatableBody3D
+	var recovery_checkpoint := scene.get_node("Checkpoint") as Checkpoint
+	recovery_trigger.body_entered.connect(_on_recovery_trigger_body_entered)
 
 	_expect(is_instance_valid(player) and is_instance_valid(motor), "chapter scene has one authoritative player and motor")
 	_expect(is_instance_valid(host) and is_instance_valid(bounds), "chapter host binds the encounter boundary")
@@ -142,24 +146,29 @@ func _run_tests() -> void:
 
 	host._on_encounter_bounds_body_entered(player)
 	var recovery_run_id := encounter.get_run_id()
-	player.global_position = recovery_trigger.global_position + Vector3.UP * 0.5
-	player.force_update_transform()
-	for recovery_tick in range(3):
-		await physics_frame
+	var initial_recovery_events := _recovery_events
+	await _enter_recovery_trigger(player, motor, recovery_trigger, initial_recovery_events)
 	await process_frame
-	var checkpoint := scene.get_node("Checkpoint") as Checkpoint
+	var checkpoint := recovery_checkpoint
+	var first_recovery_landed := await _wait_for_grounded(motor, main_ground.get_instance_id(), 90)
 	_expect(not recovery_run_id.is_empty() and not encounter.is_run_active(), "moss recovery resets the player and aborts the active encounter run")
-	_expect(player.global_position.is_equal_approx(checkpoint.global_position), "moss recovery returns the player to the one authored chapter checkpoint")
+	_expect(_recovery_events == initial_recovery_events + 1, "moss recovery is caused by a real body_entered edge")
+	_expect(first_recovery_landed, "checkpoint recovery waits for real grounded contact on the continuous chapter ground")
+	_expect(absf(player.global_position.x - checkpoint.global_position.x) < 0.02 and absf(player.global_position.z - checkpoint.global_position.z) < 0.02 and absf(player.global_position.y - 0.6) < 0.05, "checkpoint recovery settles at the capsule-supported floor height instead of the authored spawn height")
 	_expect(not tether.get("_context_active"), "checkpoint recovery closes the active tether context")
 	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "checkpoint recovery restores the laugh control")
 	_expect(not controls._tether_active, "checkpoint recovery clears stale tether-active presentation")
-	# Repeated reset cycles must leave the shared ability control in a known state.
+	# Each cycle must leave the trigger volume before a new physical entry edge.
 	for recovery_index in range(5):
-		player.global_position = recovery_trigger.global_position + Vector3.UP * 0.5
-		player.force_update_transform()
-		for recovery_tick in range(3):
-			await physics_frame
+		var events_before_cycle := _recovery_events
+		_expect(not recovery_trigger.overlaps_body(player), "recovery cycle %d begins outside the trigger volume" % (recovery_index + 1))
+		await physics_frame
+		await _enter_recovery_trigger(player, motor, recovery_trigger, events_before_cycle)
 		await process_frame
+		var landed_again := await _wait_for_grounded(motor, main_ground.get_instance_id(), 90)
+		_expect(_recovery_events == events_before_cycle + 1, "recovery cycle %d emits a fresh body_entered edge" % (recovery_index + 1))
+		_expect(landed_again, "recovery cycle %d waits for grounded checkpoint contact" % (recovery_index + 1))
+		_expect(absf(player.global_position.y - 0.6) < 0.05, "recovery cycle %d settles to capsule floor height" % (recovery_index + 1))
 		_expect(controls._ability_action == InputIntent.Action.EXPRESSION and not controls._tether_active, "recovery cycle %d leaves the shared ability control reset" % (recovery_index + 1))
 	var after_recovery := level_flow.get_progress_snapshot()
 	_expect(after_recovery.revision == before.revision, "failed encounter recovery does not create or overwrite chapter progress")
@@ -183,6 +192,23 @@ func _run_tests() -> void:
 	_expect(bridge.is_passage_stable(), "real tether snapshot, companion anchor, and safe wind make the bridge stable")
 	await _move_player_to_z(player, motor, -23.0)
 	_expect(encounter.get_selected_route_id() == &"direct_bridge", "physical movement across the direct-entry gate selects the direct route")
+	await _move_player_to_z(player, motor, -25.2)
+	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == direct_approach.get_instance_id(), "jump launch is grounded on DirectApproach after the direct-entry gate")
+	var jump_accepted := motor.request_jump(9102)
+	motor.set_facing_direction(Vector3(0.0, 0.0, -1.0))
+	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))
+	var left_ground := false
+	var landed_on_bridge := false
+	for jump_tick in range(150):
+		await physics_frame
+		if not motor.get_snapshot().grounded:
+			left_ground = true
+		if left_ground and motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == bridge_deck.get_instance_id():
+			landed_on_bridge = true
+			break
+	motor.stop_horizontal_motion()
+	_expect(jump_accepted and left_ground, "player performs a real Motor jump from DirectApproach")
+	_expect(landed_on_bridge, "real jump clears the 2.5m gap and lands on the BridgeDeck collider")
 	await _move_player_to_z(player, motor, -30.5)
 	_expect(encounter.is_stable_passage_exit_pending(second_run_id), "physical bridge-commit crossing latches the stable passage for the current run")
 	await _move_player_to_z(player, motor, -40.5)
@@ -229,6 +255,30 @@ func _settle_player_on_floor(player: CharacterBody3D, motor: CharacterMotor, pos
 	player.force_update_transform()
 	for index in range(10):
 		await physics_frame
+
+
+func _enter_recovery_trigger(player: CharacterBody3D, motor: CharacterMotor, trigger: Area3D, previous_event_count: int) -> void:
+	while trigger.overlaps_body(player):
+		await physics_frame
+	player.global_position = trigger.global_position + Vector3.UP * 0.5
+	player.force_update_transform()
+	for tick in range(90):
+		if _recovery_events > previous_event_count:
+			return
+		await physics_frame
+
+
+func _wait_for_grounded(motor: CharacterMotor, expected_floor_id: int, max_ticks: int) -> bool:
+	for tick in range(max_ticks):
+		await physics_frame
+		var snapshot := motor.get_snapshot()
+		if snapshot.grounded and snapshot.floor_collider_id == expected_floor_id:
+			return true
+	return false
+
+
+func _on_recovery_trigger_body_entered(_body: Node3D) -> void:
+	_recovery_events += 1
 
 
 func _expect(condition: bool, description: String) -> void:
