@@ -502,6 +502,7 @@ func _run_tests() -> void:
 		seed.receive_expression(&"abort_test_token", &"laugh"),
 		"returned seed can accept a new activation token"
 	)
+	await _wait_frames(1)
 	seed.request_return(&"test_abort")
 	_expect(support_collision.disabled, "request_return disables SupportBody before Returning")
 	await _wait_frames(2)
