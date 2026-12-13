@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/characters/a_xiao_companion.gd" id="1_axiao"]
 [ext_resource type="Script" path="res://scripts/player/interaction_system.gd" id="2_interaction"]
