@@ -33,7 +33,7 @@ func _run_tests() -> void:
 	var resolver := host.get_node("TetherTargetResolver") as TetherTargetResolver
 	var tether := host.get_node("TetherSessionController") as TetherSessionController
 	var controller := encounter.get_node("RouteEvidence/EncounterController") as LittleTimidEncounterController
-	var direct_platform := encounter.get_node("Geometry/DirectApproach") as StaticBody3D
+	var direct_platform := encounter.get_node("Geometry/GorgeApproachGround") as StaticBody3D
 
 	player.global_position = Vector3(0.0, 0.6, -4.6)
 	player.force_update_transform()
@@ -41,7 +41,7 @@ func _run_tests() -> void:
 		await physics_frame
 	var grounded_snapshot := motor.get_snapshot()
 	_expect(grounded_snapshot.grounded, "player physically settles on the encounter's direct approach")
-	_expect(grounded_snapshot.floor_collider_id == direct_platform.get_instance_id(), "Motor reports DirectApproach as the actual initial support")
+	_expect(grounded_snapshot.floor_collider_id == direct_platform.get_instance_id(), "Motor reports the unified gorge approach body as the actual initial support")
 
 	_expect(controller.bind_runtime(tether, resolver, player, motor), "encounter binds the real player Motor for physical route sampling")
 	var rejected_challenges: Array[Dictionary] = []

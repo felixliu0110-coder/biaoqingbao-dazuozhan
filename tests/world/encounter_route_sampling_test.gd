@@ -43,14 +43,14 @@ func _run_tests() -> void:
 	var run_id := controller.begin_run()
 	_expect(not run_id.is_empty(), "route sampling run begins")
 	var tick := motor.get_snapshot().physics_tick + 10
-	var direct_floor := _floor_id(encounter, "DirectApproach")
-	var wrong_floor := _floor_id(encounter, "StartSafeGround")
-	# Crossing the direct gate while supported by the start platform is not route evidence.
+	var direct_floor := _floor_id(encounter, "GorgeApproachGround")
+	var wrong_floor := (host.get_node("World/Floor") as CollisionObject3D).get_instance_id()
+	# Crossing the direct gate while supported by the unrelated chapter floor is not route evidence.
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), tick, wrong_floor)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), tick + 1, wrong_floor)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), tick + 2, wrong_floor)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -5.5), tick + 3, wrong_floor)
-	_expect(controller.get_selected_route_id().is_empty(), "wrong platform collider cannot select the direct route")
+	_expect(controller.get_selected_route_id().is_empty(), "unrelated floor collider cannot select the direct route")
 	# Re-establish a stable baseline on the authored direct approach before crossing.
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), tick + 4, direct_floor)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -5.5), tick + 5, direct_floor)
@@ -58,7 +58,7 @@ func _run_tests() -> void:
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), tick + 6, direct_floor)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), tick + 7, direct_floor)
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -5.5), tick + 8, direct_floor)
-	_expect(controller.get_selected_route_id() == &"direct_bridge", "direct route requires stable contact with DirectApproach")
+	_expect(controller.get_selected_route_id() == &"direct_bridge", "direct route requires stable contact with the unified gorge approach body")
 	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -5.0), tick + 8, direct_floor)
 	_expect(controller.get_selected_route_id() == &"direct_bridge", "duplicate Motor physics tick cannot change route evidence")
 
@@ -85,11 +85,11 @@ func _run_tests() -> void:
 	var gap_run := controller.begin_run()
 	_expect(not gap_run.is_empty() and gap_run != run_id, "sampling restart receives a fresh run identity")
 	var gap_tick := tick + 20
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), gap_tick, _floor_id(encounter, "DirectApproach"))
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), gap_tick + 1, _floor_id(encounter, "DirectApproach"))
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -5.5), gap_tick + 3, _floor_id(encounter, "DirectApproach"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), gap_tick, _floor_id(encounter, "GorgeApproachGround"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), gap_tick + 1, _floor_id(encounter, "GorgeApproachGround"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -5.5), gap_tick + 3, _floor_id(encounter, "GorgeApproachGround"))
 	_expect(controller.get_selected_route_id().is_empty(), "missing physics tick resets the segment baseline instead of joining distant samples")
-	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), gap_tick + 4, _floor_id(encounter, "DirectApproach"))
+	_emit_snapshot(motor, player, Vector3(0.0, 1.2, -4.6), gap_tick + 4, _floor_id(encounter, "GorgeApproachGround"))
 	_expect(controller.get_selected_route_id().is_empty(), "reverse crossing cannot select the direct route")
 	controller.abort_run(&"test_gap_and_reverse")
 

@@ -12,8 +12,8 @@
 [sub_resource type="BoxShape3D" id="BoxShape_blockout"]
 size = Vector3(1, 1, 1)
 
-[sub_resource type="ConcavePolygonShape3D" id="GroundTopSurface"]
-data = PackedVector3Array(-0.5, 0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5, -0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5, 0.5, 0.5)
+[sub_resource type="BoxShape3D" id="BoxShape_gorge_approach"]
+size = Vector3(8, 1, 12.5)
 
 
 [sub_resource type="BoxShape3D" id="BoxShape_encounter_bounds"]
@@ -65,28 +65,26 @@ rings = 3
 
 [node name="Geometry" type="Node3D" parent="."]
 
-[node name="StartSafeGround" type="StaticBody3D" parent="Geometry"]
-position = Vector3(0, -0.5, 0)
+[node name="GorgeApproachGround" type="StaticBody3D" parent="Geometry"]
+position = Vector3(0, -0.5, -19.75)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/GorgeApproachGround"]
+shape = SubResource("BoxShape_gorge_approach")
+
+[node name="StartSafeGroundVisual" type="Node3D" parent="Geometry"]
+position = Vector3(0, -0.5, -17.5)
 scale = Vector3(8, 1, 8)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/StartSafeGround"]
-position = Vector3(0, 0, 0.03125)
-scale = Vector3(1, 1, 0.9375)
-shape = SubResource("GroundTopSurface")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/StartSafeGround"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/StartSafeGroundVisual"]
 position = Vector3(0, 0, 0.03125)
 scale = Vector3(1, 1, 0.9375)
 mesh = SubResource("BoxMesh_blockout")
 
-[node name="DirectApproach" type="StaticBody3D" parent="Geometry"]
-position = Vector3(0, -0.25, -5.625)
+[node name="DirectApproachVisual" type="Node3D" parent="Geometry"]
+position = Vector3(0, -0.25, -23.125)
 scale = Vector3(3, 0.5, 5.75)
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/DirectApproach"]
-shape = SubResource("GroundTopSurface")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/DirectApproach"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/DirectApproachVisual"]
 mesh = SubResource("BoxMesh_blockout")
 
 [node name="ObservationSlope" type="StaticBody3D" parent="Geometry"]

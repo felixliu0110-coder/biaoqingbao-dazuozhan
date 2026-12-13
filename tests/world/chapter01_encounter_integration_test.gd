@@ -41,7 +41,7 @@ func _run_tests() -> void:
 	var companion := scene.get_node("LittleTimidRootGorge/Characters/LittleTimid") as LittleTimidCompanion
 	var instructions := scene.get_node("HUD/Instructions") as Label
 	var main_ground := scene.get_node("Ground") as StaticBody3D
-	var direct_approach := scene.get_node("LittleTimidRootGorge/Geometry/DirectApproach") as StaticBody3D
+	var approach_ground := scene.get_node("LittleTimidRootGorge/Geometry/GorgeApproachGround") as StaticBody3D
 	var bridge_deck := scene.get_node("LittleTimidRootGorge/Geometry/BridgeDeck") as AnimatableBody3D
 	var recovery_checkpoint := scene.get_node("Checkpoint") as Checkpoint
 	recovery_trigger.body_entered.connect(_on_recovery_trigger_body_entered)
@@ -63,7 +63,7 @@ func _run_tests() -> void:
 	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "chapter begins in laugh mode outside the encounter")
 	_expect(not tether.get("_context_active"), "tether context is inactive outside the encounter")
 
-	var safe_ground := scene.get_node("LittleTimidRootGorge/Geometry/StartSafeGround") as StaticBody3D
+	
 
 	player.velocity = Vector3.ZERO
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -12.5))
@@ -71,11 +71,11 @@ func _run_tests() -> void:
 	_expect(not encounter.is_run_active() and controls._ability_action == InputIntent.Action.EXPRESSION, "laugh remains available before entering the encounter boundary")
 
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -18.0))
-	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == safe_ground.get_instance_id(), "player physics confirms support from the encounter start-safe platform")
+	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == approach_ground.get_instance_id(), "player physics confirms support from the encounter start-safe platform")
 	_expect(encounter.is_run_active() and controls._ability_action == InputIntent.Action.TETHER, "crossing into the encounter boundary starts its run and switches to tether")
 
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -24.0))
-	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == direct_approach.get_instance_id(), "player physics confirms the direct approach is the active floor collider")
+	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == approach_ground.get_instance_id(), "player physics confirms the direct approach is the active floor collider")
 	_expect(encounter.is_run_active(), "the direct approach remains inside the same encounter run")
 
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, 4.0))
@@ -193,7 +193,7 @@ func _run_tests() -> void:
 	await _move_player_to_z(player, motor, -23.0)
 	_expect(encounter.get_selected_route_id() == &"direct_bridge", "physical movement across the direct-entry gate selects the direct route")
 	await _move_player_to_z(player, motor, -25.2)
-	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == direct_approach.get_instance_id(), "jump launch is grounded on DirectApproach after the direct-entry gate")
+	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == approach_ground.get_instance_id(), "jump launch is grounded on DirectApproach after the direct-entry gate")
 	var jump_accepted := motor.request_jump(9102)
 	motor.set_facing_direction(Vector3(0.0, 0.0, -1.0))
 	motor.set_move_direction(Vector3(0.0, 0.0, -1.0))

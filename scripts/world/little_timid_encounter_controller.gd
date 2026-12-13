@@ -428,7 +428,7 @@ func _resolve_route_gates() -> void:
 	if not _route_sequence.route_completed.is_connected(_on_route_sequence_completed):
 		_route_sequence.route_completed.connect(_on_route_sequence_completed)
 	var floor_paths := {
-		&"direct_entry": NodePath("../../Geometry/DirectApproach"),
+		&"direct_entry": NodePath("../../Geometry/GorgeApproachGround"),
 		&"observation_entry": NodePath("../../Geometry/ObservationSlope"),
 		&"observation_stand": NodePath("../../Geometry/ObservationSlope"),
 		&"root_branch_pass": NodePath("../../Geometry/LowRootBranch"),
