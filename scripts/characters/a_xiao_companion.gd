@@ -6,6 +6,17 @@ class_name AXiaoCompanion
 signal spoke(line: String, interaction_count: int)
 signal reacted_to_expression(expression_id: StringName)
 
+# First-encounter companion FSM scaffold. Existing presentation reactions remain
+# independent until the event-driven behavior batch wires authoritative inputs.
+enum CompanionState {
+	Observing,
+	TryingToHelp,
+	Curious,
+	FollowingSeed,
+	Reacting,
+	Remembering,
+}
+
 @export var player_path: NodePath
 @export var interaction_system_path: NodePath
 @export var expression_system_path: NodePath
@@ -20,6 +31,11 @@ signal reacted_to_expression(expression_id: StringName)
 @export_range(0.2, 2.0, 0.05) var wander_speed: float = 0.72
 @export_range(0.5, 2.0, 0.05) var wander_radius: float = 0.95
 @export_range(1.0, 4.0, 0.1) var social_pause_range: float = 3.0
+
+var previous_state: CompanionState = CompanionState.Observing
+var current_state: CompanionState = CompanionState.Observing
+var transition_reason: StringName = &"initial"
+var current_activation_token: StringName = &""
 
 var _player: Node3D
 var _interaction_system: InteractionSystem
@@ -54,6 +70,28 @@ var _wander_direction: Vector3 = Vector3.ZERO
 var _wander_index: int = 0
 var _wander_pause_left: float = 0.85
 var _wander_moving: bool = false
+
+
+# Records an explicit FSM transition. This batch deliberately does not call it
+# from player-expression, seed, chapter-milestone, or presentation callbacks.
+func transition_state(
+	next_state: CompanionState,
+	reason: StringName,
+	activation_token: StringName = &""
+) -> void:
+	previous_state = current_state
+	current_state = next_state
+	transition_reason = reason
+	current_activation_token = activation_token
+
+
+# Resets only the FSM record for a fresh encounter; presentation reaction
+# timers and the existing chapter dialogue branches are intentionally untouched.
+func reset_companion_fsm() -> void:
+	previous_state = current_state
+	current_state = CompanionState.Observing
+	transition_reason = &"encounter_reset"
+	current_activation_token = &""
 
 
 func _ready() -> void:
