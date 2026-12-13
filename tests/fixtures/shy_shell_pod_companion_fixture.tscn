@@ -1,0 +1,38 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/a_xiao_companion.gd" id="1_axiao"]
+[ext_resource type="Script" path="res://scripts/player/interaction_system.gd" id="2_interaction"]
+[ext_resource type="Script" path="res://scripts/player/expression_system.gd" id="3_expression"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/shy_shell_pod_graybox.tscn" id="4_pod"]
+
+[node name="ShyShellPodCompanionFixture" type="Node3D"]
+
+[node name="Player" type="Node3D" parent="."]
+position = Vector3(0.0, 0.0, 1.0)
+
+[node name="ExpressionSystem" type="Node" parent="."]
+script = ExtResource("3_expression")
+
+[node name="InteractionSystem" type="Node" parent="."]
+script = ExtResource("2_interaction")
+
+[node name="ShyShellPod" parent="." instance=ExtResource("4_pod")]
+position = Vector3(2.0, 0.0, 0.0)
+player_path = NodePath("../Player")
+expression_system_path = NodePath("../ExpressionSystem")
+companion_path = NodePath("../AXiao")
+
+[node name="AXiao" type="Node3D" parent="."]
+script = ExtResource("1_axiao")
+player_path = NodePath("../Player")
+interaction_system_path = NodePath("../InteractionSystem")
+expression_system_path = NodePath("../ExpressionSystem")
+shy_shell_path = NodePath("../ShyShellPod")
+
+[node name="SpeechBubble" type="Label3D" parent="AXiao"]
+position = Vector3(0.0, 2.65, 0.0)
+billboard = 1
+font_size = 30
+outline_size = 6
+modulate = Color(1, 0.96, 0.82, 1)
+visible = false
