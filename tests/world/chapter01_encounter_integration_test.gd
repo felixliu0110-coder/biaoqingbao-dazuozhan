@@ -117,6 +117,15 @@ func _run_tests() -> void:
 	_expect(instructions.text.contains("东侧出口"), "later companion recovery cannot regress the exit-phase HUD")
 	_expect(encounter.is_stable_passage_exit_pending(first_run_id), "encounter authority exposes the latched exit phase for the same run")
 
+	# A completed run owns the HUD even while teardown is still emitting live state callbacks.
+	host._completion_locked_run_id = first_run_id
+	var locked_completion_text := instructions.text
+	host._on_bridge_state_changed(RootBridgeController.State.PLAYER_TENSIONED, first_run_id)
+	host._on_companion_state_changed(LittleTimidCompanion.State.APPROACHING_ANCHOR, first_run_id)
+	host._on_tether_session_rejected(&"no_target", 2)
+	_expect(instructions.text == locked_completion_text, "terminal completion lock rejects stale bridge, companion, and tether HUD updates")
+	host._completion_locked_run_id = &""
+
 	encounter.abort_run(&"integration_test_abort")
 	await process_frame
 	_expect(not encounter.is_run_active(), "aborting the encounter closes its temporary run")
