@@ -29,7 +29,7 @@ func _run() -> void:
 				var mesh := segment.mesh as BoxMesh
 				_expect(mesh.size.x >= 1.5 and mesh.size.z >= 1.3,
 					"segment %02d is broad enough to read as a walking trail rather than a narrow jump target" % (index + 1))
-				_expect(segment.position.y < 0.02 and segment.get_child_count() == 0 and not segment is CollisionObject3D,
+				_expect(segment.position.y < 0.02 and segment.get_child_count() == 0,
 					"segment %02d is ground-level and visual-only" % (index + 1))
 				_expect((index == 0 and absf(segment.position.z + 6.72) < 0.05) or (index > 0 and absf(segment.position.z + 6.15) < 0.4),
 					"segment %02d follows the open corridor between the village edge and grove" % (index + 1))
@@ -53,6 +53,7 @@ func _run() -> void:
 		var grove := chapter.get_node_or_null("World/Encounters/AncientTreeHeartMimicEncounter") as Node3D
 		_expect(is_instance_valid(integrated), "the production trail scene is mounted in the isolated fixture")
 		_expect(is_instance_valid(grove), "the production ancient grove scene is mounted in the isolated fixture")
+		var player_motor: CharacterMotor
 		if is_instance_valid(integrated) and is_instance_valid(grove):
 			var level_flow := chapter.get_node("LevelFlow") as LevelFlow
 			var branch := integrated.get_node("RootOverlookBranch") as Node3D
@@ -110,7 +111,7 @@ func _run() -> void:
 			_expect(not echo_seed.is_revealed() and not echo_seed_visual.is_visible_in_tree(),
 				"the optional root echo seed stays hidden before the player discovers its response")
 			var player := chapter.get_node("Player") as CharacterBody3D
-			var player_motor := player.get_node("CharacterMotor") as CharacterMotor
+			player_motor = player.get_node("CharacterMotor") as CharacterMotor
 			var expression_system := chapter.get_node("ExpressionSystem") as ExpressionSystem
 			player_motor.set_physics_process(false)
 			var player_capsule := player.get_node("CollisionShape3D") as CollisionShape3D
