@@ -43,11 +43,23 @@ func _run() -> void:
 			_expect(box.size.y <= 0.08 and mesh.size.y <= 0.08 and absf(stone.position.y - 0.04) < 0.001,
 				"spawn-to-gorge stone %02d stays a low-profile guide rather than a raised obstacle" % index)
 	var gorge := scene.get_node("World/Encounters/LittleTimidRootGorge") as Node3D
-	var safe_ground := gorge.get_node("Geometry/StartSafeGround") as StaticBody3D
-	_expect(previous.distance_to(safe_ground.global_position) <= 3.2,
-		"the final route stone reaches the gorge's start safe ground")
-	_expect(safe_ground.global_position.z + 4.0 >= -15.0,
-		"the gorge safe ground overlaps the edge of the main chapter ground")
+	var safe_ground := gorge.get_node("Geometry/GorgeApproachGround") as StaticBody3D
+	var safe_ground_shape := safe_ground.get_node("CollisionShape3D") as CollisionShape3D
+	var safe_ground_box := safe_ground_shape.shape as BoxShape3D
+	var final_stone_local := safe_ground_shape.to_local(previous)
+	var nearest_ground_local := final_stone_local.clamp(
+		-safe_ground_box.size * 0.5,
+		safe_ground_box.size * 0.5
+	)
+	var nearest_ground_world := safe_ground_shape.to_global(nearest_ground_local)
+	_expect(previous.distance_to(nearest_ground_world) <= 3.2,
+		"the final route stone reaches the gorge approach ground footprint")
+	var chapter_ground_shape := scene.get_node("World/Ground/CollisionShape3D") as CollisionShape3D
+	var chapter_ground_box := chapter_ground_shape.shape as BoxShape3D
+	var gorge_near_edge_z := safe_ground_shape.global_position.z + safe_ground_box.size.z * 0.5
+	var chapter_far_edge_z := chapter_ground_shape.global_position.z - chapter_ground_box.size.z * 0.5
+	_expect(gorge_near_edge_z >= chapter_far_edge_z,
+		"the gorge approach ground overlaps the edge of the main chapter ground")
 	var high_platform := scene.get_node("World/HighPlatform") as StaticBody3D
 	_expect(path.get_node("Stone04").global_position.x > high_platform.global_position.x + 1.4,
 		"the route skirts the east side of the central high platform")
