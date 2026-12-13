@@ -1,5 +1,7 @@
 extends SceneTree
 
+const COMPANION_FIXTURE_PATH := "res://tests/fixtures/shy_shell_pod_companion_fixture.tscn"
+
 var _passed := 0
 var _failed := 0
 
@@ -62,7 +64,127 @@ func _run() -> void:
 	world.queue_free()
 	await process_frame
 
-	var main_scene := load("res://scenes/first_encounter_graybox.tscn") as PackedScene
+	await _run_companion_reaction_fixture()
+	_finish()
+
+
+func _run_companion_reaction_fixture() -> void:
+	var packed := load(COMPANION_FIXTURE_PATH) as PackedScene
+	_expect(is_instance_valid(packed), "the isolated shy shell companion fixture loads")
+	if not is_instance_valid(packed):
+		return
+
+	var fixture := packed.instantiate() as Node3D
+	root.add_child(fixture)
+	await process_frame
+
+	var player := fixture.get_node("Player") as Node3D
+	var expression := fixture.get_node("ExpressionSystem") as ExpressionSystem
+	var interaction := fixture.get_node("InteractionSystem") as InteractionSystem
+	var pod := fixture.get_node("ShyShellPod") as ShyShellPod
+	var companion := fixture.get_node("AXiao") as AXiaoCompanion
+	var bubble := fixture.get_node("AXiao/SpeechBubble") as Label3D
+
+	_expect(
+		is_instance_valid(player)
+		and is_instance_valid(expression)
+		and is_instance_valid(interaction)
+		and is_instance_valid(pod)
+		and is_instance_valid(companion)
+		and is_instance_valid(bubble),
+		"the fixture binds every required production dependency and speech surface"
+	)
+	_expect(
+		is_instance_valid(companion.get("_player"))
+		and is_instance_valid(companion.get("_expression_system"))
+		and is_instance_valid(companion.get("_interaction_system"))
+		and is_instance_valid(companion.get("_shy_shell_pod")),
+		"AXiao resolves the player, expression, interaction, and shy shell references"
+	)
+	_expect(
+		(companion.get("_level_flow") == null)
+		and (companion.get("_hollow_bell_fruit") == null)
+		and (companion.get("_resonance_seed") == null)
+		and (companion.get("_elastic_plant") == null),
+		"the four non-touched companion paths remain intentionally unbound"
+	)
+	_expect(
+		(interaction.get("_registered") as Dictionary).size() == 1,
+		"the minimal InteractionSystem registers AXiao without actor or camera dependencies"
+	)
+
+	var observed_expressions: Array[StringName] = []
+	companion.reacted_to_expression.connect(
+		Callable(self, "_record_expression").bind(observed_expressions)
+	)
+
+	# The player stays inside AXiao's social pause radius, so the companion
+	# remains still without requiring a progression milestone or fake wander flag.
+	await create_timer(1.45).timeout
+	_expect(
+		pod.is_open() and pod.get_open_amount() < 0.8,
+		"the shell cautiously peeks partway when AXiao waits nearby without approaching"
+	)
+	_expect(
+		bubble.text.contains("没有急着过去")
+		and companion._curiosity_reaction_time_left > 0.0,
+		"AXiao notices the shell's voluntary peek and answers with patient curiosity"
+	)
+
+	player.global_position = pod.global_position + Vector3(0.0, 0.0, 0.8)
+	await create_timer(0.2).timeout
+	_expect(
+		pod.was_startled_this_cycle() and not pod.is_open(),
+		"approaching the quietly peeking shell makes the shell retreat independently"
+	)
+	_expect(
+		bubble.text.contains("把自己藏起来")
+		and companion._startle_reaction_time_left > 0.0,
+		"AXiao reacts to the shell's actual retreat with his own brief startle response"
+	)
+
+	# Let the retreat dialogue expire before testing the independent laugh path;
+	# otherwise a stale visible bubble could satisfy the next assertion.
+	player.global_position = companion.global_position + Vector3(0.0, 0.0, 1.0)
+	await create_timer(2.5).timeout
+	_expect(not bubble.visible, "the previous shell-reaction speech clears before the laugh test")
+
+	observed_expressions.clear()
+	expression.pulse_released.emit(&"shy_shell_parallel_laugh_01", &"laugh", 902)
+	await create_timer(0.22).timeout
+	_expect(
+		pod.is_open() and pod.get_open_amount() > 0.5,
+		"a nearby laugh opens the shell through its own ExpressionSystem listener"
+	)
+	_expect(
+		observed_expressions == [&"laugh"]
+		and bubble.visible
+		and companion._reaction_time_left > 0.0,
+		"the same laugh independently reaches AXiao's expression reaction and visible speech"
+	)
+
+	player.global_position = pod.global_position + Vector3(0.0, 0.0, 0.8)
+	await create_timer(0.2).timeout
+	_expect(
+		pod.was_startled_this_cycle() and not pod.is_open(),
+		"the shell's shy close response remains independent of AXiao's reaction state"
+	)
+	_expect(
+		bubble.text.contains("把自己藏起来")
+		and companion._startle_reaction_time_left > 0.0,
+		"AXiao briefly recoils after receiving the shell's actual startled signal"
+	)
+
+	fixture.queue_free()
+	await process_frame
+	await create_timer(0.2).timeout
+
+
+func _record_expression(expression_id: StringName, sink: Array[StringName]) -> void:
+	sink.append(expression_id)
+
+
+ load("res://scenes/first_encounter_graybox.tscn") as PackedScene
 	_expect(is_instance_valid(main_scene), "first encounter scene with the optional pod loads")
 	if is_instance_valid(main_scene):
 		var main := main_scene.instantiate() as Node3D
