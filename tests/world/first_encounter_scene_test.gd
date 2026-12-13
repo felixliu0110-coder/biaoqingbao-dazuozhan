@@ -34,6 +34,7 @@ func _run_tests() -> void:
 	var camera := scene.get_node("Player/CameraRig/CameraController") as CameraController
 	var controls := scene.get_node("HUD/TouchControls") as TouchControls
 	var seed := scene.get_node("World/ResonanceSeed") as ResonanceSeed
+	var support_body := scene.get_node("World/ResonanceSeed/SupportBody") as StaticBody3D
 	var bounce_surface := scene.get_node("World/BounceSurface") as BounceSurface
 	var resolver := scene.get_node("TargetResolver") as TargetResolver
 	var expression := scene.get_node("ExpressionSystem") as ExpressionSystem
@@ -197,7 +198,9 @@ func _run_tests() -> void:
 	_expect(completion_label.position.x >= 0.0 and completion_label.position.y >= 0.0, "HUD status label remains inside non-negative viewport coordinates")
 	_expect(completion_label.position.x + completion_label.size.x <= scene.get_viewport().size.x + 0.1, "HUD status label width stays within the viewport")
 	_expect(is_instance_valid(seed), "graybox contains the resonance seed")
-	_expect(bounce_surface.is_valid_floor_collider(mushroom_cap), "bounce surface accepts only the mushroom cap as its support collider")
+	_expect(is_instance_valid(support_body), "resonance seed owns a SupportBody collider")
+	_expect(bounce_surface.is_valid_floor_collider(support_body), "bounce surface accepts the seed-owned support body as its floor collider")
+	_expect(not bounce_surface.is_valid_floor_collider(mushroom_cap), "bounce surface rejects the mushroom cap as its support collider")
 	_expect(not bounce_surface.is_valid_floor_collider(high_platform), "bounce surface rejects a different horizontal platform collider")
 	_expect(seed_landing_zone.is_valid_floor_collider(mushroom_cap), "seed landing zone accepts only the mushroom cap support collider")
 	_expect(not seed_landing_zone.is_valid_floor_collider(high_platform), "seed landing zone rejects the high platform support collider")
