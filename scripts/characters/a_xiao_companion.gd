@@ -29,6 +29,8 @@ enum CompanionState {
 @export var speech_label_path: NodePath = NodePath("SpeechBubble")
 @export_range(0.5, 8.0, 0.1) var interaction_range: float = 3.2
 @export_range(0.5, 5.0, 0.1) var speech_duration: float = 2.4
+@export_range(0.0, 20.0, 0.1) var seed_reacting_distance_threshold: float = 1.0
+@export_range(0.0, 20.0, 0.1) var seed_reacting_speed_threshold: float = 2.5
 @export_range(1.0, 12.0, 0.5) var reaction_range: float = 6.0
 @export_range(0.5, 4.0, 0.1) var elastic_plant_observation_range: float = 1.8
 @export_range(0.2, 2.0, 0.05) var wander_speed: float = 0.72
@@ -65,6 +67,13 @@ var last_seed_event_activation_token: StringName = &""
 var last_seed_event_detail_token: StringName = &""
 var _handled_seed_event_keys: Dictionary = {}
 var _handled_fsm_transition_keys: Dictionary = {}
+var _seed_reacting_activation_token: StringName = &""
+var _seed_launch_position: Vector3 = Vector3.ZERO
+var _seed_launch_anchor_position: Vector3 = Vector3.ZERO
+var _seed_launch_anchor_distance: float = 0.0
+var _seed_last_sample_position: Vector3 = Vector3.ZERO
+var _seed_recent_speeds: Array[float] = []
+var _seed_reacting_presentation_pending: bool = false
 var _visual_root: Node3D
 var _speech_label: Label3D
 var _head: Node3D
@@ -160,7 +169,6 @@ func _is_legal_companion_transition(
 		CompanionState.Curious:
 			return to_state in [
 				CompanionState.FollowingSeed,
-				CompanionState.Reacting,
 				CompanionState.Remembering,
 			]
 		CompanionState.FollowingSeed:
@@ -185,6 +193,7 @@ func reset_companion_fsm() -> void:
 	current_activation_token = &""
 	_handled_seed_event_keys.clear()
 	_handled_fsm_transition_keys.clear()
+	_clear_seed_reacting_tracking()
 	last_seed_event_name = &""
 	last_seed_event_activation_token = &""
 	last_seed_event_detail_token = &""
@@ -428,6 +437,7 @@ func _on_seed_state_changed(
 		# the previous lifecycle so a subsequent restored token can be adopted.
 		current_activation_token = &""
 		_handled_seed_event_keys.clear()
+		_clear_seed_reacting_tracking()
 		return
 	if (
 		activation_token.is_empty()
@@ -458,6 +468,7 @@ func _on_seed_state_changed(
 		previous_seed_state == ResonanceSeed.State.DORMANT
 		and current_seed_state == ResonanceSeed.State.LAUNCHED
 	):
+		_begin_seed_reacting_tracking(activation_token)
 		transition_state(
 			CompanionState.FollowingSeed,
 			&"seed_launched",
@@ -469,6 +480,7 @@ func _on_seed_state_changed(
 func _on_seed_landed_valid(activation_token: StringName) -> void:
 	if not _matches_current_seed_token(activation_token):
 		return
+	_clear_seed_reacting_tracking()
 	_record_seed_event(&"seed_landed_valid", activation_token)
 
 
@@ -488,6 +500,7 @@ func _on_seed_bounce_consumed(
 
 
 func _on_seed_return_started(_reason: StringName) -> void:
+	_clear_seed_reacting_tracking()
 	if not is_instance_valid(_resonance_seed) or current_activation_token.is_empty():
 		return
 	# This signal has no token. Correlate it only through the seed's current
@@ -501,6 +514,7 @@ func _on_seed_return_started(_reason: StringName) -> void:
 
 
 func _on_seed_returned(activation_token: StringName) -> void:
+	_clear_seed_reacting_tracking()
 	if (
 		activation_token.is_empty()
 		or activation_token != current_activation_token
@@ -559,6 +573,96 @@ func _record_seed_event(
 	return true
 
 
+func _physics_process(delta: float) -> void:
+	_update_seed_reacting_sampling(delta)
+
+
+func _begin_seed_reacting_tracking(activation_token: StringName) -> void:
+	_clear_seed_reacting_tracking()
+	if activation_token.is_empty() or not is_instance_valid(_resonance_seed):
+		return
+	_seed_reacting_activation_token = activation_token
+	_seed_launch_position = _resonance_seed.global_position
+	_seed_launch_anchor_position = global_position
+	_seed_launch_anchor_distance = _seed_launch_position.distance_to(_seed_launch_anchor_position)
+	_seed_last_sample_position = _seed_launch_position
+
+
+func _clear_seed_reacting_tracking() -> void:
+	_seed_reacting_activation_token = &""
+	_seed_launch_position = Vector3.ZERO
+	_seed_launch_anchor_position = Vector3.ZERO
+	_seed_launch_anchor_distance = 0.0
+	_seed_last_sample_position = Vector3.ZERO
+	_seed_recent_speeds.clear()
+	_seed_reacting_presentation_pending = false
+
+
+func _update_seed_reacting_sampling(delta: float) -> void:
+	if (
+		current_state != CompanionState.FollowingSeed
+		or delta <= 0.0
+		or not is_instance_valid(_resonance_seed)
+		or _seed_reacting_activation_token.is_empty()
+		or _resonance_seed.get_state() != ResonanceSeed.State.LAUNCHED
+		or _resonance_seed.get_activation_token() != _seed_reacting_activation_token
+	):
+		# In particular, never carry LAUNCHED momentum into SETTLING or recovery.
+		_seed_recent_speeds.clear()
+		return
+
+	var sample_position := _resonance_seed.global_position
+	var position_delta := sample_position - _seed_last_sample_position
+	_seed_last_sample_position = sample_position
+	_seed_recent_speeds.append(position_delta.length() / delta)
+	while _seed_recent_speeds.size() > 3:
+		_seed_recent_speeds.pop_front()
+
+	if _seed_recent_speeds.size() < 3:
+		return
+
+	var smoothed_speed := 0.0
+	for frame_speed in _seed_recent_speeds:
+		smoothed_speed += frame_speed
+	smoothed_speed /= float(_seed_recent_speeds.size())
+	var anchor_distance_gain := (
+		sample_position.distance_to(_seed_launch_anchor_position)
+		- _seed_launch_anchor_distance
+	)
+	if (
+		anchor_distance_gain > seed_reacting_distance_threshold
+		and smoothed_speed > seed_reacting_speed_threshold
+	):
+		_try_enter_seed_reacting(_seed_reacting_activation_token)
+
+
+func _try_enter_seed_reacting(activation_token: StringName) -> bool:
+	if (
+		current_state != CompanionState.FollowingSeed
+		or activation_token.is_empty()
+		or activation_token != current_activation_token
+		or activation_token != _seed_reacting_activation_token
+	):
+		return false
+	var event_key := StringName("seed_reacting|%s" % String(activation_token))
+	if not transition_state(
+		CompanionState.Reacting,
+		&"seed_spatial_reaction",
+		activation_token,
+		event_key
+	):
+		return false
+	_seed_reacting_presentation_pending = true
+	return true
+
+
+func _consume_seed_reacting_presentation() -> void:
+	if not _seed_reacting_presentation_pending:
+		return
+	_seed_reacting_presentation_pending = false
+	_startle_reaction_time_left = maxf(_startle_reaction_time_left, 0.55)
+
+
 func _process(delta: float) -> void:
 	_update_elastic_plant_observation()
 	_idle_time += delta
@@ -569,6 +673,7 @@ func _process(delta: float) -> void:
 	_curiosity_reaction_time_left = maxf(0.0, _curiosity_reaction_time_left - delta)
 	_bell_curiosity_time_left = maxf(0.0, _bell_curiosity_time_left - delta)
 	_shell_resonance_time_left = maxf(0.0, _shell_resonance_time_left - delta)
+	_consume_seed_reacting_presentation()
 	_speech_time_left = maxf(0.0, _speech_time_left - delta)
 	_update_wander(delta)
 
