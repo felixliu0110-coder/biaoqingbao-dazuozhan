@@ -51,6 +51,7 @@ var last_seed_event_name: StringName = &""
 var last_seed_event_activation_token: StringName = &""
 var last_seed_event_detail_token: StringName = &""
 var _handled_seed_event_keys: Dictionary = {}
+var _handled_fsm_transition_keys: Dictionary = {}
 var _visual_root: Node3D
 var _speech_label: Label3D
 var _head: Node3D
@@ -80,26 +81,100 @@ var _wander_pause_left: float = 0.85
 var _wander_moving: bool = false
 
 
-# Records an explicit FSM transition. This batch deliberately does not call it
-# from player-expression, seed, chapter-milestone, or presentation callbacks.
+const COMPANION_STATE_PRIORITY := {
+	CompanionState.Observing: 0,
+	CompanionState.TryingToHelp: 0,
+	CompanionState.Curious: 1,
+	CompanionState.FollowingSeed: 2,
+	CompanionState.Reacting: 3,
+	CompanionState.Remembering: 4,
+}
+
+
+# Accept only legal, non-regressive transitions. event_key makes a triggering
+# event idempotent at the FSM boundary as well as at the seed-event recorder.
 func transition_state(
 	next_state: CompanionState,
 	reason: StringName,
-	activation_token: StringName = &""
-) -> void:
+	activation_token: StringName = &"",
+	event_key: StringName = &""
+) -> bool:
+	if int(next_state) < int(CompanionState.Observing) or int(next_state) > int(CompanionState.Remembering):
+		return false
+	if reason.is_empty() or next_state == current_state:
+		return false
+	if not _is_legal_companion_transition(current_state, next_state):
+		return false
+	var current_priority: int = COMPANION_STATE_PRIORITY[current_state]
+	var next_priority: int = COMPANION_STATE_PRIORITY[next_state]
+	if next_priority < current_priority:
+		return false
+	if next_state == CompanionState.FollowingSeed:
+		if (
+			activation_token.is_empty()
+			or activation_token != current_activation_token
+		):
+			return false
+	if not event_key.is_empty():
+		if _handled_fsm_transition_keys.has(event_key):
+			return false
+		_handled_fsm_transition_keys[event_key] = true
+
 	previous_state = current_state
 	current_state = next_state
 	transition_reason = reason
-	current_activation_token = activation_token
+	if not activation_token.is_empty():
+		current_activation_token = activation_token
+	return true
 
 
-# Resets only the FSM record for a fresh encounter; presentation reaction
-# timers and the existing chapter dialogue branches are intentionally untouched.
+func _is_legal_companion_transition(
+	from_state: CompanionState,
+	to_state: CompanionState
+) -> bool:
+	match from_state:
+		CompanionState.Observing:
+			return to_state in [
+				CompanionState.TryingToHelp,
+				CompanionState.Curious,
+				CompanionState.FollowingSeed,
+			]
+		CompanionState.TryingToHelp:
+			return to_state in [
+				CompanionState.Curious,
+				CompanionState.FollowingSeed,
+			]
+		CompanionState.Curious:
+			return to_state in [
+				CompanionState.FollowingSeed,
+				CompanionState.Reacting,
+				CompanionState.Remembering,
+			]
+		CompanionState.FollowingSeed:
+			return to_state in [
+				CompanionState.Reacting,
+				CompanionState.Remembering,
+			]
+		CompanionState.Reacting:
+			return to_state == CompanionState.Remembering
+			
+		CompanionState.Remembering:
+			return false
+	return false
+
+
+# Reset the encounter FSM and all event/transition de-duplication telemetry.
+# Existing presentation reaction timers and chapter dialogue remain untouched.
 func reset_companion_fsm() -> void:
 	previous_state = current_state
 	current_state = CompanionState.Observing
 	transition_reason = &"encounter_reset"
 	current_activation_token = &""
+	_handled_seed_event_keys.clear()
+	_handled_fsm_transition_keys.clear()
+	last_seed_event_name = &""
+	last_seed_event_activation_token = &""
+	last_seed_event_detail_token = &""
 
 
 func _ready() -> void:
@@ -253,7 +328,19 @@ func _on_seed_state_changed(
 	elif current_activation_token != activation_token:
 		return
 
-	_record_seed_event(&"state_changed", activation_token)
+	var state_event_key := _seed_event_key(&"state_changed", activation_token)
+	if not _record_seed_event(&"state_changed", activation_token):
+		return
+	if (
+		previous_seed_state == ResonanceSeed.State.DORMANT
+		and current_seed_state == ResonanceSeed.State.LAUNCHED
+	):
+		transition_state(
+			CompanionState.FollowingSeed,
+			&"seed_launched",
+			activation_token,
+			state_event_key
+		)
 
 
 func _on_seed_landed_valid(activation_token: StringName) -> void:
@@ -315,25 +402,38 @@ func _matches_current_seed_token(activation_token: StringName) -> bool:
 	)
 
 
+func _seed_event_key(
+	event_name: StringName,
+	associated_activation_token: StringName,
+	detail_token: StringName = &""
+) -> StringName:
+	return StringName("%s|%s|%s" % [
+		String(event_name),
+		String(associated_activation_token),
+		String(detail_token),
+	])
+
+
 func _record_seed_event(
 	event_name: StringName,
 	associated_activation_token: StringName,
 	detail_token: StringName = &""
-) -> void:
+) -> bool:
 	if associated_activation_token.is_empty():
-		return
-	var event_key := "%s|%s|%s" % [
-		String(event_name),
-		String(associated_activation_token),
-		String(detail_token),
-	]
+		return false
+	var event_key := String(_seed_event_key(
+		event_name,
+		associated_activation_token,
+		detail_token
+	))
 	if _handled_seed_event_keys.has(event_key):
-		return
+		return false
 	_handled_seed_event_keys[event_key] = true
 	last_seed_event_name = event_name
 	# For return_started this is lifecycle context, not a token carried by the signal.
 	last_seed_event_activation_token = associated_activation_token
 	last_seed_event_detail_token = detail_token
+	return true
 
 
 func _process(delta: float) -> void:
