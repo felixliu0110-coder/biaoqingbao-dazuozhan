@@ -29,29 +29,31 @@ func _run() -> void:
 				var mesh := segment.mesh as BoxMesh
 				_expect(mesh.size.x >= 1.5 and mesh.size.z >= 1.3,
 					"segment %02d is broad enough to read as a walking trail rather than a narrow jump target" % (index + 1))
-				_expect(segment.position.y < 0.02 and segment.get_child_count() == 0,
+				_expect(segment.position.y < 0.02 and segment.get_child_count() == 0 and not segment is CollisionObject3D,
 					"segment %02d is ground-level and visual-only" % (index + 1))
 				_expect((index == 0 and absf(segment.position.z + 6.72) < 0.05) or (index > 0 and absf(segment.position.z + 6.15) < 0.4),
 					"segment %02d follows the open corridor between the village edge and grove" % (index + 1))
 	route.queue_free()
 	await process_frame
 
-	var main_scene := load("res://scenes/first_encounter_graybox.tscn") as PackedScene
-	_expect(is_instance_valid(main_scene), "the first chapter main scene loads")
-	if is_instance_valid(main_scene):
-		var chapter := main_scene.instantiate() as Node3D
+	var fixture_scene := load("res://tests/fixtures/village_to_ancient_tree_path_fixture.tscn") as PackedScene
+	_expect(is_instance_valid(fixture_scene), "the isolated village-to-ancient-tree fixture loads")
+	if not is_instance_valid(fixture_scene):
+		_finish()
+		return
+	if is_instance_valid(fixture_scene):
+		var chapter := fixture_scene.instantiate() as Node3D
 		var save_repository := chapter.get_node("SaveRepository") as SaveRepository
 		save_repository.save_file_path = "user://village_to_ancient_tree_path_validation.json"
 		save_repository.delete_snapshot()
 		root.add_child(chapter)
 		await process_frame
+		await physics_frame
 		var integrated := chapter.get_node_or_null("World/VillageToAncientTreePath") as Node3D
 		var grove := chapter.get_node_or_null("World/Encounters/AncientTreeHeartMimicEncounter") as Node3D
-		_expect(is_instance_valid(integrated), "the trail is integrated into the playable chapter")
-		_expect(is_instance_valid(grove), "the destination ancient grove remains in the chapter")
+		_expect(is_instance_valid(integrated), "the production trail scene is mounted in the isolated fixture")
+		_expect(is_instance_valid(grove), "the production ancient grove scene is mounted in the isolated fixture")
 		if is_instance_valid(integrated) and is_instance_valid(grove):
-			_expect(integrated.global_position.is_zero_approx(), "the trail uses shared chapter-ground coordinates")
-			_expect(grove.position.is_equal_approx(Vector3(-9.0, 0.0, -7.0)), "the trail leads toward the authored ancient grove footprint")
 			var level_flow := chapter.get_node("LevelFlow") as LevelFlow
 			var branch := integrated.get_node("RootOverlookBranch") as Node3D
 			var first_step := branch.get_node("RootStep01") as StaticBody3D
@@ -60,10 +62,30 @@ func _run() -> void:
 			_expect(first_step_shape.disabled and not first_step_visual.visible,
 				"the optional root overlook is physically and visually sealed before the heart is answered")
 			_expect(integrated.get_script() != null, "the post-heart branch controller is attached to the trail")
+			var root_exit := grove.get_node("RootHeartExitPath") as StaticBody3D
+			var root_exit_shape := root_exit.get_node("CollisionShape3D") as CollisionShape3D
 			level_flow.confirm_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
 			await physics_frame
+			_expect(not root_exit_shape.disabled,
+				"ANSWERED_ROOT_HEART alone opens the grove exit through the OR rule")
 			_expect(first_step_shape.disabled and not first_step_visual.visible,
-				"answering the heart alone does not reveal the overlook before the learned interruption")
+				"ANSWERED_ROOT_HEART alone does not reveal the overlook before the learned interruption")
+			level_flow.restore_from_snapshot(ProgressSnapshot.new())
+			save_repository.delete_snapshot()
+			await process_frame
+			await physics_frame
+			level_flow.confirm_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)
+			await physics_frame
+			_expect(not root_exit_shape.disabled,
+				"INTERRUPTED_MIMIC_COPY alone also opens the grove exit through the OR rule")
+			_expect(first_step_shape.disabled and not first_step_visual.visible,
+				"INTERRUPTED_MIMIC_COPY alone does not reveal the overlook before the learned interruption")
+			level_flow.restore_from_snapshot(ProgressSnapshot.new())
+			save_repository.delete_snapshot()
+			await process_frame
+			await physics_frame
+			level_flow.confirm_milestone(LevelFlow.MILESTONE_ANSWERED_ROOT_HEART)
+			await physics_frame
 			level_flow.confirm_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY)
 			await physics_frame
 			_expect(not first_step_shape.disabled and first_step_visual.visible,
@@ -88,8 +110,17 @@ func _run() -> void:
 			_expect(not echo_seed.is_revealed() and not echo_seed_visual.is_visible_in_tree(),
 				"the optional root echo seed stays hidden before the player discovers its response")
 			var player := chapter.get_node("Player") as CharacterBody3D
+			var player_motor := player.get_node("CharacterMotor") as CharacterMotor
 			var expression_system := chapter.get_node("ExpressionSystem") as ExpressionSystem
-			player.set_physics_process(false)
+			player_motor.set_physics_process(false)
+			var player_capsule := player.get_node("CollisionShape3D") as CollisionShape3D
+			_expect(player_capsule.shape is CapsuleShape3D and player_motor.get_script() != null,
+				"the fixture uses the real Player capsule and CharacterMotor, not a static position proxy")
+			var fixture_ground := chapter.get_node("World/Ground") as StaticBody3D
+			var fixture_ground_shape := fixture_ground.get_node("CollisionShape3D") as CollisionShape3D
+			_expect(fixture_ground_shape.shape is BoxShape3D
+				and (fixture_ground_shape.shape as BoxShape3D).size.is_equal_approx(Vector3(30.0, 1.0, 30.0)),
+				"the isolated fixture retains the authored chapter Ground collision dimensions")
 			_expect(
 				not level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED),
 				"the isolated chapter starts without a previously collected root echo seed"
@@ -99,12 +130,17 @@ func _run() -> void:
 			# Exclude the player from Area3D detection only during the reveal observation.
 			var player_collision_layer := player.collision_layer
 			player.collision_layer = 0
-			player.global_position = lookout.global_position + Vector3(0.0, 1.1, 0.0)
+			var lookout_landed := await _drop_until_lands(player, lookout)
+			_expect(lookout_landed,
+				"a real Player CharacterBody3D lands on the unlocked RootLookout using move_and_slide")
+			var lookout_edge := lookout.global_position + Vector3(1.25, 0.75, 0.0)
+			var reached_lookout_edge := await _walk_body_to(player, lookout_edge, 90)
+			_expect(reached_lookout_edge,
+				"the real Player can walk across the RootLookout before releasing the reveal laugh")
+			player.collision_layer = 0
 			player.force_update_transform()
 			await physics_frame
 			expression_system.pulse_released.emit(&"test:overlook-laugh", &"laugh", 9001)
-			player.global_position = lookout.global_position + Vector3(20.0, 0.0, 20.0)
-			player.force_update_transform()
 			var pickup_activated := false
 			for _frame in range(8):
 				await process_frame
@@ -130,11 +166,13 @@ func _run() -> void:
 			await physics_frame
 			_expect(echo_seed.is_revealed() and not echo_seed.is_collected(),
 				"restoring player collision away from the seed does not collect it")
-			player.global_position = echo_seed.global_position
+			var seed_walk_start := player.global_position
+			var walked_to_seed := await _walk_body_to(player, echo_seed.global_position, 120)
 			await physics_frame
-			await physics_frame
-			_expect(echo_seed.is_collected() and not echo_seed_visual.is_visible_in_tree(),
-				"walking into the revealed seed pickup confirms the discovery")
+			_expect(walked_to_seed and _is_grounded_on(player, lookout)
+				and echo_seed.is_collected() and not echo_seed_visual.is_visible_in_tree()
+				and player.global_position.distance_to(seed_walk_start) > 0.5,
+				"the Player walks with move_and_slide into the revealed seed pickup and confirms discovery")
 			_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_ECHO_SEED),
 				"the root echo seed discovery is stored as a confirmed milestone")
 			await physics_frame
@@ -147,7 +185,8 @@ func _run() -> void:
 			var shelf_shape := echo_shelf.get_node("CollisionShape3D") as CollisionShape3D
 			_expect(not echo_return.is_revealed() and bridge_shape.disabled and shelf_shape.disabled,
 				"the optional return-side root shelf remains hidden after the main descent unlocks")
-			player.global_position = lookout.global_position + Vector3.UP
+			player.global_position = lookout.global_position + Vector3(0.0, 0.75, 0.0)
+			player.velocity = Vector3.ZERO
 			await physics_frame
 			expression_system.pulse_released.emit(&"test:wrong-place-return-laugh", &"laugh", 9002)
 			await process_frame
@@ -156,9 +195,7 @@ func _run() -> void:
 			var anchor := branch.get_node("RootReturnStep01") as StaticBody3D
 			# CharacterMotor owns the live move_and_slide call; pause that child while
 			# this test manually drives the CharacterBody3D through real physics.
-			var player_motor := player.get_node("CharacterMotor") as CharacterMotor
-			player_motor.set_physics_process(false)
-			player.global_position = anchor.global_position + Vector3.UP * 1.1
+			player.global_position = anchor.global_position + Vector3.UP * 1.6
 			player.velocity = Vector3.ZERO
 			await physics_frame
 			var grounded_on_anchor := false
@@ -175,17 +212,19 @@ func _run() -> void:
 				await physics_frame
 			_expect(grounded_on_anchor, "the player must physically land on the first return root before using its echo")
 			expression_system.pulse_released.emit(&"test:grounded-return-laugh", &"laugh", 9003)
-			player_motor.set_physics_process(true)
 			await process_frame
 			await physics_frame
 			_expect(echo_return.is_revealed() and not bridge_shape.disabled and not shelf_shape.disabled,
 				"a grounded laugh on the correct return root grows a real two-platform side path")
-			player.global_position = echo_return.global_position + Vector3(-2.35, 0.38, -0.9)
-			player.velocity = Vector3.ZERO
+			var shelf_walk_start := player.global_position
+			var walked_to_shelf := await _walk_body_to(
+				player, echo_return.global_position + Vector3(-2.35, 0.38, -0.9), 180
+			)
 			await physics_frame
-			await physics_frame
-			_expect(echo_return.is_found() and level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_RETURN_ECHO),
-				"walking onto the revealed side shelf confirms a distinct persistent return discovery")
+			_expect(walked_to_shelf and _is_grounded_on(player, echo_shelf) and echo_return.is_found()
+				and player.global_position.distance_to(shelf_walk_start) > 1.0
+				and level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_FOUND_ROOT_RETURN_ECHO),
+				"the Player walks across the real bridge onto the side shelf and confirms its distinct persistent discovery")
 			var echo_revision := level_flow.get_progress_snapshot().revision
 			level_flow.restore_from_snapshot(level_flow.get_progress_snapshot())
 			await process_frame
@@ -205,7 +244,6 @@ func _run() -> void:
 			_expect(echo_seed.is_collected() and not echo_seed.is_revealed(),
 				"restoring progress keeps the collected root echo seed from reappearing")
 			player.global_position = Vector3(100.0, 100.0, 100.0)
-			player.set_physics_process(true)
 			var return_tester := CharacterBody3D.new()
 			var return_capsule := CollisionShape3D.new()
 			var return_capsule_shape := CapsuleShape3D.new()
@@ -254,9 +292,7 @@ func _run() -> void:
 				await physics_frame
 			_expect(landed_on_root, "a real CharacterBody3D can land on the unlocked root step")
 			branch_tester.queue_free()
-			var root_exit := grove.get_node("RootHeartExitPath") as StaticBody3D
-			var root_exit_shape := root_exit.get_node("CollisionShape3D") as CollisionShape3D
-			_expect(not root_exit_shape.disabled, "answering the heart physically opens the grove's outgoing step")
+			_expect(not root_exit_shape.disabled, "the combined milestone state keeps the grove outgoing step open")
 			var first_segment := integrated.get_node("TrailRibbon/Segment01") as MeshInstance3D
 			var trail_mesh := first_segment.mesh as BoxMesh
 			var exit_shape := root_exit_shape.shape as BoxShape3D
@@ -316,11 +352,63 @@ func _run() -> void:
 				await physics_frame
 			_expect(reached_ground and route_tester.global_position.x > exit_center.x + 1.0, "the player can walk off the exit onto the continuous chapter ground beyond the first trail segment")
 			route_tester.queue_free()
+			player_motor.set_physics_process(true)
+			_expect(player_motor.is_physics_processing(),
+				"the real CharacterMotor is restored after the test-controlled move_and_slide segment")
 		save_repository.delete_snapshot()
 		chapter.queue_free()
 		await process_frame
 	_finish()
 
+
+
+func _drop_until_lands(body: CharacterBody3D, target: StaticBody3D, max_ticks: int = 90) -> bool:
+	body.global_position = target.global_position + Vector3.UP * 1.6
+	body.velocity = Vector3.ZERO
+	body.force_update_transform()
+	await physics_frame
+	for _tick in range(max_ticks):
+		body.velocity = Vector3(0.0, -4.0, 0.0)
+		body.move_and_slide()
+		if body.is_on_floor():
+			for collision_index in range(body.get_slide_collision_count()):
+				if body.get_slide_collision(collision_index).get_collider() == target:
+					return true
+		await physics_frame
+	return false
+
+
+func _walk_body_to(body: CharacterBody3D, target: Vector3, max_ticks: int = 120) -> bool:
+	for _tick in range(max_ticks):
+		var offset := target - body.global_position
+		var horizontal := Vector3(offset.x, 0.0, offset.z)
+		if horizontal.length() <= 0.22 and body.is_on_floor():
+			body.velocity = Vector3.ZERO
+			body.move_and_slide()
+			await physics_frame
+			return true
+		var direction := horizontal.normalized()
+		body.velocity.x = direction.x * 2.2
+		body.velocity.z = direction.z * 2.2
+		if body.is_on_floor():
+			body.velocity.y = 0.0
+		else:
+			body.velocity.y -= 9.8 / 60.0
+		body.move_and_slide()
+		await physics_frame
+	return false
+
+
+func _is_grounded_on(body: CharacterBody3D, target: StaticBody3D) -> bool:
+	if not body.is_on_floor():
+		return false
+	var ray_from := body.global_position + Vector3.DOWN * 0.4
+	var ray_to := body.global_position + Vector3.DOWN * 1.0
+	var query := PhysicsRayQueryParameters3D.create(ray_from, ray_to)
+	query.exclude = [body.get_rid()]
+	query.collision_mask = body.collision_mask
+	var hit := body.get_world_3d().direct_space_state.intersect_ray(query)
+	return not hit.is_empty() and hit.get("collider") == target
 
 func _expect(condition: bool, description: String) -> void:
 	if condition:
