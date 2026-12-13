@@ -1,4 +1,4 @@
-[gd_scene load_steps=74 format=3]
+[gd_scene load_steps=75 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -86,6 +86,9 @@ radius = 0.22
 [sub_resource type="SphereMesh" id="SphereMesh_seed"]
 radius = 0.22
 height = 0.44
+
+[sub_resource type="BoxShape3D" id="BoxShape_seed_support"]
+size = Vector3(1.5, 0.12, 1.5)
 
 [sub_resource type="StandardMaterial3D" id="Material_seed"]
 albedo_color = Color(0.94, 0.69, 0.2, 1)
@@ -243,6 +246,10 @@ collision_layer = 2
 collision_mask = 1
 script = ExtResource("11_seed")
 landing_zone_path = NodePath("../SeedLandingZone")
+support_body_path = NodePath("SupportBody")
+support_collision_shape_path = NodePath("SupportBody/SupportCollision")
+contact_gate_path = NodePath("../BounceSurface/ContactGate")
+support_body_offset = Vector3(0, -0.06, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="World/ResonanceSeed"]
 shape = SubResource("SphereShape_seed")
@@ -251,6 +258,14 @@ shape = SubResource("SphereShape_seed")
 mesh = SubResource("SphereMesh_seed")
 material_override = SubResource("Material_seed")
 
+[node name="SupportBody" type="StaticBody3D" parent="World/ResonanceSeed"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="SupportCollision" type="CollisionShape3D" parent="World/ResonanceSeed/SupportBody"]
+shape = SubResource("BoxShape_seed_support")
+disabled = true
+
 [node name="ExpressionTargetRegistration" type="Node" parent="World/ResonanceSeed"]
 script = ExtResource("15_registration")
 resolver_path = NodePath("../../../TargetResolver")
@@ -258,11 +273,11 @@ target_path = NodePath("..")
 stable_instance_id = &"resonance_seed_01"
 
 [node name="BounceSurface" type="Node3D" parent="World"]
-position = Vector3(0, 0.995, 0)
+position = Vector3(0, 1.215, 0)
 script = ExtResource("13_bounce_surface")
 seed_path = NodePath("../ResonanceSeed")
 motor_path = NodePath("../../Player/CharacterMotor")
-valid_floor_body_path = NodePath("../MushroomCap")
+valid_floor_body_path = NodePath("../ResonanceSeed/SupportBody")
 bounce_impulse = Vector3(0, 13, 0)
 
 [node name="ContactGate" type="Area3D" parent="World/BounceSurface"]

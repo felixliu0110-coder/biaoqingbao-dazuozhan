@@ -5,6 +5,11 @@ var _failed: int = 0
 var _contact_tokens: Array[StringName] = []
 var _bounce_rejection_reasons: Array[StringName] = []
 var _landed_tokens: Array[StringName] = []
+var _test_motor: CharacterMotor
+var _test_seed: ResonanceSeed
+var _motor_floor_ids_at_contact: Array[int] = []
+var _seed_states_at_contact: Array[int] = []
+var _activation_tokens_at_contact: Array[StringName] = []
 var _watchdog: Timer
 
 
@@ -71,6 +76,22 @@ func _run_tests() -> void:
 	seed_sphere.radius = 0.22
 	seed_shape.shape = seed_sphere
 	seed.add_child(seed_shape)
+	var support_body := StaticBody3D.new()
+	support_body.name = "SupportBody"
+	support_body.collision_layer = 1
+	support_body.collision_mask = 0
+	var support_collision := CollisionShape3D.new()
+	support_collision.name = "SupportCollision"
+	var support_box := BoxShape3D.new()
+	support_box.size = Vector3(1.5, 0.12, 1.5)
+	support_collision.shape = support_box
+	support_collision.disabled = true
+	support_body.add_child(support_collision)
+	seed.add_child(support_body)
+	seed.support_body_path = NodePath("SupportBody")
+	seed.support_collision_shape_path = NodePath("SupportBody/SupportCollision")
+	seed.contact_gate_path = NodePath("../BounceSurface/ContactGate")
+	seed.support_body_offset = Vector3(0.0, -0.06, 0.0)
 	seed.position = Vector3(-2.0, 0.22, 0.0)
 	world.add_child(seed)
 	seed.seed_landed_valid.connect(_on_seed_landed_valid)
@@ -89,13 +110,16 @@ func _run_tests() -> void:
 	var motor := CharacterMotor.new()
 	motor.name = "CharacterMotor"
 	player.add_child(motor)
+	_test_motor = motor
+	_test_seed = seed
 
 	var bounce_surface := BounceSurface.new()
 	bounce_surface.name = "BounceSurface"
 	bounce_surface.seed_path = NodePath("../Seed")
 	bounce_surface.motor_path = NodePath("../Player/CharacterMotor")
-	# This fixture floor is the only valid support surface for the bounce test.
-	bounce_surface.valid_floor_body_path = NodePath("../Floor")
+	# LandingZone validates Floor; player bounce validates the seed-owned SupportBody.
+	bounce_surface.valid_floor_body_path = NodePath("../Seed/SupportBody")
+	bounce_surface.position = Vector3(0.0, 0.27, 0.0)
 	bounce_surface.bounce_impulse = Vector3(0.0, 13.0, 0.0)
 	world.add_child(bounce_surface)
 
@@ -116,7 +140,9 @@ func _run_tests() -> void:
 
 	print("SEED TEST: fixture ready")
 	await _wait_frames(3)
-	_expect(landing_zone.is_valid_floor_collider(floor_body), "seed landing zone accepts its designated support collider")
+	_expect(landing_zone.is_valid_floor_collider(floor_body), "seed landing zone accepts its designated floor support collider")
+	_expect(support_collision.disabled, "SupportBody collision starts disabled")
+	_expect(support_body.collision_layer == 0, "SupportBody collision layer starts disabled")
 	_expect(not landing_zone.is_valid_floor_collider(wrong_floor_body), "seed landing zone rejects a different horizontal support collider")
 	motor.set_motion_locked(true)
 
@@ -128,6 +154,11 @@ func _run_tests() -> void:
 		180
 	)
 	_expect(reached_bounce_ready, "seed reaches BounceReady only after a stable landing")
+	await _wait_frames(2)
+	_expect(not support_collision.disabled, "stable BounceReady enables the wide SupportBody collision")
+	_expect(support_body.collision_layer == 1, "BounceReady restores SupportBody to the player's floor collision layer")
+	_expect(contact_gate.monitoring, "BounceReady enables ContactGate monitoring")
+	_expect(support_body.get_instance_id() > 0, "SupportBody exposes a live instance ID")
 	_expect(seed.is_on_floor(), "BounceReady seed is physically supported by the landing floor")
 	_expect(_landed_tokens.size() == 1, "valid seed landing emits one confirmed fact")
 	_expect(
@@ -190,7 +221,11 @@ func _run_tests() -> void:
 		"successful retry applies the previously rejected bounce impulse"
 	)
 	seed.force_reset()
+	_expect(support_collision.disabled, "force_reset disables SupportBody collision")
 	_expect(seed.restore_bounce_ready(), "test restores BounceReady after validating successful retry")
+	await _wait_frames(2)
+	_expect(not support_collision.disabled, "restore_bounce_ready re-enables SupportBody after transform synchronization")
+	_expect(support_body.global_position.is_equal_approx(seed.global_position + Vector3(0.0, -0.06, 0.0)), "restored SupportBody transform follows the stable seed transform")
 	_expect(seed.reserve_bounce_contact(&"restore_interrupted_reservation"),
 		"BounceReady can reserve a contact before a simulated restore boundary")
 	_expect(seed.restore_bounce_ready(), "restoring BounceReady invalidates any unfinished contact reservation")
@@ -354,6 +389,29 @@ func _run_tests() -> void:
 		seed.get_state() == ResonanceSeed.State.COOLDOWN,
 		"successful bounce moves seed into Cooldown"
 	)
+	await _wait_frames(2)
+	_expect(support_collision.disabled, "Cooldown disables SupportBody collision before return motion")
+	_expect(support_body.collision_layer == 0, "Cooldown removes SupportBody from the player's floor collision layer")
+	_expect(
+		not _motor_floor_ids_at_contact.is_empty()
+		and _motor_floor_ids_at_contact[0] == support_body.get_instance_id(),
+		"Motor floor collider ID equals SupportBody instance ID at accepted contact"
+	)
+	_expect(
+		not _seed_states_at_contact.is_empty()
+		and _seed_states_at_contact[0] == ResonanceSeed.State.COOLDOWN,
+		"accepted contact records the committed Cooldown state"
+	)
+	print(
+		"BOUNCE EVIDENCE: support_id=%d motor_floor_id=%d seed_state=%d activation_token=%s contact_token=%s"
+		% [
+			support_body.get_instance_id(),
+			_motor_floor_ids_at_contact[0] if not _motor_floor_ids_at_contact.is_empty() else -1,
+			_seed_states_at_contact[0] if not _seed_states_at_contact.is_empty() else -1,
+			String(_activation_tokens_at_contact[0]) if not _activation_tokens_at_contact.is_empty() else "<none>",
+			String(_contact_tokens[0]) if not _contact_tokens.is_empty() else "<none>",
+		]
+	)
 	var first_contact_token := _contact_tokens[0]
 	_expect(
 		not seed.consume_bounce(first_contact_token),
@@ -410,6 +468,7 @@ func _run_tests() -> void:
 		"returned seed can accept a new activation token"
 	)
 	seed.request_return(&"test_abort")
+	_expect(support_collision.disabled, "request_return disables SupportBody before Returning")
 	_expect(
 		seed.get_state() == ResonanceSeed.State.RETURNING,
 		"invalid/aborted flight enters Returning"
@@ -511,6 +570,10 @@ func _on_seed_landed_valid(activation_token: StringName) -> void:
 
 func _on_contact_accepted(contact_token: StringName, _body: Node3D) -> void:
 	_contact_tokens.append(contact_token)
+	if is_instance_valid(_test_motor) and is_instance_valid(_test_seed):
+		_motor_floor_ids_at_contact.append(_test_motor.get_snapshot().floor_collider_id)
+		_seed_states_at_contact.append(_test_seed.get_state())
+		_activation_tokens_at_contact.append(_test_seed.get_activation_token())
 
 
 func _on_bounce_rejected(_contact_token: StringName, reason: StringName) -> void:

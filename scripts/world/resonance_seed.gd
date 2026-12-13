@@ -19,6 +19,10 @@ enum State {
 }
 
 @export var landing_zone_path: NodePath
+@export var support_body_path: NodePath = NodePath("SupportBody")
+@export var support_collision_shape_path: NodePath = NodePath("SupportBody/SupportCollision")
+@export var contact_gate_path: NodePath = NodePath("../BounceSurface/ContactGate")
+@export var support_body_offset: Vector3 = Vector3(0.0, -0.06, 0.0)
 @export var landing_target_offset: Vector3 = Vector3.ZERO
 @export_range(0.2, 2.0, 0.05) var launch_flight_time: float = 0.9
 @export_range(1.0, 40.0, 0.5) var gravity: float = 18.0
@@ -35,6 +39,10 @@ var _state: int = State.DORMANT
 var _home_transform: Transform3D
 var _landing_zone: SeedLandingZone
 var _active_landing_zone: SeedLandingZone
+var _support_body: StaticBody3D
+var _support_collision_shape: CollisionShape3D
+var _contact_gate: Area3D
+var _support_collision_layer: int = 1
 var _activation_token: StringName = &""
 var _flight_elapsed: float = 0.0
 var _settling_elapsed: float = 0.0
@@ -48,6 +56,9 @@ var _reserved_contact_tokens: Dictionary = {}
 
 func _ready() -> void:
 	_home_transform = global_transform
+	process_physics_priority = -100
+	_resolve_support_nodes()
+	_set_support_enabled(false)
 	if not landing_zone_path.is_empty():
 		var candidate := get_node_or_null(landing_zone_path)
 		if candidate is SeedLandingZone:
@@ -55,6 +66,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _state == State.BOUNCE_READY:
+		_sync_support_transform()
 	match _state:
 		State.LAUNCHED:
 			_flight_elapsed += delta
@@ -224,6 +237,7 @@ func consume_bounce(contact_token: StringName) -> bool:
 func request_return(reason: StringName) -> void:
 	if _state == State.DORMANT or _state == State.RETURNING:
 		return
+	_set_support_enabled(false)
 	velocity = Vector3.ZERO
 	_set_state(State.RETURNING)
 	return_started.emit(reason)
@@ -232,6 +246,7 @@ func request_return(reason: StringName) -> void:
 func restore_bounce_ready() -> bool:
 	if not is_instance_valid(_landing_zone):
 		return false
+	_set_support_enabled(false)
 	var previous_state := _state
 	# A restore starts a fresh contact transaction; no in-flight reservation survives it.
 	_reserved_contact_tokens.clear()
@@ -250,6 +265,7 @@ func restore_bounce_ready() -> bool:
 
 
 func force_reset() -> void:
+	_set_support_enabled(false)
 	_reserved_contact_tokens.clear()
 	velocity = Vector3.ZERO
 	global_transform = _home_transform
@@ -293,6 +309,7 @@ func _move_toward_home(delta: float) -> void:
 
 
 func _finish_return() -> void:
+	_set_support_enabled(false)
 	var completed_token := _activation_token
 	global_transform = _home_transform
 	force_update_transform()
@@ -309,11 +326,56 @@ func _finish_return() -> void:
 
 
 func _set_state(next_state: int) -> void:
+	if next_state != State.BOUNCE_READY:
+		_set_support_enabled(false)
 	if _state == next_state:
+		if next_state == State.BOUNCE_READY:
+			_sync_support_transform()
+			_set_support_enabled(true)
 		return
 	var previous_state := _state
 	_state = next_state
+	if _state == State.BOUNCE_READY:
+		_sync_support_transform()
+		_set_support_enabled(true)
 	state_changed.emit(previous_state, _state, _activation_token)
+
+
+func _resolve_support_nodes() -> void:
+	if not is_instance_valid(_support_body) and not support_body_path.is_empty():
+		_support_body = get_node_or_null(support_body_path) as StaticBody3D
+	if is_instance_valid(_support_body):
+		_support_body.top_level = true
+		_support_collision_layer = _support_body.collision_layer
+	if not is_instance_valid(_support_collision_shape) and not support_collision_shape_path.is_empty():
+		_support_collision_shape = get_node_or_null(support_collision_shape_path) as CollisionShape3D
+	if not is_instance_valid(_contact_gate) and not contact_gate_path.is_empty():
+		_contact_gate = get_node_or_null(contact_gate_path) as Area3D
+
+
+func _sync_support_transform() -> void:
+	_resolve_support_nodes()
+	if not is_instance_valid(_support_body):
+		return
+	var support_transform := global_transform
+	support_transform.origin += global_basis * support_body_offset
+	_support_body.global_transform = support_transform
+	_support_body.force_update_transform()
+
+
+func _set_support_enabled(enabled: bool) -> void:
+	_resolve_support_nodes()
+	if enabled:
+		_sync_support_transform()
+	if is_instance_valid(_support_collision_shape):
+		_support_collision_shape.set_deferred("disabled", not enabled)
+	if is_instance_valid(_support_body):
+		_support_body.set_deferred(
+			"collision_layer",
+			_support_collision_layer if enabled else 0
+		)
+	if is_instance_valid(_contact_gate):
+		_contact_gate.set_deferred("monitoring", enabled)
 
 
 func _remember_activation_result(token: StringName, accepted: bool) -> void:
