@@ -1,0 +1,41 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/a_xiao_companion.gd" id="1_axiao"]
+[ext_resource type="Script" path="res://scripts/player/interaction_system.gd" id="2_interaction"]
+[ext_resource type="Script" path="res://scripts/player/expression_system.gd" id="3_expression"]
+[ext_resource type="PackedScene" path="res://scenes/characters/a_xiao_visual.tscn" id="4_visual"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/hollow_bell_fruit_graybox.tscn" id="5_fruit"]
+
+[node name="HollowBellFruitCompanionFixture" type="Node3D"]
+
+[node name="Player" type="Node3D" parent="."]
+position = Vector3(1.5, 0.0, 3.0)
+
+[node name="ExpressionSystem" type="Node" parent="."]
+script = ExtResource("3_expression")
+
+[node name="InteractionSystem" type="Node" parent="."]
+script = ExtResource("2_interaction")
+
+[node name="HollowBellFruit" parent="." instance=ExtResource("5_fruit")]
+player_path = NodePath("../Player")
+expression_system_path = NodePath("../ExpressionSystem")
+
+[node name="AXiao" type="Node3D" parent="."]
+script = ExtResource("1_axiao")
+player_path = NodePath("../Player")
+interaction_system_path = NodePath("../InteractionSystem")
+expression_system_path = NodePath("../ExpressionSystem")
+hollow_bell_fruit_path = NodePath("../HollowBellFruit")
+
+[node name="VisualRoot" type="Node3D" parent="AXiao"]
+
+[node name="AxiaoModel" parent="AXiao/VisualRoot" instance=ExtResource("4_visual")]
+
+[node name="SpeechBubble" type="Label3D" parent="AXiao"]
+position = Vector3(0.0, 2.65, 0.0)
+billboard = 1
+font_size = 30
+outline_size = 6
+modulate = Color(1, 0.96, 0.82, 1)
+visible = false
