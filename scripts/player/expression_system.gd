@@ -7,7 +7,7 @@ signal expression_cancelled(expression_id: StringName, input_sequence: int, reas
 signal pulse_released(pulse_token: StringName, expression_id: StringName, input_sequence: int)
 signal expression_rejected(code: StringName, input_sequence: int)
 
-@export var equipped_expression_id: StringName = &"laugh"
+@export var equipped_expression_id: StringName = ExpressionIds.LAUGH
 @export_range(0.0, 3.0, 0.05) var release_cooldown_seconds: float = 0.65
 @export_range(0.5, 10.0, 0.5) var maximum_hold_seconds: float = 4.0
 
@@ -35,7 +35,7 @@ func handle_expression_intent(intent: InputIntent) -> void:
 
 
 func set_equipped_expression(expression_id: StringName) -> bool:
-	if expression_id != &"laugh":
+	if expression_id != ExpressionIds.LAUGH and expression_id != ExpressionIds.SKEPTIC:
 		expression_rejected.emit(&"unsupported_expression", 0)
 		return false
 	if _active_input_sequence != 0:
@@ -64,7 +64,7 @@ func _begin_expression(intent: InputIntent, owner_key: String) -> void:
 	if _active_input_sequence != 0:
 		expression_rejected.emit(&"expression_busy", intent.sequence)
 		return
-	if equipped_expression_id != &"laugh":
+	if equipped_expression_id != ExpressionIds.LAUGH and equipped_expression_id != ExpressionIds.SKEPTIC:
 		expression_rejected.emit(&"no_expression_equipped", intent.sequence)
 		return
 	if Time.get_ticks_usec() < _next_allowed_usec:
