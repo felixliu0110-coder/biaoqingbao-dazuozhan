@@ -20,6 +20,17 @@ const GESTURE_POSES := {
 		"finger_spread": 0.12,
 		"attack": 0.16, "hold": 0.42, "release": 0.24
 	},
+	&"skeptic": {
+		"left_arm": Vector3(-0.04, 0.0, -0.18),
+		"right_arm": Vector3(-0.18, 0.0, 0.58),
+		"left_hand": Vector3(-0.10, 0.0, -0.06),
+		"right_hand": Vector3(-0.72, 0.0, 0.10),
+		"head": Vector3(-0.20, 0.0, 0.18),
+		"body_rotation": Vector3(0.0, 0.0, -0.13),
+		"body_position": Vector3(0.0, 0.0, -0.06),
+		"finger_spread": 0.04,
+		"attack": 0.20, "hold": 0.52, "release": 0.30
+	},
 	&"curiosity": {
 		"left_arm": Vector3(-0.08, 0.0, -0.78),
 		"right_arm": Vector3(0.12, 0.0, 0.20),
@@ -55,6 +66,29 @@ const GESTURE_POSES := {
 	}
 }
 
+const PREPARING_POSES := {
+	&"laugh": {
+		"left_arm": Vector3(0.0, 0.0, -0.22),
+		"right_arm": Vector3(0.0, 0.0, 0.22),
+		"left_hand": Vector3(-0.02, 0.0, -0.02),
+		"right_hand": Vector3(0.02, 0.0, 0.02),
+		"head": Vector3(-0.035, 0.0, 0.0),
+		"body_rotation": Vector3.ZERO,
+		"body_position": Vector3.ZERO,
+		"finger_spread": 0.03
+	},
+	&"skeptic": {
+		"left_arm": Vector3(0.0, 0.0, -0.12),
+		"right_arm": Vector3(-0.04, 0.0, 0.28),
+		"left_hand": Vector3.ZERO,
+		"right_hand": Vector3(-0.30, 0.0, 0.04),
+		"head": Vector3(-0.10, 0.0, 0.08),
+		"body_rotation": Vector3(0.0, 0.0, -0.04),
+		"body_position": Vector3.ZERO,
+		"finger_spread": 0.0
+	}
+}
+
 var _motor: CharacterMotor
 var _model: Node3D
 var _left_arm: Node3D
@@ -69,6 +103,8 @@ var _base_left_hand_rotation: Vector3
 var _base_right_hand_rotation: Vector3
 var _base_left_finger_rotations: Array[Vector3] = []
 var _base_right_finger_rotations: Array[Vector3] = []
+var _preparing_expression_id: StringName = &""
+var _preparing_weight: float = 0.0
 var _active_gesture: StringName = &""
 var _gesture_elapsed: float = 0.0
 var _gesture_attack: float = 0.2
@@ -136,7 +172,17 @@ func play_pose(pose_id: StringName) -> bool:
 func clear_pose() -> void:
 	_active_gesture = &""
 	_gesture_elapsed = 0.0
-	_reset_gesture_parts()
+
+
+func set_preparing_pose(expression_id: StringName) -> bool:
+	if not PREPARING_POSES.has(expression_id):
+		return false
+	_preparing_expression_id = expression_id
+	return true
+
+
+func clear_preparing_pose() -> void:
+	_preparing_expression_id = &""
 
 
 func _process(delta: float) -> void:
@@ -175,35 +221,108 @@ func _process(delta: float) -> void:
 		target_right_z = 0.08
 
 	var weight := 1.0 - exp(-blend_speed * delta)
-	# Advance the gesture clock before sampling its weight. This makes a single
-	# 0.12s startle frame reach the end of its 0.08s attack window.
+	_preparing_weight = move_toward(
+		_preparing_weight,
+		1.0 if not _preparing_expression_id.is_empty() else 0.0,
+		delta * 8.0
+	)
+	# Advance the emission clock before sampling its weight.
 	if not _active_gesture.is_empty():
 		_gesture_elapsed += delta
 	var gesture_weight := _get_gesture_weight()
+	var preparing_pose: Dictionary = PREPARING_POSES.get(_preparing_expression_id, {})
 	var gesture_pose: Dictionary = GESTURE_POSES.get(_active_gesture, {})
+
+	# Layer 1: ordinary movement pose.
+	var base_left_arm := _base_left_arm_rotation + Vector3(target_left_x, 0.0, target_left_z)
+	var base_right_arm := _base_right_arm_rotation + Vector3(target_right_x, 0.0, target_right_z)
+	# Layer 2: persistent preparation pose. It has no animation clock.
+	var preparing_left_arm := base_left_arm
+	var preparing_right_arm := base_right_arm
+	if not preparing_pose.is_empty():
+		preparing_left_arm = base_left_arm + Vector3(preparing_pose["left_arm"]) * _preparing_weight
+		preparing_right_arm = base_right_arm + Vector3(preparing_pose["right_arm"]) * _preparing_weight
+	# Layer 3: one-shot emission pose takes priority over preparation.
+	var final_left_arm := preparing_left_arm
+	var final_right_arm := preparing_right_arm
 	if not gesture_pose.is_empty() and gesture_weight > 0.0:
-		_left_arm.rotation = _base_left_arm_rotation + Vector3(target_left_x, 0.0, target_left_z).lerp(gesture_pose["left_arm"], gesture_weight)
-		_right_arm.rotation = _base_right_arm_rotation + Vector3(target_right_x, 0.0, target_right_z).lerp(gesture_pose["right_arm"], gesture_weight)
-		_apply_gesture_parts(gesture_pose, gesture_weight)
-	else:
-		_left_arm.rotation.x = lerpf(_left_arm.rotation.x, _base_left_arm_rotation.x + target_left_x, weight)
-		_right_arm.rotation.x = lerpf(_right_arm.rotation.x, _base_right_arm_rotation.x + target_right_x, weight)
-		_left_arm.rotation.z = lerpf(_left_arm.rotation.z, _base_left_arm_rotation.z + target_left_z, weight)
-		_right_arm.rotation.z = lerpf(_right_arm.rotation.z, _base_right_arm_rotation.z + target_right_z, weight)
-		if _active_gesture.is_empty():
-			_reset_gesture_parts()
+		final_left_arm = preparing_left_arm.lerp(
+			_base_left_arm_rotation + Vector3(gesture_pose["left_arm"]), gesture_weight
+		)
+		final_right_arm = preparing_right_arm.lerp(
+			_base_right_arm_rotation + Vector3(gesture_pose["right_arm"]), gesture_weight
+		)
+	_left_arm.rotation = _left_arm.rotation.lerp(final_left_arm, weight)
+	_right_arm.rotation = _right_arm.rotation.lerp(final_right_arm, weight)
+
+	_apply_layered_parts(preparing_pose, _preparing_weight, gesture_pose, gesture_weight)
 
 	var bob := sin(_phase_time * 2.0) * walk_bob_height * speed_ratio if moving else 0.0
 	var lean := clampf(-local_velocity.x / maxf(_motor.move_speed, 0.01), -1.0, 1.0) * 0.07
-	var pose_body_position: Vector3 = gesture_pose.get("body_position", Vector3.ZERO) * gesture_weight
-	var pose_body_rotation: Vector3 = gesture_pose.get("body_rotation", Vector3.ZERO) * gesture_weight
-	_model.position = _base_model_position + Vector3(0.0, bob, 0.0) + pose_body_position
-	_model.rotation = _base_model_rotation + Vector3(0.0, 0.0, lean) + pose_body_rotation
+	var preparing_body_position: Vector3 = preparing_pose.get("body_position", Vector3.ZERO) * _preparing_weight
+	var preparing_body_rotation: Vector3 = preparing_pose.get("body_rotation", Vector3.ZERO) * _preparing_weight
+	var gesture_body_position: Vector3 = gesture_pose.get("body_position", Vector3.ZERO)
+	var gesture_body_rotation: Vector3 = gesture_pose.get("body_rotation", Vector3.ZERO)
+	var layered_body_position := preparing_body_position.lerp(
+		gesture_body_position, gesture_weight if not gesture_pose.is_empty() else 0.0
+	)
+	var layered_body_rotation := preparing_body_rotation.lerp(
+		gesture_body_rotation, gesture_weight if not gesture_pose.is_empty() else 0.0
+	)
+	_model.position = _base_model_position + Vector3(0.0, bob, 0.0) + layered_body_position
+	_model.rotation = _base_model_rotation + Vector3(0.0, 0.0, lean) + layered_body_rotation
 	var squash := 1.0 - _landing_pulse * 0.16
 	_model.scale = _base_model_scale * Vector3(1.0 + _landing_pulse * 0.08, squash, 1.0 + _landing_pulse * 0.08)
 
 	if not _active_gesture.is_empty() and _gesture_elapsed >= _gesture_attack + _gesture_hold + _gesture_release:
 		clear_pose()
+
+
+func _apply_layered_parts(
+	preparing_pose: Dictionary,
+	preparing_weight: float,
+	gesture_pose: Dictionary,
+	gesture_weight: float
+) -> void:
+	var prepared_left_hand := _base_left_hand_rotation
+	var prepared_right_hand := _base_right_hand_rotation
+	var prepared_head := _base_head_rotation
+	if not preparing_pose.is_empty():
+		prepared_left_hand = _base_left_hand_rotation.lerp(
+			_base_left_hand_rotation + Vector3(preparing_pose["left_hand"]), preparing_weight
+		)
+		prepared_right_hand = _base_right_hand_rotation.lerp(
+			_base_right_hand_rotation + Vector3(preparing_pose["right_hand"]), preparing_weight
+		)
+		prepared_head = _base_head_rotation.lerp(
+			_base_head_rotation + Vector3(preparing_pose["head"]), preparing_weight
+		)
+	var final_left_hand := prepared_left_hand
+	var final_right_hand := prepared_right_hand
+	var final_head := prepared_head
+	var finger_spread := float(preparing_pose.get("finger_spread", 0.0)) * preparing_weight
+	if not gesture_pose.is_empty() and gesture_weight > 0.0:
+		final_left_hand = prepared_left_hand.lerp(
+			_base_left_hand_rotation + Vector3(gesture_pose["left_hand"]), gesture_weight
+		)
+		final_right_hand = prepared_right_hand.lerp(
+			_base_right_hand_rotation + Vector3(gesture_pose["right_hand"]), gesture_weight
+		)
+		final_head = prepared_head.lerp(
+			_base_head_rotation + Vector3(gesture_pose["head"]), gesture_weight
+		)
+		finger_spread = lerpf(
+			finger_spread, float(gesture_pose["finger_spread"]), gesture_weight
+		)
+	_left_hand.rotation = final_left_hand
+	_right_hand.rotation = final_right_hand
+	_head.rotation = final_head
+	for index in range(_left_fingers.size()):
+		var direction := -1.0 if index < 2 else 1.0
+		_left_fingers[index].rotation = _base_left_finger_rotations[index] + Vector3(0.0, 0.0, direction * finger_spread)
+	for index in range(_right_fingers.size()):
+		var direction := 1.0 if index < 2 else -1.0
+		_right_fingers[index].rotation = _base_right_finger_rotations[index] + Vector3(0.0, 0.0, direction * finger_spread)
 
 
 func _get_gesture_weight() -> float:
