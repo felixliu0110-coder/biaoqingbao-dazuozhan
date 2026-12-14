@@ -66,7 +66,8 @@ func register_region(
 	priority: int = 0,
 	capture_only: bool = false,
 	dynamic_origin: bool = false,
-	dynamic_radius: float = 0.0
+	dynamic_radius: float = 0.0,
+	begin_guard: Callable = Callable()
 ) -> int:
 	if not is_instance_valid(control):
 		push_warning("InputAdapter.register_region: control is invalid.")
@@ -95,6 +96,7 @@ func register_region(
 		"capture_only": capture_only,
 		"dynamic_origin": dynamic_origin,
 		"dynamic_radius": maxf(dynamic_radius, 0.0),
+		"begin_guard": begin_guard,
 		"exit_callable": exit_callable,
 	})
 	control.tree_exiting.connect(exit_callable, CONNECT_ONE_SHOT)
@@ -384,6 +386,16 @@ func _begin_pointer(
 			false,
 			false,
 			0.0
+		)
+		return
+
+	# Validate a semantic action before pointer ownership or BEGIN emission.
+	# Rejected presses remain capture-only until their matching terminal event.
+	var begin_guard: Callable = region.get("begin_guard", Callable())
+	if not capture_only and begin_guard.is_valid() and not bool(begin_guard.call()):
+		_store_pointer(
+			pointer_key, pointer_id, source, device_id, position,
+			CAPTURE_ONLY_ACTION, region_id, control, false, false, 0.0
 		)
 		return
 

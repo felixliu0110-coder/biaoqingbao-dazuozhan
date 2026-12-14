@@ -1,22 +1,27 @@
 extends Control
 class_name TouchControls
-## Visual-only HUD regions. InputAdapter owns all touch capture and routing.
+## Visual HUD and independent touch regions. InputAdapter owns pointer capture.
 
 @export var adapter_path: NodePath
 @export var router_path: NodePath
+@export var expression_system_path: NodePath
 
 var _adapter: InputAdapter
 var _router: InputRouter
+var _expression_system: ExpressionSystem
 var _move_zone: Control
 var _look_zone: Control
 var _jump_zone: Control
-var _expression_zone: Control
-var _ability_region_id: int = 0
-var _ability_action: int = InputIntent.Action.EXPRESSION
-var _ability_label: String = "欢笑"
-var _tether_active: bool = false
+var _laugh_zone: Control
+var _skeptic_zone: Control
+var _tether_zone: Control
 var _interact_zone: Control
+var _laugh_region_id: int = 0
+var _skeptic_region_id: int = 0
+var _tether_region_id: int = 0
 var _interact_region_id: int = 0
+var _tether_mode: bool = false
+var _tether_active: bool = false
 var _interact_available: bool = false
 var _interact_label: String = "交互"
 var _move_vector: Vector2 = Vector2.ZERO
@@ -30,24 +35,47 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_adapter = get_node_or_null(adapter_path) as InputAdapter
 	_router = get_node_or_null(router_path) as InputRouter
-	if not is_instance_valid(_adapter) or not is_instance_valid(_router):
-		push_error("TouchControls: InputAdapter or InputRouter path is invalid.")
+	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
+	if not is_instance_valid(_adapter) or not is_instance_valid(_router) or not is_instance_valid(_expression_system):
+		push_error("TouchControls: InputAdapter, InputRouter or ExpressionSystem path is invalid.")
 		return
 
 	_move_zone = _create_region("MoveZone")
 	_look_zone = _create_region("LookZone")
 	_jump_zone = _create_region("JumpButton")
-	_expression_zone = _create_region("ExpressionButton")
+	_laugh_zone = _create_region("LaughButton")
+	_skeptic_zone = _create_region("SkepticButton")
+	_tether_zone = _create_region("TetherButton")
+	_tether_zone.visible = false
 	_interact_zone = _create_region("InteractButton")
 	_interact_zone.visible = false
 
 	_adapter.register_region(InputIntent.Action.MOVE, _move_zone, 10, false, true, 1.0)
 	_adapter.register_region(InputIntent.Action.LOOK, _look_zone, 0)
 	_adapter.register_region(InputIntent.Action.JUMP, _jump_zone, 30)
-	_ability_region_id = _adapter.register_region(_ability_action, _expression_zone, 30)
+	_laugh_region_id = _adapter.register_region(
+		InputIntent.Action.EXPRESSION, _laugh_zone, 35, false, false, 0.0,
+		Callable(self, "_on_laugh_begin_guard")
+	)
+	_skeptic_region_id = _adapter.register_region(
+		InputIntent.Action.EXPRESSION, _skeptic_zone, 35, false, false, 0.0,
+		Callable(self, "_on_skeptic_begin_guard")
+	)
 	_router.move_intent_changed.connect(_on_move_intent_changed)
 	_adapter.move_pointer_visual_changed.connect(_on_move_pointer_visual_changed)
 	call_deferred("_layout_regions")
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_adapter):
+		if _tether_region_id > 0:
+			_adapter.unregister_region(_tether_region_id)
+		if _interact_region_id > 0:
+			_adapter.unregister_region(_interact_region_id)
+	if is_instance_valid(_router) and _router.move_intent_changed.is_connected(_on_move_intent_changed):
+		_router.move_intent_changed.disconnect(_on_move_intent_changed)
+	if is_instance_valid(_adapter) and _adapter.move_pointer_visual_changed.is_connected(_on_move_pointer_visual_changed):
+		_adapter.move_pointer_visual_changed.disconnect(_on_move_pointer_visual_changed)
 
 
 func _notification(what: int) -> void:
@@ -55,26 +83,28 @@ func _notification(what: int) -> void:
 		call_deferred("_layout_regions")
 
 
-
-## Switch the shared ability button. unregister_region cancels any active pointer first.
+## Legacy host API: TETHER is registered independently and never replaces EXPRESSION.
 func set_tether_mode(enabled: bool) -> void:
-	var next_action := InputIntent.Action.TETHER if enabled else InputIntent.Action.EXPRESSION
-	if _ability_action == next_action:
+	if _tether_mode == enabled:
 		return
-	if is_instance_valid(_adapter) and _ability_region_id > 0:
-		_adapter.unregister_region(_ability_region_id)
-		_ability_region_id = 0
-	_ability_action = next_action
+	_tether_mode = enabled
 	_tether_active = false
-	_ability_label = "牵念" if enabled else "欢笑"
-	if is_instance_valid(_adapter) and is_instance_valid(_expression_zone):
-		_ability_region_id = _adapter.register_region(_ability_action, _expression_zone, 30)
+	if not is_instance_valid(_adapter) or not is_instance_valid(_tether_zone):
+		return
+	if enabled:
+		_tether_zone.visible = true
+		_tether_region_id = _adapter.register_region(InputIntent.Action.TETHER, _tether_zone, 36)
+	else:
+		if _tether_region_id > 0:
+			_adapter.unregister_region(_tether_region_id)
+			_tether_region_id = 0
+		_tether_zone.visible = false
 	queue_redraw()
 
 
+## Legacy host API: only the TETHER button's own label/state changes.
 func set_tether_active(active: bool) -> void:
-	_tether_active = active and _ability_action == InputIntent.Action.TETHER
-	_ability_label = "断开" if _tether_active else ("牵念" if _ability_action == InputIntent.Action.TETHER else "欢笑")
+	_tether_active = active and _tether_mode
 	queue_redraw()
 
 
@@ -100,6 +130,14 @@ func set_interact_available(available: bool) -> void:
 	queue_redraw()
 
 
+func _on_laugh_begin_guard() -> bool:
+	return is_instance_valid(_expression_system) and _expression_system.set_equipped_expression(ExpressionIds.LAUGH)
+
+
+func _on_skeptic_begin_guard() -> bool:
+	return is_instance_valid(_expression_system) and _expression_system.set_equipped_expression(ExpressionIds.SKEPTIC)
+
+
 func _create_region(region_name: String) -> Control:
 	var region := Control.new()
 	region.name = region_name
@@ -112,7 +150,6 @@ func _create_region(region_name: String) -> Control:
 func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 	if not is_instance_valid(_move_zone) or size.x <= 0.0 or size.y <= 0.0:
 		return
-
 	var layout_rect := safe_rect_override
 	if layout_rect.size.x <= 0.0 or layout_rect.size.y <= 0.0:
 		layout_rect = Rect2(Vector2.ZERO, size)
@@ -128,7 +165,6 @@ func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 				var local_start := viewport_to_local * safe_viewport_rect.position
 				var local_end := viewport_to_local * safe_viewport_rect.end
 				layout_rect = Rect2(local_start, local_end - local_start).abs()
-
 	layout_rect = layout_rect.intersection(Rect2(Vector2.ZERO, size))
 	if layout_rect.size.x <= 0.0 or layout_rect.size.y <= 0.0:
 		layout_rect = Rect2(Vector2.ZERO, size)
@@ -141,28 +177,32 @@ func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 	var safe_origin := layout_rect.position
 	var safe_size := layout_rect.size
 
-	# MOVE may begin anywhere in the inset lower-left quadrant; the joystick itself
-	# appears at that touch's origin and remains owned by that pointer until release.
 	_move_zone.position = safe_origin + Vector2(margin + _move_radius, safe_size.y * 0.48)
 	_move_zone.size = Vector2(
 		maxf(1.0, safe_size.x * 0.42 - _move_radius * 2.0 - margin * 2.0),
 		maxf(1.0, safe_size.y * 0.52 - _move_radius - margin)
 	)
+
+	# LOOK occupies a dedicated upper-right strip; the lower action cluster is
+	# geometrically disjoint, not merely hidden by hit-test priority.
 	_look_zone.position = safe_origin + Vector2(safe_size.x * 0.42, 0.0)
-	_look_zone.size = Vector2(safe_size.x * 0.58, safe_size.y)
-	# Keep the action cluster within comfortable right-thumb reach instead of
-	# pinning it to the bottom-right corner. Both primary buttons share a raised
-	# baseline; the ability button sits one button-width inward from JUMP.
-	var action_center_x := safe_origin.x + safe_size.x * 0.78
-	var action_center_y := safe_origin.y + safe_size.y * 0.72
-	var jump_left := action_center_x - button_side * 0.5
-	var jump_top := action_center_y - button_side * 0.5
-	_jump_zone.position = Vector2(jump_left, jump_top)
-	_jump_zone.size = Vector2(button_side, button_side)
-	_expression_zone.position = Vector2(jump_left - button_side - button_gap, jump_top)
-	_expression_zone.size = Vector2(button_side, button_side)
-	_interact_zone.position = Vector2(jump_left, jump_top - button_side - button_gap)
-	_interact_zone.size = Vector2(button_side, button_side)
+	_look_zone.size = Vector2(safe_size.x * 0.58, safe_size.y * 0.49)
+
+	var left_center := safe_origin.x + safe_size.x * 0.62
+	var right_center := safe_origin.x + safe_size.x * 0.84
+	var upper_center_y := safe_origin.y + safe_size.y * 0.65
+	var lower_center_y := safe_origin.y + safe_size.y * 0.87
+	var half := button_side * 0.5
+	_laugh_zone.position = Vector2(left_center - half, upper_center_y - half)
+	_laugh_zone.size = Vector2.ONE * button_side
+	_skeptic_zone.position = Vector2(right_center - half, upper_center_y - half)
+	_skeptic_zone.size = Vector2.ONE * button_side
+	_tether_zone.position = Vector2(left_center - half, lower_center_y - half)
+	_tether_zone.size = Vector2.ONE * button_side
+	_jump_zone.position = Vector2(right_center - half, lower_center_y - half)
+	_jump_zone.size = Vector2.ONE * button_side
+	_interact_zone.position = Vector2(right_center - half, upper_center_y - half - button_side - button_gap)
+	_interact_zone.size = Vector2.ONE * button_side
 
 	if is_instance_valid(_adapter):
 		_adapter.update_region_dynamic_radius(_move_zone, _move_radius)
@@ -176,19 +216,24 @@ func _draw() -> void:
 		draw_circle(_move_center, _move_radius, Color(0.08, 0.10, 0.12, 0.28))
 		draw_arc(_move_center, _move_radius, 0.0, TAU, 48, Color(0.94, 0.91, 0.82, 0.55), 2.0, true)
 		draw_circle(_move_center + _move_vector * _move_radius * 0.62, _move_radius * 0.31, Color(0.95, 0.93, 0.87, 0.55))
-	_draw_button(_jump_zone, "跳跃")
-	_draw_button(_expression_zone, _ability_label)
+	_draw_button(_jump_zone, "跳跃", false)
+	_draw_button(_laugh_zone, "欢笑", _expression_system.equipped_expression_id == ExpressionIds.LAUGH)
+	_draw_button(_skeptic_zone, "质疑", _expression_system.equipped_expression_id == ExpressionIds.SKEPTIC)
+	if _tether_mode:
+		_draw_button(_tether_zone, "断开" if _tether_active else "牵念", _tether_active)
 	if _interact_available:
-		_draw_button(_interact_zone, _interact_label)
+		_draw_button(_interact_zone, _interact_label, false)
 
 
-func _draw_button(region: Control, label: String) -> void:
+func _draw_button(region: Control, label: String, selected: bool) -> void:
 	if not is_instance_valid(region) or not region.visible:
 		return
 	var center := region.position + region.size * 0.5
 	var radius := minf(region.size.x, region.size.y) * 0.47
-	draw_circle(center, radius, Color(0.08, 0.10, 0.12, 0.48))
-	draw_arc(center, radius, 0.0, TAU, 48, Color(0.96, 0.93, 0.85, 0.72), 2.0, true)
+	var fill := Color(0.18, 0.30, 0.25, 0.78) if selected else Color(0.08, 0.10, 0.12, 0.48)
+	var stroke := Color(0.92, 0.82, 0.48, 0.95) if selected else Color(0.96, 0.93, 0.85, 0.72)
+	draw_circle(center, radius, fill)
+	draw_arc(center, radius, 0.0, TAU, 48, stroke, 3.0 if selected else 2.0, true)
 	var font := get_theme_default_font()
 	if font == null:
 		return
