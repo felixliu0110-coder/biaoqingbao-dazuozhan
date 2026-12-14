@@ -17,7 +17,7 @@ func _run() -> void:
 		return
 	var scene := packed.instantiate() as Node3D
 	root.add_child(scene)
-	await process_frame
+	await physics_frame
 
 	var expression := scene.get_node("ExpressionSystem") as ExpressionSystem
 	var bridge := scene.get_node("ExpressionPoseBridge")
@@ -102,7 +102,7 @@ func _run() -> void:
 
 	var bridge_instance_id := bridge.get_instance_id()
 	bridge.queue_free()
-	await process_frame
+	await physics_frame
 	_expect(
 		_count_connections_to(expression, "expression_started", bridge_instance_id) == 0
 		and _count_connections_to(expression, "pulse_released", bridge_instance_id) == 0
@@ -110,7 +110,7 @@ func _run() -> void:
 		"T09 removing the bridge disconnects all three lifecycle signals"
 	)
 	scene.queue_free()
-	await process_frame
+	await physics_frame
 	_finish()
 
 
