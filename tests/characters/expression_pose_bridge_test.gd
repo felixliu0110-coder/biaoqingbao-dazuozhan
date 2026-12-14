@@ -17,7 +17,7 @@ func _run() -> void:
 		return
 	var scene := packed.instantiate() as Node3D
 	root.add_child(scene)
-	await process_frame
+	await physics_frame
 
 	var expression := scene.get_node("ExpressionSystem") as ExpressionSystem
 	var bridge := scene.get_node("ExpressionPoseBridge")
@@ -100,16 +100,17 @@ func _run() -> void:
 		"T10 expression presentation does not modify Player physical position or velocity"
 	)
 
+	var bridge_instance_id := bridge.get_instance_id()
 	bridge.queue_free()
-	await process_frame
+	await physics_frame
 	_expect(
-		_count_connections_to(expression, "expression_started", bridge) == 0
-		and _count_connections_to(expression, "pulse_released", bridge) == 0
-		and _count_connections_to(expression, "expression_cancelled", bridge) == 0,
+		_count_connections_to(expression, "expression_started", bridge_instance_id) == 0
+		and _count_connections_to(expression, "pulse_released", bridge_instance_id) == 0
+		and _count_connections_to(expression, "expression_cancelled", bridge_instance_id) == 0,
 		"T09 removing the bridge disconnects all three lifecycle signals"
 	)
 	scene.queue_free()
-	await process_frame
+	await physics_frame
 	_finish()
 
 
@@ -127,11 +128,11 @@ func _intent(phase: int, sequence: int, cancel_reason: int = InputIntent.CancelR
 	)
 
 
-func _count_connections_to(source: Object, signal_name: String, target: Object) -> int:
+func _count_connections_to(source: Object, signal_name: String, target_instance_id: int) -> int:
 	var count := 0
 	for connection in source.get_signal_connection_list(signal_name):
 		var callback: Callable = connection["callable"]
-		if callback.get_object() == target:
+		if callback.get_object_id() == target_instance_id:
 			count += 1
 	return count
 
