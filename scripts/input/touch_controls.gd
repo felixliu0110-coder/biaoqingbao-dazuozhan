@@ -36,8 +36,8 @@ func _ready() -> void:
 	_adapter = get_node_or_null(adapter_path) as InputAdapter
 	_router = get_node_or_null(router_path) as InputRouter
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
-	if not is_instance_valid(_adapter) or not is_instance_valid(_router) or not is_instance_valid(_expression_system):
-		push_error("TouchControls: InputAdapter, InputRouter or ExpressionSystem path is invalid.")
+	if not is_instance_valid(_adapter) or not is_instance_valid(_router):
+		push_error("TouchControls: InputAdapter or InputRouter path is invalid.")
 		return
 
 	_move_zone = _create_region("MoveZone")
@@ -217,8 +217,16 @@ func _draw() -> void:
 		draw_arc(_move_center, _move_radius, 0.0, TAU, 48, Color(0.94, 0.91, 0.82, 0.55), 2.0, true)
 		draw_circle(_move_center + _move_vector * _move_radius * 0.62, _move_radius * 0.31, Color(0.95, 0.93, 0.87, 0.55))
 	_draw_button(_jump_zone, "跳跃", false)
-	_draw_button(_laugh_zone, "欢笑", _expression_system.equipped_expression_id == ExpressionIds.LAUGH)
-	_draw_button(_skeptic_zone, "质疑", _expression_system.equipped_expression_id == ExpressionIds.SKEPTIC)
+	var laugh_selected := (
+		is_instance_valid(_expression_system)
+		and _expression_system.equipped_expression_id == ExpressionIds.LAUGH
+	)
+	var skeptic_selected := (
+		is_instance_valid(_expression_system)
+		and _expression_system.equipped_expression_id == ExpressionIds.SKEPTIC
+	)
+	_draw_button(_laugh_zone, "欢笑", laugh_selected)
+	_draw_button(_skeptic_zone, "质疑", skeptic_selected)
 	if _tether_mode:
 		_draw_button(_tether_zone, "断开" if _tether_active else "牵念", _tether_active)
 	if _interact_available:
