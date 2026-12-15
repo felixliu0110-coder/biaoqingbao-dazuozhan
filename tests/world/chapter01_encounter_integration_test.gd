@@ -60,7 +60,7 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(near_anchor) and near_anchor.supports_tether(), "near vine remains a valid tether target")
 	_expect(is_instance_valid(far_anchor) and far_anchor.supports_tether(), "far vine remains a valid tether target")
 	_expect(is_instance_valid(bridge) and is_instance_valid(companion), "encounter owns its bridge and companion, not player services")
-	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "chapter begins in laugh mode outside the encounter")
+	_expect(controls._laugh_region_id > 0, "chapter keeps the LAUGH expression region registered outside the encounter")
 	_expect(not tether.get("_context_active"), "tether context is inactive outside the encounter")
 
 	
@@ -68,11 +68,11 @@ func _run_tests() -> void:
 	player.velocity = Vector3.ZERO
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -12.5))
 	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == main_ground.get_instance_id(), "player physics settles on the chapter ground before the encounter boundary")
-	_expect(not encounter.is_run_active() and controls._ability_action == InputIntent.Action.EXPRESSION, "laugh remains available before entering the encounter boundary")
+	_expect(not encounter.is_run_active() and controls._tether_region_id == 0 and not controls._tether_zone.visible, "TETHER region is unregistered before entering the encounter boundary")
 
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -18.0))
 	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == approach_ground.get_instance_id(), "player physics confirms support from the encounter start-safe platform")
-	_expect(encounter.is_run_active() and controls._ability_action == InputIntent.Action.TETHER, "crossing into the encounter boundary starts its run and switches to tether")
+	_expect(encounter.is_run_active() and controls._tether_region_id > 0 and controls._tether_zone.visible, "crossing into the encounter boundary starts its run and registers the visible TETHER region")
 
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, -24.0))
 	_expect(motor.get_snapshot().grounded and motor.get_snapshot().floor_collider_id == approach_ground.get_instance_id(), "player physics confirms the direct approach is the active floor collider")
@@ -80,7 +80,7 @@ func _run_tests() -> void:
 
 	await _settle_player_on_floor(player, motor, Vector3(0.0, 0.6, 4.0))
 	await physics_frame
-	_expect(not encounter.is_run_active() and controls._ability_action == InputIntent.Action.EXPRESSION, "leaving the encounter restores the laugh ability after the physical approach test")
+	_expect(not encounter.is_run_active() and controls._tether_region_id == 0 and not controls._tether_zone.visible, "leaving the encounter unregisters and hides the TETHER region after the physical approach test")
 
 	
 	var before := level_flow.get_progress_snapshot()
@@ -91,7 +91,7 @@ func _run_tests() -> void:
 	await process_frame
 	_expect(encounter.get_run_id() == first_run_id, "repeated encounter entry is idempotent and retains the same run identity")
 	_expect(encounter.is_run_active() and not first_run_id.is_empty(), "entering the encounter boundary starts a unique run")
-	_expect(controls._ability_action == InputIntent.Action.TETHER, "encounter entry switches the shared ability control to tether")
+	_expect(controls._tether_region_id > 0 and controls._tether_zone.visible, "encounter entry registers and shows the TETHER region")
 	_expect(tether_presenter._run_id == first_run_id, "encounter entry scopes tether presentation to the active run")
 	_expect(tether.get("_context_id") == first_run_id and tether.get("_context_active"), "shared tether service receives the encounter run context")
 	_expect(bridge.get_run_id() == first_run_id and companion.get_run_id() == first_run_id, "bridge and Little Timid receive the same run identity")
@@ -131,7 +131,7 @@ func _run_tests() -> void:
 	_expect(not encounter.is_run_active(), "aborting the encounter closes its temporary run")
 	_expect(not tether.get("_context_active"), "aborting the run cancels and deactivates tether context")
 	_expect(not tether_presenter.is_connection_visible() and tether_presenter._run_id.is_empty(), "aborting the run clears tether presentation state")
-	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "aborting the run restores the laugh control")
+	_expect(controls._tether_region_id == 0 and not controls._tether_zone.visible, "aborting the run unregisters and hides the TETHER region")
 	var after_abort := level_flow.get_progress_snapshot()
 	_expect(after_abort.revision == before.revision, "aborted encounter does not mutate the chapter save revision")
 	_expect(after_abort.confirmed_milestones == before.confirmed_milestones, "aborted encounter does not write encounter facts into schema v1")
@@ -148,7 +148,7 @@ func _run_tests() -> void:
 	await physics_frame
 	await physics_frame
 	_expect(encounter.is_run_active(), "re-entering the chapter host detects an already-overlapping player and starts a fresh run")
-	_expect(controls._ability_action == InputIntent.Action.TETHER, "host re-entry restores the tether ability instead of leaving the laugh button")
+	_expect(controls._tether_region_id > 0 and controls._tether_zone.visible, "host re-entry registers and shows the TETHER region")
 	_expect(instructions.text.contains("前方的根桥断开了"), "host re-entry replaces stale A-Xiao instructions with the encounter prompt")
 	encounter.abort_run(&"lifecycle_test_cleanup")
 	await process_frame
@@ -165,7 +165,7 @@ func _run_tests() -> void:
 	_expect(first_recovery_landed, "checkpoint recovery waits for real grounded contact on the continuous chapter ground")
 	_expect(absf(player.global_position.x - checkpoint.global_position.x) < 0.02 and absf(player.global_position.z - checkpoint.global_position.z) < 0.02 and absf(player.global_position.y - 0.6) < 0.05, "checkpoint recovery settles at the capsule-supported floor height instead of the authored spawn height")
 	_expect(not tether.get("_context_active"), "checkpoint recovery closes the active tether context")
-	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "checkpoint recovery restores the laugh control")
+	_expect(controls._tether_region_id == 0 and not controls._tether_zone.visible, "checkpoint recovery unregisters and hides the TETHER region")
 	_expect(not controls._tether_active, "checkpoint recovery clears stale tether-active presentation")
 	# Each cycle must leave the trigger volume before a new physical entry edge.
 	for recovery_index in range(5):
@@ -178,7 +178,7 @@ func _run_tests() -> void:
 		_expect(_recovery_events == events_before_cycle + 1, "recovery cycle %d emits a fresh body_entered edge" % (recovery_index + 1))
 		_expect(landed_again, "recovery cycle %d waits for grounded checkpoint contact" % (recovery_index + 1))
 		_expect(absf(player.global_position.y - 0.6) < 0.05, "recovery cycle %d settles to capsule floor height" % (recovery_index + 1))
-		_expect(controls._ability_action == InputIntent.Action.EXPRESSION and not controls._tether_active, "recovery cycle %d leaves the shared ability control reset" % (recovery_index + 1))
+		_expect(controls._tether_region_id == 0 and not controls._tether_zone.visible and not controls._tether_active, "recovery cycle %d leaves TETHER unregistered, hidden, and inactive" % (recovery_index + 1))
 	var after_recovery := level_flow.get_progress_snapshot()
 	_expect(after_recovery.revision == before.revision, "failed encounter recovery does not create or overwrite chapter progress")
 
@@ -228,7 +228,7 @@ func _run_tests() -> void:
 	_expect(not encounter.is_run_active(), "successful challenge closes its temporary run")
 	_expect(not tether.get("_context_active"), "successful challenge ends the tether context")
 	_expect(not tether_presenter.is_connection_visible() and tether_presenter._run_id.is_empty(), "successful challenge clears tether presentation state")
-	_expect(controls._ability_action == InputIntent.Action.EXPRESSION, "successful challenge restores the laugh control")
+	_expect(controls._tether_region_id == 0 and not controls._tether_zone.visible, "successful challenge unregisters and hides the TETHER region")
 	_expect(instructions.text.contains("断根风道"), "successful challenge updates the shared chapter HUD")
 	var after_complete := level_flow.get_progress_snapshot()
 	_expect(after_complete.revision == before.revision, "encounter completion remains transient and does not mutate schema v1")
