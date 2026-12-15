@@ -511,6 +511,7 @@ grow_vertical = 2
 script = ExtResource("16_touch_controls")
 adapter_path = NodePath("../../InputSystem/InputAdapter")
 router_path = NodePath("../../InputSystem/InputRouter")
+expression_system_path = NodePath("../../ExpressionSystem")
 
 [node name="DiscoveryToast" type="Label" parent="HUD"]
 anchors_preset = 10
