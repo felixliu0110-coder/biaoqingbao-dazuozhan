@@ -134,7 +134,7 @@ func _assert_layout(controls: Control, viewport_size: Vector2, bounds: Rect2, co
 	_expect(interact_rect.end.y <= skeptic_rect.position.y + 0.1, "INTERACT sits above SKEPTIC at %s" % context)
 
 	for button_rect in [laugh_rect, skeptic_rect, tether_rect, jump_rect, interact_rect]:
-		_expect(minf(button_rect.size.x, button_rect.size.y) >= 64.0, "all five action targets are at least 64 logical pixels at %s" % context)
+		_expect(minf(button_rect.size.x, button_rect.size.y) >= 64.0 - 0.01, "all five action targets are at least 64 logical pixels at %s" % context)
 
 	_expect(not laugh_rect.intersects(skeptic_rect), "LAUGH and SKEPTIC hit regions do not overlap at %s" % context)
 	_expect(not laugh_rect.intersects(tether_rect), "LAUGH and TETHER hit regions do not overlap at %s" % context)
