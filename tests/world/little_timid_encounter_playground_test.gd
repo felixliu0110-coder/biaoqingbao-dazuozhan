@@ -32,7 +32,7 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(tether) and is_instance_valid(controls), "playground composes real TETHER service and touch controls")
 	_expect(encounter.is_run_active() and not encounter.get_run_id().is_empty(), "host binds services and starts a valid encounter run")
 	_expect(tether.get("_context_id") == encounter.get_run_id() and tether.get("_context_active"), "TETHER session context is bound to the active encounter run")
-	_expect(controls.get("_ability_action") == InputIntent.Action.TETHER and controls.get("_ability_label") == "牵念", "on-device ability region starts in TETHER mode")
+	_expect(controls._tether_region_id > 0 and controls._tether_zone.visible, "on-device TETHER region is registered and visible at startup")
 	_expect(is_instance_valid(near_anchor) and near_anchor.supports_tether(), "near vine anchor is registered as a TETHER target")
 	_expect(is_instance_valid(far_anchor) and far_anchor.supports_tether(), "far vine anchor is registered as a TETHER target")
 	_expect(is_instance_valid(bridge) and bridge.get_run_id() == encounter.get_run_id(), "root bridge receives the same active run")
