@@ -183,7 +183,7 @@ func _run() -> void:
 	var counter_exit := counter_encounter.get_node("RootHeartExitPath") as Node3D
 	var counter_exit_shape := counter_exit.get_node("CollisionShape3D") as CollisionShape3D
 	var counter_exit_visual := counter_exit.get_node("MeshInstance3D") as MeshInstance3D
-	counter_expression.pulse_released.emit(&"route_unlock_test", &"laugh", 1)
+	counter_expression.pulse_released.emit(&"route_unlock_test", &"laugh", 1, "player")
 	await process_frame
 	await physics_frame
 	# The root pad is still completing its authored slide tween. Wait for the

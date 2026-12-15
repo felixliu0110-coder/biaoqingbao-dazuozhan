@@ -32,15 +32,15 @@ func _run() -> void:
 	world.add_child(pod)
 	await process_frame
 
-	expression.pulse_released.emit(&"laugh:outside:1", &"laugh", 1)
+	expression.pulse_released.emit(&"laugh:outside:1", &"laugh", 1, "player")
 	await create_timer(0.25).timeout
 	_expect(not pod.is_open(), "laughs outside the local radius do not affect the optional object")
-	expression.pulse_released.emit(&"skeptic:near:2", &"skeptic", 2)
+	expression.pulse_released.emit(&"skeptic:near:2", &"skeptic", 2, "player")
 	await create_timer(0.25).timeout
 	_expect(not pod.is_open(), "expressions other than laugh do not trigger the shell")
 
 	player.global_position = pod.global_position + Vector3(0.0, 0.0, 4.0)
-	expression.pulse_released.emit(&"laugh:near:3", &"laugh", 3)
+	expression.pulse_released.emit(&"laugh:near:3", &"laugh", 3, "player")
 	await create_timer(0.45).timeout
 	_expect(pod.is_open() and pod.get_open_amount() > 0.8,
 		"a nearby laugh visibly opens the two shell flaps and reveals the inner pod")
@@ -56,7 +56,7 @@ func _run() -> void:
 		"the startled shell returns to its closed pose")
 
 	player.global_position = pod.global_position + Vector3(0.0, 0.0, 4.0)
-	expression.pulse_released.emit(&"laugh:near:4", &"laugh", 4)
+	expression.pulse_released.emit(&"laugh:near:4", &"laugh", 4, "player")
 	await create_timer(0.45).timeout
 	_expect(pod.is_open(),
 		"the optional feedback can be rediscovered after its reversible startle response")
@@ -150,7 +150,7 @@ func _run_companion_reaction_fixture() -> void:
 	_expect(not bubble.visible, "the previous shell-reaction speech clears before the laugh test")
 
 	observed_expressions.clear()
-	expression.pulse_released.emit(&"shy_shell_parallel_laugh_01", &"laugh", 902)
+	expression.pulse_released.emit(&"shy_shell_parallel_laugh_01", &"laugh", 902, "player")
 	await create_timer(0.22).timeout
 	_expect(
 		pod.is_open() and pod.get_open_amount() > 0.5,

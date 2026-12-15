@@ -139,7 +139,7 @@ func _run() -> void:
 		"the mimic still telegraphs a real observed movement before the player can counter it")
 	var learned_stale_target := learned_mimic.get_pending_target_position()
 	learned_pad.global_position = Vector3(0.0, 0.0, 2.0)
-	learned_expression.pulse_released.emit(&"learned_counter_laugh", &"laugh", 1)
+	learned_expression.pulse_released.emit(&"learned_counter_laugh", &"laugh", 1, "player")
 	await process_frame
 	_expect(learned_mimic.state == AncientTreeHeartMimic.State.DISARMED,
 		"the learned laugh interrupts the stale replay and leaves the mimic disarmed")
@@ -217,7 +217,7 @@ func _run() -> void:
 		single_fact_pad.global_position = Vector3(0.0, 0.0, 2.0)
 		await create_timer(0.62).timeout
 		_expect(single_fact_mimic._is_counterplay_pause_window(), "the single-fact negative probe reaches the actual hesitation window")
-		single_fact_expression.pulse_released.emit(&"single_fact_skeptic", &"skeptic", 10)
+		single_fact_expression.pulse_released.emit(&"single_fact_skeptic", &"skeptic", 10, "player")
 		await process_frame
 		_expect(single_fact_mimic.state == AncientTreeHeartMimic.State.PREPARING, "" + fact_case["name"] + " cannot interrupt the mimic even during its real pause")
 		_expect(not single_fact_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_INTERRUPTED_MIMIC_COPY), "" + fact_case["name"] + " does not award the interruption milestone")
@@ -277,14 +277,14 @@ func _run() -> void:
 		"the mimic's first reaching motion is visibly distinct from its later hesitation window")
 	_expect(fact_left_arm.rotation.distance_to(fact_mimic._left_arm_base_rotation) > 0.05 and fact_right_arm.rotation.distance_to(fact_mimic._right_arm_base_rotation) > 0.05,
 		"both attached hands move into the mimic's preparatory reaching gesture")
-	fact_expression.pulse_released.emit(&"too_early_skeptic", &"skeptic", 2)
+	fact_expression.pulse_released.emit(&"too_early_skeptic", &"skeptic", 2, "player")
 	await process_frame
 	_expect(fact_mimic.state == AncientTreeHeartMimic.State.PREPARING,
 		"knowing both lessons is not enough: skepticism before the mimic's hesitation window is ineffective")
 	await create_timer(0.43).timeout
 	_expect(fact_mimic._is_counterplay_pause_window(),
 		"the mimic visibly settles into the learned pause before committing to the copied movement")
-	fact_expression.pulse_released.emit(&"learned_skeptic", &"skeptic", 3)
+	fact_expression.pulse_released.emit(&"learned_skeptic", &"skeptic", 3, "player")
 	await process_frame
 	_expect(fact_mimic.state == AncientTreeHeartMimic.State.DISARMED,
 		"shared correction plus the canopy pause let skepticism interrupt the changed stale cue only during its real hesitation window")

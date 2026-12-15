@@ -82,7 +82,7 @@ func _run() -> void:
 
 	print("QUIET_RETURN_STAGE: reject wrong beat")
 	echo._ambient_elapsed = 0.0
-	expressions.pulse_released.emit(&"laugh:wrong-beat", &"laugh", 1)
+	expressions.pulse_released.emit(&"laugh:wrong-beat", &"laugh", 1, "player")
 	_expect(not route.is_revealed(), "the route stays hidden when the laugh lands during the false rhythm's active swing")
 	var gap_query := PhysicsRayQueryParameters3D.create(Vector3(0.0, 1.0, -5.15), Vector3(0.0, -0.2, -5.15))
 	gap_query.exclude = [player.get_rid()]
@@ -90,7 +90,7 @@ func _run() -> void:
 	_expect(player.get_world_3d().direct_space_state.intersect_ray(gap_query).is_empty(), "the remembered route spans a real gap with no hidden ground collider")
 	print("QUIET_RETURN_STAGE: reveal on pause")
 	echo._ambient_elapsed = PI / (2.0 * 2.3)
-	expressions.pulse_released.emit(&"laugh:remembered-pause", &"laugh", 2)
+	expressions.pulse_released.emit(&"laugh:remembered-pause", &"laugh", 2, "player")
 	await create_timer(0.02).timeout
 	_expect(route.is_revealed(), "the shared seed and connected misread insight reveal the route only during the false rhythm pause")
 	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_REVEALED_QUIET_ECHO_RETURN_PATH), "revealing the route is saved as a distinct confirmed discovery")

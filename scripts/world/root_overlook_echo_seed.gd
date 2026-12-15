@@ -49,7 +49,7 @@ func _exit_tree() -> void:
 			_pickup_area.body_entered.disconnect(_on_pickup_body_entered)
 
 
-func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int) -> void:
+func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int, _actor_id: String) -> void:
 	if _revealed or _collected or expression_id != &"laugh":
 		return
 	if not is_instance_valid(_player) or not is_instance_valid(_lookout) or not is_instance_valid(_level_flow):

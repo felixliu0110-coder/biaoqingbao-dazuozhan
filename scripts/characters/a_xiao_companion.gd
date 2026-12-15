@@ -984,7 +984,9 @@ func get_interaction_count() -> int:
 	return _interaction_count
 
 
-func _on_player_expression(pulse_token: StringName, expression_id: StringName, _sequence: int) -> void:
+func _on_player_expression(pulse_token: StringName, expression_id: StringName, _sequence: int, actor_id: String) -> void:
+	if actor_id != "player":
+		return
 	if expression_id != &"laugh" or pulse_token.is_empty() or not is_instance_valid(_player):
 		return
 	if _player.global_position.distance_to(global_position) > reaction_range:

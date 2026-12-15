@@ -36,10 +36,10 @@ func _run() -> void:
 	var audio_branch_tokens: Array[StringName] = []
 	fruit.chimed.connect(Callable(self, "_record_chime").bind(audio_branch_tokens))
 
-	expression.pulse_released.emit(&"laugh:outside:1", &"laugh", 1)
+	expression.pulse_released.emit(&"laugh:outside:1", &"laugh", 1, "player")
 	await create_timer(0.12).timeout
 	_expect(fruit.get_chime_count() == 0, "laughs outside the local radius do not affect the hollow fruit")
-	expression.pulse_released.emit(&"skeptic:near:2", &"skeptic", 2)
+	expression.pulse_released.emit(&"skeptic:near:2", &"skeptic", 2, "player")
 	await create_timer(0.12).timeout
 	_expect(fruit.get_chime_count() == 0, "expressions other than laugh do not activate the hollow fruit")
 
@@ -47,14 +47,14 @@ func _run() -> void:
 	var player_position_before := player.global_position
 	_expect(is_instance_valid(audio), "the hollow fruit owns its expected 3D chime audio node")
 	_expect(is_instance_valid(audio) and audio.stream is AudioStreamWAV, "the chime audio node has a generated AudioStreamWAV")
-	expression.pulse_released.emit(&"laugh:near:3", &"laugh", 3)
+	expression.pulse_released.emit(&"laugh:near:3", &"laugh", 3, "player")
 	await create_timer(0.16).timeout
 	_expect(fruit.get_chime_count() == 1, "a nearby laugh activates the hollow fruit exactly once")
 	_expect(audio_branch_tokens.size() == 1, "the real fruit callback reaches its post-play chime event")
 	_expect(fruit.get_sway_amount() > 0.04, "the hanging fruit visibly swings after the pulse")
 	_expect(fruit.get_ring_progress() >= 0.0, "the fruit sends out a visible resonance ring")
 	_expect(player.global_position == player_position_before, "the optional feedback never moves the player")
-	expression.pulse_released.emit(&"laugh:near:3", &"laugh", 3)
+	expression.pulse_released.emit(&"laugh:near:3", &"laugh", 3, "player")
 	await create_timer(0.08).timeout
 	_expect(fruit.get_chime_count() == 1, "a duplicate pulse token cannot replay the same chime")
 
@@ -103,7 +103,7 @@ func _run_companion_reaction_fixture() -> void:
 	var observed_chimes: Array[StringName] = []
 	fruit.chimed.connect(Callable(self, "_record_chime").bind(observed_chimes))
 	player.global_position = fruit.global_position + Vector3(0.0, 0.0, -4.0)
-	expression.pulse_released.emit(&"companion_bell_laugh_01", &"laugh", 901)
+	expression.pulse_released.emit(&"companion_bell_laugh_01", &"laugh", 901, "player")
 	await create_timer(0.18).timeout
 
 	_expect(fruit.get_chime_count() == 1 and observed_chimes.size() == 1, "a real laugh pulse travels through fruit activation and its chimed signal")

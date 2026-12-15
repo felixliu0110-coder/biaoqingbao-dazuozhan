@@ -11,6 +11,7 @@ signal bridge_diagnostic(code: StringName, details: Dictionary)
 @export var interaction_system_path: NodePath
 @export var expression_system_path: NodePath
 @export var tether_session_controller_path: NodePath
+@export var actor_identity_path: NodePath
 
 var _router: InputRouter
 var _player_state: PlayerState
@@ -159,8 +160,25 @@ func _on_expression_phase(intent: InputIntent) -> void:
 			"phase": intent.phase,
 		})
 		return
+	var actor_id := ""
+	if intent.phase == InputIntent.Phase.BEGIN:
+		var actor_node := _resolve_node(actor_identity_path)
+		if not is_instance_valid(actor_node) or not actor_node.has_meta("actor_id"):
+			_diagnostic(&"actor_identity_missing", {
+				"sequence": intent.sequence,
+				"phase": intent.phase,
+			})
+			return
+		var actor_value: Variant = actor_node.get_meta("actor_id")
+		if not actor_value is String or actor_value.is_empty():
+			_diagnostic(&"actor_identity_invalid", {
+				"sequence": intent.sequence,
+				"phase": intent.phase,
+			})
+			return
+		actor_id = actor_value
 	if _expression_system.has_method("handle_expression_intent"):
-		_expression_system.handle_expression_intent(intent)
+		_expression_system.handle_expression_intent(intent, actor_id)
 	else:
 		_diagnostic(&"expression_api_missing", {})
 

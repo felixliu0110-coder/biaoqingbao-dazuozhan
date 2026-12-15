@@ -378,7 +378,7 @@ func _align_counter_route_bridge() -> void:
 	_counter_route_bridge.global_position = bridge_start.lerp(bridge_end, 0.5) - bridge_normal * bridge_box.size.y * 0.5
 
 
-func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int) -> void:
+func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int, _actor_id: String) -> void:
 	if state != State.PREPARING or not is_instance_valid(_safe_landing_reference) or not is_instance_valid(_level_flow):
 		return
 	var misread_counterplay := expression_id == &"laugh" and _misread_pattern_learned

@@ -2,6 +2,7 @@ extends SceneTree
 
 var _passed := 0
 var _failed := 0
+var _last_actor_id: String = ""
 var _pulse_count := 0
 
 
@@ -32,7 +33,7 @@ func _run() -> void:
 
 	expression.release_cooldown_seconds = 0.0
 	expression.pulse_released.connect(_on_pulse_released)
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1), "player")
 	_expect(
 		visual._preparing_expression_id == ExpressionIds.LAUGH and visual._preparing_weight == 0.0,
 		"T02 production BEGIN enters the matching persistent preparation state"
@@ -44,7 +45,7 @@ func _run() -> void:
 		"T03 preparation remains present after repeated visual samples"
 	)
 
-	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2), "player")
 	_expect(
 		visual._preparing_expression_id.is_empty() and visual._active_gesture == ExpressionIds.LAUGH,
 		"T04 matching production END clears preparation before starting the emission pose"
@@ -55,11 +56,11 @@ func _run() -> void:
 		"T05 emission remains active after END and is not cleared by the bridge"
 	)
 
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 3))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 3), "player")
 	_expect(visual._preparing_expression_id == ExpressionIds.LAUGH, "T06 second production BEGIN re-enters preparation")
 	expression.handle_expression_intent(_intent(
 		InputIntent.Phase.CANCEL, 4, InputIntent.CancelReason.TOUCH_CANCELLED
-	))
+	), "player")
 	_expect(
 		visual._preparing_expression_id.is_empty() and _pulse_count == 1,
 		"T06 matching production CANCEL clears preparation and emits no additional pulse"
@@ -140,9 +141,11 @@ func _count_connections_to(source: Object, signal_name: String, target_instance_
 func _on_pulse_released(
 	_pulse_token: StringName,
 	_expression_id: StringName,
-	_input_sequence: int
+	_input_sequence: int,
+	actor_id: String
 ) -> void:
 	_pulse_count += 1
+	_last_actor_id = actor_id
 
 
 func _expect(condition: bool, description: String) -> void:

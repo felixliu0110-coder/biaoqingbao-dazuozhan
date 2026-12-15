@@ -73,12 +73,12 @@ func _test_unsupported_expression_rejected() -> void:
 func _test_laugh_begin_end_preserves_id() -> void:
 	var expression := _new_system()
 	_expect(expression.set_equipped_expression(ExpressionIds.LAUGH), "T04 laugh setup succeeds")
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 11))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 11), "player")
 	_expect(
 		_started_events.size() == 1 and _started_events[0]["expression_id"] == ExpressionIds.LAUGH,
 		"T04 laugh BEGIN starts the equipped laugh expression"
 	)
-	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 11))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 11), "player")
 	_expect(
 		_pulse_events.size() == 1 and _pulse_events[0]["expression_id"] == ExpressionIds.LAUGH,
 		"T04 laugh END releases a pulse carrying the laugh ID"
@@ -89,12 +89,12 @@ func _test_laugh_begin_end_preserves_id() -> void:
 func _test_skeptic_begin_end_preserves_id() -> void:
 	var expression := _new_system()
 	_expect(expression.set_equipped_expression(ExpressionIds.SKEPTIC), "T05 skeptic setup succeeds")
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 12))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 12), "player")
 	_expect(
 		_started_events.size() == 1 and _started_events[0]["expression_id"] == ExpressionIds.SKEPTIC,
 		"T05 skeptic BEGIN starts the equipped skeptic expression"
 	)
-	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 12))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 12), "player")
 	_expect(
 		_pulse_events.size() == 1 and _pulse_events[0]["expression_id"] == ExpressionIds.SKEPTIC,
 		"T05 skeptic END releases a pulse carrying the skeptic ID"
@@ -108,8 +108,8 @@ func _test_end_preserves_expression_id() -> void:
 		_expect(expression.set_equipped_expression(expression_id), "T06 expression setup succeeds: " + String(expression_id))
 		var pointer_id := 20 if expression_id == ExpressionIds.LAUGH else 21
 		var sequence := 1 if expression_id == ExpressionIds.LAUGH else 3
-		expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, sequence, pointer_id))
-		expression.handle_expression_intent(_intent(InputIntent.Phase.END, sequence + 1, pointer_id))
+		expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, sequence, pointer_id), "player")
+		expression.handle_expression_intent(_intent(InputIntent.Phase.END, sequence + 1, pointer_id), "player")
 		_expect(
 			_pulse_events.size() == (1 if expression_id == ExpressionIds.LAUGH else 2)
 			and _pulse_events[-1]["expression_id"] == expression_id,
@@ -120,18 +120,18 @@ func _test_end_preserves_expression_id() -> void:
 
 func _test_end_emits_only_one_pulse() -> void:
 	var expression := _new_system()
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 31))
-	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 31))
-	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 3, 31))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 31), "player")
+	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 31), "player")
+	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 3, 31), "player")
 	_expect(_pulse_events.size() == 1, "T07 one valid END emits exactly one pulse; duplicate END is ignored")
 	expression.free()
 
 
 func _test_cancel_emits_no_pulse() -> void:
 	var expression := _new_system()
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 41))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 41), "player")
 	expression.handle_expression_intent(
-		_intent(InputIntent.Phase.CANCEL, 2, 41, InputIntent.CancelReason.TOUCH_CANCELLED)
+		_intent(InputIntent.Phase.CANCEL, 2, 41, InputIntent.CancelReason.TOUCH_CANCELLED), "player"
 	)
 	_expect(_pulse_events.is_empty(), "T08 CANCEL never emits a pulse")
 	_expect(expression._active_input_sequence == 0, "T08 CANCEL clears the active expression")
@@ -141,7 +141,7 @@ func _test_cancel_emits_no_pulse() -> void:
 
 func _test_active_expression_cannot_be_switched() -> void:
 	var expression := _new_system()
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 51))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 51), "player")
 	_expect(
 		not expression.set_equipped_expression(ExpressionIds.SKEPTIC),
 		"T09 active laugh cannot be switched to skeptic"
@@ -151,13 +151,13 @@ func _test_active_expression_cannot_be_switched() -> void:
 		"T09 rejected switch preserves the equipped laugh ID"
 	)
 	expression.handle_expression_intent(
-		_intent(InputIntent.Phase.CANCEL, 2, 51, InputIntent.CancelReason.TOUCH_CANCELLED)
+		_intent(InputIntent.Phase.CANCEL, 2, 51, InputIntent.CancelReason.TOUCH_CANCELLED), "player"
 	)
 	_expect(
 		expression.set_equipped_expression(ExpressionIds.SKEPTIC),
 		"T09 equipment can switch after the active gesture is cancelled"
 	)
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 3, 52))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 3, 52), "player")
 	_expect(
 		not expression.set_equipped_expression(ExpressionIds.LAUGH),
 		"T09 active skeptic cannot be switched back to laugh"
@@ -167,24 +167,24 @@ func _test_active_expression_cannot_be_switched() -> void:
 
 func _test_active_expression_rejects_second_begin() -> void:
 	var expression := _new_system()
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 61))
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 2, 62))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 61), "player")
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 2, 62), "player")
 	_expect(
 		expression._active_input_sequence == 1 and _rejections.has(&"expression_busy"),
 		"T10 second BEGIN is rejected without replacing the active gesture"
 	)
-	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 3, 61))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 3, 61), "player")
 	_expect(_pulse_events.size() == 1, "T10 original owner can still complete the active gesture")
 	expression.free()
 
 
 func _test_stale_begin_sequence_rejected() -> void:
 	var expression := _new_system()
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 5, 71))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 5, 71), "player")
 	expression.handle_expression_intent(
-		_intent(InputIntent.Phase.CANCEL, 6, 71, InputIntent.CancelReason.TOUCH_CANCELLED)
+		_intent(InputIntent.Phase.CANCEL, 6, 71, InputIntent.CancelReason.TOUCH_CANCELLED), "player"
 	)
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 4, 72))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 4, 72), "player")
 	_expect(
 		_rejections.has(&"stale_sequence") and expression._active_input_sequence == 0,
 		"T11 stale BEGIN sequence is rejected without opening a gesture"
@@ -195,9 +195,9 @@ func _test_stale_begin_sequence_rejected() -> void:
 func _test_cooldown_protection() -> void:
 	var expression := _new_system()
 	expression.release_cooldown_seconds = 30.0
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 81))
-	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 81))
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 3, 82))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 81), "player")
+	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 81), "player")
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 3, 82), "player")
 	_expect(
 		_rejections.has(&"cooldown") and expression._active_input_sequence == 0,
 		"T12 cooldown prevents a new BEGIN"
@@ -207,13 +207,13 @@ func _test_cooldown_protection() -> void:
 
 func _test_owner_key_protection() -> void:
 	var expression := _new_system()
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 91))
-	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 92))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 91), "player")
+	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 92), "player")
 	_expect(
 		_pulse_events.is_empty() and expression._active_input_sequence == 1,
 		"T13 END from a different pointer cannot release another owner's gesture"
 	)
-	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 3, 91))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 3, 91), "player")
 	_expect(
 		_pulse_events.size() == 1 and expression._active_input_sequence == 0,
 		"T13 matching pointer owner can release its own gesture"
@@ -224,9 +224,9 @@ func _test_owner_key_protection() -> void:
 func _test_hold_timeout_protection() -> void:
 	var expression := _new_system()
 	expression.maximum_hold_seconds = 0.5
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 101))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 101), "player")
 	expression._begin_timestamp_usec = Time.get_ticks_usec() - 1000000
-	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 101))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.END, 2, 101), "player")
 	_expect(
 		_rejections.has(&"hold_too_long") and _pulse_events.is_empty(),
 		"T14 hold timeout rejects the release without creating a pulse"
@@ -237,7 +237,7 @@ func _test_hold_timeout_protection() -> void:
 
 func _test_global_cancel_protection() -> void:
 	var expression := _new_system()
-	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 111))
+	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 111), "player")
 	expression.cancel_input(InputIntent.CancelReason.APP_PAUSED)
 	_expect(
 		_cancelled_events.size() == 1
@@ -273,12 +273,14 @@ func _intent(
 func _on_pulse_released(
 	pulse_token: StringName,
 	expression_id: StringName,
-	input_sequence: int
+	input_sequence: int,
+	actor_id: String
 ) -> void:
 	_pulse_events.append({
 		"token": pulse_token,
 		"expression_id": expression_id,
 		"sequence": input_sequence,
+		"actor_id": actor_id,
 	})
 
 

@@ -86,7 +86,7 @@ func _make_platform(platform_name: String, center: Vector3, dimensions: Vector3)
 	return body
 
 
-func _on_pulse_released(_token: StringName, expression_id: StringName, _sequence: int) -> void:
+func _on_pulse_released(_token: StringName, expression_id: StringName, _sequence: int, _actor_id: String) -> void:
 	if _revealed or _found or expression_id != &"laugh":
 		return
 	if not is_instance_valid(_player) or not is_instance_valid(_flow):

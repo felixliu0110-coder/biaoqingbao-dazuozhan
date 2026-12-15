@@ -141,7 +141,7 @@ func _run() -> void:
 			player.collision_layer = 0
 			player.force_update_transform()
 			await physics_frame
-			expression_system.pulse_released.emit(&"test:overlook-laugh", &"laugh", 9001)
+			expression_system.pulse_released.emit(&"test:overlook-laugh", &"laugh", 9001, "player")
 			var pickup_activated := false
 			for _frame in range(8):
 				await process_frame
@@ -189,7 +189,7 @@ func _run() -> void:
 			player.global_position = lookout.global_position + Vector3(0.0, 0.75, 0.0)
 			player.velocity = Vector3.ZERO
 			await physics_frame
-			expression_system.pulse_released.emit(&"test:wrong-place-return-laugh", &"laugh", 9002)
+			expression_system.pulse_released.emit(&"test:wrong-place-return-laugh", &"laugh", 9002, "player")
 			await process_frame
 			_expect(not echo_return.is_revealed(),
 				"a laugh from the overlook cannot activate a return-side shelf on another root")
@@ -212,7 +212,7 @@ func _run() -> void:
 					break
 				await physics_frame
 			_expect(grounded_on_anchor, "the player must physically land on the first return root before using its echo")
-			expression_system.pulse_released.emit(&"test:grounded-return-laugh", &"laugh", 9003)
+			expression_system.pulse_released.emit(&"test:grounded-return-laugh", &"laugh", 9003, "player")
 			await process_frame
 			await physics_frame
 			_expect(echo_return.is_revealed() and not bridge_shape.disabled and not shelf_shape.disabled,

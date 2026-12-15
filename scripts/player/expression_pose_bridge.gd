@@ -50,7 +50,8 @@ func _on_expression_started(expression_id: StringName, input_sequence: int) -> v
 func _on_pulse_released(
 	_pulse_token: StringName,
 	expression_id: StringName,
-	input_sequence: int
+	input_sequence: int,
+	_actor_id: String
 ) -> void:
 	_handle_pulse_released(expression_id, input_sequence)
 

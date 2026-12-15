@@ -79,7 +79,7 @@ func _test_expression_lifecycle() -> void:
 
 	expression.handle_expression_intent(_make_intent(
 		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 1, 31
-	))
+	), "player")
 	expression.handle_expression_intent(_make_intent(
 		InputIntent.Action.EXPRESSION,
 		InputIntent.Phase.CANCEL,
@@ -87,32 +87,32 @@ func _test_expression_lifecycle() -> void:
 		31,
 		Vector2.ZERO,
 		InputIntent.CancelReason.TOUCH_CANCELLED
-	))
+	), "player")
 	_expect(_pulse_events.is_empty(), "expression CANCEL never creates a pulse token")
 	_expect(expression._active_input_sequence == 0, "expression CANCEL clears the active gesture")
 
 	expression.handle_expression_intent(_make_intent(
 		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 3, 32
-	))
+	), "player")
 	expression.handle_expression_intent(_make_intent(
 		InputIntent.Action.EXPRESSION, InputIntent.Phase.END, 4, 32
-	))
+	), "player")
 	_expect(_pulse_events.size() == 1, "matching expression END releases exactly one pulse")
 	expression.handle_expression_intent(_make_intent(
 		InputIntent.Action.EXPRESSION, InputIntent.Phase.END, 5, 32
-	))
+	), "player")
 	_expect(_pulse_events.size() == 1, "duplicate expression END cannot release twice")
 
 	expression.handle_expression_intent(_make_intent(
 		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 6, 33
-	))
+	), "player")
 	expression.handle_expression_intent(_make_intent(
 		InputIntent.Action.EXPRESSION, InputIntent.Phase.END, 7, 34
-	))
+	), "player")
 	_expect(_pulse_events.size() == 1, "expression terminal from another pointer is ignored")
 	expression.handle_expression_intent(_make_intent(
 		InputIntent.Action.EXPRESSION, InputIntent.Phase.END, 8, 33
-	))
+	), "player")
 	_expect(_pulse_events.size() == 2, "matching pointer can complete its own expression")
 	if _pulse_events.size() == 2:
 		_expect(
@@ -122,7 +122,7 @@ func _test_expression_lifecycle() -> void:
 
 	expression.handle_expression_intent(_make_intent(
 		InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 9, 35
-	))
+	), "player")
 	expression.cancel_input(InputIntent.CancelReason.APP_PAUSED)
 	_expect(_pulse_events.size() == 2, "global expression cancellation does not emit a pulse")
 	expression.queue_free()
@@ -842,12 +842,14 @@ func _on_world_accepted_fact(
 func _on_pulse_released(
 	pulse_token: StringName,
 	expression_id: StringName,
-	input_sequence: int
+	input_sequence: int,
+	actor_id: String
 ) -> void:
 	_pulse_events.append({
 		"token": pulse_token,
 		"expression_id": expression_id,
 		"sequence": input_sequence,
+		"actor_id": actor_id,
 	})
 
 

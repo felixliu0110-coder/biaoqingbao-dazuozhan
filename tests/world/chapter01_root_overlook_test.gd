@@ -101,7 +101,7 @@ func _run() -> void:
 
 	player.global_position = lookout.global_position + Vector3.UP * 1.0
 	player.velocity = Vector3.ZERO
-	expressions.pulse_released.emit(&"root_overlook_test", &"laugh", 1)
+	expressions.pulse_released.emit(&"root_overlook_test", &"laugh", 1, "player")
 	await process_frame
 	await physics_frame
 	_expect(seed.is_revealed(), "laughing from the physical lookout reveals the hidden root echo seed")
@@ -148,18 +148,18 @@ func _run() -> void:
 		"reaching the first canopy lookout alone does not reveal the far bridge")
 
 	player.global_position = lookout.global_position + Vector3.UP
-	expressions.pulse_released.emit(&"canopy_wrong_place", &"laugh", 2)
+	expressions.pulse_released.emit(&"canopy_wrong_place", &"laugh", 2, "player")
 	await create_timer(1.0).timeout
 	_expect((bridge_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
 		"laughing from the lower root lookout cannot trigger the canopy echo bridge")
 
 	player.global_position = canopy_lookout.global_position + Vector3.UP
-	expressions.pulse_released.emit(&"canopy_wrong_expression", &"affection", 3)
+	expressions.pulse_released.emit(&"canopy_wrong_expression", &"affection", 3, "player")
 	await create_timer(1.0).timeout
 	_expect((bridge_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
 		"the canopy bridge requires the already-unlocked laugh expression")
 
-	expressions.pulse_released.emit(&"canopy_delayed_echo", &"laugh", 4)
+	expressions.pulse_released.emit(&"canopy_delayed_echo", &"laugh", 4, "player")
 	await process_frame
 	_expect((bridge_step.get_node("CollisionShape3D") as CollisionShape3D).disabled,
 		"the canopy echo bridge does not appear immediately with the laugh")

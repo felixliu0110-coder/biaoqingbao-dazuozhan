@@ -344,6 +344,7 @@ router_path = NodePath("../InputSystem/InputRouter")
 player_state_path = NodePath("../Player/PlayerState")
 camera_controller_path = NodePath("../Player/CameraRig/CameraController")
 motor_path = NodePath("../Player/CharacterMotor")
+actor_identity_path = NodePath("../Player")
 expression_system_path = NodePath("../ExpressionSystem")
 
 [node name="HUD" type="CanvasLayer" parent="."]

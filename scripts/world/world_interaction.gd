@@ -164,7 +164,8 @@ func clear_session_ledger() -> void:
 func _on_pulse_released(
 	pulse_token: StringName,
 	expression_id: StringName,
-	_input_sequence: int
+	_input_sequence: int,
+	_actor_id: String
 ) -> void:
 	if _ledger.has(pulse_token):
 		return

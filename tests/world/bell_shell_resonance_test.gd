@@ -84,7 +84,7 @@ func _run() -> void:
 	var expected_head_direction := signf(shell_offset.x)
 	var initial_head_rotation := head.rotation.z
 
-	expression.pulse_released.emit(&"bell_shell_sound_01", &"laugh", 990)
+	expression.pulse_released.emit(&"bell_shell_sound_01", &"laugh", 990, "player")
 	await create_timer(0.14).timeout
 	_expect(bell.get_chime_count() == 1, "the player's laugh activates the nearby hollow bell exactly once")
 	_expect(shell.get_bell_resonance_amount() > 0.035, "the distant bell chime creates a measurable sympathetic shell tremor")

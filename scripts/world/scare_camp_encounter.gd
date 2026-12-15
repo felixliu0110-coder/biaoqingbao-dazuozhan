@@ -178,7 +178,8 @@ func _process(delta: float) -> void:
 func _on_pulse_released(
 	pulse_token: StringName,
 	expression_id: StringName,
-	_input_sequence: int
+	_input_sequence: int,
+	_actor_id: String
 ) -> void:
 	if pulse_token.is_empty():
 		return

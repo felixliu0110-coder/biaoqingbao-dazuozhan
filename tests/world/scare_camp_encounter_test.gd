@@ -66,13 +66,13 @@ func _run() -> void:
 	var follower_one_body := camp.get_node("Performers/MimicOne/BodyPivot") as Node3D
 	var follower_two_body := camp.get_node("Performers/MimicTwo/BodyPivot") as Node3D
 
-	expression.pulse_released.emit(&"skeptic:1:1", &"skeptic", 1)
+	expression.pulse_released.emit(&"skeptic:1:1", &"skeptic", 1, "player")
 	_expect(camp.get_applause_count() == 0, "non-laugh expressions do not count as applause")
 	var leader_left_hand := leader_body.get_node("LeftArm/Hand") as MeshInstance3D
 	var leader_right_hand := leader_body.get_node("RightArm/Hand") as MeshInstance3D
 	var leader_left_hand_before := leader_left_hand.global_position
 	var leader_right_hand_before := leader_right_hand.global_position
-	expression.pulse_released.emit(&"laugh:1:2", &"laugh", 2)
+	expression.pulse_released.emit(&"laugh:1:2", &"laugh", 2, "player")
 	_expect(camp.get_applause_count() == 1 and camp.has_misread_laughter(),
 		"the troupe mistakes the first laugh pulse for applause")
 	await create_timer(0.32).timeout
@@ -105,7 +105,7 @@ func _run() -> void:
 		"after the awkward glance, the follower naturally returns to its stage-facing pose")
 	_expect(_hesitation_events == 1,
 		"one audience pause produces one hesitation beat rather than looping indefinitely")
-	expression.pulse_released.emit(&"laugh:2:3", &"laugh", 3)
+	expression.pulse_released.emit(&"laugh:2:3", &"laugh", 3, "player")
 	await create_timer(0.32).timeout
 	_expect(follower_one_left_hand.global_position.distance_to(follower_one_left_before) > 0.06,
 		"the first follower's left hand follows its hesitant bow")
@@ -119,7 +119,7 @@ func _run() -> void:
 	var follower_two_right_hand := follower_two_body.get_node("RightArm/Hand") as MeshInstance3D
 	var follower_two_left_before := follower_two_left_hand.global_position
 	var follower_two_right_before := follower_two_right_hand.global_position
-	expression.pulse_released.emit(&"laugh:3:4", &"laugh", 4)
+	expression.pulse_released.emit(&"laugh:3:4", &"laugh", 4, "player")
 	await create_timer(0.32).timeout
 	_expect(follower_two_left_hand.global_position.distance_to(follower_two_left_before) > 0.08,
 		"the final performer's left hand follows its exaggerated bow")
@@ -140,7 +140,7 @@ func _run() -> void:
 		"the exit curtain physically rises above the passage instead of swinging sideways")
 	_expect(camp.get_applause_count() == 3, "the applause gag is bounded and does not count extra pulses forever")
 	player.position = Vector3(30, 0, 0)
-	expression.pulse_released.emit(&"laugh:4:5", &"laugh", 5)
+	expression.pulse_released.emit(&"laugh:4:5", &"laugh", 5, "player")
 	_expect(camp.get_applause_count() == 3, "laughs outside the camp do not trigger the troupe")
 	camp.queue_free()
 	world.queue_free()
@@ -162,7 +162,7 @@ func _run() -> void:
 	rapid_camp.performer_bowed.connect(func(index: int): rapid_bows.append(index))
 	await process_frame
 	for index in range(3):
-		rapid_expression.pulse_released.emit(StringName("rapid_laugh_%d" % index), &"laugh", index + 1)
+		rapid_expression.pulse_released.emit(StringName("rapid_laugh_%d" % index), &"laugh", index + 1, "player")
 	_expect(rapid_camp.get_applause_count() == 3,
 		"three quick laughs are queued without requiring the player to wait between performances")
 	await create_timer(rapid_camp.bow_duration * 3.0 + rapid_camp.curtain_duration + 0.3).timeout
@@ -193,9 +193,9 @@ func _run() -> void:
 	var learned_follower := learned_camp.get_node("Performers/MimicOne") as Node3D
 	var learned_leader_body := learned_camp.get_node("Performers/ScareLeader/BodyPivot") as Node3D
 	var learned_yaw_before := learned_follower.rotation.y
-	learned_expression.pulse_released.emit(&"learned_laugh", &"laugh", 1)
+	learned_expression.pulse_released.emit(&"learned_laugh", &"laugh", 1, "player")
 	await create_timer(learned_camp.bow_duration + 0.18).timeout
-	learned_expression.pulse_released.emit(&"learned_second_laugh", &"laugh", 2)
+	learned_expression.pulse_released.emit(&"learned_second_laugh", &"laugh", 2, "player")
 	await create_timer(0.18).timeout
 	_expect(learned_camp._reciprocal_confirmation_waiting,
 		"the follower pauses for confirmation because the player previously observed reciprocal response in the forest")
@@ -212,7 +212,7 @@ func _run() -> void:
 	var learned_final_follower := learned_camp.get_node("Performers/MimicTwo") as Node3D
 	var learned_previous_body := learned_camp.get_node("Performers/MimicOne/BodyPivot") as Node3D
 	var final_yaw_before := learned_final_follower.rotation.y
-	learned_expression.pulse_released.emit(&"learned_third_laugh", &"laugh", 3)
+	learned_expression.pulse_released.emit(&"learned_third_laugh", &"laugh", 3, "player")
 	await create_timer(0.18).timeout
 	_expect(learned_camp._final_confirmation_waiting,
 		"the final performer checks the cautious follower instead of treating the leader as the only source of truth")
@@ -250,9 +250,9 @@ func _run() -> void:
 	var village_follower := village_camp.get_node("Performers/MimicOne") as Node3D
 	var village_leader_body := village_camp.get_node("Performers/ScareLeader/BodyPivot") as Node3D
 	var village_yaw_before := village_follower.rotation.y
-	village_expression.pulse_released.emit(&"village_laugh_one", &"laugh", 1)
+	village_expression.pulse_released.emit(&"village_laugh_one", &"laugh", 1, "player")
 	await create_timer(village_camp.bow_duration + 0.18).timeout
-	village_expression.pulse_released.emit(&"village_laugh_two", &"laugh", 2)
+	village_expression.pulse_released.emit(&"village_laugh_two", &"laugh", 2, "player")
 	await create_timer(0.18).timeout
 	_expect(village_camp._reciprocal_confirmation_waiting,
 		"the village's observed shared correction teaches the camp troupe to check a partner before repeating")
@@ -286,7 +286,7 @@ func _run() -> void:
 	var pattern_bows: Array[int] = []
 	pattern_camp.performer_bowed.connect(func(index: int): pattern_bows.append(index))
 	await process_frame
-	pattern_expression.pulse_released.emit(&"pattern_laugh_once", &"laugh", 1)
+	pattern_expression.pulse_released.emit(&"pattern_laugh_once", &"laugh", 1, "player")
 	await create_timer(pattern_camp.bow_duration + pattern_camp.curtain_duration + 0.25).timeout
 	_expect(pattern_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_CONNECTED_MISREAD_PATTERN),
 		"the camp's first real misread connects with the previously observed stale forest echo")
@@ -321,14 +321,14 @@ func _run() -> void:
 	pause_camp.level_flow_path = NodePath("../LevelFlow")
 	pause_world.add_child(pause_camp)
 	await process_frame
-	pause_expression.pulse_released.emit(&"early_skeptic", &"skeptic", 1)
+	pause_expression.pulse_released.emit(&"early_skeptic", &"skeptic", 1, "player")
 	_expect(not pause_camp._pause_misread_corrected,
 		"the learned pause route cannot be triggered before the troupe has entered its real hesitation")
-	pause_expression.pulse_released.emit(&"pause_route_laugh", &"laugh", 2)
+	pause_expression.pulse_released.emit(&"pause_route_laugh", &"laugh", 2, "player")
 	await create_timer(pause_camp.bow_duration + 1.55).timeout
 	_expect(pause_camp._hesitation_active and pause_camp._bows_started == 1,
 		"the troupe reaches a genuine post-bow pause before the second performer acts")
-	pause_expression.pulse_released.emit(&"pause_route_skeptic", &"skeptic", 3)
+	pause_expression.pulse_released.emit(&"pause_route_skeptic", &"skeptic", 3, "player")
 	_expect(pause_camp._pause_misread_corrected,
 		"skepticism during the real pause corrects the troupe's false-applause assumption")
 	await create_timer(0.85).timeout
@@ -366,7 +366,7 @@ func _run() -> void:
 	late_camp.level_flow_path = NodePath("../LevelFlow")
 	late_world.add_child(late_camp)
 	await process_frame
-	late_expression.pulse_released.emit(&"late_pattern_laugh", &"laugh", 1)
+	late_expression.pulse_released.emit(&"late_pattern_laugh", &"laugh", 1, "player")
 	await create_timer(late_camp.bow_duration + 0.1).timeout
 	_expect(not late_camp.is_curtain_open(),
 		"without the connected pattern the camp keeps its normal three-bow exit requirement")

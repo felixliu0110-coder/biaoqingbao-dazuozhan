@@ -386,7 +386,7 @@ func _run_seed_route(
 		903,
 		Time.get_ticks_usec()
 	)
-	expression.handle_expression_intent(begin)
+	expression.handle_expression_intent(begin, "player")
 	await _wait_frames(2)
 	var finish := InputIntent.new(
 		InputIntent.Action.EXPRESSION,
@@ -398,7 +398,7 @@ func _run_seed_route(
 		903,
 		Time.get_ticks_usec()
 	)
-	expression.handle_expression_intent(finish)
+	expression.handle_expression_intent(finish, "player")
 
 	var seed_ready := false
 	for _tick in range(180):

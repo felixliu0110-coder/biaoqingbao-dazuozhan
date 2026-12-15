@@ -186,7 +186,7 @@ func is_unlocked() -> bool:
 	)
 
 
-func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int) -> void:
+func _on_pulse_released(_pulse_token: StringName, expression_id: StringName, _input_sequence: int, _actor_id: String) -> void:
 	if expression_id != &"laugh" or not is_instance_valid(_canopy_echo_timer):
 		return
 	if not _is_player_at_canopy_lookout():

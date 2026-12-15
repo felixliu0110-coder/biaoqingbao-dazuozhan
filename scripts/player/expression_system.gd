@@ -4,7 +4,7 @@ class_name ExpressionSystem
 
 signal expression_started(expression_id: StringName, input_sequence: int)
 signal expression_cancelled(expression_id: StringName, input_sequence: int, reason: int)
-signal pulse_released(pulse_token: StringName, expression_id: StringName, input_sequence: int)
+signal pulse_released(pulse_token: StringName, expression_id: StringName, input_sequence: int, actor_id: String)
 signal expression_rejected(code: StringName, input_sequence: int)
 
 @export var equipped_expression_id: StringName = ExpressionIds.LAUGH
@@ -14,20 +14,21 @@ signal expression_rejected(code: StringName, input_sequence: int)
 var _active_expression_id: StringName = &""
 var _active_input_sequence: int = 0
 var _active_owner_key: String = ""
+var _active_actor_id: String = ""
 var _begin_timestamp_usec: int = 0
 var _next_allowed_usec: int = 0
 var _last_begin_sequence: int = 0
 var _pulse_serial: int = 0
 
 
-func handle_expression_intent(intent: InputIntent) -> void:
+func handle_expression_intent(intent: InputIntent, actor_id: String) -> void:
 	if not is_instance_valid(intent) or intent.action != InputIntent.Action.EXPRESSION:
 		return
 
 	var owner_key := _owner_key(intent)
 	match intent.phase:
 		InputIntent.Phase.BEGIN:
-			_begin_expression(intent, owner_key)
+			_begin_expression(intent, owner_key, actor_id)
 		InputIntent.Phase.END:
 			_release_expression(intent, owner_key)
 		InputIntent.Phase.CANCEL:
@@ -55,7 +56,10 @@ func cancel_input(reason: int = InputIntent.CancelReason.INPUT_DISABLED) -> void
 	_clear_active()
 
 
-func _begin_expression(intent: InputIntent, owner_key: String) -> void:
+func _begin_expression(intent: InputIntent, owner_key: String, actor_id: String) -> void:
+	if actor_id.is_empty():
+		expression_rejected.emit(&"actor_identity_missing", intent.sequence)
+		return
 	if intent.sequence <= _last_begin_sequence:
 		expression_rejected.emit(&"stale_sequence", intent.sequence)
 		return
@@ -74,6 +78,7 @@ func _begin_expression(intent: InputIntent, owner_key: String) -> void:
 	_active_expression_id = equipped_expression_id
 	_active_input_sequence = intent.sequence
 	_active_owner_key = owner_key
+	_active_actor_id = actor_id
 	_begin_timestamp_usec = Time.get_ticks_usec()
 	expression_started.emit(_active_expression_id, _active_input_sequence)
 
@@ -84,6 +89,7 @@ func _release_expression(intent: InputIntent, owner_key: String) -> void:
 
 	var expression_id := _active_expression_id
 	var input_sequence := _active_input_sequence
+	var actor_id := _active_actor_id
 	var held_usec := Time.get_ticks_usec() - _begin_timestamp_usec
 	_clear_active()
 
@@ -96,7 +102,7 @@ func _release_expression(intent: InputIntent, owner_key: String) -> void:
 		"%s:%d:%d" % [String(expression_id), input_sequence, _pulse_serial]
 	)
 	_next_allowed_usec = Time.get_ticks_usec() + int(release_cooldown_seconds * 1000000.0)
-	pulse_released.emit(pulse_token, expression_id, input_sequence)
+	pulse_released.emit(pulse_token, expression_id, input_sequence, actor_id)
 
 
 func _cancel_expression(intent: InputIntent, owner_key: String) -> void:
@@ -114,6 +120,7 @@ func _clear_active() -> void:
 	_active_expression_id = &""
 	_active_input_sequence = 0
 	_active_owner_key = ""
+	_active_actor_id = ""
 	_begin_timestamp_usec = 0
 
 

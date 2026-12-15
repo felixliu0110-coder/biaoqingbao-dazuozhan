@@ -54,7 +54,7 @@ func _sync_current_progress() -> void:
 	if is_instance_valid(_flow):
 		_sync(_flow.get_progress_snapshot())
 
-func _on_pulse_released(_token: StringName, expression_id: StringName, _sequence: int) -> void:
+func _on_pulse_released(_token: StringName, expression_id: StringName, _sequence: int, _actor_id: String) -> void:
 	if _revealed or _found or expression_id != &"laugh":
 		return
 	if not is_instance_valid(_player) or not is_instance_valid(_anchor) or not is_instance_valid(_flow):

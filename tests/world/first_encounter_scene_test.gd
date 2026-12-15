@@ -553,9 +553,11 @@ func _run_tests() -> void:
 		var a_xiao_reactions: Array[StringName] = []
 		var a_xiao_reaction_lines: Array[String] = []
 		var observed_pulse_tokens: Array[StringName] = []
+		var observed_actor_ids: Array[String] = []
 		expression.pulse_released.connect(
-			func(token: StringName, _expression_id: StringName, _sequence: int):
+			func(token: StringName, _expression_id: StringName, _sequence: int, actor_id: String):
 				observed_pulse_tokens.append(token)
+				observed_actor_ids.append(actor_id)
 		)
 		a_xiao.reacted_to_expression.connect(func(expression_id: StringName): a_xiao_reactions.append(expression_id))
 		a_xiao.spoke.connect(func(line: String, _count: int): a_xiao_reaction_lines.append(line))
@@ -563,22 +565,23 @@ func _run_tests() -> void:
 		expression.handle_expression_intent(_make_intent(
 			InputIntent.Phase.BEGIN,
 			101
-		))
+		), "player")
 		expression.handle_expression_intent(_make_intent(
 			InputIntent.Phase.END,
 			102
-		))
+		), "player")
 		_expect(seed.get_state() == ResonanceSeed.State.LAUNCHED, "laugh release launches the registered seed in the assembled scene")
 		_expect(level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_SEED_ACTIVATED), "LevelFlow persists the accepted seed activation fact")
 		_expect(a_xiao_reactions == [&"laugh"], "A-Xiao reacts to laughter without changing the world target result")
+		_expect(observed_actor_ids == ["player"], "the assembled pulse signal preserves the player actor identity")
 		_expect(a_xiao_reaction_lines.size() == 1 and a_xiao_reaction_lines[0].contains("心情不错"), "A-Xiao initially misreads laughter as a happy mood")
-		a_xiao._on_player_expression(observed_pulse_tokens[0], &"laugh", 102)
+		a_xiao._on_player_expression(observed_pulse_tokens[0], &"laugh", 102, "player")
 		_expect(a_xiao_reaction_lines.size() == 1, "duplicate pulse tokens cannot advance A-Xiao's memory")
 		# Two further distinct releases complete A-Xiao's learning beat.
-		expression.handle_expression_intent(_make_intent(InputIntent.Phase.BEGIN, 103))
-		expression.handle_expression_intent(_make_intent(InputIntent.Phase.END, 104))
-		expression.handle_expression_intent(_make_intent(InputIntent.Phase.BEGIN, 105))
-		expression.handle_expression_intent(_make_intent(InputIntent.Phase.END, 106))
+		expression.handle_expression_intent(_make_intent(InputIntent.Phase.BEGIN, 103), "player")
+		expression.handle_expression_intent(_make_intent(InputIntent.Phase.END, 104), "player")
+		expression.handle_expression_intent(_make_intent(InputIntent.Phase.BEGIN, 105), "player")
+		expression.handle_expression_intent(_make_intent(InputIntent.Phase.END, 106), "player")
 		_expect(
 			level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_AXIAO_LEARNED_NOT_TO_ASSUME),
 			"three distinct nearby laughs persist A-Xiao's change in understanding"
@@ -600,7 +603,7 @@ func _run_tests() -> void:
 			and not level_flow.milestone_confirmed.is_connected(a_xiao._on_level_flow_milestone_confirmed),
 			"A-Xiao disconnects expression and LevelFlow events while outside the scene tree"
 		)
-		expression.pulse_released.emit(&"detached_a_xiao_probe", &"laugh", 107)
+		expression.pulse_released.emit(&"detached_a_xiao_probe", &"laugh", 107, "player")
 		_expect(
 			a_xiao_reactions.size() == reactions_before_detach,
 			"detached A-Xiao does not react to player expression events"
@@ -612,7 +615,7 @@ func _run_tests() -> void:
 			and level_flow.milestone_confirmed.is_connected(a_xiao._on_level_flow_milestone_confirmed),
 			"A-Xiao reconnects expression and LevelFlow events when re-entering the scene tree"
 		)
-		expression.pulse_released.emit(&"reattached_a_xiao_probe", &"laugh", 108)
+		expression.pulse_released.emit(&"reattached_a_xiao_probe", &"laugh", 108, "player")
 		_expect(
 			a_xiao_reactions.size() == reactions_before_detach + 1,
 			"reattached A-Xiao receives one expression event exactly once"
@@ -651,7 +654,7 @@ func _run_tests() -> void:
 		replacement_expression_system.pulse_released.emit(
 			&"replacement_expression_service_probe",
 			&"laugh",
-			109
+			109, "player"
 		)
 		_expect(
 			a_xiao_reactions.size() == reactions_before_replacement_event + 1,
@@ -673,7 +676,7 @@ func _run_tests() -> void:
 		replacement_expression_system.pulse_released.emit(
 			&"remote_expression_service_probe",
 			&"laugh",
-			110
+			110, "player"
 		)
 		player.global_position = player_position_before_remote_event
 		_expect(
@@ -727,7 +730,7 @@ func _run_tests() -> void:
 			func(_expression_id: StringName, sequence: int, _reason: int):
 				cancelled_expression_sequences.append(sequence)
 		)
-		expression.handle_expression_intent(_make_intent(InputIntent.Phase.BEGIN, 8801))
+		expression.handle_expression_intent(_make_intent(InputIntent.Phase.BEGIN, 8801), "player")
 		_expect(
 			expression._active_input_sequence == 8801,
 			"respawn probe starts with an active held expression"

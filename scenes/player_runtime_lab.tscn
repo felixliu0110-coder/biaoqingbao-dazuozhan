@@ -57,6 +57,7 @@ shape = SubResource("SphereShape_tether_anchor")
 mesh = SubResource("SphereMesh_tether_anchor")
 
 [node name="Player" type="CharacterBody3D" parent="."]
+metadata/actor_id = "player"
 position = Vector3(0, 1.2, 0)
 floor_snap_length = 0.2
 
@@ -128,6 +129,7 @@ router_path = NodePath("../InputSystem/InputRouter")
 player_state_path = NodePath("../Player/PlayerState")
 camera_controller_path = NodePath("../Player/CameraRig/CameraController")
 motor_path = NodePath("../Player/CharacterMotor")
+actor_identity_path = NodePath("../Player")
 expression_system_path = NodePath("../ExpressionSystem")
 interaction_system_path = NodePath("../InteractionSystem")
 tether_session_controller_path = NodePath("../TetherSessionController")

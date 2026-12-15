@@ -104,7 +104,7 @@ func _run() -> void:
 	_expect(encounter.has_observed_fixed_rhythm(),
 		"the player must move to and hold the first viewpoint to identify the leaves repeating without an event")
 	var token := StringName("laugh:1:1")
-	expression.pulse_released.emit(token, &"laugh", 1)
+	expression.pulse_released.emit(token, &"laugh", 1, "player")
 	_expect(_real_events == [token], "a nearby laugh pulse triggers one immediate real event")
 	_expect(encounter.is_echo_pending(), "the delayed echo is scheduled separately")
 	_expect(not encounter.is_echo_active(), "the echo does not move at the same time as the real event")
@@ -132,16 +132,16 @@ func _run() -> void:
 	var quiet_seed_inner := encounter.get_node("QuietSeedPod/InnerSeed") as MeshInstance3D
 	player.position = Vector3.ZERO
 	encounter._ambient_elapsed = 0.0
-	expression.pulse_released.emit(&"laugh:insight-away", &"laugh", 10)
+	expression.pulse_released.emit(&"laugh:insight-away", &"laugh", 10, "player")
 	_expect(not encounter.has_found_quiet_echo_seed(),
 		"the optional seed does not reveal merely because both clues were collected elsewhere")
 	player.position = synthesis_viewpoint.position
 	encounter._ambient_elapsed = 0.0
-	expression.pulse_released.emit(&"laugh:insight-wrong-beat", &"laugh", 11)
+	expression.pulse_released.emit(&"laugh:insight-wrong-beat", &"laugh", 11, "player")
 	_expect(not encounter.has_found_quiet_echo_seed(),
 		"the optional seed stays closed when the player laughs during the false rhythm active swing")
 	encounter._ambient_elapsed = PI / (2.0 * 2.3)
-	expression.pulse_released.emit(&"laugh:insight-right-beat", &"laugh", 12)
+	expression.pulse_released.emit(&"laugh:insight-right-beat", &"laugh", 12, "player")
 	_expect(encounter.has_revealed_quiet_echo_seed(),
 		"after learning both patterns, the player can reveal the quiet seed by laughing from the synthesis stone during the false rhythm pause")
 	_expect(not encounter.has_found_quiet_echo_seed(),
@@ -197,7 +197,7 @@ func _run() -> void:
 	var second_source_yaw := atan2(second_source_direction.x, second_source_direction.z)
 	camera.global_position = player.global_position + Vector3(0, 1.4, 0)
 	camera.look_at(Vector3(40, 1.4, 0), Vector3.UP)
-	expression.pulse_released.emit(&"laugh:2:2", &"laugh", 2)
+	expression.pulse_released.emit(&"laugh:2:2", &"laugh", 2, "player")
 	await create_timer(encounter.echo_delay + encounter.response_duration + 0.15).timeout
 	_expect(absf(wrapf(encounter.get_wrong_hollow_yaw() - first_remembered_yaw, -PI, PI)) < 0.08,
 		"after a laugh from the opposite side, the hollow still repeats its first remembered direction")
@@ -206,7 +206,7 @@ func _run() -> void:
 	_expect(not encounter.has_exposed_wrong_hollow() and not encounter.is_root_gate_open(),
 		"the stale response does not open the route when the player refuses to observe it")
 	camera.look_at(hollow_pivot.global_position, Vector3.UP)
-	expression.pulse_released.emit(&"laugh:3:3", &"laugh", 3)
+	expression.pulse_released.emit(&"laugh:3:3", &"laugh", 3, "player")
 	await create_timer(encounter.echo_delay + encounter.hollow_observation_hold_time + encounter.gate_open_duration + 0.2).timeout
 	_expect(encounter.has_exposed_wrong_hollow(),
 		"the player exposes the hollow only by watching its stale response from the marked opposite-side viewpoint")
@@ -220,10 +220,10 @@ func _run() -> void:
 		"the root gate visibly swings aside instead of merely changing an invisible flag")
 	var accepted_before := encounter.get_accepted_event_count()
 	player.position = Vector3(40, 0, 0)
-	expression.pulse_released.emit(&"laugh:4:4", &"laugh", 4)
+	expression.pulse_released.emit(&"laugh:4:4", &"laugh", 4, "player")
 	_expect(encounter.get_accepted_event_count() == accepted_before,
 		"laugh pulses outside the local experiment radius do not trigger the encounter")
-	expression.pulse_released.emit(&"skeptic:5:5", &"skeptic", 5)
+	expression.pulse_released.emit(&"skeptic:5:5", &"skeptic", 5, "player")
 	_expect(encounter.get_accepted_event_count() == accepted_before,
 		"unsupported expressions do not trigger a laugh echo")
 	# A lesson learned in the village changes a distant forest response.
@@ -233,7 +233,7 @@ func _run() -> void:
 	player.position = echo_viewpoint.position
 	camera.global_position = player.global_position + Vector3(0, 1.4, 0)
 	camera.look_at((encounter.get_node("EchoEvent/BranchPivot") as Node3D).global_position, Vector3.UP)
-	expression.pulse_released.emit(&"laugh:learned-echo", &"laugh", 6)
+	expression.pulse_released.emit(&"laugh:learned-echo", &"laugh", 6, "player")
 	await create_timer(encounter.echo_delay + 0.52).timeout
 	_expect(encounter.is_echo_active(),
 		"the forest still produces a delayed response after the shared lesson is learned")
