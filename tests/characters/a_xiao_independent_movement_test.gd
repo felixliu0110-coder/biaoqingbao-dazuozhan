@@ -21,9 +21,26 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	var companion := scene.get_node("AXiao") as AXiaoCompanion
-	var player := scene.get_node("Player") as Node3D
+	var player := scene.get_node("Player") as CharacterBody3D
+	var player_motor := player.get_node("CharacterMotor") as CharacterMotor
 	var home := companion.get_wander_home_position()
 	companion.set_process(false)
+	_expect(
+		player is CharacterBody3D and is_instance_valid(player_motor) and player_motor._body == player,
+		"T07: the real player fixture is a CharacterBody3D owned by its CharacterMotor"
+	)
+	var companion_has_motor := false
+	for descendant in companion.find_children("*", "", true, false):
+		if descendant is CharacterMotor:
+			companion_has_motor = true
+	_expect(
+		not ((companion as Node) is CharacterBody3D) and not companion_has_motor,
+		"T08: A-Xiao is not a physics body and owns no CharacterMotor in its subtree"
+	)
+	_expect(
+		companion != player and player_motor._body != companion,
+		"T08: the companion and player do not share the same body reference"
+	)
 	var initial_patrol_radius := companion._wander_offset(0).length()
 	player.global_position = home + Vector3(20.0, 0.0, 20.0)
 	var player_start := player.global_position
@@ -37,22 +54,66 @@ func _run() -> void:
 	_expect(displacement > 0.2, "A-Xiao leaves the exact spawn spot and walks between nearby idle waypoints")
 	_expect(displacement <= 1.05, "A-Xiao's independent wandering stays inside the small authored home radius")
 	_expect(is_equal_approx(companion.global_position.y, home.y), "A-Xiao wandering does not drift vertically off the ground plane")
-	_expect(player.global_position.is_equal_approx(player_start), "A-Xiao movement does not move or steer the player")
+	_expect(player.global_position.is_equal_approx(player_start), "T01: A-Xiao movement does not move or steer the player")
 	_expect(companion.get_node("VisualRoot") is Node3D, "A-Xiao keeps the existing body, arms and hands under its moving companion root")
+	var companion_before_player_move := companion.global_position
+	player.global_position = player_start + Vector3(0.0, 0.0, 0.75)
+	companion._update_wander(0.25)
+	_expect(
+		companion.global_position.distance_to(companion_before_player_move)
+			<= companion.wander_speed * 0.25 + 0.001,
+		"T01: moving the player does not directly write or teleport A-Xiao's world position"
+	)
+	player.global_position = player_start
 	# The player capsule origin sits above the floor-level companion root.
 	# Social attention must use horizontal distance, not full 3D distance.
 	player.global_position = companion.global_position + Vector3(0.0, 0.95, 2.9)
 	var social_pause_position := companion.global_position
-	companion._update_wander(0.5)
+	companion._wander_target = social_pause_position + Vector3(0.0, 0.0, 2.0)
+	companion._wander_pause_left = 0.0
+	companion._wander_moving = true
+	var social_pause_positions: Array[Vector3] = []
+	for _index in range(6):
+		companion._update_wander(0.1)
+		social_pause_positions.append(companion.global_position)
+	var stayed_still := true
+	for sample_position in social_pause_positions:
+		if not sample_position.is_equal_approx(social_pause_position):
+			stayed_still = false
 	_expect(
-		companion.global_position.is_equal_approx(social_pause_position),
-		"A-Xiao stops within the intended horizontal social radius despite player root height"
+		stayed_still,
+		"T04: A-Xiao remains stopped across multiple updates inside the horizontal social radius"
 	)
 	player.global_position = social_pause_position + Vector3(20.0, 0.0, 20.0)
 	companion._update_wander(0.8)
+	var resumed_distance := companion.global_position.distance_to(social_pause_position)
+	for _index in range(7):
+		companion._update_wander(0.2)
+		resumed_distance = maxf(
+			resumed_distance,
+			companion.global_position.distance_to(social_pause_position)
+		)
 	_expect(
-		companion.global_position.distance_to(social_pause_position) > 0.1,
-		"A-Xiao resumes his own short patrol after the player leaves"
+		resumed_distance > 0.1,
+		"T05: A-Xiao resumes measurable independent patrol movement over multiple updates after the player leaves"
+	)
+	player.global_position = companion.global_position + Vector3(1.0, 0.0, 0.0)
+	var companion_before_facing := companion.global_position
+	var player_before_facing := player.global_position
+	companion.global_rotation.y = 0.0
+	for _index in range(4):
+		companion._process(0.12)
+	var player_facing_direction := player.global_position - companion.global_position
+	player_facing_direction.y = 0.0
+	var expected_facing_yaw := atan2(-player_facing_direction.x, -player_facing_direction.z)
+	_expect(
+		absf(wrapf(companion.global_rotation.y - expected_facing_yaw, -PI, PI)) < 0.2,
+		"T06: A-Xiao can turn toward the nearby player without receiving player movement control"
+	)
+	_expect(
+		companion.global_position.is_equal_approx(companion_before_facing)
+			and player.global_position.is_equal_approx(player_before_facing),
+		"T06: facing response does not synchronize either actor's world position"
 	)
 	player.global_position = companion.global_position + Vector3(0.0, 0.0, 1.0)
 	_expect(companion.can_interact(player), "A-Xiao remains within normal contextual interaction range around the spawn")
