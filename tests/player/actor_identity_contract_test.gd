@@ -258,7 +258,11 @@ func _test_cancel_clears_identity_without_pulse() -> void:
 func _test_axiao_filters_non_player_and_accepts_player() -> void:
 	var player := Node3D.new()
 	var companion := AXiaoCompanion.new()
+	var interaction_system := InteractionSystem.new()
+	interaction_system.name = "InteractionSystem"
+	root.add_child(interaction_system)
 	root.add_child(player)
+	companion.interaction_system_path = NodePath("../InteractionSystem")
 	root.add_child(companion)
 	companion._player = player
 	companion.reaction_range = 5.0
@@ -283,6 +287,7 @@ func _test_axiao_filters_non_player_and_accepts_player() -> void:
 
 	companion.free()
 	player.free()
+	interaction_system.free()
 
 
 func _new_expression() -> ExpressionSystem:
