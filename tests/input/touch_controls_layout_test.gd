@@ -44,7 +44,11 @@ func _test_landscape_touch_layout() -> void:
 	await process_frame
 	await process_frame
 
+	# INTERACT is intentionally enabled: without it the region is unregistered
+	# and hidden, so its geometry cannot be meaningfully asserted.
 	controls.call("set_interact_available", true)
+	var interact_region_id := int(controls.get("_interact_region_id"))
+	_expect(interact_region_id > 0, "set_interact_available(true) registers INTERACT")
 
 	var viewport_sizes: Array[Vector2] = [
 		Vector2(915.0, 412.0),
@@ -61,79 +65,90 @@ func _test_landscape_touch_layout() -> void:
 		root_control.size = viewport_size
 		controls.size = viewport_size
 		controls.call("_layout_regions")
+		await process_frame
 
-		var move_zone := controls.get("_move_zone") as Control
-		var look_zone := controls.get("_look_zone") as Control
-		var jump_zone := controls.get("_jump_zone") as Control
-		var expression_zone := controls.get("_expression_zone") as Control
-		var interact_zone := controls.get("_interact_zone") as Control
-
-		var bounds := Rect2(Vector2.ZERO, viewport_size)
-		var move_rect := _control_rect(move_zone)
-		var look_rect := _control_rect(look_zone)
-		var jump_rect := _control_rect(jump_zone)
-		var expression_rect := _control_rect(expression_zone)
-		var interact_rect := _control_rect(interact_zone)
-
-		_expect(_inside(move_rect, bounds), "dynamic MOVE capture remains inside landscape viewport %s" % viewport_size)
-		_expect(move_rect.position.x > 0.0 and move_rect.position.y + 0.1 >= viewport_size.y * 0.48, "dynamic MOVE capture is restricted to the inset lower-left area")
-		_expect(move_rect.end.x <= viewport_size.x * 0.42, "dynamic MOVE capture never enters the right-side LOOK/action area")
-		_expect(move_rect.end.x + float(controls.get("_move_radius")) <= look_rect.position.x + 0.1, "dynamic joystick visual radius stays left of LOOK")
-		_expect(not controls.get("_move_visible"), "joystick stays hidden without an active MOVE pointer")
-		_expect(_inside(look_rect, bounds), "look region remains inside landscape viewport %s" % viewport_size)
-		_expect(_inside(jump_rect, bounds), "jump button remains inside landscape viewport %s" % viewport_size)
-		_expect(_inside(expression_rect, bounds), "expression button remains inside landscape viewport %s" % viewport_size)
-		_expect(_inside(interact_rect, bounds), "interaction button remains inside landscape viewport %s" % viewport_size)
-		_expect(
-			jump_rect.get_center().x <= viewport_size.x * 0.84
-			and jump_rect.get_center().y <= viewport_size.y * 0.80
-			and jump_rect.end.y <= viewport_size.y * 0.88,
-			"jump button sits inward and above the bottom-right edge at %s" % viewport_size
-		)
-		_expect(
-			expression_rect.get_center().x < jump_rect.get_center().x,
-			"ability button is grouped inward from the jump button for right-thumb reach at %s" % viewport_size
-		)
-		_expect(minf(jump_rect.size.x, jump_rect.size.y) >= 64.0, "jump touch target remains at least 64 logical pixels at %s" % viewport_size)
-		_expect(minf(expression_rect.size.x, expression_rect.size.y) >= 64.0, "ability touch target remains at least 64 logical pixels at %s" % viewport_size)
-		_expect(minf(interact_rect.size.x, interact_rect.size.y) >= 64.0, "interaction touch target remains at least 64 logical pixels at %s" % viewport_size)
-
-		_expect(
-			move_rect.end.x <= look_rect.position.x,
-			"dynamic MOVE capture never overlaps LOOK at %s" % viewport_size
-		)
-		_expect(
-			not jump_rect.intersects(expression_rect),
-			"jump and expression buttons keep separate hit regions at %s" % viewport_size
-		)
-		_expect(
-			not interact_rect.intersects(jump_rect) and not interact_rect.intersects(expression_rect),
-			"interaction button keeps a separate hit region at %s" % viewport_size
-		)
+		_assert_layout(controls, viewport_size, Rect2(Vector2.ZERO, viewport_size), "viewport %s" % viewport_size)
 
 		# Simulate Android cutout / rounded-corner safe insets in viewport-local coordinates.
 		var safe_rect := Rect2(Vector2(36.0, 18.0), viewport_size - Vector2(72.0, 36.0))
 		controls.call("_layout_regions", safe_rect)
-		move_rect = _control_rect(move_zone)
-		look_rect = _control_rect(look_zone)
-		jump_rect = _control_rect(jump_zone)
-		expression_rect = _control_rect(expression_zone)
-		interact_rect = _control_rect(interact_zone)
-		_expect(_inside(move_rect, safe_rect), "MOVE capture remains inside simulated safe area at %s" % viewport_size)
-		_expect(_inside(look_rect, safe_rect), "LOOK capture remains inside simulated safe area at %s" % viewport_size)
-		_expect(_inside(jump_rect, safe_rect), "jump button remains inside simulated safe area at %s" % viewport_size)
-		_expect(_inside(expression_rect, safe_rect), "ability button remains inside simulated safe area at %s" % viewport_size)
-		_expect(_inside(interact_rect, safe_rect), "interaction button remains inside simulated safe area at %s" % viewport_size)
-		_expect(not jump_rect.intersects(expression_rect), "safe-area jump and ability hit regions remain separate at %s" % viewport_size)
-		controls.call("_layout_regions")
+		_assert_layout(controls, viewport_size, safe_rect, "safe area %s" % viewport_size)
 
-	_expect(
-		absf((controls.get("_look_zone") as Control).position.x - root_control.size.x * 0.42) < 0.01,
-		"look region keeps the authored right-side boundary"
-	)
+		# TETHER is an independently registered region. Assert its registration
+		# before inspecting geometry, then verify unregister + hidden on disable.
+		controls.call("set_tether_mode", true)
+		await process_frame
+		var tether_region_id := int(controls.get("_tether_region_id"))
+		var tether_zone := controls.get("_tether_zone") as Control
+		_expect(tether_region_id > 0, "TETHER registers before geometry inspection at %s" % viewport_size)
+		_expect(is_instance_valid(tether_zone) and tether_zone.visible, "registered TETHER region is visible at %s" % viewport_size)
+		if is_instance_valid(tether_zone):
+			_expect(_inside(_control_rect(tether_zone), safe_rect), "TETHER remains inside safe area while registered at %s" % viewport_size)
+		controls.call("set_tether_mode", false)
+		_expect(int(controls.get("_tether_region_id")) == 0, "TETHER unregister clears region id at %s" % viewport_size)
+		_expect(not tether_zone.visible, "TETHER unregister hides region at %s" % viewport_size)
+
+		# Restore full-viewport layout before the next matrix case.
+		controls.call("_layout_regions")
 
 	root_control.queue_free()
 	await process_frame
+
+
+func _assert_layout(controls: Control, viewport_size: Vector2, bounds: Rect2, context: String) -> void:
+	var move_zone := controls.get("_move_zone") as Control
+	var look_zone := controls.get("_look_zone") as Control
+	var jump_zone := controls.get("_jump_zone") as Control
+	var laugh_zone := controls.get("_laugh_zone") as Control
+	var skeptic_zone := controls.get("_skeptic_zone") as Control
+	var tether_zone := controls.get("_tether_zone") as Control
+	var interact_zone := controls.get("_interact_zone") as Control
+
+	var move_rect := _control_rect(move_zone)
+	var look_rect := _control_rect(look_zone)
+	var jump_rect := _control_rect(jump_zone)
+	var laugh_rect := _control_rect(laugh_zone)
+	var skeptic_rect := _control_rect(skeptic_zone)
+	var tether_rect := _control_rect(tether_zone)
+	var interact_rect := _control_rect(interact_zone)
+
+	_expect(_inside(move_rect, bounds), "MOVE capture remains inside %s" % context)
+	_expect(move_rect.position.x >= bounds.position.x and move_rect.position.y >= bounds.position.y + bounds.size.y * 0.48 - 0.1, "MOVE capture stays in lower-left inset area at %s" % context)
+	_expect(move_rect.end.x <= bounds.position.x + bounds.size.x * 0.42 + 0.1, "MOVE capture stays left of LOOK/action area at %s" % context)
+	_expect(move_rect.end.x + float(controls.get("_move_radius")) <= look_rect.position.x + 0.1, "MOVE visual radius stays left of LOOK at %s" % context)
+	_expect(not controls.get("_move_visible"), "MOVE joystick visual stays hidden without an active pointer at %s" % context)
+	_expect(_inside(look_rect, bounds), "LOOK capture remains inside %s" % context)
+
+	_expect(_inside(jump_rect, bounds), "JUMP button remains inside %s" % context)
+	_expect(_inside(laugh_rect, bounds), "LAUGH button remains inside %s" % context)
+	_expect(_inside(skeptic_rect, bounds), "SKEPTIC button remains inside %s" % context)
+	_expect(_inside(tether_rect, bounds), "TETHER button remains inside %s" % context)
+	_expect(_inside(interact_rect, bounds), "INTERACT button remains inside %s" % context)
+
+	_expect(laugh_rect.get_center().x < skeptic_rect.get_center().x, "LAUGH occupies upper-left column before SKEPTIC at %s" % context)
+	_expect(laugh_rect.get_center().y < tether_rect.get_center().y, "LAUGH occupies upper row above TETHER at %s" % context)
+	_expect(skeptic_rect.get_center().y < jump_rect.get_center().y, "SKEPTIC occupies upper row above JUMP at %s" % context)
+	_expect(tether_rect.get_center().x < jump_rect.get_center().x, "TETHER occupies lower-left column before JUMP at %s" % context)
+	_expect(interact_rect.end.y <= skeptic_rect.position.y + 0.1, "INTERACT sits above SKEPTIC at %s" % context)
+
+	for button_rect in [laugh_rect, skeptic_rect, tether_rect, jump_rect, interact_rect]:
+		_expect(minf(button_rect.size.x, button_rect.size.y) >= 64.0, "all five action targets are at least 64 logical pixels at %s" % context)
+
+	_expect(not laugh_rect.intersects(skeptic_rect), "LAUGH and SKEPTIC hit regions do not overlap at %s" % context)
+	_expect(not laugh_rect.intersects(tether_rect), "LAUGH and TETHER hit regions do not overlap at %s" % context)
+	_expect(not laugh_rect.intersects(jump_rect), "LAUGH and JUMP hit regions do not overlap at %s" % context)
+	_expect(not laugh_rect.intersects(interact_rect), "LAUGH and INTERACT hit regions do not overlap at %s" % context)
+	_expect(not skeptic_rect.intersects(tether_rect), "SKEPTIC and TETHER hit regions do not overlap at %s" % context)
+	_expect(not skeptic_rect.intersects(jump_rect), "SKEPTIC and JUMP hit regions do not overlap at %s" % context)
+	_expect(not skeptic_rect.intersects(interact_rect), "SKEPTIC and INTERACT hit regions do not overlap at %s" % context)
+	_expect(not tether_rect.intersects(jump_rect), "TETHER and JUMP hit regions do not overlap at %s" % context)
+	_expect(not tether_rect.intersects(interact_rect), "TETHER and INTERACT hit regions do not overlap at %s" % context)
+	_expect(not jump_rect.intersects(interact_rect), "JUMP and INTERACT hit regions do not overlap at %s" % context)
+
+	# LOOK and INTERACT may geometrically overlap on wide layouts. This is an
+	# intentional hit-test contract: INTERACT priority 40 outranks LOOK priority 0.
+	# Do not treat that overlap as a layout failure or change either priority.
+	_expect(int(controls.get("_interact_region_id")) > 0, "INTERACT remains registered while its geometry is checked at %s" % context)
 
 
 func _control_rect(control: Control) -> Rect2:
