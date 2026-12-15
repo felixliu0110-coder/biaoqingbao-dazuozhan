@@ -1,5 +1,9 @@
 extends Control
 class_name TouchControls
+
+const MIN_BUTTON_SIDE: float = 64.0
+const BASE_BUTTON_SIDE: float = 112.0
+const MIN_UI_SCALE: float = MIN_BUTTON_SIDE / BASE_BUTTON_SIDE
 ## Visual HUD and independent touch regions. InputAdapter owns pointer capture.
 
 @export var adapter_path: NodePath
@@ -169,9 +173,9 @@ func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 	if layout_rect.size.x <= 0.0 or layout_rect.size.y <= 0.0:
 		layout_rect = Rect2(Vector2.ZERO, size)
 
-	_ui_scale = clampf(minf(layout_rect.size.x / 390.0, layout_rect.size.y / 844.0), 0.78, 1.35)
+	_ui_scale = clampf(minf(layout_rect.size.x / 390.0, layout_rect.size.y / 844.0), MIN_UI_SCALE, 1.35)
 	var margin := 28.0 * _ui_scale
-	var button_side := 112.0 * _ui_scale
+	var button_side := maxf(MIN_BUTTON_SIDE, BASE_BUTTON_SIDE * _ui_scale)
 	var button_gap := 18.0 * _ui_scale
 	_move_radius = 76.0 * _ui_scale
 	var safe_origin := layout_rect.position
@@ -190,8 +194,9 @@ func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 
 	var left_center := safe_origin.x + safe_size.x * 0.62
 	var right_center := safe_origin.x + safe_size.x * 0.84
-	var upper_center_y := safe_origin.y + safe_size.y * 0.65
-	var lower_center_y := safe_origin.y + safe_size.y * 0.87
+	var look_bottom := safe_origin.y + safe_size.y * 0.49
+	var upper_center_y := look_bottom + button_gap + button_side * 0.5
+	var lower_center_y := upper_center_y + button_side + button_gap
 	var half := button_side * 0.5
 	_laugh_zone.position = Vector2(left_center - half, upper_center_y - half)
 	_laugh_zone.size = Vector2.ONE * button_side
@@ -201,7 +206,7 @@ func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 	_tether_zone.size = Vector2.ONE * button_side
 	_jump_zone.position = Vector2(right_center - half, lower_center_y - half)
 	_jump_zone.size = Vector2.ONE * button_side
-	_interact_zone.position = Vector2(right_center - half, upper_center_y - half - button_side - button_gap)
+	_interact_zone.position = Vector2(right_center - half, look_bottom - button_side)
 	_interact_zone.size = Vector2.ONE * button_side
 
 	if is_instance_valid(_adapter):

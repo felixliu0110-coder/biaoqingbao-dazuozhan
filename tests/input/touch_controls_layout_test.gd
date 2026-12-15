@@ -118,6 +118,8 @@ func _assert_layout(controls: Control, viewport_size: Vector2, bounds: Rect2, co
 	_expect(move_rect.end.x + float(controls.get("_move_radius")) <= look_rect.position.x + 0.1, "MOVE visual radius stays left of LOOK at %s" % context)
 	_expect(not controls.get("_move_visible"), "MOVE joystick visual stays hidden without an active pointer at %s" % context)
 	_expect(_inside(look_rect, bounds), "LOOK capture remains inside %s" % context)
+	var upper_top := minf(laugh_rect.position.y, skeptic_rect.position.y)
+	_expect(upper_top >= look_rect.end.y - 0.1, "upper action row stays below LOOK at %s" % context)
 
 	_expect(_inside(jump_rect, bounds), "JUMP button remains inside %s" % context)
 	_expect(_inside(laugh_rect, bounds), "LAUGH button remains inside %s" % context)
