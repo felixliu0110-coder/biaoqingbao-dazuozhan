@@ -283,6 +283,7 @@ shape = SubResource("CompletionShape")
 position = Vector3(-2, 0.95, 4)
 
 [node name="Player" type="CharacterBody3D" parent="."]
+metadata/actor_id = "player"
 position = Vector3(-2, 0.95, 4)
 floor_snap_length = 0.2
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
@@ -294,6 +295,12 @@ script = ExtResource("4_state")
 [node name="VisualRoot" type="Node3D" parent="Player"]
 position = Vector3(0, -0.95, 0)
 [node name="AxiaoModel" parent="Player/VisualRoot" instance=ExtResource("19_axiao_visual")]
+[node name="NameLabel" type="Label3D" parent="Player/VisualRoot"]
+position = Vector3(0, 2.05, 0)
+billboard = 1
+font_size = 42
+outline_size = 8
+text = "旅者"
 [node name="MotionVisual" type="Node3D" parent="Player/VisualRoot"]
 script = ExtResource("20_axiao_motion")
 motor_path = NodePath("../../CharacterMotor")

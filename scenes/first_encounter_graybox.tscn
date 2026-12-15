@@ -346,6 +346,7 @@ bell_resonance_radius = 9.0
 position = Vector3(1.5, 0, 7.0)
 
 [node name="Player" type="CharacterBody3D" parent="."]
+metadata/actor_id = "player"
 position = Vector3(-2, 0.95, 4)
 floor_snap_length = 0.2
 
@@ -363,6 +364,12 @@ position = Vector3(0, -0.6, 0)
 
 ; The playable avatar shares the A-Xiao visual resource without replacing the story companion.
 [node name="AxiaoModel" parent="Player/VisualRoot" instance=ExtResource("46_axiao_visual")]
+[node name="NameLabel" type="Label3D" parent="Player/VisualRoot"]
+position = Vector3(0, 2.05, 0)
+billboard = 1
+font_size = 42
+outline_size = 8
+text = "旅者"
 
 [node name="MotionVisual" type="Node3D" parent="Player/VisualRoot"]
 script = ExtResource("47_axiao_motion")
@@ -446,6 +453,7 @@ checkpoint_path = NodePath("../Checkpoint")
 save_repository_path = NodePath("../SaveRepository")
 
 [node name="AXiao" type="Node3D" parent="."]
+metadata/actor_id = "axiao"
 position = Vector3(-3.5, 0, 2.5)
 script = ExtResource("22_a_xiao")
 player_path = NodePath("../Player")
@@ -461,6 +469,12 @@ elastic_plant_path = NodePath("../World/ElasticPlant")
 
 ; Story companion uses the exact same authored A-Xiao model as the playable character.
 [node name="AxiaoModel" parent="AXiao/VisualRoot" instance=ExtResource("46_axiao_visual")]
+[node name="NameLabel" type="Label3D" parent="AXiao/VisualRoot"]
+position = Vector3(0, 2.05, 0)
+billboard = 1
+font_size = 42
+outline_size = 8
+text = "阿笑"
 
 [node name="SpeechBubble" type="Label3D" parent="AXiao"]
 position = Vector3(0, 2.65, 0)

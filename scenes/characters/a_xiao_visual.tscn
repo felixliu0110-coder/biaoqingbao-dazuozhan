@@ -150,9 +150,3 @@ scale = Vector3(0.75, 0.22, 0.2)
 mesh = SubResource("MouthMesh")
 material_override = SubResource("FaceMaterial")
 
-[node name="NameLabel" type="Label3D" parent="."]
-position = Vector3(0, 2.05, 0)
-billboard = 1
-font_size = 42
-outline_size = 8
-text = "阿笑"
