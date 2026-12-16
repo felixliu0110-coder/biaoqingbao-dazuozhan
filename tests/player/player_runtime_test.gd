@@ -740,7 +740,7 @@ func _test_formal_scene_wiring() -> void:
 		if is_instance_valid(scene_expression):
 			var equipped_before := scene_expression.equipped_expression_id
 			var requested := ExpressionIds.SKEPTIC if equipped_before == ExpressionIds.LAUGH else ExpressionIds.LAUGH
-			adapter.expression_selection_requested.emit(requested)
+			adapter.request_expression_selection(requested)
 			_expect(
 				scene_expression.equipped_expression_id == requested,
 				"adapter selection request reaches ExpressionSystem through the bridge"

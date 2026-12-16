@@ -7,6 +7,7 @@ extends SceneTree
 var _passed: int = 0
 var _failed: int = 0
 var _rejections: Array[StringName] = []
+var _rejection_sequences: Array[int] = []
 var _adapter_requests: Array[StringName] = []
 
 
@@ -30,6 +31,7 @@ func _run_tests() -> void:
 
 func _new_system() -> ExpressionSystem:
 	_rejections.clear()
+	_rejection_sequences.clear()
 	var expression := ExpressionSystem.new()
 	expression.release_cooldown_seconds = 0.0
 	root.add_child(expression)
@@ -70,8 +72,12 @@ func _test_unsupported_id_is_rejected() -> void:
 		"rejected unsupported id does not change equipment"
 	)
 	_expect(
-		_rejections.has(&"unsupported_expression"),
-		"unsupported id emits unsupported_expression rejection"
+		_rejections.size() == 1 and _rejections[0] == &"unsupported_expression",
+		"unsupported id emits exactly one unsupported_expression rejection"
+	)
+	_expect(
+		_rejection_sequences.size() == 1 and _rejection_sequences[0] == 0,
+		"unsupported id rejection carries sequence 0"
 	)
 	expression.free()
 
@@ -88,8 +94,12 @@ func _test_missing_identity_is_rejected() -> void:
 		"rejected missing identity does not change equipment"
 	)
 	_expect(
-		_rejections.has(&"actor_identity_missing"),
-		"missing identity emits actor_identity_missing rejection"
+		_rejections.size() == 1 and _rejections[0] == &"actor_identity_missing",
+		"missing identity emits exactly one actor_identity_missing rejection"
+	)
+	_expect(
+		_rejection_sequences.size() == 1 and _rejection_sequences[0] == 0,
+		"missing identity rejection carries sequence 0"
 	)
 	expression.free()
 
@@ -108,7 +118,7 @@ func _test_busy_request_is_rejected_without_event() -> void:
 		expression.equipped_expression_id == before,
 		"busy rejected switch preserves equipment"
 	)
-	_expect(_rejections.is_empty(), "busy rejection emits no rejection event")
+	_expect(_rejections.is_empty() and _rejection_sequences.is_empty(), "busy rejection emits no rejection event")
 	expression.free()
 
 
@@ -127,7 +137,7 @@ func _test_same_equipment_is_idempotent() -> void:
 		expression.equipped_expression_id == ExpressionIds.LAUGH,
 		"idempotent selection keeps the same equipment"
 	)
-	_expect(_rejections.is_empty(), "idempotent selection emits no rejection event")
+	_expect(_rejections.is_empty() and _rejection_sequences.is_empty(), "idempotent selection emits no rejection event")
 	expression.free()
 
 
@@ -173,8 +183,9 @@ func _intent(phase: int, sequence: int, pointer_id: int) -> InputIntent:
 	)
 
 
-func _on_expression_rejected(code: StringName, _input_sequence: int) -> void:
+func _on_expression_rejected(code: StringName, input_sequence: int) -> void:
 	_rejections.append(code)
+	_rejection_sequences.append(input_sequence)
 
 
 func _on_adapter_selection_requested(expression_id: StringName) -> void:
