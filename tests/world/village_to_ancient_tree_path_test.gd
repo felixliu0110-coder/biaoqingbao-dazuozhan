@@ -57,6 +57,10 @@ func _run() -> void:
 		var resolved_player := integrated.get_node_or_null(resolved_path) as CharacterBody3D
 		_expect(is_instance_valid(resolved_player), "the village root player_path resolves to a valid Player")
 		_expect(resolved_player == chapter.get_node("Player"), "the resolved Player is the fixture-root Player")
+		var resolved_expression_path := integrated.get("expression_system_path") as NodePath
+		var resolved_expression_system := integrated.get_node_or_null(resolved_expression_path) as ExpressionSystem
+		_expect(is_instance_valid(resolved_expression_system), "the village root expression_system_path resolves to a valid ExpressionSystem")
+		_expect(resolved_expression_system == chapter.get_node("ExpressionSystem"), "the resolved ExpressionSystem is the fixture-root ExpressionSystem")
 		var player_motor: CharacterMotor
 		if is_instance_valid(integrated) and is_instance_valid(grove):
 			var level_flow := chapter.get_node("LevelFlow") as LevelFlow
