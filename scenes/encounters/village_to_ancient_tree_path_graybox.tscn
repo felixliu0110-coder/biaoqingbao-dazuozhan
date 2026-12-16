@@ -47,6 +47,7 @@ script = ExtResource("1_overlook")
 level_flow_path = NodePath("../../LevelFlow")
 branch_path = NodePath("RootOverlookBranch")
 motor_path = NodePath("../../Player/CharacterMotor")
+player_path = NodePath("../../Player")
 
 [node name="TrailRibbon" type="Node3D" parent="."]
 

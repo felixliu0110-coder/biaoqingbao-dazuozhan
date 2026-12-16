@@ -53,6 +53,10 @@ func _run() -> void:
 		var grove := chapter.get_node_or_null("World/Encounters/AncientTreeHeartMimicEncounter") as Node3D
 		_expect(is_instance_valid(integrated), "the production trail scene is mounted in the isolated fixture")
 		_expect(is_instance_valid(grove), "the production ancient grove scene is mounted in the isolated fixture")
+		var resolved_path := integrated.get("player_path") as NodePath
+		var resolved_player := integrated.get_node_or_null(resolved_path) as CharacterBody3D
+		_expect(is_instance_valid(resolved_player), "the village root player_path resolves to a valid Player")
+		_expect(resolved_player == chapter.get_node("Player"), "the resolved Player is the fixture-root Player")
 		var player_motor: CharacterMotor
 		if is_instance_valid(integrated) and is_instance_valid(grove):
 			var level_flow := chapter.get_node("LevelFlow") as LevelFlow
