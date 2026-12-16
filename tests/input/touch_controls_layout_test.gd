@@ -99,16 +99,20 @@ func _assert_layout(controls: Control, viewport_size: Vector2, bounds: Rect2, co
 	var move_zone := controls.get("_move_zone") as Control
 	var look_zone := controls.get("_look_zone") as Control
 	var jump_zone := controls.get("_jump_zone") as Control
-	var laugh_zone := controls.get("_laugh_zone") as Control
-	var skeptic_zone := controls.get("_skeptic_zone") as Control
+	var entry_button := controls.get("_expression_entry_button") as Control
+	var release_zone := controls.get("_release_zone") as Control
+	var laugh_option := controls.get("_laugh_option_button") as Control
+	var skeptic_option := controls.get("_skeptic_option_button") as Control
 	var tether_zone := controls.get("_tether_zone") as Control
 	var interact_zone := controls.get("_interact_zone") as Control
 
 	var move_rect := _control_rect(move_zone)
 	var look_rect := _control_rect(look_zone)
 	var jump_rect := _control_rect(jump_zone)
-	var laugh_rect := _control_rect(laugh_zone)
-	var skeptic_rect := _control_rect(skeptic_zone)
+	var entry_rect := _control_rect(entry_button)
+	var release_rect := _control_rect(release_zone)
+	var laugh_rect := _control_rect(laugh_option)
+	var skeptic_rect := _control_rect(skeptic_option)
 	var tether_rect := _control_rect(tether_zone)
 	var interact_rect := _control_rect(interact_zone)
 
@@ -118,31 +122,55 @@ func _assert_layout(controls: Control, viewport_size: Vector2, bounds: Rect2, co
 	_expect(move_rect.end.x + float(controls.get("_move_radius")) <= look_rect.position.x + 0.1, "MOVE visual radius stays left of LOOK at %s" % context)
 	_expect(not controls.get("_move_visible"), "MOVE joystick visual stays hidden without an active pointer at %s" % context)
 	_expect(_inside(look_rect, bounds), "LOOK capture remains inside %s" % context)
-	var upper_top := minf(laugh_rect.position.y, skeptic_rect.position.y)
+	var upper_top := minf(entry_rect.position.y, release_rect.position.y)
 	_expect(upper_top >= look_rect.end.y - 0.1, "upper action row stays below LOOK at %s" % context)
 
 	_expect(_inside(jump_rect, bounds), "JUMP button remains inside %s" % context)
-	_expect(_inside(laugh_rect, bounds), "LAUGH button remains inside %s" % context)
-	_expect(_inside(skeptic_rect, bounds), "SKEPTIC button remains inside %s" % context)
+	_expect(_inside(entry_rect, bounds), "entry button remains inside %s" % context)
+	_expect(_inside(release_rect, bounds), "release region remains inside %s" % context)
 	_expect(_inside(tether_rect, bounds), "TETHER button remains inside %s" % context)
 	_expect(_inside(interact_rect, bounds), "INTERACT button remains inside %s" % context)
 
-	_expect(laugh_rect.get_center().x < skeptic_rect.get_center().x, "LAUGH occupies upper-left column before SKEPTIC at %s" % context)
-	_expect(laugh_rect.get_center().y < tether_rect.get_center().y, "LAUGH occupies upper row above TETHER at %s" % context)
-	_expect(skeptic_rect.get_center().y < jump_rect.get_center().y, "SKEPTIC occupies upper row above JUMP at %s" % context)
+	# Closed menu: entry occupies the upper-left column, release the upper-right;
+	# the two expression options are hidden and reuse the same slots.
+	_expect(entry_button.visible and release_zone.visible, "closed menu shows entry and release at %s" % context)
+	_expect(not laugh_option.visible and not skeptic_option.visible, "closed menu hides expression options at %s" % context)
+	_expect(entry_rect.get_center().x < release_rect.get_center().x, "entry occupies upper-left column before release at %s" % context)
+	_expect(entry_rect.get_center().y < tether_rect.get_center().y, "entry occupies upper row above TETHER at %s" % context)
+	_expect(release_rect.get_center().y < jump_rect.get_center().y, "release occupies upper row above JUMP at %s" % context)
 	_expect(tether_rect.get_center().x < jump_rect.get_center().x, "TETHER occupies lower-left column before JUMP at %s" % context)
-	_expect(interact_rect.end.y <= skeptic_rect.position.y + 0.1, "INTERACT sits above SKEPTIC at %s" % context)
+	_expect(interact_rect.end.y <= release_rect.position.y + 0.1, "INTERACT sits above release at %s" % context)
 
-	for button_rect in [laugh_rect, skeptic_rect, tether_rect, jump_rect, interact_rect]:
-		_expect(minf(button_rect.size.x, button_rect.size.y) >= 64.0 - 0.01, "all five action targets are at least 64 logical pixels at %s" % context)
+	# Open the menu: options occupy the same two columns, entry and release hide.
+	controls.call("_on_expression_entry_pressed")
+	_expect(not entry_button.visible and not release_zone.visible, "open menu hides entry and release at %s" % context)
+	_expect(laugh_option.visible and skeptic_option.visible, "open menu shows both expression options at %s" % context)
+	_expect(_inside(laugh_rect, bounds), "laugh option remains inside %s" % context)
+	_expect(_inside(skeptic_rect, bounds), "skeptic option remains inside %s" % context)
+	_expect(laugh_rect.get_center().x < skeptic_rect.get_center().x, "laugh occupies upper-left column before skeptic at %s" % context)
+	_expect(
+		laugh_rect.position == entry_rect.position and laugh_rect.size == entry_rect.size,
+		"laugh option reuses the entry slot at %s" % context
+	)
+	_expect(
+		skeptic_rect.position == release_rect.position and skeptic_rect.size == release_rect.size,
+		"skeptic option reuses the release slot at %s" % context
+	)
 
-	_expect(not laugh_rect.intersects(skeptic_rect), "LAUGH and SKEPTIC hit regions do not overlap at %s" % context)
-	_expect(not laugh_rect.intersects(tether_rect), "LAUGH and TETHER hit regions do not overlap at %s" % context)
-	_expect(not laugh_rect.intersects(jump_rect), "LAUGH and JUMP hit regions do not overlap at %s" % context)
-	_expect(not laugh_rect.intersects(interact_rect), "LAUGH and INTERACT hit regions do not overlap at %s" % context)
-	_expect(not skeptic_rect.intersects(tether_rect), "SKEPTIC and TETHER hit regions do not overlap at %s" % context)
-	_expect(not skeptic_rect.intersects(jump_rect), "SKEPTIC and JUMP hit regions do not overlap at %s" % context)
-	_expect(not skeptic_rect.intersects(interact_rect), "SKEPTIC and INTERACT hit regions do not overlap at %s" % context)
+	for button_rect in [entry_rect, release_rect, laugh_rect, skeptic_rect, tether_rect, jump_rect, interact_rect]:
+		_expect(minf(button_rect.size.x, button_rect.size.y) >= 64.0 - 0.01, "all action targets are at least 64 logical pixels at %s" % context)
+
+	# Simultaneously visible closed-menu targets must not overlap. The option
+	# geometry is identical to the entry/release slots, so the closed-menu checks
+	# cover the option slots as well.
+	_expect(not entry_rect.intersects(release_rect), "entry and release do not overlap at %s" % context)
+	_expect(not laugh_rect.intersects(skeptic_rect), "laugh and skeptic options do not overlap at %s" % context)
+	_expect(not entry_rect.intersects(tether_rect), "entry and TETHER hit regions do not overlap at %s" % context)
+	_expect(not entry_rect.intersects(jump_rect), "entry and JUMP hit regions do not overlap at %s" % context)
+	_expect(not entry_rect.intersects(interact_rect), "entry and INTERACT hit regions do not overlap at %s" % context)
+	_expect(not release_rect.intersects(tether_rect), "release and TETHER hit regions do not overlap at %s" % context)
+	_expect(not release_rect.intersects(jump_rect), "release and JUMP hit regions do not overlap at %s" % context)
+	_expect(not release_rect.intersects(interact_rect), "release and INTERACT hit regions do not overlap at %s" % context)
 	_expect(not tether_rect.intersects(jump_rect), "TETHER and JUMP hit regions do not overlap at %s" % context)
 	_expect(not tether_rect.intersects(interact_rect), "TETHER and INTERACT hit regions do not overlap at %s" % context)
 	_expect(not jump_rect.intersects(interact_rect), "JUMP and INTERACT hit regions do not overlap at %s" % context)
@@ -151,6 +179,10 @@ func _assert_layout(controls: Control, viewport_size: Vector2, bounds: Rect2, co
 	# intentional hit-test contract: INTERACT priority 40 outranks LOOK priority 0.
 	# Do not treat that overlap as a layout failure or change either priority.
 	_expect(int(controls.get("_interact_region_id")) > 0, "INTERACT remains registered while its geometry is checked at %s" % context)
+
+	# Restore the closed menu before the next matrix case.
+	controls.call("_on_expression_entry_pressed")
+	_expect(entry_button.visible and release_zone.visible, "menu restored to closed state at %s" % context)
 
 
 func _control_rect(control: Control) -> Rect2:

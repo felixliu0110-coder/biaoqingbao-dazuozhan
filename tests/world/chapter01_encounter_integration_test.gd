@@ -60,7 +60,7 @@ func _run_tests() -> void:
 	_expect(is_instance_valid(near_anchor) and near_anchor.supports_tether(), "near vine remains a valid tether target")
 	_expect(is_instance_valid(far_anchor) and far_anchor.supports_tether(), "far vine remains a valid tether target")
 	_expect(is_instance_valid(bridge) and is_instance_valid(companion), "encounter owns its bridge and companion, not player services")
-	_expect(controls._laugh_region_id > 0, "chapter keeps the LAUGH expression region registered outside the encounter")
+	_expect(is_instance_valid(controls._expression_entry_button) and controls._expression_entry_button.visible, "chapter keeps the expression entry control available outside the encounter")
 	_expect(not tether.get("_context_active"), "tether context is inactive outside the encounter")
 
 	

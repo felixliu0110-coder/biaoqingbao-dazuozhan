@@ -6,6 +6,8 @@ var _failed: int = 0
 var _intents: Array[InputIntent] = []
 var _routed_expression_intents: Array[InputIntent] = []
 var _rejections: Array[Dictionary] = []
+var _selection_requests: Array[StringName] = []
+var _pulse_releases: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -15,9 +17,9 @@ func _initialize() -> void:
 func _run_tests() -> void:
 	root.size = Vector2i(1152, 648)
 
-	await _test_eic_01_laugh_entry_and_actor_identity()
-	await _test_eic_02_skeptic_entry_and_selected_derivation()
-	await _test_eic_03_active_expression_rejects_switch()
+	await _test_eic_01_gui_select_laugh()
+	await _test_eic_02_gui_select_skeptic()
+	await _test_eic_03_release_region_gesture_lifecycle()
 	await _test_eic_04_unsupported_expression_is_rejected()
 
 	print("")
@@ -25,7 +27,7 @@ func _run_tests() -> void:
 	quit(0 if _failed == 0 else 1)
 
 
-func _test_eic_01_laugh_entry_and_actor_identity() -> void:
+func _test_eic_01_gui_select_laugh() -> void:
 	var fixture := await _make_fixture()
 	if fixture.is_empty():
 		_expect(false, "EIC-01: runtime fixture is available")
@@ -34,122 +36,80 @@ func _test_eic_01_laugh_entry_and_actor_identity() -> void:
 	var adapter := fixture["adapter"] as InputAdapter
 	var expression := fixture["expression"] as ExpressionSystem
 	var controls := fixture["controls"] as Control
-	var laugh_zone := controls.get("_laugh_zone") as Control
-	var laugh_id := int(controls.get("_laugh_region_id"))
-	var center := _region_center(laugh_zone)
+	var entry_button := controls.get("_expression_entry_button") as Button
+	var laugh_option := controls.get("_laugh_option_button") as Button
 
-	var guard := _get_region_guard(adapter, laugh_id)
-	_expect(guard.is_valid(), "EIC-01: LAUGH region exposes its registered begin guard")
-	if guard.is_valid():
-		_expect(bool(guard.call()), "EIC-01: LAUGH guard accepts while ExpressionSystem is idle")
+	_selection_requests.clear()
+	_expect(is_instance_valid(entry_button) and entry_button.visible, "EIC-01: menu starts closed with the entry visible")
+	_expect(is_instance_valid(laugh_option) and not laugh_option.visible, "EIC-01: LAUGH option is hidden while the menu is closed")
 
-	_expect(
-		not adapter._action_owners.has(InputIntent.Action.EXPRESSION),
-		"EIC-01: direct guard observation does not acquire an Adapter owner"
-	)
+	controls.call("_on_expression_entry_pressed")
+	_expect(laugh_option.visible, "EIC-01: opening the menu shows the LAUGH option")
 
-	_send_touch(adapter, 11, center, true)
+	controls.call("_on_laugh_option_pressed")
 	_expect(
-		_expect_owner_pointer(adapter, InputIntent.Action.EXPRESSION, 11),
-		"EIC-01: real LAUGH touch acquires EXPRESSION ownership"
+		_selection_requests.size() == 1 and _selection_requests[0] == ExpressionIds.LAUGH,
+		"EIC-01: LAUGH selection emits exactly one selection request"
 	)
 	_expect(
-		_expect_pointer_action(adapter, 11, InputIntent.Action.EXPRESSION),
-		"EIC-01: real LAUGH touch stores the correct pointer action"
-	)
-
-	await _settle()
-
-	_expect(
-		expression._active_expression_id == ExpressionIds.LAUGH,
-		"EIC-01: real touch reaches ExpressionSystem and activates LAUGH"
+		expression.equipped_expression_id == ExpressionIds.LAUGH,
+		"EIC-01: GUI LAUGH selection equips LAUGH"
 	)
 	_expect(
-		expression._active_input_sequence > 0,
-		"EIC-01: ExpressionSystem records the active input sequence"
+		entry_button.visible and not laugh_option.visible,
+		"EIC-01: selection closes the menu and hides the option"
 	)
-	_expect(
-		expression._active_actor_id == "player",
-		"EIC-01: Bridge forwards the Player actor identity"
-	)
-	_expect(
-		not expression._active_owner_key.is_empty(),
-		"EIC-01: ExpressionSystem records the originating input owner"
-	)
-	_expect(
-		_count_routed_expression(InputIntent.Phase.BEGIN, 11) == 1,
-		"EIC-01: Router delivers exactly one LAUGH EXPRESSION BEGIN"
-	)
-
-	_send_touch(adapter, 11, center, false)
-	await _settle()
-
 	_expect(
 		expression._active_input_sequence == 0,
-		"EIC-01: real LAUGH release closes the ExpressionSystem lifecycle"
+		"EIC-01: GUI selection does not open an active expression lifecycle"
 	)
+	_expect(_intents.is_empty(), "EIC-01: GUI selection emits no Adapter Intent")
 	_expect(
 		not adapter._action_owners.has(InputIntent.Action.EXPRESSION),
-		"EIC-01: LAUGH release clears the EXPRESSION owner"
+		"EIC-01: GUI selection does not acquire an EXPRESSION owner"
 	)
 	_expect(
-		_find_pointer_record(adapter, 11).is_empty(),
-		"EIC-01: LAUGH release clears its pointer record"
-	)
-	_expect(
-		_count_routed_expression(InputIntent.Phase.END, 11) == 1,
-		"EIC-01: Router delivers the matching LAUGH EXPRESSION END"
+		_routed_expression_intents.is_empty(),
+		"EIC-01: GUI selection delivers no Router expression phase"
 	)
 
 	await _finish_fixture(fixture)
 
 
-func _test_eic_02_skeptic_entry_and_selected_derivation() -> void:
+func _test_eic_02_gui_select_skeptic() -> void:
 	var fixture := await _make_fixture()
 	if fixture.is_empty():
 		_expect(false, "EIC-02: runtime fixture is available")
 		return
 
-	var adapter := fixture["adapter"] as InputAdapter
 	var expression := fixture["expression"] as ExpressionSystem
 	var controls := fixture["controls"] as Control
-	var skeptic_zone := controls.get("_skeptic_zone") as Control
-	var skeptic_id := int(controls.get("_skeptic_region_id"))
-	var center := _region_center(skeptic_zone)
+	var skeptic_option := controls.get("_skeptic_option_button") as Button
 
-	var guard := _get_region_guard(adapter, skeptic_id)
-	_expect(guard.is_valid(), "EIC-02: SKEPTIC region exposes its registered begin guard")
-	if guard.is_valid():
-		_expect(bool(guard.call()), "EIC-02: SKEPTIC guard accepts while ExpressionSystem is idle")
+	_selection_requests.clear()
 
-	_send_touch(adapter, 21, center, true)
+	# Equip LAUGH first through the GUI, then switch to SKEPTIC.
+	controls.call("_on_expression_entry_pressed")
+	controls.call("_on_laugh_option_pressed")
+	_expect(
+		expression.equipped_expression_id == ExpressionIds.LAUGH,
+		"EIC-02: GUI first equips LAUGH before the SKEPTIC switch"
+	)
 
+	controls.call("_on_expression_entry_pressed")
+	controls.call("_on_skeptic_option_pressed")
+	_expect(
+		_selection_requests.size() == 2 and _selection_requests[1] == ExpressionIds.SKEPTIC,
+		"EIC-02: SKEPTIC selection appends exactly one request"
+	)
 	_expect(
 		expression.equipped_expression_id == ExpressionIds.SKEPTIC,
-		"EIC-02: real SKEPTIC touch equips SKEPTIC"
+		"EIC-02: GUI SKEPTIC selection equips SKEPTIC"
 	)
 	_expect(
-		_expect_owner_pointer(adapter, InputIntent.Action.EXPRESSION, 21),
-		"EIC-02: real SKEPTIC touch acquires EXPRESSION ownership"
+		is_instance_valid(skeptic_option) and not skeptic_option.visible,
+		"EIC-02: SKEPTIC option hides again after selection"
 	)
-
-	await _settle()
-
-	_expect(
-		expression._active_expression_id == ExpressionIds.SKEPTIC,
-		"EIC-02: real SKEPTIC touch reaches ExpressionSystem"
-	)
-	_expect(
-		expression._active_actor_id == "player",
-		"EIC-02: SKEPTIC BEGIN retains the Bridge actor identity"
-	)
-	_expect(
-		_count_routed_expression(InputIntent.Phase.BEGIN, 21) == 1,
-		"EIC-02: Router delivers the SKEPTIC EXPRESSION BEGIN"
-	)
-
-	_send_touch(adapter, 21, center, false)
-	await _settle()
 
 	var controls_source := FileAccess.get_file_as_string(
 		"res://scripts/input/touch_controls.gd"
@@ -170,7 +130,7 @@ func _test_eic_02_skeptic_entry_and_selected_derivation() -> void:
 	await _finish_fixture(fixture)
 
 
-func _test_eic_03_active_expression_rejects_switch() -> void:
+func _test_eic_03_release_region_gesture_lifecycle() -> void:
 	var fixture := await _make_fixture()
 	if fixture.is_empty():
 		_expect(false, "EIC-03: runtime fixture is available")
@@ -179,88 +139,68 @@ func _test_eic_03_active_expression_rejects_switch() -> void:
 	var adapter := fixture["adapter"] as InputAdapter
 	var expression := fixture["expression"] as ExpressionSystem
 	var controls := fixture["controls"] as Control
-	var laugh_zone := controls.get("_laugh_zone") as Control
-	var skeptic_zone := controls.get("_skeptic_zone") as Control
-	var laugh_id := int(controls.get("_laugh_region_id"))
-	var skeptic_id := int(controls.get("_skeptic_region_id"))
-	var laugh_center := _region_center(laugh_zone)
-	var skeptic_center := _region_center(skeptic_zone)
+	var release_zone := controls.get("_release_zone") as Control
+	var center := _region_center(release_zone)
 
-	_send_touch(adapter, 31, laugh_center, true)
-	await _settle()
+	_pulse_releases.clear()
 
-	var active_sequence := expression._active_input_sequence
+	_send_touch(adapter, 11, center, true)
 	_expect(
-		expression._active_expression_id == ExpressionIds.LAUGH and active_sequence > 0,
-		"EIC-03: LAUGH is active before the attempted switch"
-	)
-
-	var skeptic_guard := _get_region_guard(adapter, skeptic_id)
-	_expect(skeptic_guard.is_valid(), "EIC-03: SKEPTIC guard is registered")
-	if skeptic_guard.is_valid():
-		_expect(
-			not bool(skeptic_guard.call()),
-			"EIC-03: direct SKEPTIC guard observation returns false while LAUGH is active"
-		)
-
-	var skeptic_begin_count := _count_intents(
-		InputIntent.Action.EXPRESSION,
-		InputIntent.Phase.BEGIN,
-		32
-	)
-
-	_send_touch(adapter, 32, skeptic_center, true)
-
-	var rejected_record := _find_pointer_record(adapter, 32)
-	_expect(
-		not rejected_record.is_empty()
-		and int(rejected_record.get("action", 0)) == InputAdapter.CAPTURE_ONLY_ACTION,
-		"EIC-03: competing real SKEPTIC touch is retained as capture-only"
+		_expect_owner_pointer(adapter, InputIntent.Action.EXPRESSION, 11),
+		"EIC-03: real release touch acquires EXPRESSION ownership"
 	)
 	_expect(
-		_expect_owner_pointer(adapter, InputIntent.Action.EXPRESSION, 31),
-		"EIC-03: competing touch does not replace the original LAUGH owner"
-	)
-	_expect(
-		_count_intents(InputIntent.Action.EXPRESSION, InputIntent.Phase.BEGIN, 32)
-			== skeptic_begin_count,
-		"EIC-03: rejected SKEPTIC touch emits no EXPRESSION BEGIN"
+		_expect_pointer_action(adapter, 11, InputIntent.Action.EXPRESSION),
+		"EIC-03: real release touch stores the correct pointer action"
 	)
 
 	await _settle()
 
 	_expect(
-		expression._active_expression_id == ExpressionIds.LAUGH
-		and expression._active_input_sequence == active_sequence
-		and expression._active_actor_id == "player",
-		"EIC-03: rejected switch preserves the original active LAUGH lifecycle"
+		expression._active_expression_id == ExpressionIds.LAUGH,
+		"EIC-03: real touch reaches ExpressionSystem and activates the equipped expression"
 	)
 	_expect(
-		expression.equipped_expression_id == ExpressionIds.LAUGH,
-		"EIC-03: rejected switch preserves the equipped expression"
+		expression._active_input_sequence > 0,
+		"EIC-03: ExpressionSystem records the active input sequence"
+	)
+	_expect(
+		expression._active_actor_id == "player",
+		"EIC-03: Bridge forwards the Player actor identity"
+	)
+	_expect(
+		not expression._active_owner_key.is_empty(),
+		"EIC-03: ExpressionSystem records the originating input owner"
+	)
+	_expect(
+		_count_routed_expression(InputIntent.Phase.BEGIN, 11) == 1,
+		"EIC-03: Router delivers exactly one EXPRESSION BEGIN"
 	)
 
-	_send_touch(adapter, 32, skeptic_center, false)
-	_expect(
-		_find_pointer_record(adapter, 32).is_empty(),
-		"EIC-03: capture-only SKEPTIC pointer is cleared by its terminal event"
-	)
-	_expect(
-		_count_intents(InputIntent.Action.EXPRESSION, InputIntent.Phase.END, 32) == 0,
-		"EIC-03: capture-only SKEPTIC release emits no EXPRESSION END"
-	)
-
-	_send_touch(adapter, 31, laugh_center, false)
+	_send_touch(adapter, 11, center, false)
 	await _settle()
 
 	_expect(
 		expression._active_input_sequence == 0,
-		"EIC-03: original LAUGH pointer can still complete its lifecycle"
+		"EIC-03: release closes the ExpressionSystem lifecycle"
 	)
 	_expect(
-		not adapter._action_owners.has(InputIntent.Action.EXPRESSION)
-		and adapter._pointers.is_empty(),
-		"EIC-03: both touch lifecycles leave no Adapter owner or pointer"
+		not adapter._action_owners.has(InputIntent.Action.EXPRESSION),
+		"EIC-03: release clears the EXPRESSION owner"
+	)
+	_expect(
+		_find_pointer_record(adapter, 11).is_empty(),
+		"EIC-03: release clears its pointer record"
+	)
+	_expect(
+		_count_routed_expression(InputIntent.Phase.END, 11) == 1,
+		"EIC-03: Router delivers the matching EXPRESSION END"
+	)
+	_expect(
+		_pulse_releases.size() == 1
+		and StringName(_pulse_releases[0].get("expression_id", &"")) == ExpressionIds.LAUGH
+		and String(_pulse_releases[0].get("actor_id", "")) == "player",
+		"EIC-03: released expression emits one pulse_released with the Player identity"
 	)
 
 	await _finish_fixture(fixture)
@@ -297,15 +237,15 @@ func _test_eic_04_unsupported_expression_is_rejected() -> void:
 	)
 
 	_expect(
-		controls_source.count("InputIntent.Action.EXPRESSION") == 2,
-		"EIC-04: TouchControls registers exactly two EXPRESSION regions"
+		controls_source.count("InputIntent.Action.EXPRESSION") == 1,
+		"EIC-04: TouchControls registers exactly one EXPRESSION region (the release region)"
 	)
 	_expect(
-		controls_source.contains("_laugh_zone")
-		and controls_source.contains("_skeptic_zone")
-		and controls_source.contains("_on_laugh_begin_guard")
-		and controls_source.contains("_on_skeptic_begin_guard"),
-		"EIC-04: the two supported expression controls and guards are present"
+		controls_source.contains("_release_zone")
+		and controls_source.contains("_expression_entry_button")
+		and not controls_source.contains("_on_laugh_begin_guard")
+		and not controls_source.contains("_on_skeptic_begin_guard"),
+		"EIC-04: release region and GUI entry are present, old begin guards are gone"
 	)
 	_expect(
 		ids_source.contains("const LAUGH")
@@ -330,6 +270,8 @@ func _make_fixture() -> Dictionary:
 	_intents.clear()
 	_routed_expression_intents.clear()
 	_rejections.clear()
+	_selection_requests.clear()
+	_pulse_releases.clear()
 
 	var packed := load("res://scenes/player_runtime_lab.tscn") as PackedScene
 	if not is_instance_valid(packed):
@@ -346,9 +288,9 @@ func _make_fixture() -> Dictionary:
 	var bridge := scene.get_node_or_null("PlayerInputBridge") as PlayerInputBridge
 
 	if not is_instance_valid(adapter) \
-	or not is_instance_valid(router) \
-	or not is_instance_valid(expression) \
-	or not is_instance_valid(bridge):
+		or not is_instance_valid(router) \
+		or not is_instance_valid(expression) \
+		or not is_instance_valid(bridge):
 		push_error("EIC fixture: required runtime nodes are missing.")
 		scene.queue_free()
 		await _settle()
@@ -361,6 +303,7 @@ func _make_fixture() -> Dictionary:
 	adapter.intent_emitted.connect(_on_intent_emitted)
 	router.expression_phase_received.connect(_on_expression_phase_received)
 	expression.expression_rejected.connect(_on_expression_rejected)
+	expression.pulse_released.connect(_on_pulse_released)
 
 	var controls := Control.new()
 	controls.name = "TestTouchControls"
@@ -370,6 +313,7 @@ func _make_fixture() -> Dictionary:
 	controls.set("expression_system_path", NodePath("../ExpressionSystem"))
 	scene.add_child(controls)
 	controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	controls.expression_selection_requested.connect(_on_selection_requested)
 
 	await _settle()
 
@@ -445,15 +389,6 @@ func _expect_pointer_action(adapter: InputAdapter, pointer_id: int, action: int)
 	)
 
 
-func _get_region_guard(adapter: InputAdapter, region_id: int) -> Callable:
-	for region_value in adapter._regions:
-		var region: Dictionary = region_value
-		if int(region.get("id", 0)) == region_id:
-			var guard: Callable = region.get("begin_guard", Callable())
-			return guard
-	return Callable()
-
-
 func _count_intents(action: int, phase: int, pointer_id: int) -> int:
 	var count := 0
 	for intent in _intents:
@@ -482,6 +417,19 @@ func _on_expression_rejected(code: StringName, sequence: int) -> void:
 	_rejections.append({
 		"code": code,
 		"sequence": sequence,
+	})
+
+
+func _on_selection_requested(expression_id: StringName) -> void:
+	_selection_requests.append(expression_id)
+
+
+func _on_pulse_released(pulse_token: StringName, expression_id: StringName, input_sequence: int, actor_id: String) -> void:
+	_pulse_releases.append({
+		"pulse_token": pulse_token,
+		"expression_id": expression_id,
+		"input_sequence": input_sequence,
+		"actor_id": actor_id,
 	})
 
 
