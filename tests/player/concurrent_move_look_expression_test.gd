@@ -152,9 +152,9 @@ func _test_mle_03_expression_ends_independently() -> void:
 	var adapter := fixture["adapter"] as InputAdapter
 	var expression := fixture["expression"] as ExpressionSystem
 	var controls := fixture["controls"] as Control
-	var laugh_center := _region_center(controls.get("_release_zone") as Control)
+	var release_center := _region_center(controls.get("_release_zone") as Control)
 
-	_send_touch(adapter, ids[InputIntent.Action.EXPRESSION], laugh_center, false)
+	_send_touch(adapter, ids[InputIntent.Action.EXPRESSION], release_center, false)
 	await _settle()
 
 	_expect(
@@ -457,11 +457,11 @@ func _begin_three(fixture: Dictionary, ids: Dictionary) -> void:
 
 	var move_center := _region_center(move_zone)
 	var look_center := _region_center(look_zone)
-	var laugh_center := _region_center(release_zone)
+	var release_center := _region_center(release_zone)
 
 	_send_touch(adapter, ids[InputIntent.Action.MOVE], move_center, true)
 	_send_touch(adapter, ids[InputIntent.Action.LOOK], look_center, true)
-	_send_touch(adapter, ids[InputIntent.Action.EXPRESSION], laugh_center, true)
+	_send_touch(adapter, ids[InputIntent.Action.EXPRESSION], release_center, true)
 
 	_send_drag(
 		adapter,
