@@ -484,6 +484,82 @@ func _run_completion_cases() -> void:
 	_expect(not zone.is_completed(), "MSC-21: body at rest but over-cap snapshot does not complete")
 	_expect(_completion_events == 0, "MSC-21: over-cap snapshot emits no completion fact")
 
+	# MSC-24 (R11): horizontal-speed outer neighbor. The snapshot tangent speed
+	# is just above the exported horizontal cap; threshold read from the zone,
+	# no hardcoded literal. The equality point is not asserted.
+	zone.reset_completion()
+	_completion_events = 0
+	player.velocity = Vector3.ZERO
+	probe_motor.probe_snapshot = _make_snapshot(
+		true, Vector3.UP, valid_id, Vector3(zone.maximum_horizontal_speed + 0.02, 0.0, 0.0), 1
+	)
+	await _wait_physics_frames(6)
+	_expect(not zone.is_completed(), "MSC-24: snapshot horizontal speed above the exported cap neighbor does not complete")
+	_expect(_completion_events == 0, "MSC-24: horizontal outer neighbor emits no completion fact")
+
+	# MSC-25: vertical-speed outer neighbor, just above the exported vertical cap.
+	zone.reset_completion()
+	_completion_events = 0
+	probe_motor.probe_snapshot = _make_snapshot(
+		true, Vector3.UP, valid_id, Vector3(0.0, zone.maximum_vertical_speed + 0.02, 0.0), 1
+	)
+	await _wait_physics_frames(6)
+	_expect(not zone.is_completed(), "MSC-25: snapshot vertical speed above the exported cap neighbor does not complete")
+	_expect(_completion_events == 0, "MSC-25: vertical outer neighbor emits no completion fact")
+
+	# MSC-26/27: footprint X neighbor. local Y keeps a valid height baseline
+	# (baseline_local_y = height_t + 0.02) and local Z stays inside, so only the
+	# footprint X boundary varies; positions go through the zone transform.
+	var baseline_local_y := zone.minimum_player_center_height + 0.02
+	zone.reset_completion()
+	_completion_events = 0
+	player.global_position = zone.to_global(Vector3(zone.top_surface_half_extents.x - 0.01, baseline_local_y, 0.0))
+	probe_motor.probe_snapshot = stable_snapshot
+	await _wait_physics_frames(6)
+	_expect(zone.is_completed(), "MSC-26: footprint X inside the half-extents neighbor completes the zone")
+	_expect(_completion_events == 1, "MSC-26: footprint inner neighbor emits one completion fact")
+
+	zone.reset_completion()
+	_completion_events = 0
+	player.global_position = zone.to_global(Vector3(zone.top_surface_half_extents.x + 0.01, baseline_local_y, 0.0))
+	probe_motor.probe_snapshot = stable_snapshot
+	await _wait_physics_frames(6)
+	_expect(not zone.is_completed(), "MSC-27: footprint X outside the half-extents neighbor does not complete")
+	_expect(_completion_events == 0, "MSC-27: footprint outer neighbor emits no completion fact")
+
+	# MSC-28/29: center-height neighbor. local X/Z stay inside; only local Y
+	# varies relative to the zone transform.
+	zone.reset_completion()
+	_completion_events = 0
+	player.global_position = zone.to_global(Vector3(0.0, zone.minimum_player_center_height + 0.02, 0.0))
+	probe_motor.probe_snapshot = stable_snapshot
+	await _wait_physics_frames(6)
+	_expect(zone.is_completed(), "MSC-28: center above the clearance neighbor completes the zone")
+	_expect(_completion_events == 1, "MSC-28: height inner neighbor emits one completion fact")
+
+	zone.reset_completion()
+	_completion_events = 0
+	player.global_position = zone.to_global(Vector3(0.0, zone.minimum_player_center_height - 0.02, 0.0))
+	probe_motor.probe_snapshot = stable_snapshot
+	await _wait_physics_frames(6)
+	_expect(not zone.is_completed(), "MSC-29: center below the clearance neighbor does not complete")
+	_expect(_completion_events == 0, "MSC-29: height outer neighbor emits no completion fact")
+
+	# MSC-30: floor-normal outer neighbor. Build a normalized vector whose dot
+	# with UP equals minimum_floor_normal_dot - 0.02, so it lands on the
+	# rejected side by construction rather than an approximate arbitrary tilt.
+	var dot_n := zone.minimum_floor_normal_dot - 0.02
+	var normal_outer := Vector3(sqrt(1.0 - dot_n * dot_n), dot_n, 0.0)
+	zone.reset_completion()
+	_completion_events = 0
+	player.global_position = zone.to_global(Vector3(0.0, baseline_local_y, 0.0))
+	probe_motor.probe_snapshot = _make_snapshot(
+		true, normal_outer, valid_id, Vector3.ZERO, 1
+	)
+	await _wait_physics_frames(6)
+	_expect(not zone.is_completed(), "MSC-30: tilted floor-normal neighbor does not complete")
+	_expect(_completion_events == 0, "MSC-30: normal outer neighbor emits no completion fact")
+
 	# MSC-22 (cross / freed floor): free the valid floor node (not just a wrong
 	# snapshot id). The zone must stay incomplete, emit no fact, and not error
 	# on the freed object.
