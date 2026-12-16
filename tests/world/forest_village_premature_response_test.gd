@@ -354,7 +354,7 @@ func _run() -> void:
 				"the actual chapter A-Xiao model renders five distinct hand digits on both sides")
 		else:
 			_expect(false, "the actual chapter A-Xiao model exposes both hand digit groups before inspecting fingers")
-		main_axiao._on_player_expression(&"test_laugh_hand_gesture", &"laugh", 1)
+		main_axiao._on_player_expression(&"test_laugh_hand_gesture", &"laugh", 1, "player")
 		await _frames(8)
 		var main_left_arm := main_scene.get_node("AXiao/VisualRoot/AxiaoModel/LeftArm") as Node3D
 		var main_right_arm := main_scene.get_node("AXiao/VisualRoot/AxiaoModel/RightArm") as Node3D
