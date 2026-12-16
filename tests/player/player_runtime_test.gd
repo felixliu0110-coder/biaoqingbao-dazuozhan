@@ -675,10 +675,19 @@ func _test_formal_scene_wiring() -> void:
 		)
 
 		var bridge := instance.get_node("PlayerInputBridge") as PlayerInputBridge
+		var adapter := instance.get_node("InputSystem/InputAdapter") as InputAdapter
+		_expect(
+			adapter.expression_selection_requested.is_connected(bridge._on_expression_selection_requested),
+			"PlayerInputBridge binds the adapter selection request signal on scene wiring"
+		)
 		instance.remove_child(bridge)
 		_expect(
 			not router.move_intent_changed.is_connected(bridge._on_move_intent),
 			"PlayerInputBridge disconnects router signals when leaving the scene tree"
+		)
+		_expect(
+			not adapter.expression_selection_requested.is_connected(bridge._on_expression_selection_requested),
+			"PlayerInputBridge disconnects the adapter selection signal when leaving the scene tree"
 		)
 		router._on_intent_emitted(InputIntent.new(
 			InputIntent.Action.MOVE,
@@ -701,6 +710,10 @@ func _test_formal_scene_wiring() -> void:
 			router.move_intent_changed.is_connected(bridge._on_move_intent),
 			"re-entered PlayerInputBridge restores its router signal subscription"
 		)
+		_expect(
+			adapter.expression_selection_requested.is_connected(bridge._on_expression_selection_requested),
+			"re-entered PlayerInputBridge restores its adapter selection signal subscription"
+		)
 		router._on_intent_emitted(InputIntent.new(
 			InputIntent.Action.MOVE,
 			InputIntent.Phase.UPDATE,
@@ -716,10 +729,25 @@ func _test_formal_scene_wiring() -> void:
 			scene_motor._move_direction.x > 0.9,
 			"re-entered PlayerInputBridge reconnects input routing exactly once"
 		)
+		var selection_connections := adapter.expression_selection_requested.get_connections()
+		var selection_callables: Array = []
+		for connection in selection_connections:
+			selection_callables.append(connection.get("callable"))
+		_expect(
+			selection_callables.count(bridge._on_expression_selection_requested) == 1,
+			"adapter selection signal connects to the bridge exactly once"
+		)
+		if is_instance_valid(scene_expression):
+			var equipped_before := scene_expression.equipped_expression_id
+			var requested := ExpressionIds.SKEPTIC if equipped_before == ExpressionIds.LAUGH else ExpressionIds.LAUGH
+			adapter.expression_selection_requested.emit(requested)
+			_expect(
+				scene_expression.equipped_expression_id == requested,
+				"adapter selection request reaches ExpressionSystem through the bridge"
+			)
 		router.reset_router(InputIntent.CancelReason.INPUT_DISABLED)
 
 		var input_system := instance.get_node("InputSystem")
-		var adapter := instance.get_node("InputSystem/InputAdapter") as InputAdapter
 		input_system.remove_child(router)
 		_expect(
 			not adapter.intent_emitted.is_connected(router._on_intent_emitted),

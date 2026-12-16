@@ -216,7 +216,7 @@ func _test_eic_04_unsupported_expression_is_rejected() -> void:
 	var before := expression.equipped_expression_id
 	_rejections.clear()
 
-	var accepted := expression.set_equipped_expression(&"unsupported_test_expression")
+	var accepted := expression.request_expression_selection(&"unsupported_test_expression", "player")
 
 	_expect(not accepted, "EIC-04: unsupported expression type is rejected")
 	_expect(

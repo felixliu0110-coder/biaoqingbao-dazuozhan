@@ -7,6 +7,7 @@ class_name InputAdapter
 signal intent_emitted(intent: InputIntent)
 signal input_diagnostic(code: StringName, details: Dictionary)
 signal move_pointer_visual_changed(phase: int, center: Vector2, direction: Vector2, pointer_id: int)
+signal expression_selection_requested(expression_id: StringName)
 
 const MOUSE_POINTER_ID: int = InputIntent.INVALID_POINTER_ID
 const CAPTURE_ONLY_ACTION: int = -1
@@ -23,6 +24,11 @@ var _input_enabled: bool = true
 var _viewport_size: Vector2 = Vector2.ZERO
 var _viewport: Viewport
 var _has_completed_ready: bool = false
+
+
+## GUI 层转交的装备选择请求；只 emit 选择信号，不校验 ID、不携带身份、不构造 InputIntent。
+func request_expression_selection(expression_id: StringName) -> void:
+	expression_selection_requested.emit(expression_id)
 
 
 func _ready() -> void:

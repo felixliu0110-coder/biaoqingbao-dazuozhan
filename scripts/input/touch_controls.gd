@@ -193,8 +193,8 @@ func _request_expression_selection(expression_id: StringName) -> void:
 
 
 func _on_expression_selection_requested(expression_id: StringName) -> void:
-	if is_instance_valid(_expression_system):
-		_expression_system.set_equipped_expression(expression_id)
+	if is_instance_valid(_adapter):
+		_adapter.request_expression_selection(expression_id)
 
 
 func _sync_expression_controls() -> void:

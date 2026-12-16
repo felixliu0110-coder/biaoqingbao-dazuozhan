@@ -35,12 +35,22 @@ func handle_expression_intent(intent: InputIntent, actor_id: String) -> void:
 			_cancel_expression(intent, owner_key)
 
 
-func set_equipped_expression(expression_id: StringName) -> bool:
+## 装备选择请求入口：合法 ID → 空身份 → busy → 相同装备幂等 → 内部更新。
+func request_expression_selection(expression_id: StringName, actor_id: String) -> bool:
 	if expression_id != ExpressionIds.LAUGH and expression_id != ExpressionIds.SKEPTIC:
 		expression_rejected.emit(&"unsupported_expression", 0)
 		return false
+	if actor_id.is_empty():
+		expression_rejected.emit(&"actor_identity_missing", 0)
+		return false
 	if _active_input_sequence != 0:
 		return false
+	if equipped_expression_id == expression_id:
+		return true
+	return _set_equipped_expression_internal(expression_id)
+
+
+func _set_equipped_expression_internal(expression_id: StringName) -> bool:
 	equipped_expression_id = expression_id
 	return true
 

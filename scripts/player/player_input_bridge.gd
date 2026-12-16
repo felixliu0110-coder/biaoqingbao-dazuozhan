@@ -19,6 +19,7 @@ var _camera_controller: Node
 var _motor: CharacterMotor
 var _interaction_system: Node
 var _expression_system: Node
+var _adapter: InputAdapter
 var _tether_session_controller: Node
 var _has_completed_ready: bool = false
 
@@ -45,6 +46,7 @@ func _ready() -> void:
 
 	_player_state.bind_runtime(_motor, _camera_controller)
 	_connect_router_signals()
+	_bind_adapter()
 
 
 func _enter_tree() -> void:
@@ -62,6 +64,7 @@ func _exit_tree() -> void:
 	else:
 		cancel_all(InputIntent.CancelReason.INPUT_DISABLED)
 	_disconnect_router_signals()
+	_disconnect_adapter_signal()
 
 
 func _rebind_after_enter_tree() -> void:
@@ -84,6 +87,7 @@ func _rebind_after_enter_tree() -> void:
 		return
 	_player_state.bind_runtime(_motor, _camera_controller)
 	_connect_router_signals()
+	_bind_adapter()
 
 
 func _connect_router_signals() -> void:
@@ -122,6 +126,26 @@ func _disconnect_router_signals() -> void:
 		_router.tether_phase_received.disconnect(_on_tether_phase)
 	if _router.cancel_all_requested.is_connected(_on_cancel_all):
 		_router.cancel_all_requested.disconnect(_on_cancel_all)
+
+
+## 经 Router 只读 getter 取 Adapter 引用，直连其选择请求信号；不经 Router 转发。
+func _bind_adapter() -> void:
+	if not is_instance_valid(_router):
+		return
+	var candidate := _router.get_adapter()
+	if is_instance_valid(_adapter) and _adapter != candidate:
+		_disconnect_adapter_signal()
+	_adapter = candidate
+	if not is_instance_valid(_adapter):
+		_diagnostic(&"adapter_reference_missing", {})
+		return
+	if not _adapter.expression_selection_requested.is_connected(_on_expression_selection_requested):
+		_adapter.expression_selection_requested.connect(_on_expression_selection_requested)
+
+
+func _disconnect_adapter_signal() -> void:
+	if is_instance_valid(_adapter) and _adapter.expression_selection_requested.is_connected(_on_expression_selection_requested):
+		_adapter.expression_selection_requested.disconnect(_on_expression_selection_requested)
 
 
 func cancel_all(reason: int) -> void:
@@ -181,6 +205,28 @@ func _on_expression_phase(intent: InputIntent) -> void:
 		_expression_system.handle_expression_intent(intent, actor_id)
 	else:
 		_diagnostic(&"expression_api_missing", {})
+
+
+## Adapter 选择请求直连回调；身份解析失败返回空串，交由 System 拒绝并记录事件。
+func _on_expression_selection_requested(expression_id: StringName) -> void:
+	var actor_id := _resolve_actor_id_for_selection()
+	if not is_instance_valid(_expression_system):
+		_diagnostic(&"expression_system_missing", {"expression_id": String(expression_id)})
+		return
+	if _expression_system.has_method("request_expression_selection"):
+		_expression_system.call("request_expression_selection", expression_id, actor_id)
+	else:
+		_diagnostic(&"expression_api_missing", {})
+
+
+func _resolve_actor_id_for_selection() -> String:
+	var actor_node := _resolve_node(actor_identity_path)
+	if not is_instance_valid(actor_node) or not actor_node.has_meta("actor_id"):
+		return ""
+	var actor_value: Variant = actor_node.get_meta("actor_id")
+	if not actor_value is String or actor_value.is_empty():
+		return ""
+	return actor_value
 
 
 func _on_tether_phase(intent: InputIntent) -> void:

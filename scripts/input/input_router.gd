@@ -69,6 +69,11 @@ func _bind_adapter() -> void:
 		_adapter.intent_emitted.connect(_on_intent_emitted)
 
 
+## 只读返回当前绑定的 InputAdapter 实例；不提供 setter，也不转发选择请求。
+func get_adapter() -> InputAdapter:
+	return _adapter
+
+
 func _process(_delta: float) -> void:
 	if _pending_look_delta.is_zero_approx():
 		return

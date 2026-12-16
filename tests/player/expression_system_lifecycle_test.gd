@@ -51,28 +51,28 @@ func _new_system() -> ExpressionSystem:
 
 func _test_laugh_equipment() -> void:
 	var expression := _new_system()
-	_expect(expression.set_equipped_expression(ExpressionIds.LAUGH), "T01 laugh expression can be equipped")
+	_expect(expression.request_expression_selection(ExpressionIds.LAUGH, "player"), "T01 laugh expression can be equipped")
 	_expect(expression.equipped_expression_id == ExpressionIds.LAUGH, "T01 equipped laugh ID is retained")
 	expression.free()
 
 
 func _test_skeptic_equipment() -> void:
 	var expression := _new_system()
-	_expect(expression.set_equipped_expression(ExpressionIds.SKEPTIC), "T02 skeptic expression can be equipped")
+	_expect(expression.request_expression_selection(ExpressionIds.SKEPTIC, "player"), "T02 skeptic expression can be equipped")
 	_expect(expression.equipped_expression_id == ExpressionIds.SKEPTIC, "T02 equipped skeptic ID is retained")
 	expression.free()
 
 
 func _test_unsupported_expression_rejected() -> void:
 	var expression := _new_system()
-	_expect(not expression.set_equipped_expression(&"unknown_expression"), "T03 unsupported expression ID is rejected")
+	_expect(not expression.request_expression_selection(&"unknown_expression", "player"), "T03 unsupported expression ID is rejected")
 	_expect(_rejections.has(&"unsupported_expression"), "T03 unsupported expression rejection is reported")
 	expression.free()
 
 
 func _test_laugh_begin_end_preserves_id() -> void:
 	var expression := _new_system()
-	_expect(expression.set_equipped_expression(ExpressionIds.LAUGH), "T04 laugh setup succeeds")
+	_expect(expression.request_expression_selection(ExpressionIds.LAUGH, "player"), "T04 laugh setup succeeds")
 	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 11), "player")
 	_expect(
 		_started_events.size() == 1 and _started_events[0]["expression_id"] == ExpressionIds.LAUGH,
@@ -88,7 +88,7 @@ func _test_laugh_begin_end_preserves_id() -> void:
 
 func _test_skeptic_begin_end_preserves_id() -> void:
 	var expression := _new_system()
-	_expect(expression.set_equipped_expression(ExpressionIds.SKEPTIC), "T05 skeptic setup succeeds")
+	_expect(expression.request_expression_selection(ExpressionIds.SKEPTIC, "player"), "T05 skeptic setup succeeds")
 	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 12), "player")
 	_expect(
 		_started_events.size() == 1 and _started_events[0]["expression_id"] == ExpressionIds.SKEPTIC,
@@ -105,7 +105,7 @@ func _test_skeptic_begin_end_preserves_id() -> void:
 func _test_end_preserves_expression_id() -> void:
 	var expression := _new_system()
 	for expression_id in [ExpressionIds.LAUGH, ExpressionIds.SKEPTIC]:
-		_expect(expression.set_equipped_expression(expression_id), "T06 expression setup succeeds: " + String(expression_id))
+		_expect(expression.request_expression_selection(expression_id, "player"), "T06 expression setup succeeds: " + String(expression_id))
 		var pointer_id := 20 if expression_id == ExpressionIds.LAUGH else 21
 		var sequence := 1 if expression_id == ExpressionIds.LAUGH else 3
 		expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, sequence, pointer_id), "player")
@@ -143,7 +143,7 @@ func _test_active_expression_cannot_be_switched() -> void:
 	var expression := _new_system()
 	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 1, 51), "player")
 	_expect(
-		not expression.set_equipped_expression(ExpressionIds.SKEPTIC),
+		not expression.request_expression_selection(ExpressionIds.SKEPTIC, "player"),
 		"T09 active laugh cannot be switched to skeptic"
 	)
 	_expect(
@@ -154,12 +154,12 @@ func _test_active_expression_cannot_be_switched() -> void:
 		_intent(InputIntent.Phase.CANCEL, 2, 51, InputIntent.CancelReason.TOUCH_CANCELLED), "player"
 	)
 	_expect(
-		expression.set_equipped_expression(ExpressionIds.SKEPTIC),
+		expression.request_expression_selection(ExpressionIds.SKEPTIC, "player"),
 		"T09 equipment can switch after the active gesture is cancelled"
 	)
 	expression.handle_expression_intent(_intent(InputIntent.Phase.BEGIN, 3, 52), "player")
 	_expect(
-		not expression.set_equipped_expression(ExpressionIds.LAUGH),
+		not expression.request_expression_selection(ExpressionIds.LAUGH, "player"),
 		"T09 active skeptic cannot be switched back to laugh"
 	)
 	expression.free()

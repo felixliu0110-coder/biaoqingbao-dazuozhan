@@ -36,6 +36,7 @@ func _run_tests() -> void:
 	_test_dynamic_move_origin_never_routes_look()
 	_test_adapter_rejects_second_same_action_owner()
 	_test_adapter_region_removal_cancels_owner()
+	_test_router_get_adapter_returns_bound_instance()
 
 	print("")
 	print("InputRouter tests: %d passed, %d failed" % [_passed, _failed])
@@ -477,6 +478,17 @@ func _test_adapter_region_removal_cancels_owner() -> void:
 	adapter.unregister_region(second_region_id)
 	adapter.free()
 	expression_zone.free()
+
+
+func _test_router_get_adapter_returns_bound_instance() -> void:
+	var adapter := _new_adapter()
+	var router := InputRouter.new()
+	root.add_child(router)
+	router.adapter_path = adapter.get_path()
+	router._bind_adapter()
+	_expect(router.get_adapter() == adapter, "router getter returns the currently bound adapter instance")
+	router.free()
+	adapter.free()
 
 
 func _new_adapter() -> InputAdapter:
