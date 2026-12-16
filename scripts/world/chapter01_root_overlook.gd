@@ -6,11 +6,13 @@ class_name Chapter01RootOverlook
 @export var level_flow_path: NodePath
 @export var branch_path: NodePath
 @export var player_path: NodePath
+@export var motor_path: NodePath
 @export var expression_system_path: NodePath
 
 var _level_flow: LevelFlow
 var _branch: Node3D
 var _player: CharacterBody3D
+var _motor: CharacterMotor
 var _expression_system: ExpressionSystem
 var _canopy_echo_timer: Timer
 var _canopy_signal_left: Node3D
@@ -28,7 +30,10 @@ func _ready() -> void:
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_branch = get_node_or_null(branch_path) as Node3D
 	_player = get_node_or_null(player_path) as CharacterBody3D
+	_motor = get_node_or_null(motor_path) as CharacterMotor
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
+	if not is_instance_valid(_motor):
+		push_error("Chapter01RootOverlook: motor_reference_missing: motor path resolves to no valid CharacterMotor.")
 	_canopy_echo_timer = get_node_or_null("CanopyEchoDelayTimer") as Timer
 	_canopy_signal_left = get_node_or_null("Branch/CanopyEchoLookout/CanopyPauseSignal/LeftLeaf") as Node3D
 	_canopy_signal_right = get_node_or_null("Branch/CanopyEchoLookout/CanopyPauseSignal/RightLeaf") as Node3D
@@ -84,14 +89,16 @@ func _update_canopy_pause_observation(delta: float) -> void:
 	if (
 		not is_instance_valid(_level_flow)
 		or not is_instance_valid(_player)
+		or not is_instance_valid(_motor)
 		or _level_flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL)
 	):
 		return
 	if not _is_player_at_far_canopy_lookout():
 		_canopy_pause_observation_hold = 0.0
 		return
-	var horizontal_speed := Vector2(_player.velocity.x, _player.velocity.z).length()
-	if horizontal_speed > CANOPY_SIGNAL_STILL_SPEED or absf(_player.velocity.y) > 0.25:
+	var snapshot := _motor.get_snapshot()
+	var horizontal_speed := Vector2(snapshot.velocity_snapshot.x, snapshot.velocity_snapshot.z).length()
+	if horizontal_speed > CANOPY_SIGNAL_STILL_SPEED or absf(snapshot.velocity_snapshot.y) > 0.25:
 		_canopy_pause_observation_hold = 0.0
 		return
 	var phase := fposmod(_canopy_signal_elapsed, CANOPY_SIGNAL_CYCLE)

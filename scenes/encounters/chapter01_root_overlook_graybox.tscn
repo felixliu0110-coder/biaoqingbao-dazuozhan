@@ -24,6 +24,7 @@ script = ExtResource("1_branch")
 level_flow_path = NodePath("../../LevelFlow")
 branch_path = NodePath("Branch")
 player_path = NodePath("../../Player")
+motor_path = NodePath("../../Player/CharacterMotor")
 expression_system_path = NodePath("../../ExpressionSystem")
 
 [node name="Branch" type="Node3D" parent="."]

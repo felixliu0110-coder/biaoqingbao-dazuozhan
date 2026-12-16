@@ -57,27 +57,22 @@ func try_contact(
 	var snapshot := _motor.get_snapshot()
 	if not snapshot.grounded or snapshot.landed_event_id <= baseline_landed_event_id:
 		return false
-	if not player.is_on_floor():
-		return false
 	if not is_instance_valid(_valid_floor_body):
 		bounce_rejected.emit(contact_token, &"runtime_missing")
 		return false
 	var expected_floor_collider_id := _valid_floor_body.get_instance_id()
-	if snapshot.floor_collider_id != expected_floor_collider_id:
-		bounce_rejected.emit(contact_token, &"wrong_floor_collider")
-		return false
-	if not _has_valid_floor_contact(player, expected_floor_collider_id):
+	if not _has_valid_floor_contact(snapshot, expected_floor_collider_id):
 		bounce_rejected.emit(contact_token, &"wrong_floor_collider")
 		return false
 
 	var surface_up := global_basis.y.normalized()
-	if player.get_floor_normal().normalized().dot(surface_up) < minimum_floor_normal_dot:
+	if snapshot.floor_normal.normalized().dot(surface_up) < minimum_floor_normal_dot:
 		bounce_rejected.emit(contact_token, &"not_top_contact")
 		return false
 	if (player.global_position - global_position).dot(surface_up) <= 0.0:
 		bounce_rejected.emit(contact_token, &"below_surface")
 		return false
-	if player.velocity.dot(surface_up) > maximum_upward_speed:
+	if snapshot.velocity_snapshot.dot(surface_up) > maximum_upward_speed:
 		return false
 	if not _seed.reserve_bounce_contact(contact_token):
 		return false
@@ -102,13 +97,5 @@ func is_valid_floor_collider(collider: Object) -> bool:
 	return is_instance_valid(_valid_floor_body) and collider == _valid_floor_body
 
 
-func _has_valid_floor_contact(player: CharacterBody3D, expected_floor_collider_id: int) -> bool:
-	var expected_floor_normal := player.get_floor_normal().normalized()
-	for index in player.get_slide_collision_count():
-		var collision := player.get_slide_collision(index)
-		var collider := collision.get_collider()
-		if not is_valid_floor_collider(collider) or collider.get_instance_id() != expected_floor_collider_id:
-			continue
-		if collision.get_normal().normalized().dot(expected_floor_normal) >= 0.9:
-			return true
-	return false
+func _has_valid_floor_contact(snapshot: MotorSnapshot, expected_floor_collider_id: int) -> bool:
+	return snapshot.floor_collider_id == expected_floor_collider_id
