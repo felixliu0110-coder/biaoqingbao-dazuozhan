@@ -205,7 +205,7 @@ func _run_tests() -> void:
 	# A Motor rejection must leave both the seed and player motion untouched.
 	motor.reset_motion(Transform3D(Basis.IDENTITY, Vector3(0.0, 0.6, 0.0)))
 	await _wait_frames(3)
-	var velocity_before_rejected_bounce := player.velocity
+	var velocity_before_rejected_bounce := motor.get_snapshot().velocity_snapshot
 	_expect(
 		not bounce_surface.try_contact(player, &"motor_locked_reject_probe", -1),
 		"locked Motor rejects a otherwise valid bounce contact"
@@ -219,7 +219,7 @@ func _run_tests() -> void:
 		"Motor rejection releases the seed reservation so the same token can retry"
 	)
 	_expect(
-		player.velocity.is_equal_approx(velocity_before_rejected_bounce),
+		motor.get_snapshot().velocity_snapshot.is_equal_approx(velocity_before_rejected_bounce),
 		"Motor rejection does not apply a partial player impulse"
 	)
 	_expect(
@@ -231,12 +231,13 @@ func _run_tests() -> void:
 		bounce_surface.try_contact(player, &"motor_locked_reject_probe", -1),
 		"the same contact token can retry successfully after Motor unlocks"
 	)
+	await _wait_frames(1)
 	_expect(
 		seed.get_state() == ResonanceSeed.State.COOLDOWN,
 		"successful retry consumes the seed only after Motor accepts the impulse"
 	)
 	_expect(
-		player.velocity.y > velocity_before_rejected_bounce.y,
+		motor.get_snapshot().velocity_snapshot.y > velocity_before_rejected_bounce.y,
 		"successful retry applies the previously rejected bounce impulse"
 	)
 	seed.force_reset()

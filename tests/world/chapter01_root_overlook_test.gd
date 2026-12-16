@@ -20,7 +20,14 @@ func _run() -> void:
 	player_shape.height = 1.3
 	player_collider.shape = player_shape
 	player.add_child(player_collider)
+	var motor := CharacterMotor.new()
+	motor.name = "CharacterMotor"
+	player.add_child(motor)
 	world.add_child(player)
+	# The timed pulse sequences rely on scripted anchor positions matching the
+	# previous bare-body fixture; keep the Motor out of the physics loop there
+	# so move_and_slide does not separate the body off the anchor surface.
+	motor.set_physics_process(false)
 
 	var flow := LevelFlow.new()
 	flow.name = "LevelFlow"
@@ -38,6 +45,7 @@ func _run() -> void:
 	var overlook := packed.instantiate() as Chapter01RootOverlook
 	overlook.level_flow_path = NodePath("../LevelFlow")
 	overlook.player_path = NodePath("../Player")
+	overlook.motor_path = NodePath("../Player/CharacterMotor")
 	overlook.expression_system_path = NodePath("../ExpressionSystem")
 	var seed := overlook.get_node("RootEchoSeed") as RootOverlookEchoSeed
 	seed.player_path = NodePath("../../Player")
@@ -100,7 +108,7 @@ func _run() -> void:
 	_expect(landed_on_lookout, "a real CharacterBody3D lands on the revealed lookout platform")
 
 	player.global_position = lookout.global_position + Vector3.UP * 1.0
-	player.velocity = Vector3.ZERO
+	motor.stop_horizontal_motion()
 	expressions.pulse_released.emit(&"root_overlook_test", &"laugh", 1, "player")
 	await process_frame
 	await physics_frame
@@ -108,7 +116,7 @@ func _run() -> void:
 	_expect(not seed.is_collected(), "revealing the seed does not count as collecting it")
 
 	player.global_position = seed.global_position
-	player.velocity = Vector3.ZERO
+	motor.stop_horizontal_motion()
 	await physics_frame
 	await physics_frame
 	_expect(seed.is_collected(), "entering the seed pickup Area3D with the real player body collects it")
@@ -190,19 +198,26 @@ func _run() -> void:
 		await physics_frame
 	_expect(landed_on_far_canopy, "a real CharacterBody3D can cross and land on the far echo lookout")
 
+	motor.set_physics_process(true)
 	player.global_position = canopy_lookout.global_position + Vector3.UP * 0.7
-	player.velocity = Vector3.ZERO
+	motor.stop_horizontal_motion()
+	await physics_frame
 	overlook._canopy_signal_elapsed = 2.4
 	overlook._process(0.9)
 	_expect(not flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL),
 		"the first canopy lookout cannot grant the distant pause observation")
 	player.global_position = bridge_lookout.global_position + Vector3.UP * 0.7
-	player.velocity = Vector3(1.0, 0.0, 0.0)
+	motor.set_physics_process(true)
+	motor.set_motion_locked(false)
+	motor.set_move_direction(Vector3.RIGHT)
+	await physics_frame
+	await physics_frame
 	overlook._canopy_signal_elapsed = 2.4
 	overlook._process(0.9)
 	_expect(not flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL),
 		"moving across the far lookout cannot be mistaken for observing its still signal")
-	player.velocity = Vector3.ZERO
+	motor.set_physics_process(false)
+	motor.reset_motion(Transform3D(Basis.IDENTITY, bridge_lookout.global_position + Vector3.UP * 0.7))
 	overlook._canopy_signal_elapsed = 2.4
 	overlook._process(0.9)
 	_expect(flow.get_progress_snapshot().has_milestone(LevelFlow.MILESTONE_OBSERVED_CANOPY_PAUSE_SIGNAL),
