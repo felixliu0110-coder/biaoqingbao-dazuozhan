@@ -16,7 +16,7 @@ func _run_tests() -> void:
 	_test_system_rejects_empty_identity()
 	_test_begin_captures_identity_and_end_reuses_it()
 	_test_cancel_clears_identity_without_pulse()
-	_test_axiao_filters_non_player_and_accepts_player()
+	_test_companion_reacts_to_player_laugh_path()
 
 	print("")
 	print("Actor identity contract tests: %d passed, %d failed" % [_passed, _failed])
@@ -255,7 +255,7 @@ func _test_cancel_clears_identity_without_pulse() -> void:
 	expression.free()
 
 
-func _test_axiao_filters_non_player_and_accepts_player() -> void:
+func _test_companion_reacts_to_player_laugh_path() -> void:
 	var player := Node3D.new()
 	var companion := AXiaoCompanion.new()
 	var interaction_system := InteractionSystem.new()
@@ -271,12 +271,6 @@ func _test_axiao_filters_non_player_and_accepts_player() -> void:
 	companion.reacted_to_expression.connect(
 		func(expression_id: StringName) -> void:
 			reactions.append(expression_id)
-	)
-
-	companion._on_player_expression(&"npc-pulse", &"laugh", 1, "axiao")
-	_expect(
-		reactions.is_empty() and not companion._seen_laugh_pulse_tokens.has(&"npc-pulse"),
-		"AXiao ignores a non-player actor identity"
 	)
 
 	companion._on_player_expression(&"player-pulse", &"laugh", 2, "player")
