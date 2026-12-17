@@ -4,7 +4,7 @@ class_name TouchControls
 signal expression_selection_requested(expression_id: StringName)
 
 const MIN_BUTTON_SIDE: float = 64.0
-const BASE_BUTTON_SIDE: float = 112.0
+const BASE_BUTTON_SIDE: float = 100.0
 const MIN_UI_SCALE: float = MIN_BUTTON_SIDE / BASE_BUTTON_SIDE
 ## Visual HUD and independent touch regions. InputAdapter owns pointer capture.
 
@@ -231,7 +231,7 @@ func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 	_ui_scale = clampf(minf(layout_rect.size.x / 390.0, layout_rect.size.y / 844.0), MIN_UI_SCALE, 1.35)
 	var margin := 28.0 * _ui_scale
 	var button_side := maxf(MIN_BUTTON_SIDE, BASE_BUTTON_SIDE * _ui_scale)
-	var button_gap := 18.0 * _ui_scale
+	var button_gap := 15.0 * _ui_scale
 	_move_radius = 76.0 * _ui_scale
 	var safe_origin := layout_rect.position
 	var safe_size := layout_rect.size
