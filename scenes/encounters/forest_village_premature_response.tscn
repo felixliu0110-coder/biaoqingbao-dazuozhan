@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/forest_village_premature_response.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/premature_response_resident.gd" id="2_resident"]
@@ -89,6 +89,9 @@ top_radius = 0.18
 bottom_radius = 0.28
 height = 2.0
 radial_segments = 10
+[sub_resource type="CylinderShape3D" id="CylinderShape_bell_trunk"]
+radius = 0.23
+height = 2.0
 
 [sub_resource type="SphereMesh" id="BellTreeCrown"]
 radius = 1.15
@@ -553,6 +556,9 @@ material_override = SubResource("AxiaoHandMat")
 
 [node name="BellTree" type="StaticBody3D" parent="."]
 position = Vector3(6.0, 1.0, 0.3)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BellTree"]
+shape = SubResource("CylinderShape_bell_trunk")
 
 [node name="Trunk" type="MeshInstance3D" parent="BellTree"]
 mesh = SubResource("BellTreeTrunk")

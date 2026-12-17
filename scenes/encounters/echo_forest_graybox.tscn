@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/echo_forest_encounter.gd" id="1_echo"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/echo_forest_entry_landmark_graybox.tscn" id="2_entry_landmark"]
@@ -34,6 +34,9 @@ albedo_color = Color(0.27, 0.34, 0.27, 1)
 [sub_resource type="CylinderMesh" id="CylinderMesh_trunk"]
 top_radius = 0.22
 bottom_radius = 0.34
+height = 2.1
+[sub_resource type="CylinderShape3D" id="CylinderShape_echo_trunk"]
+radius = 0.28
 height = 2.1
 
 [sub_resource type="StandardMaterial3D" id="Material_trunk"]
@@ -148,6 +151,11 @@ position = Vector3(0, 1.05, 0)
 mesh = SubResource("CylinderMesh_trunk")
 material_override = SubResource("Material_trunk")
 
+[node name="TrunkBody" type="StaticBody3D" parent="RealEvent"]
+position = Vector3(0, 1.05, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RealEvent/TrunkBody"]
+shape = SubResource("CylinderShape_echo_trunk")
+
 [node name="BranchPivot" type="Node3D" parent="RealEvent"]
 position = Vector3(0, 1.75, 0)
 
@@ -243,6 +251,11 @@ position = Vector3(0, 1.05, 0)
 mesh = SubResource("CylinderMesh_trunk")
 material_override = SubResource("Material_trunk")
 
+[node name="TrunkBody" type="StaticBody3D" parent="WrongHollow"]
+position = Vector3(0, 1.05, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WrongHollow/TrunkBody"]
+shape = SubResource("CylinderShape_echo_trunk")
+
 [node name="HollowPivot" type="Node3D" parent="WrongHollow"]
 position = Vector3(0, 1.15, 0)
 
@@ -334,6 +347,11 @@ position = Vector3(2.5, 0.2, -1.2)
 position = Vector3(0, 1.05, 0)
 mesh = SubResource("CylinderMesh_trunk")
 material_override = SubResource("Material_trunk")
+
+[node name="TrunkBody" type="StaticBody3D" parent="EchoEvent"]
+position = Vector3(0, 1.05, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EchoEvent/TrunkBody"]
+shape = SubResource("CylinderShape_echo_trunk")
 
 [node name="BranchPivot" type="Node3D" parent="EchoEvent"]
 position = Vector3(0, 1.75, 0)

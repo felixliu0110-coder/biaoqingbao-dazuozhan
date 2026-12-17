@@ -40,8 +40,24 @@ func _run() -> void:
 					var clear_width := east.position.x - west.position.x - west_mesh.bottom_radius - east_mesh.bottom_radius
 					_expect(clear_width >= 3.5,
 						"the entrance remains a broad walk-through opening with no narrow choke point")
-			_expect(_count_collision_nodes(landmark) == 0,
-				"the entrance landmark is visual-only and cannot block player movement")
+
+					# V1: entrance trunks are solid blockers; thin branches and canopy stay visual-only.
+					var west_trunk_body := west.get_node_or_null("TrunkBody") as StaticBody3D
+					var east_trunk_body := east.get_node_or_null("TrunkBody") as StaticBody3D
+					_expect(is_instance_valid(west_trunk_body) and is_instance_valid(east_trunk_body),
+						"both entrance trunks have a solid StaticBody3D blocker")
+					if is_instance_valid(west_trunk_body) and is_instance_valid(east_trunk_body):
+						var west_trunk_shape := west_trunk_body.get_node_or_null("CollisionShape3D") as CollisionShape3D
+						var east_trunk_shape := east_trunk_body.get_node_or_null("CollisionShape3D") as CollisionShape3D
+						_expect(west_trunk_shape != null and west_trunk_shape.shape is CylinderShape3D,
+							"west entrance trunk collision uses a CylinderShape3D")
+						_expect(east_trunk_shape != null and east_trunk_shape.shape is CylinderShape3D,
+							"east entrance trunk collision uses a CylinderShape3D")
+					for tree in [west, east]:
+						for visual_name in ["InnerBranch", "Canopy"]:
+							var visual := tree.get_node_or_null(visual_name) as MeshInstance3D
+							_expect(is_instance_valid(visual) and _count_collision_nodes(visual) == 0,
+								"%s %s stays visual-only with no collision" % [tree.name, visual_name])
 			var route := scene.get_node("World/VillageToEchoPath") as Node3D
 			var final_stone := route.get_node("Stone06") as StaticBody3D
 			var incoming_point := final_stone.global_position

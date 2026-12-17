@@ -1,10 +1,13 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [sub_resource type="CylinderMesh" id="EntryTrunkMesh"]
 top_radius = 0.19
 bottom_radius = 0.29
 height = 2.65
 radial_segments = 7
+[sub_resource type="CylinderShape3D" id="CylinderShape_entry_trunk"]
+radius = 0.24
+height = 2.65
 
 [sub_resource type="CapsuleMesh" id="EntryBranchMesh"]
 radius = 0.105
@@ -35,6 +38,11 @@ position = Vector3(0.0, 1.325, 0.0)
 mesh = SubResource("EntryTrunkMesh")
 material_override = SubResource("EntryBarkMaterial")
 
+[node name="TrunkBody" type="StaticBody3D" parent="WestListeningTree"]
+position = Vector3(0.0, 1.325, 0.0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WestListeningTree/TrunkBody"]
+shape = SubResource("CylinderShape_entry_trunk")
+
 [node name="InnerBranch" type="MeshInstance3D" parent="WestListeningTree"]
 position = Vector3(0.55, 2.15, 0.0)
 rotation_degrees = Vector3(0.0, 0.0, -65.0)
@@ -53,6 +61,11 @@ position = Vector3(2.1, 0.0, 0.0)
 position = Vector3(0.0, 1.325, 0.0)
 mesh = SubResource("EntryTrunkMesh")
 material_override = SubResource("EntryBarkMaterial")
+
+[node name="TrunkBody" type="StaticBody3D" parent="EastListeningTree"]
+position = Vector3(0.0, 1.325, 0.0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EastListeningTree/TrunkBody"]
+shape = SubResource("CylinderShape_entry_trunk")
 
 [node name="InnerBranch" type="MeshInstance3D" parent="EastListeningTree"]
 position = Vector3(-0.55, 2.15, 0.0)
