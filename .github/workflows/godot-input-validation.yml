@@ -3,7 +3,7 @@ name: Godot Runtime Validation
 on:
   push:
     branches:
-      - reconstructed/prototype-4.1-r-phase7-k
+      - reconstructed/b1-03-integrated
     paths:
       - "project.godot"
       - "scripts/input/**"
@@ -26,7 +26,7 @@ on:
       - ".github/workflows/godot-input-validation.yml"
   pull_request:
     branches:
-      - reconstructed/prototype-4.1-r-phase7-k
+      - reconstructed/b1-03-integrated
     paths:
       - "project.godot"
       - "scripts/input/**"
@@ -93,8 +93,32 @@ jobs:
       - name: Run real touch adapter multi-touch movement and camera look integration tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/touch_multitouch_integration_test.gd
 
+      - name: Run actor identity contract tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/actor_identity_contract_test.gd
+
+      - name: Run adapter hot-swap lifecycle tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/adapter_hot_swap_test.gd
+
+      - name: Run concurrent move, look and expression tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/concurrent_move_look_expression_test.gd
+
+      - name: Run expression equipment request tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/expression_equipment_request_test.gd
+
+      - name: Run expression input controls tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/expression_input_controls_test.gd
+
+      - name: Run expression system lifecycle tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/expression_system_lifecycle_test.gd
+
       - name: Run concurrent MOVE and TETHER multi-touch integration tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/input/touch_move_tether_multitouch_integration_test.gd
+
+      - name: Run adapter region begin-guard ownership tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/input/input_adapter_region_begin_guard_test.gd
+
+      - name: Run optional expression system touch controls tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/input/touch_controls_optional_expression_test.gd
 
       - name: Run pulse idempotency lifetime tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/pulse_idempotency_lifetime_test.gd
@@ -217,6 +241,12 @@ jobs:
       - name: Run A-Xiao seed Reacting spatial trigger tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/characters/a_xiao_seed_reacting_test.gd
 
+      - name: Run actor identity binding tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/characters/actor_identity_binding_test.gd
+
+      - name: Run expression pose bridge tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/characters/expression_pose_bridge_test.gd
+
       - name: Run Little Timid encounter playground composition test
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/little_timid_encounter_playground_test.gd
 
@@ -255,3 +285,6 @@ jobs:
 
       - name: Read progress in fresh Godot process
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/save_process_reader_test.gd
+
+      - name: Run motor snapshot consumers tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/motor_snapshot_consumers_test.gd

@@ -1,6 +1,7 @@
 # Godot generated cache and imports
 .godot/
 .import/
+*.uid
 
 # Local export and editor artifacts
 export.cfg
