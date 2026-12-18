@@ -15,6 +15,10 @@ readonly EXPECTED_ERROR_TOUCH_CONTROLS="ERROR: TouchControls: InputAdapter or In
 readonly EXPECTED_ERROR_MOTOR_MISSING="ERROR: Chapter01RootOverlook: motor_reference_missing: motor path resolves to no valid CharacterMotor."
 readonly EXPECTED_ERROR_MAX_OCCURRENCES=2
 
+# Script-level log file path, kept global so the EXIT cleanup can reach it.
+# Initialized empty; created only after argument validation succeeds.
+LOG_FILE=""
+
 # classify_godot_log <log_file> -> 0 when the log is clean (allowed defensive
 # messages only), 1 otherwise. SCRIPT ERROR: and any unknown ERROR: fail.
 classify_godot_log() {
@@ -55,18 +59,23 @@ classify_godot_log() {
 	return 0
 }
 
+cleanup() {
+	if [[ -n "$LOG_FILE" && -f "$LOG_FILE" ]]; then
+		rm -f "$LOG_FILE"
+	fi
+}
+
 main() {
 	if [[ $# -eq 0 ]]; then
 		echo "usage: run-godot-checked.sh <godot arguments...>" >&2
 		exit 2
 	fi
 
-	local log_file
-	log_file="$(mktemp)"
-	trap 'rm -f "$log_file"' EXIT
+	LOG_FILE="$(mktemp)"
+	trap cleanup EXIT
 
 	set +e
-	timeout --signal=TERM --kill-after=10s "${GODOT_TIMEOUT_SECONDS:-90}s" godot --headless --path . "$@" 2>&1 | tee "$log_file"
+	timeout --signal=TERM --kill-after=10s "${GODOT_TIMEOUT_SECONDS:-90}s" godot --headless --path . "$@" 2>&1 | tee "$LOG_FILE"
 	local godot_status="${PIPESTATUS[0]}"
 	if [[ "$godot_status" -eq 124 ]]; then
 		echo "Godot exceeded the per-process limit of ${GODOT_TIMEOUT_SECONDS:-90}s." >&2
@@ -79,7 +88,7 @@ main() {
 		exit "$godot_status"
 	fi
 
-	classify_godot_log "$log_file"
+	classify_godot_log "$LOG_FILE"
 }
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
