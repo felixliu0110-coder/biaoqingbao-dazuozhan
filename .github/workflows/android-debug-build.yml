@@ -5,7 +5,7 @@ on:
   # workflow_dispatch is retained for repositories where this workflow is on the default branch.
   push:
     branches:
-      - reconstructed/prototype-4.1-r-phase7-k
+      - reconstructed/b1-03-integrated
     paths:
       - ".github/workflows/android-debug-build.yml"
       - "project.godot"
@@ -30,7 +30,7 @@ jobs:
     timeout-minutes: 45
     env:
       GODOT_VERSION: "4.7.2"
-      ANDROID_PACKAGE_NAME: "com.felixliu.biaoqingbao.dev"
+      ANDROID_PACKAGE_NAME: "com.felixliu.biaoqingbao.dev.ci"
     steps:
       - name: Checkout exact triggering commit
         uses: actions/checkout@v4
