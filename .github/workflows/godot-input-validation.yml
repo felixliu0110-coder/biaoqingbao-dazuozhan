@@ -56,6 +56,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Run checker log classifier self-test
+        run: bash scripts/ci/checker_log_classification_test.sh
+
       - name: Install Godot 4.7.2 Stable
         uses: chickensoft-games/setup-godot@v2
         with:
