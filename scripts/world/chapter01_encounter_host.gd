@@ -3,6 +3,15 @@ class_name Chapter01EncounterHost
 ## Composes the Little Timid encounter with the chapter's single shared runtime.
 ## This host owns only encounter entry/exit and player-facing status presentation.
 
+## Recovery confirmation policy: a fall entering the moss trigger only opens a
+## pending contact; recovery is confirmed after N consecutive stable-grounding
+## frames on the moss shelf, and an abandoned pending times out after T frames.
+const RECOVERY_CONFIRM_FRAMES: int = 6
+const RECOVERY_PENDING_TIMEOUT: int = 30
+const RECOVERY_REGION_X: float = 4.0
+const RECOVERY_REGION_Z_MIN: float = -36.5
+const RECOVERY_REGION_Z_MAX: float = -26.5
+
 @export var player_path: NodePath
 @export var motor_path: NodePath
 @export var tether_resolver_path: NodePath
@@ -28,6 +37,7 @@ var _touch_controls: TouchControls
 var _instructions: Label
 var _level_flow: LevelFlow
 var _recovery_trigger: Area3D
+var _recovery_ground: StaticBody3D
 var _exit_trigger: Area3D
 var _root_bridge: RootBridgeController
 var _companion: LittleTimidCompanion
@@ -39,6 +49,11 @@ var _completion_locked_run_id: StringName = &""
 var _initialized: bool = false
 var _suppress_restore_reconcile_once: bool = false
 var _entry_poll_suspended_frames: int = 0
+## Moss recovery pending-contact state (host-private; not part of the motor snapshot).
+var _recovery_pending: bool = false
+var _recovery_pending_tick: int = -1
+var _recovery_valid_run: int = 0
+var _recovery_confirmed_this_run: bool = false
 
 
 func _physics_process(_delta: float) -> void:
@@ -47,6 +62,9 @@ func _physics_process(_delta: float) -> void:
 	if _entry_poll_suspended_frames > 0:
 		_entry_poll_suspended_frames -= 1
 		return
+	# Recovery pending polling must run whether or not the encounter run is active;
+	# the exit/bounds branches below early-return and must not skip it.
+	_poll_recovery_pending()
 	if _encounter.is_run_active():
 		# The player may enter the exit volume while still airborne. Keep checking
 		# until the motor confirms stable contact with EastLanding.
@@ -61,7 +79,14 @@ func _physics_process(_delta: float) -> void:
 		return
 	# Area3D body_entered can be missed after a teleport/reset. Poll the
 	# authoritative overlap so re-entering the gorge always restores its controls.
-	if not _completed_this_session and is_instance_valid(_bounds) and _bounds.overlaps_body(_player):
+	# The restore suspension window must not be skipped here: stale overlap caches
+	# in the first ticks after teleport must not open a fresh run and reset the lock.
+	if (
+		_entry_poll_suspended_frames <= 0
+		and not _completed_this_session
+		and is_instance_valid(_bounds)
+		and _bounds.overlaps_body(_player)
+	):
 		_start_encounter_run_if_needed()
 
 
@@ -210,6 +235,8 @@ func _resolve_runtime_nodes() -> void:
 	_level_flow = get_node_or_null(level_flow_path) as LevelFlow
 	_recovery_trigger = get_node_or_null(recovery_trigger_path) as Area3D
 	_exit_trigger = get_node_or_null(exit_trigger_path) as Area3D
+	if is_instance_valid(_recovery_trigger):
+		_recovery_ground = _recovery_trigger.get_parent().get_node_or_null("../Geometry/MossRecoveryGround") as StaticBody3D
 	_root_bridge = get_node_or_null(root_bridge_path) as RootBridgeController
 	_companion = get_node_or_null(companion_path) as LittleTimidCompanion
 	_tether_presenter = get_node_or_null(tether_presenter_path) as TetherConnectionPresenter
@@ -248,6 +275,10 @@ func _start_encounter_run_if_needed() -> void:
 		push_error("Chapter01EncounterHost: encounter run could not start.")
 		return
 	_completion_locked_run_id = &""
+	# A genuinely new encounter run earns an independent recovery qualification;
+	# the previous run's recovery lock does not carry over.
+	_recovery_confirmed_this_run = false
+	_clear_recovery_pending()
 	_touch_controls.set_tether_mode(true)
 	_tether_presenter.begin_run(run_id)
 	_set_instruction("前方的根桥断开了。观察风和藤蔓，点按「牵念」建立连接；连接后可以自由移动和跳跃。再点一次可主动断开。")
@@ -269,6 +300,9 @@ func _on_respawn_started() -> void:
 	_touch_controls.set_tether_active(false)
 	_touch_controls.set_tether_mode(false)
 	_suppress_restore_reconcile_once = true
+	# Drop any stale recovery pending contact before the teleport. This clears the
+	# pending triple only; it does not reset the current run's confirmed lock.
+	_clear_recovery_pending()
 
 
 func _on_east_exit_trigger_body_entered(body: Node3D) -> void:
@@ -280,9 +314,73 @@ func _on_east_exit_trigger_body_entered(body: Node3D) -> void:
 func _on_moss_recovery_trigger_body_entered(body: Node3D) -> void:
 	if body != _player:
 		return
+	# The moss shelf is a safe failure surface, not a second route. Entering the
+	# volume only opens a pending contact; the encounter/respawn sequence waits
+	# until the motor reports stable grounding on the moss (see _poll_recovery_pending).
+	if _recovery_confirmed_this_run:
+		return
+	_begin_recovery_pending()
+
+
+func _begin_recovery_pending() -> void:
+	if _recovery_pending:
+		return
+	_recovery_pending = true
+	_recovery_pending_tick = _motor.get_snapshot().physics_tick if is_instance_valid(_motor) else -1
+	_recovery_valid_run = 0
+
+
+func _clear_recovery_pending() -> void:
+	_recovery_pending = false
+	_recovery_pending_tick = -1
+	_recovery_valid_run = 0
+
+
+func _in_recovery_region(pos: Vector3) -> bool:
+	return absf(pos.x) <= RECOVERY_REGION_X and pos.z >= RECOVERY_REGION_Z_MIN and pos.z <= RECOVERY_REGION_Z_MAX
+
+
+func _poll_recovery_pending() -> void:
+	if not is_instance_valid(_player) or not is_instance_valid(_motor):
+		_clear_recovery_pending()
+		return
+	# body_entered can be missed after a teleport/reset; the authoritative overlap
+	# starts a pending contact the same way the signal handler would.
+	if not _recovery_pending and not _recovery_confirmed_this_run:
+		if is_instance_valid(_recovery_trigger) and _recovery_trigger.overlaps_body(_player):
+			_begin_recovery_pending()
+		else:
+			return
+
+	var snap := _motor.get_snapshot()
+	var pos := _player.global_position
+	var inside := is_instance_valid(_recovery_trigger) and _recovery_trigger.overlaps_body(_player)
+	var region := _in_recovery_region(pos)
+	if not inside and not region:
+		_clear_recovery_pending()
+		return
+
+	var valid: bool = snap.grounded and is_instance_valid(_recovery_ground) \
+		and snap.floor_collider_id == _recovery_ground.get_instance_id() and region
+	if valid:
+		_recovery_valid_run += 1
+	else:
+		_recovery_valid_run = 0
+
+	if _recovery_valid_run >= RECOVERY_CONFIRM_FRAMES:
+		_confirm_recovery()
+		return
+	if _recovery_pending_tick >= 0 and snap.physics_tick - _recovery_pending_tick >= RECOVERY_PENDING_TIMEOUT:
+		_clear_recovery_pending()
+
+
+func _confirm_recovery() -> void:
+	# Lock this run before ending the tether: the recovery lock survives the abort,
+	# restore and respawn of this run; it only resets when a new run begins.
+	_recovery_confirmed_this_run = true
+	_clear_recovery_pending()
 	# The moss shelf is a safe failure surface, not a second route. Close the
-	# encounter explicitly before asking LevelFlow to move the player: respawn is
-	# not itself a reliable encounter-lifecycle event in every recovery path.
+	# encounter explicitly before asking LevelFlow to move the player.
 	if _encounter.is_run_active():
 		_encounter.abort_run(&"player_motion_reset")
 	_tether_presenter.end_run()
@@ -430,6 +528,9 @@ func _on_run_aborted(run_id: StringName, reason: StringName) -> void:
 	if is_instance_valid(_touch_controls):
 		_touch_controls.set_tether_active(false)
 		_touch_controls.set_tether_mode(false)
+	# An abort drops any pending contact, but must not reset the confirmed recovery
+	# lock; the lock is cleared only when a fresh encounter run begins.
+	_clear_recovery_pending()
 	if reason == &"player_left_encounter_bounds":
 		_set_instruction("你离开了断根风道。准备好后，可以重新走近尝试。")
 	elif reason in [&"player_motion_reset", &"player_out_of_bounds"]:
