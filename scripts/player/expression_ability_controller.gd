@@ -1,8 +1,6 @@
 extends Node
 class_name ExpressionAbilityController
-## 表情能力层：让表情改变玩家当下的行动与感知。
-## 欢笑 = 地面弹跃（改变移动状态）；质疑 = 附近线索显形（改变信息可见性）。
-## 只监听 ExpressionSystem.pulse_released，不接管表达结算、里程碑或输入契约。
+## Contextual expressions take priority; self-only abilities are used only when no target accepts the pulse.
 
 const LAUGH_HOP_IMPULSE: float = 4.2
 const REVEAL_RADIUS: float = 8.0
@@ -13,10 +11,12 @@ const REVEAL_GROUP: StringName = &"skeptic_revealable"
 @export var expression_system_path: NodePath
 @export var motor_path: NodePath
 @export var player_path: NodePath
+@export var world_interaction_path: NodePath
 
 var _expression_system: ExpressionSystem
 var _motor: CharacterMotor
 var _player: Node3D
+var _world_interaction: WorldInteraction
 var _handled_pulses: Dictionary = {}
 var _revealed: Dictionary = {}
 var _reveal_time_left: float = 0.0
@@ -26,6 +26,7 @@ func _ready() -> void:
 	_expression_system = get_node_or_null(expression_system_path) as ExpressionSystem
 	_motor = get_node_or_null(motor_path) as CharacterMotor
 	_player = get_node_or_null(player_path) as Node3D
+	_world_interaction = get_node_or_null(world_interaction_path) as WorldInteraction
 	if is_instance_valid(_expression_system):
 		_expression_system.pulse_released.connect(_on_pulse_released)
 
@@ -48,6 +49,18 @@ func _on_pulse_released(pulse_token: StringName, expression_id: StringName, _inp
 	if _handled_pulses.has(pulse_token):
 		return
 	_handled_pulses[pulse_token] = true
+	call_deferred("_dispatch_self_ability", pulse_token, expression_id)
+
+
+func _dispatch_self_ability(pulse_token: StringName, expression_id: StringName) -> void:
+	if is_instance_valid(_world_interaction):
+		var result := _world_interaction.get_result(pulse_token)
+		if not result.is_empty():
+			if int(result.get("status", WorldInteraction.Status.REJECTED)) == WorldInteraction.Status.ACCEPTED:
+				return
+			var reason: StringName = result.get("reason", &"")
+			if reason not in [&"no_target", &"out_of_range", &"occluded", &"unsupported", &"resolution_failed"]:
+				return
 	if expression_id == ExpressionIds.LAUGH:
 		_apply_laugh_hop(pulse_token)
 	elif expression_id == ExpressionIds.SKEPTIC:

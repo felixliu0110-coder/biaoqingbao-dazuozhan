@@ -81,6 +81,10 @@ var _left_arm: Node3D
 var _right_arm: Node3D
 var _idle_time: float = 0.0
 var _speech_time_left: float = 0.0
+var _social_memory_record: Dictionary = {}
+var _social_memory_target: Node3D
+var _social_memory_pose_time_left: float = 0.0
+var _social_memory_replay_pending: bool = false
 var _reaction_time_left: float = 0.0
 var _listening_reaction_time_left: float = 0.0
 var _sharing_reaction_time_left: float = 0.0
@@ -675,6 +679,7 @@ func _process(delta: float) -> void:
 	_shell_resonance_time_left = maxf(0.0, _shell_resonance_time_left - delta)
 	_consume_seed_reacting_presentation()
 	_speech_time_left = maxf(0.0, _speech_time_left - delta)
+	_social_memory_pose_time_left = maxf(0.0, _social_memory_pose_time_left - delta)
 	_update_wander(delta)
 
 	if is_instance_valid(_visual_root):
@@ -742,7 +747,10 @@ func _process(delta: float) -> void:
 		_right_arm.rotation.x = lerp_angle(_right_arm.rotation.x, target_x, arm_follow)
 
 	var facing_direction := _wander_direction
-	if _should_wait_with_shy_shell() and not _is_player_within_reaction_range():
+	if _social_memory_pose_time_left > 0.0 and is_instance_valid(_social_memory_target):
+		facing_direction = _social_memory_target.global_position - global_position
+		facing_direction.y = 0.0
+	elif _should_wait_with_shy_shell() and not _is_player_within_reaction_range():
 		facing_direction = _shy_shell_pod.global_position - global_position
 		facing_direction.y = 0.0
 	elif _shell_resonance_time_left > 0.0 and is_instance_valid(_shy_shell_pod) and not _is_player_within_reaction_range():
@@ -984,6 +992,33 @@ func get_interaction_count() -> int:
 	return _interaction_count
 
 
+func remember_social_event(record: Dictionary, target: Node3D) -> bool:
+	if record.is_empty() or not is_instance_valid(target):
+		return false
+	var outcome := StringName(record.get("outcome", ""))
+	if outcome != &"misread" and outcome != &"shared":
+		return false
+	_social_memory_record = record.duplicate(true)
+	_social_memory_target = target
+	_social_memory_pose_time_left = 1.25
+	_social_memory_replay_pending = true
+	_reaction_time_left = 0.0
+	if outcome == &"misread":
+		_listening_reaction_time_left = maxf(_listening_reaction_time_left, 1.0)
+		_startle_reaction_time_left = maxf(_startle_reaction_time_left, 0.45)
+	else:
+		_sharing_reaction_time_left = maxf(_sharing_reaction_time_left, 1.0)
+	return true
+
+
+func get_social_memory_record() -> Dictionary:
+	return _social_memory_record.duplicate(true)
+
+
+func get_social_memory_replay_pending() -> bool:
+	return _social_memory_replay_pending
+
+
 func _on_player_expression(pulse_token: StringName, expression_id: StringName, _sequence: int, _actor_id: String) -> void:
 	if expression_id != &"laugh" or pulse_token.is_empty() or not is_instance_valid(_player):
 		return
@@ -993,6 +1028,17 @@ func _on_player_expression(pulse_token: StringName, expression_id: StringName, _
 		return
 
 	_seen_laugh_pulse_tokens[pulse_token] = true
+
+	if _social_memory_replay_pending:
+		_social_memory_replay_pending = false
+		_reaction_time_left = 0.0
+		reacted_to_expression.emit(expression_id)
+		if _social_memory_record.get("outcome", "") == "misread":
+			_listening_reaction_time_left = maxf(_listening_reaction_time_left, 1.15)
+			_startle_reaction_time_left = maxf(_startle_reaction_time_left, 0.42)
+		else:
+			_sharing_reaction_time_left = maxf(_sharing_reaction_time_left, 1.15)
+		return
 
 	_reaction_time_left = 0.72
 	if _has_learned_not_to_assume():

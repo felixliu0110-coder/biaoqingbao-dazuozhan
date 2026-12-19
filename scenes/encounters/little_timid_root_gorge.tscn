@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/little_timid_encounter_controller.gd" id="1_encounter"]
 [ext_resource type="Script" path="res://scripts/world/tetherable_anchor.gd" id="2_tether_anchor"]
@@ -8,6 +8,9 @@
 [ext_resource type="Script" path="res://scripts/world/directed_route_gate.gd" id="6_route_gate"]
 [ext_resource type="Script" path="res://scripts/world/root_bridge_motion_controller.gd" id="7_bridge_motion"]
 [ext_resource type="Script" path="res://scripts/world/tether_connection_presenter.gd" id="8_tether_presenter"]
+[ext_resource type="PackedScene" path="res://scenes/encounters/rolling_bell_graybox.tscn" id="9_rolling_bell"]
+[ext_resource type="Script" path="res://scripts/world/chapter01_expression_encounter.gd" id="10_social_encounter"]
+[ext_resource type="Script" path="res://scripts/world/expression_target_registration.gd" id="11_expression_registration"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_blockout"]
 size = Vector3(1, 1, 1)
@@ -165,6 +168,9 @@ script = ExtResource("3_root_bridge")
 [node name="BridgeMotion" type="Node" parent="Mechanisms"]
 script = ExtResource("7_bridge_motion")
 
+[node name="RollingBell" parent="Mechanisms" instance=ExtResource("9_rolling_bell")]
+position = Vector3(-3.8, 0.24, -4.2)
+
 [node name="VineConnectionTargets" type="Node3D" parent="Mechanisms"]
 
 [node name="NearVineTarget" type="StaticBody3D" parent="Mechanisms/VineConnectionTargets"]
@@ -192,6 +198,9 @@ shape = SubResource("SphereShape_anchor")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Mechanisms/VineConnectionTargets/FarVineTarget"]
 mesh = SubResource("SphereMesh_anchor")
+
+[node name="BellPerch" type="Marker3D" parent="Geometry"]
+position = Vector3(-4.6, 1.65, -3.8)
 
 [node name="Characters" type="Node3D" parent="."]
 
@@ -368,6 +377,21 @@ collision_mask = 1
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RouteEvidence/EastExitTrigger"]
 shape = SubResource("BoxShape_east_exit_trigger")
+
+[node name="ExpressionTargetRegistration" type="Node" parent="."]
+script = ExtResource("11_expression_registration")
+resolver_path = NodePath("../../../../TargetResolver")
+target_path = NodePath("Characters/LittleTimid")
+stable_instance_id = &"chapter01_little_timid_social"
+
+[node name="Chapter01ExpressionEncounter" type="Node" parent="."]
+script = ExtResource("10_social_encounter")
+player_path = NodePath("../../../../Player")
+world_interaction_path = NodePath("../../../../WorldInteraction")
+axiao_path = NodePath("../../../../AXiao")
+companion_path = NodePath("../Characters/LittleTimid")
+bell_path = NodePath("../Mechanisms/RollingBell")
+bell_perch_path = NodePath("../Geometry/BellPerch")
 
 [node name="Presentation" type="Node3D" parent="."]
 script = ExtResource("8_tether_presenter")

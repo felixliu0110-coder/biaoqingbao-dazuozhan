@@ -6,6 +6,8 @@ class_name LittleTimidCompanion
 signal state_changed(state: int, run_id: StringName)
 signal anchor_fact_changed(active: bool, run_id: StringName)
 
+enum SocialState { INACTIVE, TENSE, OPEN, WITHDRAWN, SHARED }
+
 enum State {
 	OBSERVING,
 	ALERTED,
@@ -25,6 +27,12 @@ enum State {
 @export_range(0.0, 1.0, 0.01) var waypoint_arrival_radius: float = 0.18
 
 var _state: int = State.OBSERVING
+var _social_active: bool = false
+var _social_state: int = SocialState.INACTIVE
+var _social_move_active: bool = false
+var _social_move_target: Vector3 = Vector3.ZERO
+var _social_move_speed: float = 0.82
+var _social_seen_pulse_tokens: Dictionary = {}
 var _run_id: StringName = &""
 var _run_active: bool = false
 var _player_tether_active: bool = false
@@ -70,8 +78,19 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var social_motion_allowed := _social_active and _social_move_active and (not _run_active or _state == State.OBSERVING)
 	if _run_active and _state == State.APPROACHING_ANCHOR:
 		_update_approach_velocity()
+	elif social_motion_allowed:
+		var social_offset := _social_move_target - global_position
+		social_offset.y = 0.0
+		if social_offset.length() <= 0.16:
+			velocity.x = 0.0
+			velocity.z = 0.0
+		else:
+			var social_direction := social_offset.normalized()
+			velocity.x = social_direction.x * _social_move_speed
+			velocity.z = social_direction.z * _social_move_speed
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, approach_speed * 4.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, approach_speed * 4.0 * delta)
@@ -86,6 +105,13 @@ func _physics_process(delta: float) -> void:
 
 	if _run_active and _state == State.APPROACHING_ANCHOR:
 		_check_approach_arrival()
+	elif social_motion_allowed:
+		var remaining := _social_move_target - global_position
+		remaining.y = 0.0
+		if remaining.length() <= 0.18 and is_on_floor():
+			_social_move_active = false
+			velocity.x = 0.0
+			velocity.z = 0.0
 
 
 func _ready() -> void:
@@ -425,12 +451,133 @@ func _update_visual_pose(delta: float) -> void:
 	left_target.x -= _wind_warning_strength * 0.22
 	right_target.x -= _wind_warning_strength * 0.22
 	body_target.z += _wind_warning_strength * 0.035
+	match _social_state:
+		SocialState.TENSE:
+			body_target.x = _visual_root_base.x + 0.10
+			left_target.z = -0.28
+			right_target.z = 0.28
+			left_target.x = -0.10
+			right_target.x = -0.10
+		SocialState.OPEN:
+			body_target.x = _visual_root_base.x - 0.025
+			left_target.z = -0.48
+			right_target.z = 0.48
+			left_target.x = -0.18
+			right_target.x = -0.18
+		SocialState.WITHDRAWN:
+			body_target.x = _visual_root_base.x + 0.22
+			left_target.z = -0.06
+			right_target.z = 0.06
+			left_target.x = 0.22
+			right_target.x = 0.22
+		SocialState.SHARED:
+			body_target.x = _visual_root_base.x - 0.08
+			left_target.z = -0.58
+			right_target.z = 0.58
+			left_target.x = -0.22
+			right_target.x = -0.22
 	if is_instance_valid(_visual_root):
 		_visual_root.rotation = _visual_root.rotation.lerp(body_target, clampf(delta * 5.0, 0.0, 1.0))
 	if is_instance_valid(_left_arm):
 		_left_arm.rotation = _left_arm.rotation.lerp(left_target, clampf(delta * 8.0, 0.0, 1.0))
 	if is_instance_valid(_right_arm):
 		_right_arm.rotation = _right_arm.rotation.lerp(right_target, clampf(delta * 8.0, 0.0, 1.0))
+
+
+func begin_social_encounter() -> bool:
+	if _social_active:
+		return true
+	_social_active = true
+	_social_state = SocialState.TENSE
+	_social_move_active = false
+	_social_seen_pulse_tokens.clear()
+	return true
+
+
+func set_social_open() -> bool:
+	if not _social_active or _social_state != SocialState.TENSE:
+		return false
+	_social_state = SocialState.OPEN
+	return true
+
+
+func supports_expression(expression_id: StringName) -> bool:
+	return _social_active and expression_id == ExpressionIds.LAUGH
+
+
+func can_receive_expression(expression_id: StringName) -> bool:
+	return supports_expression(expression_id) and _social_state in [SocialState.TENSE, SocialState.OPEN]
+
+
+func receive_expression(pulse_token: StringName, expression_id: StringName) -> bool:
+	if pulse_token.is_empty() or _social_seen_pulse_tokens.has(pulse_token) or not can_receive_expression(expression_id):
+		return false
+	_social_seen_pulse_tokens[pulse_token] = true
+	if _social_state == SocialState.TENSE:
+		_social_state = SocialState.WITHDRAWN
+	elif _social_state == SocialState.OPEN:
+		_social_state = SocialState.SHARED
+	else:
+		return false
+	return true
+
+
+func get_expression_point() -> Vector3:
+	return global_position + Vector3.UP * 1.05
+
+
+func get_social_state() -> int:
+	return _social_state
+
+
+func get_social_state_name() -> StringName:
+	match _social_state:
+		SocialState.TENSE:
+			return &"tense"
+		SocialState.OPEN:
+			return &"open"
+		SocialState.WITHDRAWN:
+			return &"withdrawn"
+		SocialState.SHARED:
+			return &"shared"
+	return &"inactive"
+
+
+func move_socially_away_from(source_position: Vector3) -> bool:
+	if not _social_active or _social_state != SocialState.WITHDRAWN:
+		return false
+	var direction := global_position - source_position
+	direction.y = 0.0
+	if direction.length_squared() <= 0.0001:
+		direction = global_transform.basis.x
+		direction.y = 0.0
+	if direction.length_squared() <= 0.0001:
+		direction = Vector3.RIGHT
+	_social_move_target = global_position + direction.normalized() * 1.05
+	_social_move_speed = 1.0
+	_social_move_active = true
+	return true
+
+
+func move_socially_to(target_position: Vector3) -> bool:
+	if not _social_active or _social_state != SocialState.SHARED:
+		return false
+	var target := target_position
+	target.y = global_position.y
+	_social_move_target = target
+	_social_move_speed = 0.78
+	_social_move_active = global_position.distance_to(target) > 0.18
+	return true
+
+
+func is_social_movement_complete() -> bool:
+	return not _social_move_active
+
+
+func finish_social_shared_action() -> void:
+	_social_move_active = false
+	velocity.x = 0.0
+	velocity.z = 0.0
 
 
 func get_state() -> int:

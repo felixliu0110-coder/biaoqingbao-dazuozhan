@@ -408,6 +408,7 @@ script = ExtResource("50_expression_ability")
 expression_system_path = NodePath("../ExpressionSystem")
 motor_path = NodePath("../Player/CharacterMotor")
 player_path = NodePath("../Player")
+world_interaction_path = NodePath("../WorldInteraction")
 
 [node name="ExpressionPoseBridge" type="Node" parent="."]
 script = ExtResource("49_expression_pose_bridge")

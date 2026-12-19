@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/rolling_bell.gd" id="1_rolling_bell"]
+
+[sub_resource type="SphereShape3D" id="SphereShape_bell"]
+radius = 0.22
+
+[sub_resource type="SphereMesh" id="SphereMesh_bell"]
+radius = 0.22
+height = 0.44
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="Material_bell"]
+albedo_color = Color(0.82, 0.62, 0.22, 1)
+metallic = 0.52
+roughness = 0.38
+
+[node name="RollingBell" type="RigidBody3D"]
+mass = 0.38
+linear_damp = 0.72
+angular_damp = 0.82
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 4
+script = ExtResource("1_rolling_bell")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape_bell")
+
+[node name="BellMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_bell")
+material_override = SubResource("Material_bell")
+
+[node name="Clapper" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.19, 0)
+mesh = SubResource("SphereMesh_bell")
+material_override = SubResource("Material_bell")
+scale = Vector3(0.28, 0.28, 0.28)
+
+[node name="ChimeAudio" type="AudioStreamPlayer3D" parent="."]
+unit_size = 3.5
+max_distance = 11.0
+volume_db = -5.0

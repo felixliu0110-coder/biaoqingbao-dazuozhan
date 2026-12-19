@@ -111,6 +111,12 @@ jobs:
       - name: Run expression input controls tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/expression_input_controls_test.gd
 
+      - name: Run expression ability context tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/expression_ability_context_test.gd
+
+      - name: Run chapter one expression encounter tests
+        run: bash scripts/ci/run-godot-checked.sh --script res://tests/world/chapter01_expression_encounter_test.gd
+
       - name: Run expression system lifecycle tests
         run: bash scripts/ci/run-godot-checked.sh --script res://tests/player/expression_system_lifecycle_test.gd
 
