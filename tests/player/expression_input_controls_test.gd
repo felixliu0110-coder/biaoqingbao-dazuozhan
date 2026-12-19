@@ -139,7 +139,7 @@ func _test_eic_03_release_region_gesture_lifecycle() -> void:
 	var adapter := fixture["adapter"] as InputAdapter
 	var expression := fixture["expression"] as ExpressionSystem
 	var controls := fixture["controls"] as Control
-	var release_zone := controls.get("_release_zone") as Control
+	var release_zone := controls.get("_laugh_option_button") as Control
 	var center := _region_center(release_zone)
 
 	_pulse_releases.clear()
@@ -237,15 +237,15 @@ func _test_eic_04_unsupported_expression_is_rejected() -> void:
 	)
 
 	_expect(
-		controls_source.count("InputIntent.Action.EXPRESSION") == 1,
-		"EIC-04: TouchControls registers exactly one EXPRESSION region (the release region)"
+		controls_source.count("InputIntent.Action.EXPRESSION") == 2,
+		"EIC-04: TouchControls registers two direct EXPRESSION regions (laugh and skeptic)"
 	)
 	_expect(
-		controls_source.contains("_release_zone")
-		and controls_source.contains("_expression_entry_button")
-		and not controls_source.contains("_on_laugh_begin_guard")
-		and not controls_source.contains("_on_skeptic_begin_guard"),
-		"EIC-04: release region and GUI entry are present, old begin guards are gone"
+		controls_source.contains("_laugh_option_button")
+		and controls_source.contains("_skeptic_option_button")
+		and controls_source.contains("_on_laugh_begin_guard")
+		and controls_source.contains("_on_skeptic_begin_guard"),
+		"EIC-04: direct laugh/skeptic regions with begin guards are present"
 	)
 	_expect(
 		ids_source.contains("const LAUGH")
