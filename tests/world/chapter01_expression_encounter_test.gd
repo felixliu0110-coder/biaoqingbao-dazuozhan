@@ -23,6 +23,7 @@ func _run() -> void:
 	var misread_player := misread_world.get_node("Player") as CharacterBody3D
 	misread_player.global_position = misread_companion.global_position + Vector3(0.0, 0.0, 3.0)
 	var initial_position := misread_companion.global_position
+	var initial_bell_position := misread_bell.global_position
 	await process_frame
 	if misread_event.get_phase() == Chapter01ExpressionEncounter.Phase.WAITING:
 		_expect(misread_event.start_event(), "social encounter starts once the player reaches the small companion")
@@ -41,8 +42,12 @@ func _run() -> void:
 	_expect(misread_event.get_phase() == Chapter01ExpressionEncounter.Phase.MISREAD, "laughing during tension selects the misread outcome")
 	_expect(misread_companion.get_social_state() == LittleTimidCompanion.SocialState.WITHDRAWN, "the companion withdraws instead of displaying a text-only failure")
 	_expect(misread_companion.global_position.distance_to(initial_position) > 0.12, "the companion's body physically retreats from the player")
-	_expect(misread_bell.get_chime_count() > 0, "the bell physically moves and produces a chime in the misread branch")
+	_expect(misread_bell.get_chime_count() > 0, "the bell produces a real chime in the misread branch")
+	_expect(misread_bell.global_position.distance_to(initial_bell_position) > 0.12,
+		"the bell's rigid body physically rolls away after the misunderstanding")
 	_expect(misread_axiao.get_social_memory_record().get("outcome", "") == "misread", "A-Xiao records the concrete misread event")
+	_expect(is_zero_approx(misread_axiao.get_social_demo_time_left()) and is_zero_approx(misread_axiao._reaction_time_left) and misread_axiao._listening_reaction_time_left > 0.0,
+		"A-Xiao visibly stops laughing and turns to attend to the companion's withdrawal")
 	misread_world.queue_free()
 	await process_frame
 
