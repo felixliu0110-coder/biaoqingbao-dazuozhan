@@ -1,4 +1,4 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=32 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/echo_forest_encounter.gd" id="1_echo"]
 [ext_resource type="PackedScene" path="res://scenes/encounters/echo_forest_entry_landmark_graybox.tscn" id="2_entry_landmark"]
@@ -72,6 +72,12 @@ size = Vector3(4.4, 2.2, 0.32)
 
 [sub_resource type="BoxShape3D" id="BoxShape_root_gate"]
 size = Vector3(4.4, 2.2, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_root_gate_rail"]
+size = Vector3(3.8, 2.2, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape_root_gate_rail"]
+size = Vector3(3.8, 2.2, 0.32)
 
 [sub_resource type="StandardMaterial3D" id="Material_root_gate"]
 albedo_color = Color(0.26, 0.19, 0.13, 1)
@@ -280,6 +286,26 @@ shape = SubResource("BoxShape_root_gate")
 [node name="GateMesh" type="MeshInstance3D" parent="RootGate/GatePivot"]
 position = Vector3(0, 1.1, 0)
 mesh = SubResource("BoxMesh_root_gate")
+material_override = SubResource("Material_root_gate")
+
+[node name="RootRailLeft" type="StaticBody3D" parent="RootGate"]
+position = Vector3(-4.1, 1.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RootGate/RootRailLeft"]
+shape = SubResource("BoxShape_root_gate_rail")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RootGate/RootRailLeft"]
+mesh = SubResource("BoxMesh_root_gate_rail")
+material_override = SubResource("Material_root_gate")
+
+[node name="RootRailRight" type="StaticBody3D" parent="RootGate"]
+position = Vector3(4.1, 1.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RootGate/RootRailRight"]
+shape = SubResource("BoxShape_root_gate_rail")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RootGate/RootRailRight"]
+mesh = SubResource("BoxMesh_root_gate_rail")
 material_override = SubResource("Material_root_gate")
 
 [node name="ObservationPath" type="Node3D" parent="."]
