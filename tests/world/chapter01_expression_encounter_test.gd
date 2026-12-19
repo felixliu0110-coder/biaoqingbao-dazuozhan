@@ -27,6 +27,8 @@ func _run() -> void:
 	if misread_event.get_phase() == Chapter01ExpressionEncounter.Phase.WAITING:
 		_expect(misread_event.start_event(), "social encounter starts once the player reaches the small companion")
 	_expect(misread_companion.get_social_state() == LittleTimidCompanion.SocialState.TENSE, "the companion begins visibly tense")
+	_expect(misread_axiao.get_social_demo_count() == 1 and misread_axiao.get_social_demo_time_left() > 0.0,
+		"A-Xiao visibly reaches for the bell and laughs before the player copies the expression")
 	_expect(misread_resolver._registered.has(&"chapter01_little_timid_social"), "the real companion is registered as an expression target")
 	var misread_origin := misread_player.global_position + Vector3.UP * 1.35
 	var misread_direction := (misread_companion.get_expression_point() - misread_origin).normalized()
@@ -61,6 +63,7 @@ func _run() -> void:
 	await process_frame
 	if shared_event.get_phase() == Chapter01ExpressionEncounter.Phase.WAITING:
 		_expect(shared_event.start_event(), "a fresh encounter can begin independently")
+ 	_expect(shared_axiao.get_social_demo_count() == 1, "A-Xiao demonstrates the source laugh once in the shared branch fixture")
 	shared_companion.set_social_open()
 	var shared_origin := shared_player.global_position + Vector3.UP * 1.35
 	var shared_direction := (shared_companion.get_expression_point() - shared_origin).normalized()

@@ -85,6 +85,9 @@ var _social_memory_record: Dictionary = {}
 var _social_memory_target: Node3D
 var _social_memory_pose_time_left: float = 0.0
 var _social_memory_replay_pending: bool = false
+var _social_demo_target: Node3D
+var _social_demo_time_left: float = 0.0
+var _social_demo_count: int = 0
 var _reaction_time_left: float = 0.0
 var _listening_reaction_time_left: float = 0.0
 var _sharing_reaction_time_left: float = 0.0
@@ -680,6 +683,7 @@ func _process(delta: float) -> void:
 	_consume_seed_reacting_presentation()
 	_speech_time_left = maxf(0.0, _speech_time_left - delta)
 	_social_memory_pose_time_left = maxf(0.0, _social_memory_pose_time_left - delta)
+	_social_demo_time_left = maxf(0.0, _social_demo_time_left - delta)
 	_update_wander(delta)
 
 	if is_instance_valid(_visual_root):
@@ -732,13 +736,17 @@ func _process(delta: float) -> void:
 	left_target_z = lerpf(left_target_z, 0.42, startle_blend)
 	right_target_z = lerpf(right_target_z, -0.42, startle_blend)
 	target_x = lerpf(target_x, -0.18, startle_blend)
+	var demo_reach_blend := clampf((_social_demo_time_left - 0.82) / 0.48, 0.0, 1.0)
+	left_target_z = lerpf(left_target_z, -0.96, demo_reach_blend)
+	right_target_z = lerpf(right_target_z, 0.08, demo_reach_blend)
+	target_x = lerpf(target_x, -0.32, demo_reach_blend)
 	var sharing_blend := clampf(_sharing_reaction_time_left / 0.9, 0.0, 1.0)
 	# The laugh blend can still be active during the first receiving frame.
 	# Use a stronger inward target so the short share gesture visibly wins that blend.
 	left_target_z = lerpf(left_target_z, 0.28, sharing_blend)
 	right_target_z = lerpf(right_target_z, -0.28, sharing_blend)
 	target_x = lerpf(target_x, -0.22, sharing_blend)
-	var arm_follow := 1.0 - exp(-delta * (13.0 if reaction_blend > 0.0 or sharing_blend > 0.0 or startle_blend > 0.0 or curiosity_blend > 0.0 else 5.0))
+	var arm_follow := 1.0 - exp(-delta * (13.0 if reaction_blend > 0.0 or sharing_blend > 0.0 or startle_blend > 0.0 or curiosity_blend > 0.0 or demo_reach_blend > 0.0 else 5.0))
 	if is_instance_valid(_left_arm):
 		_left_arm.rotation.z = lerp_angle(_left_arm.rotation.z, left_target_z, arm_follow)
 		_left_arm.rotation.x = lerp_angle(_left_arm.rotation.x, target_x, arm_follow)
@@ -747,7 +755,10 @@ func _process(delta: float) -> void:
 		_right_arm.rotation.x = lerp_angle(_right_arm.rotation.x, target_x, arm_follow)
 
 	var facing_direction := _wander_direction
-	if _social_memory_pose_time_left > 0.0 and is_instance_valid(_social_memory_target):
+	if _social_demo_time_left > 0.0 and is_instance_valid(_social_demo_target):
+		facing_direction = _social_demo_target.global_position - global_position
+		facing_direction.y = 0.0
+	elif _social_memory_pose_time_left > 0.0 and is_instance_valid(_social_memory_target):
 		facing_direction = _social_memory_target.global_position - global_position
 		facing_direction.y = 0.0
 	elif _should_wait_with_shy_shell() and not _is_player_within_reaction_range():
@@ -992,6 +1003,27 @@ func get_interaction_count() -> int:
 	return _interaction_count
 
 
+func perform_social_laugh_demo(target: Node3D) -> bool:
+	if not is_instance_valid(target):
+		return false
+	_social_demo_target = target
+	_social_demo_time_left = 1.35
+	_social_demo_count += 1
+	_reaction_time_left = 1.05
+	_listening_reaction_time_left = 0.0
+	_sharing_reaction_time_left = 0.0
+	_startle_reaction_time_left = 0.0
+	return true
+
+
+func get_social_demo_count() -> int:
+	return _social_demo_count
+
+
+func get_social_demo_time_left() -> float:
+	return _social_demo_time_left
+
+
 func remember_social_event(record: Dictionary, target: Node3D) -> bool:
 	if record.is_empty() or not is_instance_valid(target):
 		return false
@@ -1000,6 +1032,8 @@ func remember_social_event(record: Dictionary, target: Node3D) -> bool:
 		return false
 	_social_memory_record = record.duplicate(true)
 	_social_memory_target = target
+	_social_demo_time_left = 0.0
+	_social_demo_target = null
 	_social_memory_pose_time_left = 1.25
 	_social_memory_replay_pending = true
 	_reaction_time_left = 0.0

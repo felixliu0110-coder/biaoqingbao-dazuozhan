@@ -78,6 +78,8 @@ func start_event() -> bool:
 		return false
 	if not _companion.begin_social_encounter():
 		return false
+	if is_instance_valid(_axiao):
+		_axiao.perform_social_laugh_demo(_bell)
 	_phase = Phase.INTRO
 	_intro_elapsed = 0.0
 	_observe_elapsed = 0.0
