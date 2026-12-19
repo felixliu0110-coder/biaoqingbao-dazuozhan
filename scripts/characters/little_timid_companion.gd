@@ -451,31 +451,32 @@ func _update_visual_pose(delta: float) -> void:
 	left_target.x -= _wind_warning_strength * 0.22
 	right_target.x -= _wind_warning_strength * 0.22
 	body_target.z += _wind_warning_strength * 0.035
-	match _social_state:
-		SocialState.TENSE:
-			body_target.x = _visual_root_base.x + 0.10
-			left_target.z = -0.28
-			right_target.z = 0.28
-			left_target.x = -0.10
-			right_target.x = -0.10
-		SocialState.OPEN:
-			body_target.x = _visual_root_base.x - 0.025
-			left_target.z = -0.48
-			right_target.z = 0.48
-			left_target.x = -0.18
-			right_target.x = -0.18
-		SocialState.WITHDRAWN:
-			body_target.x = _visual_root_base.x + 0.22
-			left_target.z = -0.06
-			right_target.z = 0.06
-			left_target.x = 0.22
-			right_target.x = 0.22
-		SocialState.SHARED:
-			body_target.x = _visual_root_base.x - 0.08
-			left_target.z = -0.58
-			right_target.z = 0.58
-			left_target.x = -0.22
-			right_target.x = -0.22
+	if _social_active:
+		match _social_state:
+			SocialState.TENSE:
+				body_target.x = _visual_root_base.x + 0.10
+				left_target.z = -0.28
+				right_target.z = 0.28
+				left_target.x = -0.10
+				right_target.x = -0.10
+			SocialState.OPEN:
+				body_target.x = _visual_root_base.x - 0.025
+				left_target.z = -0.48
+				right_target.z = 0.48
+				left_target.x = -0.18
+				right_target.x = -0.18
+			SocialState.WITHDRAWN:
+				body_target.x = _visual_root_base.x + 0.22
+				left_target.z = -0.06
+				right_target.z = 0.06
+				left_target.x = 0.22
+				right_target.x = 0.22
+			SocialState.SHARED:
+				body_target.x = _visual_root_base.x - 0.08
+				left_target.z = -0.58
+				right_target.z = 0.58
+				left_target.x = -0.22
+				right_target.x = -0.22
 	if is_instance_valid(_visual_root):
 		_visual_root.rotation = _visual_root.rotation.lerp(body_target, clampf(delta * 5.0, 0.0, 1.0))
 	if is_instance_valid(_left_arm):

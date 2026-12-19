@@ -47,6 +47,9 @@ func _run_tests() -> void:
 	_expect(companion.get_state() == LittleTimidCompanion.State.SIGNALING,
 		"Little Timid enters a distinct signaling state before moving")
 	await process_frame
+	_expect(companion.get_social_state() == LittleTimidCompanion.SocialState.INACTIVE,
+		"the isolated TETHER fixture does not activate the separate social encounter state")
+	companion._update_visual_pose(0.1)
 	_expect(absf(left_arm.rotation.z) > 0.18 and absf(right_arm.rotation.z) > 0.18,
 		"Little Timid opens both arms to signal willingness before moving")
 	companion.advance_behavior(0.1)
