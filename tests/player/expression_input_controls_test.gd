@@ -36,15 +36,15 @@ func _test_eic_01_gui_select_laugh() -> void:
 	var adapter := fixture["adapter"] as InputAdapter
 	var expression := fixture["expression"] as ExpressionSystem
 	var controls := fixture["controls"] as Control
-	var entry_button := controls.get("_expression_entry_button") as Button
-	var laugh_option := controls.get("_laugh_option_button") as Button
+	var entry_button := controls.get("_expression_entry_button") as Control
+	var laugh_option := controls.get("_laugh_option_button") as Control
 
 	_selection_requests.clear()
-	_expect(is_instance_valid(entry_button) and entry_button.visible, "EIC-01: menu starts closed with the entry visible")
-	_expect(is_instance_valid(laugh_option) and not laugh_option.visible, "EIC-01: LAUGH option is hidden while the menu is closed")
+	_expect(is_instance_valid(entry_button) and not entry_button.visible, "EIC-01: legacy entry button is hidden (direct buttons)")
+	_expect(is_instance_valid(laugh_option) and laugh_option.visible, "EIC-01: LAUGH direct button is always visible")
 
 	controls.call("_on_expression_entry_pressed")
-	_expect(laugh_option.visible, "EIC-01: opening the menu shows the LAUGH option")
+	_expect(laugh_option.visible, "EIC-01: LAUGH direct button stays visible")
 
 	controls.call("_on_laugh_option_pressed")
 	_expect(
@@ -56,8 +56,8 @@ func _test_eic_01_gui_select_laugh() -> void:
 		"EIC-01: GUI LAUGH selection equips LAUGH"
 	)
 	_expect(
-		entry_button.visible and not laugh_option.visible,
-		"EIC-01: selection closes the menu and hides the option"
+		not entry_button.visible and laugh_option.visible,
+		"EIC-01: direct buttons remain visible after selection"
 	)
 	_expect(
 		expression._active_input_sequence == 0,
@@ -84,7 +84,7 @@ func _test_eic_02_gui_select_skeptic() -> void:
 
 	var expression := fixture["expression"] as ExpressionSystem
 	var controls := fixture["controls"] as Control
-	var skeptic_option := controls.get("_skeptic_option_button") as Button
+	var skeptic_option := controls.get("_skeptic_option_button") as Control
 
 	_selection_requests.clear()
 
@@ -107,8 +107,8 @@ func _test_eic_02_gui_select_skeptic() -> void:
 		"EIC-02: GUI SKEPTIC selection equips SKEPTIC"
 	)
 	_expect(
-		is_instance_valid(skeptic_option) and not skeptic_option.visible,
-		"EIC-02: SKEPTIC option hides again after selection"
+		is_instance_valid(skeptic_option) and skeptic_option.visible,
+		"EIC-02: SKEPTIC direct button remains visible after selection"
 	)
 
 	var controls_source := FileAccess.get_file_as_string(

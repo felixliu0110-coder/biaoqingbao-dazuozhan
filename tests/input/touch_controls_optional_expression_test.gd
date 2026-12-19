@@ -73,9 +73,9 @@ func _test_optional_expression_initialization() -> void:
 
 func _test_expression_gui_without_system() -> void:
 	var release_zone := _controls.get("_release_zone") as Control
-	var entry_button := _controls.get("_expression_entry_button") as Button
-	var laugh_option := _controls.get("_laugh_option_button") as Button
-	var skeptic_option := _controls.get("_skeptic_option_button") as Button
+	var entry_button := _controls.get("_expression_entry_button") as Control
+	var laugh_option := _controls.get("_laugh_option_button") as Control
+	var skeptic_option := _controls.get("_skeptic_option_button") as Control
 	_expect(
 		is_instance_valid(release_zone) and is_instance_valid(entry_button)
 		and is_instance_valid(laugh_option) and is_instance_valid(skeptic_option),
@@ -88,13 +88,13 @@ func _test_expression_gui_without_system() -> void:
 	_controls.expression_selection_requested.connect(_on_selection_requested)
 
 	# Initial menu state: entry and release are visible, options are hidden.
-	_expect(entry_button.visible and release_zone.visible, "expression menu starts closed with entry and release visible")
-	_expect(not laugh_option.visible and not skeptic_option.visible, "expression options are hidden while the menu is closed")
+	_expect(not entry_button.visible and not release_zone.visible, "legacy entry and release controls are hidden (direct buttons)")
+	_expect(laugh_option.visible and skeptic_option.visible, "direct laugh/skeptic buttons are always visible")
 
 	# Open the menu through the entry button handler.
 	_controls.call("_on_expression_entry_pressed")
-	_expect(not entry_button.visible and not release_zone.visible, "opening the menu hides the entry and release controls")
-	_expect(laugh_option.visible and skeptic_option.visible, "opening the menu shows both expression options")
+	_expect(not entry_button.visible and not release_zone.visible, "legacy controls stay hidden")
+	_expect(laugh_option.visible and skeptic_option.visible, "both direct buttons remain visible")
 
 	# Select LAUGH: only the internal selection signal is emitted, no touch intent.
 	_controls.call("_on_laugh_option_pressed")
@@ -102,8 +102,8 @@ func _test_expression_gui_without_system() -> void:
 		_selection_requests.size() == 1 and _selection_requests[0] == ExpressionIds.LAUGH,
 		"GUI LAUGH selection emits exactly one internal selection request"
 	)
-	_expect(entry_button.visible and release_zone.visible, "LAUGH selection returns to the closed menu state")
-	_expect(not laugh_option.visible and not skeptic_option.visible, "options are hidden again after LAUGH selection")
+	_expect(not entry_button.visible and not release_zone.visible, "legacy controls remain hidden after LAUGH selection")
+	_expect(laugh_option.visible and skeptic_option.visible, "direct buttons remain visible after LAUGH selection")
 
 	# Reopen and select SKEPTIC; the null ExpressionSystem must not crash the internal handler.
 	_controls.call("_on_expression_entry_pressed")
