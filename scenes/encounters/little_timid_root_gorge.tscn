@@ -71,6 +71,10 @@ position = Vector3(0, -0.5, -2.25)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Geometry/GorgeApproachGround"]
 shape = SubResource("BoxShape_gorge_approach")
 
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometry/GorgeApproachGround"]
+scale = Vector3(8, 1, 12.5)
+mesh = SubResource("BoxMesh_blockout")
+
 [node name="StartSafeGroundVisual" type="Node3D" parent="Geometry"]
 position = Vector3(0, -0.5, -17.5)
 scale = Vector3(8, 1, 8)
