@@ -242,30 +242,51 @@ func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
 		maxf(1.0, safe_size.y * 0.52 - _move_radius - margin)
 	)
 
-	# LOOK occupies a dedicated upper-right strip; the lower action cluster is
-	# geometrically disjoint, not merely hidden by hit-test priority.
-	_look_zone.position = safe_origin + Vector2(safe_size.x * 0.42, 0.0)
-	_look_zone.size = Vector2(safe_size.x * 0.58, safe_size.y * 0.49)
-
-	var left_center := safe_origin.x + safe_size.x * 0.62
-	var right_center := safe_origin.x + safe_size.x * 0.84
-	var look_bottom := safe_origin.y + safe_size.y * 0.49
-	var upper_center_y := look_bottom + button_gap + button_side * 0.5
-	var lower_center_y := upper_center_y + button_side + button_gap
+	# Action cluster anchored to the bottom-right thumb rest position:
+	# JUMP is the largest target in the corner, RELEASE and the expression
+	# entry arc up-left from it, TETHER takes the reserved slot above
+	# RELEASE, and contextual INTERACT sits left of the expression entry.
+	# Touch rectangles never overlap each other or the LOOK strip above.
 	var half := button_side * 0.5
-	_release_zone.position = Vector2(right_center - half, upper_center_y - half)
+	var jump_side := button_side * 1.2
+	var jump_half := jump_side * 0.5
+	var jump_center := Vector2(
+		safe_origin.x + safe_size.x - margin - jump_half,
+		safe_origin.y + safe_size.y - margin - jump_half
+	)
+	var release_center := jump_center + Vector2(
+		-(jump_half + button_gap + half), -button_side * 0.25
+	)
+	var expression_center := release_center + Vector2(
+		-(button_side + button_gap) * 0.92, -(button_side + button_gap) * 0.92
+	)
+	var tether_center := release_center + Vector2(0.0, -(button_side + button_gap))
+	var interact_center := expression_center + Vector2(-(button_side + button_gap), 0.0)
+	# LOOK occupies a dedicated upper-right strip whose bottom edge stops
+	# above the action cluster, so the two are geometrically disjoint, not
+	# merely separated by hit-test priority. On short screens the strip
+	# shrinks instead of letting buttons overlap it.
+	var cluster_top := minf(expression_center.y, tether_center.y) - half
+	var look_height := clampf(
+		cluster_top - button_gap - safe_origin.y,
+		safe_size.y * 0.30,
+		safe_size.y * 0.49
+	)
+	_look_zone.position = safe_origin + Vector2(safe_size.x * 0.42, 0.0)
+	_look_zone.size = Vector2(safe_size.x * 0.58, look_height)
+	_jump_zone.position = jump_center - Vector2.ONE * jump_half
+	_jump_zone.size = Vector2.ONE * jump_side
+	_release_zone.position = release_center - Vector2.ONE * half
 	_release_zone.size = Vector2.ONE * button_side
-	_expression_entry_button.position = Vector2(left_center - half, upper_center_y - half)
+	_expression_entry_button.position = expression_center - Vector2.ONE * half
 	_expression_entry_button.size = Vector2.ONE * button_side
-	_laugh_option_button.position = Vector2(left_center - half, upper_center_y - half)
+	_laugh_option_button.position = expression_center - Vector2.ONE * half
 	_laugh_option_button.size = Vector2.ONE * button_side
-	_skeptic_option_button.position = Vector2(right_center - half, upper_center_y - half)
+	_skeptic_option_button.position = release_center - Vector2.ONE * half
 	_skeptic_option_button.size = Vector2.ONE * button_side
-	_tether_zone.position = Vector2(left_center - half, lower_center_y - half)
+	_tether_zone.position = tether_center - Vector2.ONE * half
 	_tether_zone.size = Vector2.ONE * button_side
-	_jump_zone.position = Vector2(right_center - half, lower_center_y - half)
-	_jump_zone.size = Vector2.ONE * button_side
-	_interact_zone.position = Vector2(right_center - half, look_bottom - button_side)
+	_interact_zone.position = interact_center - Vector2.ONE * half
 	_interact_zone.size = Vector2.ONE * button_side
 
 	if is_instance_valid(_adapter):
@@ -303,7 +324,7 @@ func _draw_button(region: Control, label: String, selected: bool) -> void:
 	if not is_instance_valid(region) or not region.visible:
 		return
 	var center := region.position + region.size * 0.5
-	var radius := minf(region.size.x, region.size.y) * 0.47
+	var radius := minf(region.size.x, region.size.y) * 0.42
 	var fill := Color(0.18, 0.30, 0.25, 0.78) if selected else Color(0.08, 0.10, 0.12, 0.48)
 	var stroke := Color(0.92, 0.82, 0.48, 0.95) if selected else Color(0.96, 0.93, 0.85, 0.72)
 	draw_circle(center, radius, fill)

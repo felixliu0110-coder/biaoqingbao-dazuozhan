@@ -122,8 +122,9 @@ func _assert_layout(controls: Control, viewport_size: Vector2, bounds: Rect2, co
 	_expect(move_rect.end.x + float(controls.get("_move_radius")) <= look_rect.position.x + 0.1, "MOVE visual radius stays left of LOOK at %s" % context)
 	_expect(not controls.get("_move_visible"), "MOVE joystick visual stays hidden without an active pointer at %s" % context)
 	_expect(_inside(look_rect, bounds), "LOOK capture remains inside %s" % context)
-	var upper_top := minf(entry_rect.position.y, release_rect.position.y)
-	_expect(upper_top >= look_rect.end.y - 0.1, "upper action row stays below LOOK at %s" % context)
+	var cluster_top := minf(entry_rect.position.y, minf(tether_rect.position.y, interact_rect.position.y))
+	_expect(cluster_top >= look_rect.end.y - 0.1, "action cluster stays below LOOK at %s" % context)
+	_expect(look_rect.size.y >= bounds.size.y * 0.30 - 0.1, "LOOK keeps a usable drag strip at %s" % context)
 
 	_expect(_inside(jump_rect, bounds), "JUMP button remains inside %s" % context)
 	_expect(_inside(entry_rect, bounds), "entry button remains inside %s" % context)
@@ -131,15 +132,20 @@ func _assert_layout(controls: Control, viewport_size: Vector2, bounds: Rect2, co
 	_expect(_inside(tether_rect, bounds), "TETHER button remains inside %s" % context)
 	_expect(_inside(interact_rect, bounds), "INTERACT button remains inside %s" % context)
 
-	# Closed menu: entry occupies the upper-left column, release the upper-right;
-	# the two expression options are hidden and reuse the same slots.
+	# Closed menu: JUMP anchors the bottom-right corner as the largest
+	# target; release and the expression entry arc up-left from it, TETHER
+	# takes the slot above release, INTERACT sits left of the entry. The
+	# two expression options are hidden and reuse the entry/release slots.
 	_expect(entry_button.visible and release_zone.visible, "closed menu shows entry and release at %s" % context)
 	_expect(not laugh_option.visible and not skeptic_option.visible, "closed menu hides expression options at %s" % context)
-	_expect(entry_rect.get_center().x < release_rect.get_center().x, "entry occupies upper-left column before release at %s" % context)
-	_expect(entry_rect.get_center().y < tether_rect.get_center().y, "entry occupies upper row above TETHER at %s" % context)
-	_expect(release_rect.get_center().y < jump_rect.get_center().y, "release occupies upper row above JUMP at %s" % context)
-	_expect(tether_rect.get_center().x < jump_rect.get_center().x, "TETHER occupies lower-left column before JUMP at %s" % context)
-	_expect(interact_rect.end.y <= release_rect.position.y + 0.1, "INTERACT sits above release at %s" % context)
+	_expect(entry_rect.get_center().x < release_rect.get_center().x, "entry arcs left of release at %s" % context)
+	_expect(entry_rect.get_center().y < release_rect.get_center().y, "entry arcs above release at %s" % context)
+	_expect(release_rect.get_center().x < jump_rect.get_center().x, "release sits left of JUMP at %s" % context)
+	_expect(release_rect.get_center().y < jump_rect.get_center().y, "release sits above JUMP center at %s" % context)
+	_expect(tether_rect.get_center().y < release_rect.get_center().y, "TETHER takes the slot above release at %s" % context)
+	_expect(interact_rect.get_center().x < entry_rect.get_center().x, "INTERACT sits left of entry at %s" % context)
+	_expect(jump_rect.size.x > release_rect.size.x, "JUMP is the largest action target at %s" % context)
+	_expect(jump_rect.end.x > release_rect.end.x and jump_rect.end.y > release_rect.end.y, "JUMP anchors the bottom-right corner at %s" % context)
 
 	# Open the menu: options occupy the same two columns, entry and release hide.
 	controls.call("_on_expression_entry_pressed")
@@ -175,9 +181,10 @@ func _assert_layout(controls: Control, viewport_size: Vector2, bounds: Rect2, co
 	_expect(not tether_rect.intersects(interact_rect), "TETHER and INTERACT hit regions do not overlap at %s" % context)
 	_expect(not jump_rect.intersects(interact_rect), "JUMP and INTERACT hit regions do not overlap at %s" % context)
 
-	# LOOK and INTERACT may geometrically overlap on wide layouts. This is an
-	# intentional hit-test contract: INTERACT priority 40 outranks LOOK priority 0.
-	# Do not treat that overlap as a layout failure or change either priority.
+	# LOOK must stay geometrically disjoint from every action target; the
+	# strip shrinks on short screens instead of overlapping the cluster.
+	for action_rect in [entry_rect, release_rect, tether_rect, jump_rect, interact_rect]:
+		_expect(not look_rect.intersects(action_rect), "LOOK does not overlap action targets at %s" % context)
 	_expect(int(controls.get("_interact_region_id")) > 0, "INTERACT remains registered while its geometry is checked at %s" % context)
 
 	# Restore the closed menu before the next matrix case.
