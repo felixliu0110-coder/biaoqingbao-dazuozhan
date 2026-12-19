@@ -63,7 +63,7 @@ func _run() -> void:
 	await process_frame
 	if shared_event.get_phase() == Chapter01ExpressionEncounter.Phase.WAITING:
 		_expect(shared_event.start_event(), "a fresh encounter can begin independently")
- 	_expect(shared_axiao.get_social_demo_count() == 1, "A-Xiao demonstrates the source laugh once in the shared branch fixture")
+	_expect(shared_axiao.get_social_demo_count() == 1, "A-Xiao demonstrates the source laugh once in the shared branch fixture")
 	shared_companion.set_social_open()
 	var shared_origin := shared_player.global_position + Vector3.UP * 1.35
 	var shared_direction := (shared_companion.get_expression_point() - shared_origin).normalized()
