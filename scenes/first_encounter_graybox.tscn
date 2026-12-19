@@ -1,4 +1,4 @@
-[gd_scene load_steps=77 format=3]
+[gd_scene load_steps=78 format=3]
 
 [ext_resource type="Script" path="res://scripts/input/input_adapter.gd" id="1_adapter"]
 [ext_resource type="Script" path="res://scripts/input/input_router.gd" id="2_router"]
@@ -49,6 +49,7 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/a_xiao_visual.tscn" id="46_axiao_visual"]
 [ext_resource type="Script" path="res://scripts/player/axiao_player_motion_visual.gd" id="47_axiao_motion"]
 [ext_resource type="Script" path="res://scripts/player/expression_pose_bridge.gd" id="49_expression_pose_bridge"]
+[ext_resource type="Script" path="res://scripts/player/expression_ability_controller.gd" id="50_expression_ability"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_ground"]
 size = Vector3(30, 1, 30)
@@ -401,6 +402,12 @@ adapter_path = NodePath("../InputAdapter")
 
 [node name="ExpressionSystem" type="Node" parent="."]
 script = ExtResource("7_expression")
+
+[node name="ExpressionAbilityController" type="Node" parent="."]
+script = ExtResource("50_expression_ability")
+expression_system_path = NodePath("../ExpressionSystem")
+motor_path = NodePath("../Player/CharacterMotor")
+player_path = NodePath("../Player")
 
 [node name="ExpressionPoseBridge" type="Node" parent="."]
 script = ExtResource("49_expression_pose_bridge")

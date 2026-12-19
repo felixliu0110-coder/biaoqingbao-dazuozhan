@@ -333,7 +333,7 @@ func _draw_button(region: Control, label: String, selected: bool) -> void:
 	if font == null:
 		return
 	var font_size := maxi(14, int(19.0 * _ui_scale))
-	draw_string(font, center + Vector2(0.0, font_size * 0.36), label, HORIZONTAL_ALIGNMENT_CENTER, radius * 1.8, font_size, Color(1.0, 0.98, 0.92, 0.96))
+	draw_string(font, center + Vector2(-radius * 0.9, font_size * 0.36), label, HORIZONTAL_ALIGNMENT_CENTER, radius * 1.8, font_size, Color(1.0, 0.98, 0.92, 0.96))
 
 
 func _on_move_intent_changed(direction: Vector2, _sequence: int) -> void:

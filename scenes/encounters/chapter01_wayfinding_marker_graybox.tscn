@@ -93,25 +93,25 @@ mesh = SubResource("CylinderMesh_branch")
 material_override = SubResource("Material_marker_wood")
 
 
-[node name="EchoMemory" type="MeshInstance3D" parent="."]
+[node name="EchoMemory" type="MeshInstance3D" parent="." groups=["skeptic_revealable"]]
 position = Vector3(-0.34, 1.38, 0.0)
 visible = false
 mesh = SubResource("SphereMesh_memory_token")
 material_override = SubResource("Material_echo_memory")
 
-[node name="ScareMemory" type="MeshInstance3D" parent="."]
+[node name="ScareMemory" type="MeshInstance3D" parent="." groups=["skeptic_revealable"]]
 position = Vector3(0.34, 2.08, 0.0)
 visible = false
 mesh = SubResource("SphereMesh_memory_token")
 material_override = SubResource("Material_scare_memory")
 
-[node name="MimicMemory" type="MeshInstance3D" parent="."]
+[node name="MimicMemory" type="MeshInstance3D" parent="." groups=["skeptic_revealable"]]
 position = Vector3(-0.34, 2.78, 0.0)
 visible = false
 mesh = SubResource("SphereMesh_memory_token")
 material_override = SubResource("Material_mimic_memory")
 
-[node name="DirectionIndicator" type="Node3D" parent="."]
+[node name="DirectionIndicator" type="Node3D" parent="." groups=["skeptic_revealable"]]
 position = Vector3(0, 3.38, 0)
 
 [node name="DirectionCrossbar" type="MeshInstance3D" parent="DirectionIndicator"]

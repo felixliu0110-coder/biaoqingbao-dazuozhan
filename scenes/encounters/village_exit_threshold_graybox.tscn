@@ -1,10 +1,14 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [sub_resource type="CylinderMesh" id="GatePostMesh"]
 top_radius = 0.12
 bottom_radius = 0.18
-height = 1.45
+height = 2.2
 radial_segments = 8
+
+[sub_resource type="CylinderShape3D" id="GatePostShape"]
+radius = 0.18
+height = 2.2
 
 [sub_resource type="SphereMesh" id="GateCapMesh"]
 radius = 0.22
@@ -34,26 +38,38 @@ mesh = SubResource("BoundaryStripMesh")
 material_override = SubResource("GateMarkerMaterial")
 
 [node name="WestPost" type="MeshInstance3D" parent="."]
-position = Vector3(9.2, 0.725, 3.0)
+position = Vector3(9.2, 1.1, 3.0)
 mesh = SubResource("GatePostMesh")
 material_override = SubResource("GateWoodMaterial")
 
 [node name="EastPost" type="MeshInstance3D" parent="."]
-position = Vector3(13.2, 0.725, 3.0)
+position = Vector3(13.2, 1.1, 3.0)
 mesh = SubResource("GatePostMesh")
 material_override = SubResource("GateWoodMaterial")
 
 [node name="WestCap" type="MeshInstance3D" parent="."]
-position = Vector3(9.2, 1.55, 3.0)
+position = Vector3(9.2, 2.3, 3.0)
 mesh = SubResource("GateCapMesh")
 material_override = SubResource("GateMarkerMaterial")
 
 [node name="EastCap" type="MeshInstance3D" parent="."]
-position = Vector3(13.2, 1.55, 3.0)
+position = Vector3(13.2, 2.3, 3.0)
 mesh = SubResource("GateCapMesh")
 material_override = SubResource("GateMarkerMaterial")
 
 [node name="Lintel" type="MeshInstance3D" parent="."]
-position = Vector3(11.2, 1.62, 3.0)
+position = Vector3(11.2, 2.37, 3.0)
 mesh = SubResource("GateLintelMesh")
 material_override = SubResource("GateWoodMaterial")
+
+[node name="WestPostBody" type="StaticBody3D" parent="."]
+position = Vector3(9.2, 1.1, 3.0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WestPostBody"]
+shape = SubResource("GatePostShape")
+
+[node name="EastPostBody" type="StaticBody3D" parent="."]
+position = Vector3(13.2, 1.1, 3.0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EastPostBody"]
+shape = SubResource("GatePostShape")
