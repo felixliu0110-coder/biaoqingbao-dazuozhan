@@ -136,8 +136,8 @@ func _assert_layout(controls: Control, viewport_size: Vector2, bounds: Rect2, co
 	# target; release and the expression entry arc up-left from it, TETHER
 	# takes the slot above release, INTERACT sits left of the entry. The
 	# two expression options are hidden and reuse the entry/release slots.
-	_expect(entry_button.visible and release_zone.visible, "closed menu shows entry and release at %s" % context)
-	_expect(not laugh_option.visible and not skeptic_option.visible, "closed menu hides expression options at %s" % context)
+	_expect(not entry_button.visible and not release_zone.visible, "direct actions hide entry and release at %s" % context)
+	_expect(laugh_option.visible and skeptic_option.visible, "laugh and skeptic are always visible direct actions at %s" % context)
 	_expect(entry_rect.get_center().x < release_rect.get_center().x, "entry arcs left of release at %s" % context)
 	_expect(entry_rect.get_center().y < release_rect.get_center().y, "entry arcs above release at %s" % context)
 	_expect(release_rect.get_center().x < jump_rect.get_center().x, "release sits left of JUMP at %s" % context)
@@ -189,7 +189,7 @@ func _assert_layout(controls: Control, viewport_size: Vector2, bounds: Rect2, co
 
 	# Restore the closed menu before the next matrix case.
 	controls.call("_on_expression_entry_pressed")
-	_expect(entry_button.visible and release_zone.visible, "menu restored to closed state at %s" % context)
+	_expect(not entry_button.visible and laugh_option.visible, "direct actions stay visible at %s" % context)
 
 
 func _control_rect(control: Control) -> Rect2:
