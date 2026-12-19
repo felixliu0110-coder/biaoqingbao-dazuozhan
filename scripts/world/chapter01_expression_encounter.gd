@@ -37,7 +37,7 @@ func _ready() -> void:
 		if not _world_interaction.accepted_fact.is_connected(_on_accepted_fact):
 			_world_interaction.accepted_fact.connect(_on_accepted_fact)
 	else:
-		push_warning("Chapter01ExpressionEncounter: WorldInteraction is not bound.")
+		set_process(false)
 
 func _exit_tree() -> void:
 	if is_instance_valid(_world_interaction) and _world_interaction.accepted_fact.is_connected(_on_accepted_fact):

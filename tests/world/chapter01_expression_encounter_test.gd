@@ -19,11 +19,21 @@ func _run() -> void:
 	var misread_bell := misread_gorge.get_node("Mechanisms/RollingBell") as RollingBell
 	var misread_axiao := misread_world.get_node("AXiao") as AXiaoCompanion
 	var misread_interaction := misread_world.get_node("WorldInteraction") as WorldInteraction
+	var misread_resolver := misread_world.get_node("TargetResolver") as TargetResolver
+	var misread_player := misread_world.get_node("Player") as CharacterBody3D
+	misread_player.global_position = misread_companion.global_position + Vector3(0.0, 0.0, 3.0)
 	var initial_position := misread_companion.global_position
-	_expect(misread_event.start_event(), "social encounter starts once the player reaches the small companion")
+	await process_frame
+	if misread_event.get_phase() == Chapter01ExpressionEncounter.Phase.WAITING:
+		_expect(misread_event.start_event(), "social encounter starts once the player reaches the small companion")
 	_expect(misread_companion.get_social_state() == LittleTimidCompanion.SocialState.TENSE, "the companion begins visibly tense")
-	_expect(misread_companion.receive_expression(&"test_misread_laugh", ExpressionIds.LAUGH), "the tense companion accepts one contextual laugh")
-	misread_interaction.accepted_fact.emit(&"test_misread_laugh", ExpressionIds.LAUGH, misread_companion)
+	_expect(misread_resolver._registered.has(&"chapter01_little_timid_social"), "the real companion is registered as an expression target")
+	var misread_origin := misread_player.global_position + Vector3.UP * 1.35
+	var misread_direction := (misread_companion.get_expression_point() - misread_origin).normalized()
+	var misread_resolution := misread_resolver.resolve_request(&"test_misread_laugh", ExpressionIds.LAUGH, misread_origin, misread_direction, 5.0, 42.0, misread_player)
+	_expect(misread_resolution.outcome == TargetResolveResult.Outcome.RESOLVED, "aiming at the tense companion resolves the real contextual target")
+	var misread_settlement := misread_interaction.settle_resolution_result(&"test_misread_laugh", ExpressionIds.LAUGH, misread_resolution)
+	_expect(misread_settlement.get("status", WorldInteraction.Status.REJECTED) == WorldInteraction.Status.ACCEPTED, "WorldInteraction accepts and settles the contextual laugh")
 	for i in range(60):
 		await physics_frame
 	_expect(misread_event.get_phase() == Chapter01ExpressionEncounter.Phase.MISREAD, "laughing during tension selects the misread outcome")
@@ -44,11 +54,20 @@ func _run() -> void:
 	var shared_bell := shared_gorge.get_node("Mechanisms/RollingBell") as RollingBell
 	var shared_axiao := shared_world.get_node("AXiao") as AXiaoCompanion
 	var shared_interaction := shared_world.get_node("WorldInteraction") as WorldInteraction
+	var shared_resolver := shared_world.get_node("TargetResolver") as TargetResolver
+	var shared_player := shared_world.get_node("Player") as CharacterBody3D
 	var perch := shared_gorge.get_node("Geometry/BellPerch") as Node3D
-	_expect(shared_event.start_event(), "a fresh encounter can begin independently")
+	shared_player.global_position = shared_companion.global_position + Vector3(0.0, 0.0, 3.0)
+	await process_frame
+	if shared_event.get_phase() == Chapter01ExpressionEncounter.Phase.WAITING:
+		_expect(shared_event.start_event(), "a fresh encounter can begin independently")
 	shared_companion.set_social_open()
-	_expect(shared_companion.receive_expression(&"test_shared_laugh", ExpressionIds.LAUGH), "the relaxed companion accepts the same laugh")
-	shared_interaction.accepted_fact.emit(&"test_shared_laugh", ExpressionIds.LAUGH, shared_companion)
+	var shared_origin := shared_player.global_position + Vector3.UP * 1.35
+	var shared_direction := (shared_companion.get_expression_point() - shared_origin).normalized()
+	var shared_resolution := shared_resolver.resolve_request(&"test_shared_laugh", ExpressionIds.LAUGH, shared_origin, shared_direction, 5.0, 42.0, shared_player)
+	_expect(shared_resolution.outcome == TargetResolveResult.Outcome.RESOLVED, "the relaxed companion remains a valid contextual expression target")
+	var shared_settlement := shared_interaction.settle_resolution_result(&"test_shared_laugh", ExpressionIds.LAUGH, shared_resolution)
+	_expect(shared_settlement.get("status", WorldInteraction.Status.REJECTED) == WorldInteraction.Status.ACCEPTED, "WorldInteraction settles the same laugh against the relaxed companion")
 	for i in range(180):
 		await physics_frame
 	_expect(shared_event.get_phase() == Chapter01ExpressionEncounter.Phase.SHARED, "laughing after the companion relaxes selects the shared outcome")
