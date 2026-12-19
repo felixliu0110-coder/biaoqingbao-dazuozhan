@@ -152,7 +152,7 @@ func _test_mle_03_expression_ends_independently() -> void:
 	var adapter := fixture["adapter"] as InputAdapter
 	var expression := fixture["expression"] as ExpressionSystem
 	var controls := fixture["controls"] as Control
-	var release_center := _region_center(controls.get("_release_zone") as Control)
+	var release_center := _region_center(controls.get("_skeptic_option_button") as Control)
 
 	_send_touch(adapter, ids[InputIntent.Action.EXPRESSION], release_center, false)
 	await _settle()
@@ -453,7 +453,7 @@ func _begin_three(fixture: Dictionary, ids: Dictionary) -> void:
 
 	var move_zone := controls.get("_move_zone") as Control
 	var look_zone := controls.get("_look_zone") as Control
-	var release_zone := controls.get("_release_zone") as Control
+	var release_zone := controls.get("_skeptic_option_button") as Control
 
 	var move_center := _region_center(move_zone)
 	var look_center := _region_center(look_zone)
@@ -501,7 +501,7 @@ func _send_action_end(
 		InputIntent.Action.LOOK:
 			zone = controls.get("_look_zone") as Control
 		InputIntent.Action.EXPRESSION:
-			zone = controls.get("_release_zone") as Control
+			zone = controls.get("_skeptic_option_button") as Control
 		_:
 			return
 
