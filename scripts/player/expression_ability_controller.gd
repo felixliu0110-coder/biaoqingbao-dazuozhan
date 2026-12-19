@@ -76,13 +76,15 @@ func _apply_skeptic_reveal() -> void:
 		if target.global_position.distance_to(_player.global_position) > REVEAL_RADIUS:
 			continue
 		if not _revealed.has(target):
-			_revealed[target] = target.scale
-		target.scale = (_revealed[target] as Vector3) * REVEAL_SCALE
+			_revealed[target] = [target.scale, target.visible]
+		target.visible = true
+		target.scale = (_revealed[target][0] as Vector3) * REVEAL_SCALE
 
 
 func _restore_revealed() -> void:
 	for target in _revealed:
 		if is_instance_valid(target):
-			(target as Node3D).scale = _revealed[target]
+			(target as Node3D).scale = _revealed[target][0]
+			(target as Node3D).visible = _revealed[target][1]
 	_revealed.clear()
 	_reveal_time_left = 0.0
