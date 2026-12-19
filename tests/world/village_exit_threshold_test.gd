@@ -38,8 +38,8 @@ func _run() -> void:
 			var clear_width := east_post.position.x - west_post.position.x - 0.36
 			_expect(clear_width >= 3.2,
 				"the walk-through opening stays wide enough for unrestricted player movement")
-		_expect(_count_collision_nodes(threshold) == 0,
-			"the threshold is visual-only and cannot snag the player or block the route")
+		_expect(_count_collision_nodes(threshold) == 4,
+			"both gate posts are solid while the walk-through opening stays clear")
 		var route := scene.get_node("World/VillageToEchoPath") as Node3D
 		var segment_two := route.get_node("TrailRibbon/Segment02") as Node3D
 		var segment_three := route.get_node("TrailRibbon/Segment03") as Node3D
