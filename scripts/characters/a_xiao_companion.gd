@@ -1038,8 +1038,8 @@ func remember_social_event(record: Dictionary, target: Node3D) -> bool:
 	_social_memory_replay_pending = true
 	_reaction_time_left = 0.0
 	if outcome == &"misread":
-		_listening_reaction_time_left = maxf(_listening_reaction_time_left, 1.0)
-		_startle_reaction_time_left = maxf(_startle_reaction_time_left, 0.45)
+		_listening_reaction_time_left = maxf(_listening_reaction_time_left, 1.6)
+		_startle_reaction_time_left = maxf(_startle_reaction_time_left, 0.6)
 	else:
 		_sharing_reaction_time_left = maxf(_sharing_reaction_time_left, 1.0)
 	return true
