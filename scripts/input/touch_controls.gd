@@ -20,8 +20,10 @@ var _look_zone: Control
 var _jump_zone: Control
 var _release_zone: Control
 var _expression_entry_button: Button
-var _laugh_option_button: Button
-var _skeptic_option_button: Button
+var _laugh_option_button: Control
+var _skeptic_option_button: Control
+var _laugh_region_id: int = 0
+var _skeptic_region_id: int = 0
 var _tether_zone: Control
 var _interact_zone: Control
 var _release_region_id: int = 0
@@ -58,18 +60,25 @@ func _ready() -> void:
 	_interact_zone.visible = false
 
 	_expression_entry_button = _create_expression_button("ExpressionEntryButton")
-	_laugh_option_button = _create_expression_button("LaughOptionButton")
-	_skeptic_option_button = _create_expression_button("SkepticOptionButton")
+	_expression_entry_button.visible = false
+	_release_zone.visible = false
+	_laugh_option_button = _create_region("LaughButton")
+	_skeptic_option_button = _create_region("SkepticButton")
 
 	expression_selection_requested.connect(_on_expression_selection_requested)
 	_expression_entry_button.pressed.connect(_on_expression_entry_pressed)
-	_laugh_option_button.pressed.connect(_on_laugh_option_pressed)
-	_skeptic_option_button.pressed.connect(_on_skeptic_option_pressed)
 
 	_adapter.register_region(InputIntent.Action.MOVE, _move_zone, 10, false, true, 1.0)
 	_adapter.register_region(InputIntent.Action.LOOK, _look_zone, 0)
 	_adapter.register_region(InputIntent.Action.JUMP, _jump_zone, 30)
-	_release_region_id = _adapter.register_region(InputIntent.Action.EXPRESSION, _release_zone, 35)
+	_laugh_region_id = _adapter.register_region(
+		InputIntent.Action.EXPRESSION, _laugh_option_button, 35, false, false, 0.0,
+		Callable(self, "_on_laugh_begin_guard")
+	)
+	_skeptic_region_id = _adapter.register_region(
+		InputIntent.Action.EXPRESSION, _skeptic_option_button, 35, false, false, 0.0,
+		Callable(self, "_on_skeptic_begin_guard")
+	)
 
 	_router.move_intent_changed.connect(_on_move_intent_changed)
 	_adapter.move_pointer_visual_changed.connect(_on_move_pointer_visual_changed)
@@ -83,18 +92,16 @@ func _exit_tree() -> void:
 			_adapter.unregister_region(_tether_region_id)
 		if _interact_region_id > 0:
 			_adapter.unregister_region(_interact_region_id)
-		if _release_region_id > 0:
-			_adapter.unregister_region(_release_region_id)
+		if _laugh_region_id > 0:
+			_adapter.unregister_region(_laugh_region_id)
+		if _skeptic_region_id > 0:
+			_adapter.unregister_region(_skeptic_region_id)
 	if is_instance_valid(_router) and _router.move_intent_changed.is_connected(_on_move_intent_changed):
 		_router.move_intent_changed.disconnect(_on_move_intent_changed)
 	if is_instance_valid(_adapter) and _adapter.move_pointer_visual_changed.is_connected(_on_move_pointer_visual_changed):
 		_adapter.move_pointer_visual_changed.disconnect(_on_move_pointer_visual_changed)
 	if is_instance_valid(_expression_entry_button) and _expression_entry_button.pressed.is_connected(_on_expression_entry_pressed):
 		_expression_entry_button.pressed.disconnect(_on_expression_entry_pressed)
-	if is_instance_valid(_laugh_option_button) and _laugh_option_button.pressed.is_connected(_on_laugh_option_pressed):
-		_laugh_option_button.pressed.disconnect(_on_laugh_option_pressed)
-	if is_instance_valid(_skeptic_option_button) and _skeptic_option_button.pressed.is_connected(_on_skeptic_option_pressed):
-		_skeptic_option_button.pressed.disconnect(_on_skeptic_option_pressed)
 	if expression_selection_requested.is_connected(_on_expression_selection_requested):
 		expression_selection_requested.disconnect(_on_expression_selection_requested)
 
@@ -197,13 +204,25 @@ func _on_expression_selection_requested(expression_id: StringName) -> void:
 		_adapter.request_expression_selection(expression_id)
 
 
+func _on_laugh_begin_guard() -> bool:
+	_request_expression_selection(ExpressionIds.LAUGH)
+	return true
+
+
+func _on_skeptic_begin_guard() -> bool:
+	_request_expression_selection(ExpressionIds.SKEPTIC)
+	return true
+
+
 func _sync_expression_controls() -> void:
 	if not is_instance_valid(_expression_entry_button):
 		return
-	_expression_entry_button.visible = not _expression_menu_open
-	_release_zone.visible = not _expression_menu_open
-	_laugh_option_button.visible = _expression_menu_open
-	_skeptic_option_button.visible = _expression_menu_open
+	# Direct actions: laugh and skeptic are always visible and fire on tap.
+	# The old entry/menu/release steps stay hidden.
+	_expression_entry_button.visible = false
+	_release_zone.visible = false
+	_laugh_option_button.visible = true
+	_skeptic_option_button.visible = true
 
 
 func _layout_regions(safe_rect_override: Rect2 = Rect2()) -> void:
@@ -302,8 +321,6 @@ func _draw() -> void:
 		draw_arc(_move_center, _move_radius, 0.0, TAU, 48, Color(0.94, 0.91, 0.82, 0.55), 2.0, true)
 		draw_circle(_move_center + _move_vector * _move_radius * 0.62, _move_radius * 0.31, Color(0.95, 0.93, 0.87, 0.55))
 	_draw_button(_jump_zone, "跳跃", false)
-	_draw_button(_release_zone, "释放", false)
-	_draw_button(_expression_entry_button, "表情", false)
 	var laugh_selected := (
 		is_instance_valid(_expression_system)
 		and _expression_system.equipped_expression_id == ExpressionIds.LAUGH
