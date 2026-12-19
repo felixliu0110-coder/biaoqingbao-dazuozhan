@@ -71,6 +71,7 @@ func _process(delta: float) -> void:
 		Phase.SHARED:
 			if not _bell_placed and _companion.is_social_movement_complete():
 				_bell_placed = _bell.place_on_perch(_bell_perch)
+				_companion.finish_social_shared_action()
 
 func start_event() -> bool:
 	if _phase != Phase.WAITING or not _has_runtime():

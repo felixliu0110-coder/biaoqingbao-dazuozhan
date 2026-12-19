@@ -502,7 +502,7 @@ func set_social_open() -> bool:
 
 
 func supports_expression(expression_id: StringName) -> bool:
-	return _social_active and expression_id == ExpressionIds.LAUGH
+	return _social_active and expression_id == ExpressionIds.LAUGH and (not _run_active or _state == State.OBSERVING)
 
 
 func can_receive_expression(expression_id: StringName) -> bool:

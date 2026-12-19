@@ -381,7 +381,7 @@ shape = SubResource("BoxShape_east_exit_trigger")
 [node name="ExpressionTargetRegistration" type="Node" parent="."]
 script = ExtResource("11_expression_registration")
 resolver_path = NodePath("../../../../TargetResolver")
-target_path = NodePath("Characters/LittleTimid")
+target_path = NodePath("../Characters/LittleTimid")
 stable_instance_id = &"chapter01_little_timid_social"
 
 [node name="Chapter01ExpressionEncounter" type="Node" parent="."]
